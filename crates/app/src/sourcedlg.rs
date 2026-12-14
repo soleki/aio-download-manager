@@ -733,6 +733,11 @@ pub struct TelegramDialog {
     tdln_error: Option<String>,
     auth: bool,
     note: Option<String>,
+    /// The link was edited after opening (pasted): a valid post link then resolves
+    /// and downloads at once, all files, instead of waiting for Download Now.
+    auto_armed: bool,
+    /// The link text the current/last look-up was for.
+    looked_for: Option<String>,
 }
 
 /// tdln's own namespace for a setting left empty: `default` (new_with_namespace agrees).
@@ -774,6 +779,8 @@ impl TelegramDialog {
             tdln_error,
             auth: false,
             note: None,
+            auto_armed: false,
+            looked_for: None,
         };
         if !source.is_empty() {
             d.look_up(rt, ctx);
@@ -788,6 +795,7 @@ impl TelegramDialog {
             return;
         }
         let text = self.chrome.source.trim().to_owned();
+        self.looked_for = Some(text.clone());
         let ns = telegram_ns(&self.namespace);
         let slot: Slot<Vec<aio_telegram::TelegramMediaFile>> = Arc::new(Mutex::new(None));
         let (out, ctx2) = (slot.clone(), ctx.clone());
@@ -891,6 +899,27 @@ impl TelegramDialog {
                     self.auth = auth;
                 }
             }
+            // A link pasted after opening: download it at once, every file (its sizes
+            // then show in the list from tdln's task rows as it works).
+            if self.auto_armed
+                && !self.media.is_empty()
+                && self.looked_for.as_deref() == Some(self.chrome.source.trim())
+            {
+                let media = self
+                    .media
+                    .iter()
+                    .map(|m| {
+                        let mut m = m.clone();
+                        m.selected = true;
+                        m
+                    })
+                    .collect();
+                return Outcome::Done(TelegramAdd {
+                    media,
+                    dir: self.chrome.folder_path(),
+                    start_now: true,
+                });
+            }
         }
         let out = window(
             ctx,
@@ -938,12 +967,27 @@ impl TelegramDialog {
         let has = !self.media.is_empty();
         // i18n: noun: label before the Telegram post link field
         let label = crate::i18n::t("Telegram link");
+        let before = self.chrome.source.clone();
         if self.chrome.link_row(ui, o, label, busy, has) {
             if busy {
                 self.stop_task();
                 self.slot = None;
                 self.chrome.started = None;
             } else {
+                self.look_up(rt, ui.ctx());
+            }
+        }
+        if self.chrome.source != before {
+            self.auto_armed = true;
+        }
+        // A pasted/edited valid post link resolves at once (its answer then downloads
+        // at once in `show`); the clipboard link the dialog opened with does not arm
+        // this — it only pre-fills and resolves, as before.
+        if self.auto_armed && self.slot.is_none() {
+            let text = self.chrome.source.trim().to_owned();
+            if self.looked_for.as_deref() != Some(text.as_str())
+                && aio_telegram::TelegramDownloader::parse_telegram_url(&text).is_ok()
+            {
                 self.look_up(rt, ui.ctx());
             }
         }

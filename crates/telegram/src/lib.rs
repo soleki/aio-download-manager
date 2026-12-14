@@ -336,16 +336,31 @@ impl TelegramDownloader {
         output_dir: &str,
         on_spawn: Option<&PidCallback>,
     ) -> Result<std::process::Output> {
+        self.run_download_urls(&[url.to_string()], output_dir, on_spawn)
+            .await
+    }
+
+    /// One tdln invocation for every URL (`--url` repeated, as tdln-gui launches it):
+    /// tdln manages the transfers inside the one process, so the session is driven by
+    /// a single process — separate concurrent tdln processes on one namespace kill
+    /// each other's authorization (`AUTH_BYTES_INVALID`).
+    async fn run_download_urls(
+        &self,
+        urls: &[String],
+        output_dir: &str,
+        on_spawn: Option<&PidCallback>,
+    ) -> Result<std::process::Output> {
         const MAX_ATTEMPTS: u32 = 3;
         let mut attempt = 0;
         loop {
             attempt += 1;
             let mut cmd = self.command();
             self.apply_namespace(&mut cmd).await;
+            cmd.args(["download", "--dir", output_dir, "--json", "--overwrite"]);
+            for url in urls {
+                cmd.arg("--url").arg(url);
+            }
             let child = cmd
-                .args(["download", "--dir", output_dir, "--json", "--overwrite"])
-                .arg("--url")
-                .arg(url)
                 .stdin(std::process::Stdio::null())
                 .stdout(std::process::Stdio::piped())
                 .stderr(std::process::Stdio::piped())
@@ -464,7 +479,7 @@ impl TelegramDownloader {
         Ok(media_files)
     }
 
-    fn parse_telegram_url(url: &str) -> Result<(String, i64)> {
+    pub fn parse_telegram_url(url: &str) -> Result<(String, i64)> {
         let parsed = Url::parse(url).map_err(|_| TelegramError::InvalidUrl(url.to_string()))?;
 
         let host = parsed.host_str().unwrap_or("");
@@ -571,6 +586,45 @@ impl TelegramDownloader {
         }
 
         Ok(downloaded)
+    }
+
+    /// Download several posts with ONE tdln process (see `run_download_urls`): returns
+    /// the completed destination paths (some may be missing when tdln failed part-way;
+    /// an empty result is an error).
+    pub async fn download_urls(
+        &self,
+        urls: Vec<String>,
+        output_dir: &Path,
+        on_spawn: Option<PidCallback>,
+    ) -> Result<Vec<PathBuf>> {
+        std::fs::create_dir_all(output_dir)?;
+        let mut seen = HashSet::new();
+        let urls: Vec<String> = urls
+            .into_iter()
+            .filter(|u| !u.is_empty() && seen.insert(u.clone()))
+            .collect();
+        if urls.is_empty() {
+            return Ok(Vec::new());
+        }
+        let output_dir = output_dir.to_string_lossy().into_owned();
+        let output = self
+            .run_download_urls(&urls, &output_dir, on_spawn.as_ref())
+            .await?;
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let mut paths = Vec::new();
+        for result in parse_download_results(&stdout) {
+            for completed in result.completed {
+                paths.push(windows_path(&completed.destination));
+            }
+        }
+        if paths.is_empty() {
+            return Err(TelegramError::ExecutionFailed(format!(
+                "tdln did not report a downloaded file. {}",
+                stderr.trim()
+            )));
+        }
+        Ok(paths)
     }
 
     /// Get media files from multiple URLs (for chat export with multiple messages)

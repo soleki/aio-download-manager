@@ -3732,16 +3732,14 @@ impl App {
         if let Some(first) = ids.first().copied() {
             self.selection.set(first);
             if add.start_now {
-                // Listed on the main queue in the priority chosen, and started in it.
+                // Listed on the main queue in the priority chosen, and started in it (one tdln).
                 let q = &mut self.queues[0].items;
                 for id in &ids {
                     if !q.contains(id) {
                         q.push(*id);
                     }
                 }
-                for (i, id) in ids.iter().enumerate() {
-                    self.start(*id, i == 0);
-                }
+                self.telegram_batch(&ids, true);
             } else {
                 self.queue_later(ids, self.settings.queue_panel_later);
             }
@@ -3752,19 +3750,41 @@ impl App {
     /// Start a Telegram file: tdln fetches it (no claim_place: tdln names the file and
     /// the list follows the saved path on poll).
     fn start_telegram(&mut self, id: u64, show: bool) {
-        let Some((url, spec, file_name, size, folder)) = self.item(id).and_then(|i| {
-            i.telegram.as_ref().map(|s| {
-                (
-                    i.url.clone(),
-                    s.clone(),
-                    i.file_name.clone(),
-                    i.size,
-                    i.dest.parent().map(PathBuf::from).unwrap_or_default(),
-                )
-            })
-        }) else {
+        self.telegram_batch(&[id], show);
+    }
+
+    /// Start Telegram files (in the given order) with one tdln process for the batch:
+    /// every file is a list row sharing the batch job (telegram.rs).
+    fn telegram_batch(&mut self, ids: &[u64], show_first: bool) {
+        let mut wants: Vec<(u64, url::Url, aio_telegram::TelegramMediaFile, PathBuf)> = Vec::new();
+        for id in ids {
+            let gathered = self.item(*id).and_then(|i| {
+                i.telegram.as_ref().map(|spec| {
+                    (
+                        i.url.clone(),
+                        aio_telegram::TelegramMediaFile {
+                            id: spec.message_id,
+                            message_id: spec.message_id,
+                            file_name: i.file_name.clone(),
+                            file_size: i.size.map(|sz| sz as i64).unwrap_or(0),
+                            mime_type: String::new(),
+                            date: 0,
+                            caption: String::new(),
+                            download_url: Some(spec.post.clone()),
+                            local_path: None,
+                            selected: true,
+                        },
+                        i.dest.parent().map(PathBuf::from).unwrap_or_default(),
+                    )
+                })
+            });
+            if let Some((url, media, folder)) = gathered {
+                wants.push((*id, url, media, folder));
+            }
+        }
+        if wants.is_empty() {
             return;
-        };
+        }
         let namespace_raw = self.settings.telegram_namespace.clone().unwrap_or_default();
         let namespace = if namespace_raw.trim().is_empty() {
             "default".to_owned()
@@ -3775,41 +3795,42 @@ impl App {
             match aio_telegram::TelegramDownloader::new_with_namespace(namespace.clone()) {
                 Ok(d) => d,
                 Err(e) => {
-                    if let Some(item) = self.item(id) {
-                        item.status = Status::Error;
-                        item.error = Some(e.to_string());
-                        item.last_try = Some(model::now_stamp());
+                    for (id, _, _, _) in &wants {
+                        if let Some(item) = self.item(*id) {
+                            item.status = Status::Error;
+                            item.error = Some(e.to_string());
+                            item.last_try = Some(model::now_stamp());
+                        }
                     }
                     self.dirty = true;
                     return;
                 }
             };
-        let media = aio_telegram::TelegramMediaFile {
-            id: spec.message_id,
-            message_id: spec.message_id,
-            file_name,
-            file_size: size.map(|s| s as i64).unwrap_or(0),
-            mime_type: String::new(),
-            date: 0,
-            caption: String::new(),
-            download_url: Some(spec.post.clone()),
-            local_path: None,
-            selected: true,
-        };
+        let folder = wants[0].3.clone();
         let _ = std::fs::create_dir_all(&folder);
-        let job = crate::telegram::TelegramJob::start(
-            &self.rt, url, downloader, media, folder, namespace,
+        let ids: Vec<u64> = wants.iter().map(|w| w.0).collect();
+        let items: Vec<(url::Url, aio_telegram::TelegramMediaFile)> = wants
+            .into_iter()
+            .map(|(_, url, media, _)| (url, media))
+            .collect();
+        let jobs = crate::telegram::TelegramJob::start_batch(
+            &self.rt, downloader, items, folder, namespace,
         );
-        let Some(item) = self.item(id) else { return };
-        item.note(crate::i18n::t("Started with tdln"));
-        item.live = Some(Live::new(model::Job::Telegram(job), item.downloaded));
-        item.status = Status::Downloading;
-        item.error = None;
-        item.last_try = Some(model::now_stamp());
+        for (id, job) in ids.iter().zip(jobs) {
+            let Some(item) = self.item(*id) else { continue };
+            item.note(crate::i18n::t("Started with tdln"));
+            item.live = Some(Live::new(model::Job::Telegram(job), item.downloaded));
+            item.status = Status::Downloading;
+            item.error = None;
+            item.last_try = Some(model::now_stamp());
+        }
         self.dirty = true;
-        if show && !self.progress.iter().any(|p| p.id == id) {
+        if show_first
+            && let Some(first) = ids.first().copied()
+            && !self.progress.iter().any(|p| p.id == first)
+        {
             self.progress
-                .push(Progress::new(id, self.settings.show_complete));
+                .push(Progress::new(first, self.settings.show_complete));
         }
     }
 
