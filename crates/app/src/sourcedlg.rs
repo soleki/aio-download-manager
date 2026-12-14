@@ -103,8 +103,8 @@ impl LinkList {
         self.chosen.iter_mut().for_each(|c| *c = on);
     }
 
-    /// The list box at `rect`, with its Name head (each row's size follows its name).
-    /// `busy`: a spinner; `note`: the centred hint while nothing is loaded yet.
+    /// The list box at `rect`, with its Name/Size head. `busy`: a spinner; `note`: the
+    /// centred hint while nothing is loaded yet.
     fn show(&mut self, ui: &mut Ui, list: Rect, id: &'static str, note: &str, busy: bool) {
         let p = ui.painter().clone();
         winui::solid(&p, list, winui::FIELD_EDGE());
@@ -129,7 +129,16 @@ impl LinkList {
             crate::i18n::t("Name"),
             winui::TEXT(),
         );
-        // No Size header at the right: each row's size sits just after its name (left side).
+        // The Size header sits directly above the rows' sizes: right-aligned with them,
+        // just left of where the priority arrows are.
+        winui::text_right(
+            &p,
+            head.right() - ARROW_W - 8.0,
+            head.top() + 14.0,
+            // i18n: column title: file size
+            crate::i18n::t("Size"),
+            winui::TEXT(),
+        );
         let body = Rect::from_min_max(pos2(inner.left(), head.bottom()), inner.max);
         if busy {
             let c = body.center();
@@ -178,16 +187,9 @@ impl LinkList {
                 );
                 let left = glyph.x + 19.0 + crate::fileicons::INDENT;
                 let size_w = winui::text_width(clip, &size);
-                // The size sits just after the name, on the left side (the arrows keep
-                // the far right); the name gives way to it when the row is narrow.
-                let name_max = row.right() - ARROW_W - 8.0 - size_w - 12.0 - left;
-                let shown = winui::ellipsize(
-                    clip,
-                    &winui::tahoma(),
-                    &crate::i18n::isolate(&names[k]),
-                    name_max.max(0.0),
-                );
-                let size_x = left + winui::text_width(clip, &shown) + 12.0;
+                // The size is right-aligned just left of the priority arrows, under
+                // the Size header; the name gives way to it when the row is narrow.
+                let max = row.right() - ARROW_W - 8.0 - size_w - 12.0;
                 winui::fit(
                     ui,
                     clip,
@@ -195,10 +197,16 @@ impl LinkList {
                     row.top() + 12.0,
                     &crate::i18n::isolate(&names[k]),
                     look.ink,
-                    size_x - 12.0,
+                    max,
                     (id, k),
                 );
-                text(clip, size_x, row.top() + 12.0, &size, look.ink);
+                winui::text_right(
+                    clip,
+                    row.right() - ARROW_W - 8.0,
+                    row.top() + 12.0,
+                    &size,
+                    look.ink,
+                );
                 // Priority arrows at the row's right edge: a single up chevron (move one
                 // step up) and a double one (move to the top).
                 let hot = ui.rect_contains_pointer(winui::rect(row));
