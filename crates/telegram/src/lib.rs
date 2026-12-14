@@ -46,6 +46,21 @@ pub type Result<T> = std::result::Result<T, TelegramError>;
 /// Called with the pid of every `tdln` child process that is spawned.
 pub type PidCallback = Arc<dyn Fn(u32) + Send + Sync>;
 
+/// Serializes tdln process *startups*: processes launched in the same instant on a
+/// namespace invalidate each other's authorization while importing it
+/// (`AUTH_BYTES_INVALID`), but once one is past startup, others run beside it safely
+/// (tdln-gui launches one process per job and overlaps them the same way). The permit
+/// is held only from spawn through `STARTUP_GRACE`, then released while the process
+/// runs to completion.
+fn spawn_gate() -> Arc<tokio::sync::Semaphore> {
+    static GATE: std::sync::OnceLock<Arc<tokio::sync::Semaphore>> = std::sync::OnceLock::new();
+    GATE.get_or_init(|| Arc::new(tokio::sync::Semaphore::new(1)))
+        .clone()
+}
+
+/// How long a spawned tdln holds the startup gate (its authorization import).
+const STARTUP_GRACE: Duration = Duration::from_millis(2500);
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TelegramMediaFile {
     pub id: i64,
@@ -228,6 +243,36 @@ impl TelegramDownloader {
         cmd.arg("--no-color");
     }
 
+    /// Spawn `cmd` behind the startup gate, report its pid, hold the gate through
+    /// tdln's startup grace, then run it to completion (see `spawn_gate`).
+    async fn spawn_and_finish(
+        &self,
+        mut cmd: TokioCommand,
+        on_spawn: Option<&PidCallback>,
+    ) -> Result<std::process::Output> {
+        let _permit = spawn_gate()
+            .acquire_owned()
+            .await
+            .map_err(|_| TelegramError::ExecutionFailed("tdln spawn gate closed".into()))?;
+        let child = cmd
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .map_err(|e| TelegramError::ExecutionFailed(format!("Failed to run tdln: {e}")))?;
+        if let Some(callback) = on_spawn
+            && let Some(pid) = child.id()
+        {
+            callback(pid);
+        }
+        tokio::time::sleep(STARTUP_GRACE).await;
+        drop(_permit);
+        child
+            .wait_with_output()
+            .await
+            .map_err(|e| TelegramError::ExecutionFailed(format!("Failed to run tdln: {e}")))
+    }
+
     pub fn with_credentials(
         mut self,
         api_id: i32,
@@ -301,23 +346,20 @@ impl TelegramDownloader {
             attempt += 1;
             let mut cmd = self.command();
             self.apply_namespace(&mut cmd).await;
-            let output = cmd
-                .args([
-                    "chat",
-                    "export",
-                    "-c",
-                    chat_identifier,
-                    "-T",
-                    "id",
-                    "-i",
-                    range,
-                ])
-                .arg("-o")
-                .arg(export_path)
-                .args(["--with-content", "--raw"])
-                .output()
-                .await
-                .map_err(|e| TelegramError::ExecutionFailed(format!("Failed to run tdln: {e}")))?;
+            cmd.args([
+                "chat",
+                "export",
+                "-c",
+                chat_identifier,
+                "-T",
+                "id",
+                "-i",
+                range,
+            ])
+            .arg("-o")
+            .arg(export_path)
+            .args(["--with-content", "--raw"]);
+            let output = self.spawn_and_finish(cmd, None).await?;
 
             if output.status.success() || attempt >= MAX_ATTEMPTS {
                 return Ok(output);
@@ -360,25 +402,9 @@ impl TelegramDownloader {
             for url in urls {
                 cmd.arg("--url").arg(url);
             }
-            let child = cmd
-                .stdin(std::process::Stdio::null())
-                .stdout(std::process::Stdio::piped())
-                .stderr(std::process::Stdio::piped())
-                .spawn()
-                .map_err(|e| {
-                    TelegramError::ExecutionFailed(format!("Failed to run tdln download: {e}"))
-                })?;
-            // tdln preallocates the destination file, so file size alone cannot
-            // show progress. The caller samples the process write counters
-            // instead, which needs the pid as soon as the child exists.
-            if let Some(callback) = on_spawn
-                && let Some(pid) = child.id()
-            {
-                callback(pid);
-            }
-            let output = child.wait_with_output().await.map_err(|e| {
-                TelegramError::ExecutionFailed(format!("Failed to run tdln download: {e}"))
-            })?;
+            // The pid is reported at spawn: progress comes from tdln's task rows
+            // (and, for one file, its write counters — see aio-telegram's callers).
+            let output = self.spawn_and_finish(cmd, on_spawn).await?;
 
             if output.status.success() || attempt >= MAX_ATTEMPTS {
                 return Ok(output);
@@ -654,13 +680,8 @@ impl TelegramDownloader {
     /// List the Telegram accounts currently signed in through tdln.
     pub async fn account_list(&self) -> std::result::Result<serde_json::Value, TelegramError> {
         let mut cmd = self.command();
-        let output = cmd
-            .args(["account", "ls", "--json"])
-            .output()
-            .await
-            .map_err(|e| {
-                TelegramError::ExecutionFailed(format!("Failed to run tdln account ls: {e}"))
-            })?;
+        cmd.args(["account", "ls", "--json"]);
+        let output = self.spawn_and_finish(cmd, None).await?;
 
         if !output.status.success() {
             let stderr = String::from_utf8_lossy(&output.stderr);
@@ -682,9 +703,8 @@ impl TelegramDownloader {
     pub async fn tdln_logout(&self) -> std::result::Result<String, TelegramError> {
         let mut cmd = self.command();
         self.apply_namespace(&mut cmd).await;
-        let output = cmd.arg("logout").output().await.map_err(|e| {
-            TelegramError::ExecutionFailed(format!("Failed to run tdln logout: {}", e))
-        })?;
+        cmd.arg("logout");
+        let output = self.spawn_and_finish(cmd, None).await?;
 
         if !output.status.success() {
             let stderr = String::from_utf8_lossy(&output.stderr);
@@ -784,6 +804,9 @@ fn export_file_info(value: &serde_json::Value) -> Option<(String, i64, Option<St
 fn is_transient_network_error(stderr: &str) -> bool {
     let stderr = stderr.to_lowercase();
     [
+        // A concurrent tdln startup invalidated this one's authorization import:
+        // transient by construction (the other process is past startup by the retry).
+        "auth_bytes_invalid",
         "transient disconnect",
         "network/protocol error",
         "connection attempt failed",

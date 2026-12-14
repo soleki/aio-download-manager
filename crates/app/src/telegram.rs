@@ -112,12 +112,11 @@ impl TelegramJob {
         let wants_sample = wants.clone();
         let scan_dir = output_dir.clone();
 
-        // The supervisor: one tdln for the batch, behind the one-at-a-time gate (a
-        // second tdln process on the same namespace kills the first's authorization:
-        // AUTH_BYTES_INVALID). Cancelling while queued drops the acquire future.
+        // The supervisor: one tdln for the batch. Startup serialization across
+        // processes lives in aio-telegram (its spawn gate holds each tdln only
+        // through startup, so batches then run side by side).
         let (sup, pid_sup) = (batch.clone(), batch.pid.clone());
         let handle = rt.spawn(async move {
-            let _permit = tdln_gate().acquire_owned().await;
             let on_spawn: aio_telegram::PidCallback = {
                 let pid = pid_sup.clone();
                 Arc::new(move |child| {
@@ -267,13 +266,6 @@ fn find_output_len(dir: &Path, want: &str) -> Option<u64> {
             .map(|m| m.len())
             .filter(|len| *len > 0)
     })
-}
-
-/// The one-at-a-time gate for tdln processes (see `TelegramJob::start_batch`).
-fn tdln_gate() -> Arc<tokio::sync::Semaphore> {
-    static GATE: std::sync::OnceLock<Arc<tokio::sync::Semaphore>> = std::sync::OnceLock::new();
-    GATE.get_or_init(|| Arc::new(tokio::sync::Semaphore::new(1)))
-        .clone()
 }
 
 /// tdln's task-state database (`~/.tdl-next/tdln.sqlite`, where its tasks carry their
