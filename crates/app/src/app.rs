@@ -3661,6 +3661,13 @@ impl App {
         if let Some(first) = ids.first().copied() {
             self.selection.set(first);
             if add.start_now {
+                // Listed on the main queue in the priority chosen, and started in it.
+                let q = &mut self.queues[0].items;
+                for id in &ids {
+                    if !q.contains(id) {
+                        q.push(*id);
+                    }
+                }
                 for (i, id) in ids.iter().enumerate() {
                     self.start(*id, i == 0);
                 }
@@ -3725,6 +3732,13 @@ impl App {
         if let Some(first) = ids.first().copied() {
             self.selection.set(first);
             if add.start_now {
+                // Listed on the main queue in the priority chosen, and started in it.
+                let q = &mut self.queues[0].items;
+                for id in &ids {
+                    if !q.contains(id) {
+                        q.push(*id);
+                    }
+                }
                 for (i, id) in ids.iter().enumerate() {
                     self.start(*id, i == 0);
                 }

@@ -2741,6 +2741,8 @@
 	Select the first / last download	Select the first / last download
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Select the previous / next download	Select the previous / next download
+#. text in sourcedlg.rs
+	Selected: {files} · size unknown	Selected: {files} · size unknown
 #. text in sourcedlg.rs; text in the Add torrent window
 #. the files chosen: {files} = "3 files", {size} = their total size
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -4029,6 +4031,10 @@
 #. text in the download list (sizes, speeds, status)
 #. {m} = minutes; {s} = seconds (keep the braces as they are)
 	{m} min {s} sec	{m} min {s} sec
+#. text in sourcedlg.rs
+#. {name} = the file or album, {files} = "3 files"; no size is known
+#. {name} = a file name (keep the braces as they are)
+	{name}  ({files})	{name}  ({files})
 #. text in sourcedlg.rs; text in the Add torrent window
 #. {name} = the file or folder, {files} = "3 files", {size} = the total size
 #. {name} = the file or album, {files} = "3 files", {size} = the total size

@@ -37,6 +37,8 @@ impl TelegramJob {
         let pid: Arc<Mutex<Option<u32>>> = Arc::new(Mutex::new(None));
 
         let message_id = media.id;
+        let scan_dir = output_dir.clone();
+        let want = format!("_{}_{}", media.id, media.file_name);
         let (p, c, pid_download) = (progress.clone(), cancelled.clone(), pid.clone());
         let handle = rt.spawn(async move {
             // One tdln at a time: every tdln process on a namespace shares its session
@@ -91,31 +93,48 @@ impl TelegramJob {
             }
         });
 
-        // The sampler: tdln's write counter, every 650 ms while it runs.
+        // The sampler: tdln's write counter, every 650 ms while it runs; and, while the
+        // total is still unknown, the destination file tdln preallocates to its full size
+        // (`<chat>_<message>_<name>`, `.part` while it writes) — its length is the size.
         let (p, pid_sample) = (progress.clone(), pid.clone());
         rt.spawn(async move {
             let mut origin: Option<u64> = None;
             loop {
                 tokio::time::sleep(std::time::Duration::from_millis(650)).await;
-                let running = p
+                let (running, known) = p
                     .lock()
-                    .map(|g| g.state == ToolState::Running)
-                    .unwrap_or(false);
+                    .map(|g| (g.state == ToolState::Running, g.total))
+                    .unwrap_or((false, None));
                 if !running {
                     break;
                 }
+                let learned = if known.is_none() {
+                    std::fs::read_dir(&scan_dir).ok().and_then(|rd| {
+                        rd.filter_map(|e| e.ok())
+                            .find(|e| e.file_name().to_string_lossy().contains(&want))
+                            .and_then(|e| e.metadata().ok())
+                            .map(|m| m.len())
+                            .filter(|len| *len > 0)
+                    })
+                } else {
+                    None
+                };
                 let child = pid_sample.lock().ok().and_then(|g| *g);
-                if let Some(child) = child
-                    && let Some(written) = written(child)
-                    && let Ok(mut g) = p.lock()
+                let written_now = child.and_then(written);
+                if let Ok(mut g) = p.lock()
                     && g.state == ToolState::Running
                 {
-                    let base = *origin.get_or_insert(written);
-                    let got = written
-                        .saturating_sub(base)
-                        .min(g.total.unwrap_or(u64::MAX));
-                    if got > g.downloaded {
-                        g.downloaded = got;
+                    if g.total.is_none() {
+                        g.total = learned;
+                    }
+                    if let Some(written) = written_now {
+                        let base = *origin.get_or_insert(written);
+                        let got = written
+                            .saturating_sub(base)
+                            .min(g.total.unwrap_or(u64::MAX));
+                        if got > g.downloaded {
+                            g.downloaded = got;
+                        }
                     }
                 }
             }
@@ -155,7 +174,8 @@ impl TelegramJob {
 /// The one-at-a-time gate for tdln processes (see `TelegramJob::start`).
 fn tdln_gate() -> Arc<tokio::sync::Semaphore> {
     static GATE: std::sync::OnceLock<Arc<tokio::sync::Semaphore>> = std::sync::OnceLock::new();
-    GATE.get_or_init(|| Arc::new(tokio::sync::Semaphore::new(1))).clone()
+    GATE.get_or_init(|| Arc::new(tokio::sync::Semaphore::new(1)))
+        .clone()
 }
 
 /// Bytes the process has written so far (its download volume, roughly: tdln also writes

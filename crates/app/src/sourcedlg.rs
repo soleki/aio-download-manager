@@ -27,31 +27,76 @@ type Slot<T> = Arc<Mutex<Option<Result<T, (String, bool)>>>>;
 // ---- the file list both dialogs share -----------------------------------------------------
 
 /// The resolved files: a checkbox, the type icon, name and size per row, scrolled.
+/// A row's priority arrow: single chevron up (one step) or double (to the top). The
+/// chosen order is the download order (Telegram's tdln runs one at a time in it).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum MoveDir {
+    UpOne,
+    ToTop,
+}
+
+/// The priority arrows' width at a row's right edge (two 19 px halves).
+const ARROW_W: f32 = 38.0;
+
 struct LinkList {
     names: Vec<String>,
-    sizes: Vec<u64>,
+    /// `None` when the source does not say the size (tdln's export has none for photos).
+    sizes: Vec<Option<u64>>,
     chosen: Vec<bool>,
+    /// Each row's index into the dialog's resolved files, in the rows' current order:
+    /// the priority arrows reorder this with the rows.
+    ids: Vec<usize>,
     rows: winui::RowList,
 }
 
 impl LinkList {
-    fn new(items: Vec<(String, u64)>) -> Self {
+    fn new(items: Vec<(String, Option<u64>)>) -> Self {
         let (names, sizes): (Vec<_>, Vec<_>) = items.into_iter().unzip();
         let chosen = vec![true; names.len()];
+        let ids: Vec<usize> = (0..names.len()).collect();
         LinkList {
             names,
             sizes,
             chosen,
+            ids,
             rows: Default::default(),
         }
     }
 
-    fn selection(&self) -> (usize, u64) {
-        self.chosen
-            .iter()
-            .zip(&self.sizes)
-            .filter(|(c, _)| **c)
-            .fold((0, 0), |(n, b), (_, s)| (n + 1, b + s))
+    /// Move row `k` up one place, or to the top; returns its new row. The name, size,
+    /// tick and file index move with it.
+    fn move_row(&mut self, k: usize, dir: MoveDir) -> usize {
+        if k == 0 {
+            return 0;
+        }
+        let at = match dir {
+            MoveDir::UpOne => k - 1,
+            MoveDir::ToTop => 0,
+        };
+        let (name, size, chosen, id) = (
+            self.names.remove(k),
+            self.sizes.remove(k),
+            self.chosen.remove(k),
+            self.ids.remove(k),
+        );
+        self.names.insert(at, name);
+        self.sizes.insert(at, size);
+        self.chosen.insert(at, chosen);
+        self.ids.insert(at, id);
+        at
+    }
+
+    /// (Chosen count, their total size when every chosen size is known.)
+    fn selection(&self) -> (usize, Option<u64>) {
+        let mut total = Some(0u64);
+        let mut count = 0;
+        for (c, s) in self.chosen.iter().zip(&self.sizes) {
+            if *c {
+                count += 1;
+                total = total.zip(*s).map(|(a, b)| a + b);
+            }
+        }
+        (count, total)
     }
 
     fn select_all(&mut self, on: bool) {
@@ -114,6 +159,8 @@ impl LinkList {
         self.rows.name = crate::i18n::t("Files");
         let (names, sizes, chosen) = (&self.names, &self.sizes, &self.chosen);
         let mut toggle = None;
+        let mut arrow: Option<(usize, MoveDir)> = None;
+        let page = (((body.height() - 2.0) / ROW).floor() as usize).max(1);
         let ev = winui::row_list(
             ui,
             id,
@@ -124,7 +171,7 @@ impl LinkList {
             |ui, clip, k, row, look| {
                 let glyph = pos2(row.left() + 6.0, row.top() + 2.0);
                 let mut on = chosen[k];
-                let size = crate::dialogs::dialog_size(sizes[k]);
+                let size = sizes[k].map_or_else(|| "—".to_owned(), crate::dialogs::dialog_size);
                 look.name = format!("{}, {size}", names[k]);
                 if winui::row_check(ui, clip, glyph, &mut on, &names[k], (id, k)) {
                     toggle = Some(k);
@@ -138,7 +185,7 @@ impl LinkList {
                 );
                 let left = glyph.x + 19.0 + crate::fileicons::INDENT;
                 let size_w = winui::text_width(clip, &size);
-                let max = row.right() - 8.0 - size_w - 12.0;
+                let max = row.right() - ARROW_W - 8.0 - size_w - 12.0;
                 winui::fit(
                     ui,
                     clip,
@@ -149,11 +196,69 @@ impl LinkList {
                     max,
                     (id, k),
                 );
-                winui::text_right(clip, row.right() - 8.0, row.top() + 12.0, &size, look.ink);
+                winui::text_right(
+                    clip,
+                    row.right() - ARROW_W - 8.0,
+                    row.top() + 12.0,
+                    &size,
+                    look.ink,
+                );
+                // Priority arrows at the row's right edge: a single up chevron (move one
+                // step up) and a double one (move to the top).
+                let hot = ui.rect_contains_pointer(winui::rect(row));
+                let ink = if look.selected {
+                    winui::SELECTION_TEXT()
+                } else if hot {
+                    winui::TEXT()
+                } else {
+                    winui::TEXT().gamma_multiply(0.45)
+                };
+                let cy = row.center().y;
+                let chev = |cx: f32, dy: f32| {
+                    let a = pos2(winui::mx(cx - 4.5), cy + dy + 3.0);
+                    let b = pos2(winui::mx(cx), cy + dy - 2.5);
+                    let c = pos2(winui::mx(cx + 4.5), cy + dy + 3.0);
+                    clip.add(egui::Shape::line_segment(
+                        [a, b],
+                        egui::Stroke::new(1.6, ink),
+                    ));
+                    clip.add(egui::Shape::line_segment(
+                        [b, c],
+                        egui::Stroke::new(1.6, ink),
+                    ));
+                };
+                chev(row.right() - 28.5, 0.0);
+                chev(row.right() - 9.5, -2.5);
+                chev(row.right() - 9.5, 2.5);
+                for (j, dir) in [(0, MoveDir::UpOne), (1, MoveDir::ToTop)] {
+                    let btn = Rect::from_min_max(
+                        pos2(row.right() - ARROW_W + 19.0 * j as f32, row.top()),
+                        pos2(
+                            row.right() - ARROW_W + 19.0 * (j as f32 + 1.0),
+                            row.bottom(),
+                        ),
+                    );
+                    let resp = ui.interact(
+                        winui::rect(btn),
+                        egui::Id::unique((id, k, j)),
+                        egui::Sense::click(),
+                    );
+                    if resp.hovered() {
+                        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                    }
+                    if resp.clicked() {
+                        arrow = Some((k, dir));
+                    }
+                }
             },
         );
         if let Some(k) = toggle.or(ev.double_clicked).or(ev.space) {
             self.chosen[k] = !self.chosen[k];
+        }
+        if let Some((k, dir)) = arrow {
+            let at = self.move_row(k, dir);
+            self.rows.selected = Some(at);
+            self.rows.show_row(at, page);
         }
     }
 }
@@ -306,23 +411,23 @@ impl Chrome {
         }
         if has {
             let (count, bytes) = list.selection();
-            winui::text_right(
-                &p,
-                o.x + 589.0,
-                o.y + 277.0,
-                &crate::i18n::fmt(
+            let files = crate::i18n::tn(count as u64, "{n} file", "{n} files");
+            let text = match bytes {
+                Some(bytes) => crate::i18n::fmt(
                     // i18n: the files chosen: {files} = "3 files", {size} = their total size
                     crate::i18n::t("Selected: {files}, {size}"),
                     &[
-                        (
-                            "files",
-                            &crate::i18n::tn(count as u64, "{n} file", "{n} files"),
-                        ),
+                        ("files", &files),
                         ("size", &crate::dialogs::dialog_size(bytes)),
                     ],
                 ),
-                winui::TEXT(),
-            );
+                // i18n: the files chosen, their sizes unknown (tdln's export has none)
+                None => crate::i18n::fmt(
+                    crate::i18n::t("Selected: {files} · size unknown"),
+                    &[("files", &files)],
+                ),
+            };
+            winui::text_right(&p, o.x + 589.0, o.y + 277.0, &text, winui::TEXT());
         }
     }
 
@@ -475,8 +580,12 @@ impl MegaDialog {
             self.chrome.started = None;
             match res {
                 Ok(files) => {
-                    self.list =
-                        LinkList::new(files.iter().map(|f| (f.path.clone(), f.size)).collect());
+                    self.list = LinkList::new(
+                        files
+                            .iter()
+                            .map(|f| (f.path.clone(), Some(f.size)))
+                            .collect(),
+                    );
                     self.files = files;
                 }
                 Err((e, _)) => self.chrome.error = Some(e),
@@ -500,12 +609,14 @@ impl MegaDialog {
                 Outcome::Closed
             }
             Outcome::Done(()) => {
+                // In the rows' (priority) order, through the list's file indexes.
                 let files = self
-                    .files
+                    .list
+                    .ids
                     .iter()
                     .zip(&self.list.chosen)
                     .filter(|(_, c)| **c)
-                    .map(|(f, _)| f.clone())
+                    .map(|(i, _)| self.files[*i].clone())
                     .collect();
                 Outcome::Done(MegaAdd {
                     files,
@@ -765,7 +876,12 @@ impl TelegramDialog {
                     self.list = LinkList::new(
                         media
                             .iter()
-                            .map(|m| (m.file_name.clone(), m.file_size.max(0) as u64))
+                            .map(|m| {
+                                (
+                                    m.file_name.clone(),
+                                    (m.file_size > 0).then_some(m.file_size as u64),
+                                )
+                            })
                             .collect(),
                     );
                     self.media = media;
@@ -794,13 +910,15 @@ impl TelegramDialog {
                 Outcome::Closed
             }
             Outcome::Done(()) => {
+                // In the rows' (priority) order, through the list's file indexes.
                 let media = self
-                    .media
+                    .list
+                    .ids
                     .iter()
                     .zip(&self.list.chosen)
                     .filter(|(_, c)| **c)
-                    .map(|(m, _)| {
-                        let mut m = m.clone();
+                    .map(|(i, _)| {
+                        let mut m = self.media[*i].clone();
                         m.selected = true;
                         m
                     })
@@ -870,18 +988,26 @@ impl TelegramDialog {
                 // i18n: a Telegram album (several media files in one post)
                 crate::i18n::mark("Telegram album")
             };
-            let summary = crate::i18n::fmt(
-                // i18n: {name} = the file or album, {files} = "3 files", {size} = the total size
-                crate::i18n::t("{name}  ({files}, {size})"),
-                &[
-                    ("name", &crate::i18n::isolate(name)),
-                    (
-                        "files",
-                        &crate::i18n::tn(self.media.len() as u64, "{n} file", "{n} files"),
-                    ),
-                    ("size", &crate::dialogs::dialog_size(total)),
-                ],
-            );
+            // tdln's export knows no photo size (0): then no size is shown at all, rather
+            // than a wrong "0 Bytes"; the size appears once tdln is downloading.
+            let files = crate::i18n::tn(self.media.len() as u64, "{n} file", "{n} files");
+            let summary = if total > 0 {
+                crate::i18n::fmt(
+                    // i18n: {name} = the file or album, {files} = "3 files", {size} = the total size
+                    crate::i18n::t("{name}  ({files}, {size})"),
+                    &[
+                        ("name", &crate::i18n::isolate(name)),
+                        ("files", &files),
+                        ("size", &crate::dialogs::dialog_size(total)),
+                    ],
+                )
+            } else {
+                crate::i18n::fmt(
+                    // i18n: {name} = the file or album, {files} = "3 files"; no size is known
+                    crate::i18n::t("{name}  ({files})"),
+                    &[("name", &crate::i18n::isolate(name)), ("files", &files)],
+                )
+            };
             let kind = if self.media.len() > 1 {
                 crate::fileicons::Kind::Folder
             } else {
