@@ -14,6 +14,11 @@ use crate::{Error, Installed, make_current, mark_downloaded, newer, sum_for};
 /// (`autobuild-…`) and then remakes its `latest` release with simpler names, and meanwhile
 /// GitHub's "latest" is the dated one, or a release still uploading its files.
 const RELEASES: &str = "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases?per_page=5";
+/// The `latest` release's own address: its `checksums.sha256` names every build it carries
+/// (the newest stable line among them, `best_build`'s rule). The way to it when the API
+/// refuses (its unauthenticated rate limit answers 403 for a shared address): the file is
+/// still checked against that very list before use.
+const LATEST: &str = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest";
 
 #[derive(Deserialize)]
 struct Release {
@@ -55,6 +60,103 @@ fn best_build(release: &Release) -> Option<&Asset> {
         .filter_map(|a| stable_line(&a.name).map(|l| (parts(l), a)))
         .max_by(|(a, _), (b, _)| a.cmp(b))
         .map(|(_, a)| a)
+}
+
+/// The build picked for install: its version, file name and address, and the SHA-256 its
+/// release's checksum list gives for it.
+struct Pick {
+    version: String,
+    url: String,
+    expected: [u8; 32],
+}
+
+/// The build the API's newest releases offer (`best_build` on the first release carrying
+/// one and its checksums), checked against the list and GitHub's digest of the asset.
+async fn pick_build(client: &reqwest::Client) -> Result<Pick, Error> {
+    let body = client
+        .get(RELEASES)
+        .send()
+        .await?
+        .error_for_status()?
+        .bytes()
+        .await?;
+    let mut releases: Vec<Release> =
+        serde_json::from_slice(&body).map_err(|e| Error::BadRelease(e.to_string()))?;
+    // Newest first (RFC 3339 times sort as text); the first with a build and its checksums.
+    releases.sort_by(|a, b| b.published_at.cmp(&a.published_at));
+    let (release, asset) = releases
+        .iter()
+        .find_map(|r| {
+            let has_sums = r.assets.iter().any(|a| a.name == "checksums.sha256");
+            best_build(r).filter(|_| has_sums).map(|a| (r, a))
+        })
+        .ok_or_else(|| Error::Missing("LGPL Windows build".into()))?;
+    let line = stable_line(&asset.name).unwrap_or_default();
+    // `9.0.20261028`: the line, then the build date (the release is rebuilt daily).
+    let date: String = release
+        .published_at
+        .chars()
+        .take(10)
+        .filter(char::is_ascii_digit)
+        .collect();
+    let version = format!("{line}.{date}");
+    let sums = release
+        .assets
+        .iter()
+        .find(|a| a.name == "checksums.sha256")
+        .ok_or_else(|| Error::Missing("checksums.sha256".into()))?;
+    let sums = client
+        .get(&sums.browser_download_url)
+        .send()
+        .await?
+        .error_for_status()?
+        .text()
+        .await?;
+    let expected = sum_for(&sums, &asset.name)
+        .ok_or_else(|| Error::Missing(format!("checksum for {}", asset.name)))?;
+    if let Some(d) = asset
+        .digest
+        .as_deref()
+        .and_then(|d| d.strip_prefix("sha256:"))
+        && hex::decode(d).ok().as_deref() != Some(&expected[..])
+    {
+        return Err(Error::BadChecksum);
+    }
+    Ok(Pick {
+        version,
+        url: asset.browser_download_url.clone(),
+        expected,
+    })
+}
+
+/// The build the `latest` release's own checksum list offers: the newest stable line it
+/// names (`best_build`'s rule on file names), its version the line alone (no build date
+/// is published there; the API's `line.date` is newer when it answers again).
+async fn pick_latest(client: &reqwest::Client) -> Result<Pick, Error> {
+    let sums = client
+        .get(format!("{LATEST}/checksums.sha256"))
+        .send()
+        .await?
+        .error_for_status()?
+        .text()
+        .await?;
+    let parts = |v: &str| -> Vec<u64> { v.split('.').filter_map(|p| p.parse().ok()).collect() };
+    let (line, name) = sums
+        .lines()
+        .filter_map(|l| {
+            let (_, file) = l.trim().split_once(char::is_whitespace)?;
+            let name = file.trim().trim_start_matches('*');
+            stable_line(name).map(|line| (line, name))
+        })
+        .max_by_key(|(line, _)| parts(line))
+        .ok_or_else(|| Error::Missing("LGPL Windows build".into()))?;
+    let expected =
+        sum_for(&sums, name).ok_or_else(|| Error::Missing(format!("checksum for {name}")))?;
+    Ok(Pick {
+        version: line.to_owned(),
+        url: format!("{LATEST}/{name}"),
+        expected,
+    })
 }
 
 /// The ffmpeg to use: the person's own (`chosen`, #51), else AIO's install in `dir`
@@ -111,78 +213,33 @@ pub async fn install_latest(
     let client = aio_engine::net::client_builder(&net.dns, &net.route, RELEASES)?
         .user_agent(crate::USER_AGENT)
         .build()?;
-    let body = client
-        .get(RELEASES)
-        .send()
-        .await?
-        .error_for_status()?
-        .bytes()
-        .await?;
-    let mut releases: Vec<Release> =
-        serde_json::from_slice(&body).map_err(|e| Error::BadRelease(e.to_string()))?;
-    // Newest first (RFC 3339 times sort as text); the first with a build and its checksums.
-    releases.sort_by(|a, b| b.published_at.cmp(&a.published_at));
-    let (release, asset) = releases
-        .iter()
-        .find_map(|r| {
-            let has_sums = r.assets.iter().any(|a| a.name == "checksums.sha256");
-            best_build(r).filter(|_| has_sums).map(|a| (r, a))
-        })
-        .ok_or_else(|| Error::Missing("LGPL Windows build".into()))?;
-    let line = stable_line(&asset.name).unwrap_or_default();
-    // `9.0.20261028`: the line, then the build date (the release is rebuilt daily).
-    let date: String = release
-        .published_at
-        .chars()
-        .take(10)
-        .filter(char::is_ascii_digit)
-        .collect();
-    let version = format!("{line}.{date}");
+    let pick = match pick_build(&client).await {
+        Ok(p) => p,
+        Err(api_err) => pick_latest(&client).await.map_err(|_| api_err)?,
+    };
     if let Some(current) = own(dir)
-        && !newer(&version, &current.version)
+        && !newer(&pick.version, &current.version)
     {
         return Ok(current);
     }
-    let sums = release
-        .assets
-        .iter()
-        .find(|a| a.name == "checksums.sha256")
-        .ok_or_else(|| Error::Missing("checksums.sha256".into()))?;
-    let sums = client
-        .get(&sums.browser_download_url)
-        .send()
-        .await?
-        .error_for_status()?
-        .text()
-        .await?;
-    let expected = sum_for(&sums, &asset.name)
-        .ok_or_else(|| Error::Missing(format!("checksum for {}", asset.name)))?;
-    if let Some(d) = asset
-        .digest
-        .as_deref()
-        .and_then(|d| d.strip_prefix("sha256:"))
-        && hex::decode(d).ok().as_deref() != Some(&expected[..])
-    {
-        return Err(Error::BadChecksum);
-    }
+    let expected = pick.expected;
 
     // Download to a file beside the install (about 80 MB), checked against the checksum.
     let root = dir.join("ffmpeg");
     std::fs::create_dir_all(&root)?;
     // Named by its checksum: one release's cut-off download resumes, never another's.
     let zip_path = root.join(format!("ffmpeg-{}.zip", hex::encode(&expected[..8])));
-    crate::fetch_verified(
-        &asset.browser_download_url,
-        &zip_path,
-        expected,
-        net,
-        progress,
-    )
-    .await?;
-    let res = unpack(&zip_path, &root, &version, &asset.browser_download_url);
+    crate::fetch_verified(&pick.url, &zip_path, expected, net, progress).await?;
+    let res = unpack(&zip_path, &root, &pick.version, &pick.url);
     let _ = std::fs::remove_file(&zip_path);
     let exe = res?;
-    make_current(&root, Installed { version, exe })
+    make_current(
+        &root,
+        Installed {
+            version: pick.version,
+            exe,
+        },
+    )
 }
 
 /// Unpack the zip's `bin/` (ffmpeg.exe, ffprobe.exe and their DLLs) into `root/<version>/`.

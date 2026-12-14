@@ -31,6 +31,11 @@ const YTDLP_KEY: &str = include_str!("../keys/yt-dlp.asc");
 const AIO_KEY: &str = include_str!("../keys/aio-release.asc");
 /// Where releases come from.
 const RELEASES: &str = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest";
+/// The releases page: `/latest` redirects to the newest tag (`releases/tag/<tag>`), whose
+/// assets live under `download/<tag>/`. The way to the same release when the API refuses
+/// (its unauthenticated rate limit answers 403 for a shared address, and yt-dlp never
+/// landed): the names are the same, and the checksum list is still signature-checked.
+const RELEASES_PAGE: &str = "https://github.com/yt-dlp/yt-dlp/releases";
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -262,6 +267,67 @@ struct Asset {
     browser_download_url: String,
 }
 
+/// The latest release's tag and its assets (name, address): the API normally; when it
+/// refuses, the releases page's redirect to the tag, with the asset names we need under
+/// `download/<tag>/` (the same files the API lists). Either address set is only the
+/// transport: the checksum list is accepted only signed (here or at `signed_list`).
+async fn latest_ytdlp(client: &reqwest::Client) -> Result<(String, Vec<Asset>), Error> {
+    let from_api = async {
+        let body = client
+            .get(RELEASES)
+            .send()
+            .await?
+            .error_for_status()?
+            .bytes()
+            .await?;
+        let release: Release =
+            serde_json::from_slice(&body).map_err(|e| Error::BadRelease(e.to_string()))?;
+        Ok::<_, Error>((release.tag_name, release.assets))
+    }
+    .await;
+    match from_api {
+        Ok(v) => Ok(v),
+        Err(api_err) => {
+            let redirected = async {
+                let resp = client
+                    .get(format!("{RELEASES_PAGE}/latest"))
+                    .send()
+                    .await?
+                    .error_for_status()?;
+                let segments: Vec<&str> = resp
+                    .url()
+                    .path_segments()
+                    .map(|s| s.collect())
+                    .unwrap_or_default();
+                let tag = match segments.as_slice() {
+                    [.., "tag", tag] => *tag,
+                    _ => return Err(Error::BadRelease("no tag in the redirect".into())),
+                };
+                let valid = !tag.is_empty()
+                    && tag.chars().next().is_some_and(|c| c.is_ascii_digit())
+                    && tag
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'));
+                if !valid {
+                    return Err(Error::BadRelease(format!("tag {tag:?}")));
+                }
+                let names = ["SHA2-256SUMS", "SHA2-256SUMS.sig", ytdlp_asset()];
+                let assets = names
+                    .into_iter()
+                    .map(|name| Asset {
+                        name: name.to_owned(),
+                        browser_download_url: format!("{RELEASES_PAGE}/download/{tag}/{name}"),
+                    })
+                    .collect();
+                Ok::<_, Error>((tag.to_owned(), assets))
+            }
+            .await;
+            // The API's failure is the one to read when neither way answered.
+            redirected.map_err(|_| api_err)
+        }
+    }
+}
+
 /// Install the latest yt-dlp release into `dir` unless the installed one is as new, the program
 /// downloaded with AIO's engine (`net`), counted into `progress`. Returns what is installed
 /// afterwards.
@@ -277,23 +343,14 @@ pub async fn install_latest(
     let client = aio_engine::net::client_builder(&net.dns, &net.route, RELEASES)?
         .user_agent(USER_AGENT)
         .build()?;
-    let body = client
-        .get(RELEASES)
-        .send()
-        .await?
-        .error_for_status()?
-        .bytes()
-        .await?;
-    let release: Release =
-        serde_json::from_slice(&body).map_err(|e| Error::BadRelease(e.to_string()))?;
+    let (tag, assets) = latest_ytdlp(&client).await?;
     if let Some(current) = own_ytdlp(dir)
-        && !newer(&release.tag_name, &current.version)
+        && !newer(&tag, &current.version)
     {
         return Ok(current); // never the same again, never older
     }
     let url = |name: &str| {
-        release
-            .assets
+        assets
             .iter()
             .find(|a| a.name == name)
             .map(|a| a.browser_download_url.clone())
@@ -321,9 +378,9 @@ pub async fn install_latest(
         return Err(Error::BadChecksum);
     }
     #[cfg(target_os = "macos")]
-    return macos::put_folder(dir, &release.tag_name, &program);
+    return macos::put_folder(dir, &tag, &program);
     #[cfg(not(target_os = "macos"))]
-    put(dir, "yt-dlp", &release.tag_name, asset, &program, &exe_url)
+    put(dir, "yt-dlp", &tag, asset, &program, &exe_url)
 }
 
 /// Install verified `program` as `version` of `tool` (`dir/<tool>/<version>/<asset>`) and make it

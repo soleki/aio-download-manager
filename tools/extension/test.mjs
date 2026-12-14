@@ -42,6 +42,9 @@ function fakeApi({
   proxyAnswer = true,
   proxyOn = false,
   noticeReply,
+  // pageLinks asked of one frame finds nothing (the click landed in a link-less iframe):
+  // handed over only when every frame is asked.
+  noFrameLinks = false,
 }) {
   const raw = [];
   // Objects made inside the sandbox have its prototypes: compare plain copies.
@@ -171,7 +174,10 @@ function fakeApi({
       onAuthRequired: event("authRequired"),
     },
     scripting: {
-      executeScript: async ({ func }) => {
+      executeScript: async ({ func, target }) => {
+        if (func && func.name === "pageLinks" && target && target.frameIds && noFrameLinks) {
+          return [{ result: [] }];
+        }
         if (func && func.name === "playingAt") {
           if (playing === undefined) throw new Error("Cannot access contents of the page");
           return [{ result: playing }];
@@ -571,6 +577,13 @@ const ok = (what) => {
   await settle();
   assert.ok(!failing.calls.some((c) => c[0] === "openTab"), "a failed menu download opens no tab");
   ok("context menus: explicit links, a page's links, failures open nothing");
+  // The click landed in a frame with no links: every frame is asked, and the page's links arrive.
+  const framed = fakeApi({ firefox: false, noFrameLinks: true });
+  load(framed.api, false);
+  await framed.listeners.menu({ menuItemId: "aio-all", pageUrl: "https://x/", frameId: 7 }, { id: 1, incognito: false });
+  await settle();
+  assert.deepEqual(natives(framed.calls).at(-1).links, ["https://x/1.zip", "https://x/2.zip"]);
+  ok("context menus: a link-less frame falls back to every frame");
 }
 
 // The download button over videos: the page asks once a minute per site, a click opens the

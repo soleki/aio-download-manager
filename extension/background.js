@@ -1770,17 +1770,32 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
     return;
   }
   if ((info.menuItemId === "aio-selected" || info.menuItemId === "aio-all") && tab) {
-    let links = [];
-    try {
-      const [res] = await ext.scripting.executeScript({
-        target: { tabId: tab.id, frameIds: [info.frameId || 0] },
-        func: pageLinks,
-        args: [info.menuItemId === "aio-selected"],
-      });
-      links = (res && res.result) || [];
-    } catch {
-      // A page extensions may not read (the browser's own, a store).
-    }
+    const selectedOnly = info.menuItemId === "aio-selected";
+    // The clicked frame first; a frame with no links of its own (an ad or player iframe
+    // the click landed in) must not end the search: every frame is asked next, the main
+    // frame included, and the answers merged without duplicates. A page extensions may
+    // not read at all (the browser's own, a store) answers nothing either way.
+    const collect = async (frameIds) => {
+      try {
+        const target = frameIds ? { tabId: tab.id, frameIds } : { tabId: tab.id };
+        const results = await ext.scripting.executeScript({ target, func: pageLinks, args: [selectedOnly] });
+        const seen = new Set();
+        const found = [];
+        for (const r of results || []) {
+          for (const l of (r && r.result) || []) {
+            if (!seen.has(l)) {
+              seen.add(l);
+              found.push(l);
+            }
+          }
+        }
+        return found;
+      } catch {
+        return [];
+      }
+    };
+    let links = await collect([info.frameId || 0]);
+    if (!links.length) links = await collect(null);
     if (!links.length) return;
     await native({ links, referrer: info.pageUrl, cookies: await cookieHeader(info.pageUrl, { incognito, storeId }), private: incognito });
   }
