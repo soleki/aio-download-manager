@@ -5,8 +5,10 @@
 > Ahmed Nefzaoui (GPL-3.0; see `LICENSE`). The name, binaries, data folder
 > (`%APPDATA%\aio-download-manager`), crates, installer and browser host are renamed for this
 > fork, and English is the default language. Known leftovers that need the fork's own
-> accounts before publishing: the website domain and store listings (links point at
-> `aio-download-manager.com` / `aio-download-manager/aio-download-manager` placeholders),
+> accounts before publishing: the website domain (help links point at the
+> `aio-download-manager.com` placeholder) and a Chrome Web Store listing of its own
+> (the release's chrome-web-store zip is ready to upload; until then the old store
+> copy reaches AIO too, see docs/browser-integration.md),
 > release signing keys, and the signed upstream test fixture in
 > `crates/tools/tests/fixtures/` (kept byte-identical, see `crates/tools/src/update.rs`).
 
