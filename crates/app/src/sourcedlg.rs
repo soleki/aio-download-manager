@@ -822,15 +822,34 @@ impl TelegramDialog {
                 if !matches!(signed_in, Ok(true)) {
                     return Err(signed_out());
                 }
-                downloader.extract_media_from_url(&text).await.map_err(|e| {
-                    let msg = e.to_string();
-                    let low = msg.to_lowercase();
-                    let auth = matches!(e, aio_telegram::TelegramError::AuthRequired(_))
-                        || low.contains("not logged")
-                        || low.contains("unauthorized")
-                        || low.contains("auth");
-                    if auth { signed_out() } else { (msg, false) }
-                })
+                let mut media = downloader
+                    .extract_media_from_url(&text)
+                    .await
+                    .map_err(|e| {
+                        let msg = e.to_string();
+                        let low = msg.to_lowercase();
+                        let auth = matches!(e, aio_telegram::TelegramError::AuthRequired(_))
+                            || low.contains("not logged")
+                            || low.contains("unauthorized")
+                            || low.contains("auth");
+                        if auth { signed_out() } else { (msg, false) }
+                    })?;
+                // tdln's export has no photo sizes: ask its serve index for the ones
+                // it doesn't know (best effort: unknown stays unknown).
+                if media.iter().any(|m| m.file_size <= 0) {
+                    let urls: Vec<String> = media
+                        .iter()
+                        .filter_map(|m| m.download_url.clone())
+                        .collect();
+                    if let Ok(sizes) = downloader.probe_sizes(&urls).await {
+                        for m in &mut media {
+                            if let Some(sz) = sizes.get(&m.id) {
+                                m.file_size = *sz as i64;
+                            }
+                        }
+                    }
+                }
+                Ok(media)
             }
             .await;
             *out.lock().unwrap() = Some(res);

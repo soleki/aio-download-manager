@@ -439,10 +439,10 @@ Everything below ships together, in version 0.5.0.
   its files, chosen in the dialog like a torrent's, and downloads decrypted as it arrives
   (port of soleki's dm-mega, MIT)
 - ✅ **Add Telegram**: a t.me post link resolves through tdln (bundled on Windows, AGPL-3.0,
-  run as a separate program) to its media; pasting the link downloads it at once, or the
-  files are chosen in the dialog (with priority arrows) and downloaded by one tdln process
-  for the batch, as tdln-gui launches it; sign-in starts tdln's login in its own window
-  (port of soleki's dm-telegram, MIT)
+  run as a separate program) to its media, sizes shown in the dialog (from tdln's serve
+  index); pasting the link downloads it at once, or the files are chosen in the dialog
+  (with priority arrows) and downloaded by one tdln process for the batch, as tdln-gui
+  launches it; sign-in starts tdln's login in its own window (port of soleki's dm-telegram, MIT)
 
 ## Version 0.5.2
 

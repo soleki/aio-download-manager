@@ -653,6 +653,129 @@ impl TelegramDownloader {
         Ok(paths)
     }
 
+    /// The sizes of the media behind `urls`, without downloading them: starts
+    /// `tdln download --serve` for them, reads its index page (each line names the
+    /// file and its exact byte size), and stops the server. Keyed by message id.
+    /// tdln's chat export carries no size for photos, so this is the only way to
+    /// know one before downloading.
+    pub async fn probe_sizes(
+        &self,
+        urls: &[String],
+    ) -> Result<std::collections::HashMap<i64, u64>> {
+        let mut seen = HashSet::new();
+        let urls: Vec<String> = urls
+            .iter()
+            .filter(|u| !u.is_empty() && seen.insert((*u).clone()))
+            .cloned()
+            .collect();
+        if urls.is_empty() {
+            return Ok(std::collections::HashMap::new());
+        }
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .map_err(TelegramError::Io)?
+            .local_addr()
+            .map(|a| a.port())
+            .map_err(TelegramError::Io)?;
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let dir =
+            std::env::temp_dir().join(format!("aio-telegram-serve-{}-{stamp}", std::process::id()));
+        std::fs::create_dir_all(&dir)?;
+        let result = self.probe_sizes_inner(&urls, port, &dir).await;
+        let _ = std::fs::remove_dir_all(&dir);
+        result
+    }
+
+    async fn probe_sizes_inner(
+        &self,
+        urls: &[String],
+        port: u16,
+        dir: &Path,
+    ) -> Result<std::collections::HashMap<i64, u64>> {
+        let mut cmd = self.command();
+        self.apply_namespace(&mut cmd).await;
+        cmd.args(["download", "--serve", "--port", &port.to_string()]);
+        for url in urls {
+            cmd.arg("--url").arg(url);
+        }
+        cmd.current_dir(dir)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::null());
+        // Behind the startup gate until tdln has authorized and printed its token
+        // (it resolves the media before serving), so no other tdln starts inside
+        // that window (see `spawn_gate`).
+        let _permit = spawn_gate()
+            .acquire_owned()
+            .await
+            .map_err(|_| TelegramError::ExecutionFailed("tdln spawn gate closed".into()))?;
+        let mut child = cmd
+            .spawn()
+            .map_err(|e| TelegramError::ExecutionFailed(format!("Failed to run tdln: {e}")))?;
+        let token = {
+            let stdout = child
+                .stdout
+                .take()
+                .ok_or_else(|| TelegramError::ExecutionFailed("tdln serve: no stdout".into()))?;
+            use tokio::io::AsyncBufReadExt as _;
+            let mut lines = tokio::io::BufReader::new(stdout).lines();
+            let reading = async {
+                let mut found = None;
+                while let Some(line) = lines.next_line().await? {
+                    if let Some(tok) = line.trim().strip_prefix("Authorization: Bearer ") {
+                        found = Some(tok.trim().to_owned());
+                        break;
+                    }
+                }
+                Ok::<_, TelegramError>(found)
+            };
+            match tokio::time::timeout(Duration::from_secs(60), reading).await {
+                Ok(Ok(Some(tok))) => tok,
+                _ => {
+                    let _ = child.kill().await;
+                    return Err(TelegramError::ExecutionFailed(
+                        "tdln serve did not start".into(),
+                    ));
+                }
+            }
+        };
+        drop(_permit);
+        let fetched = self.serve_index(port, &token).await;
+        let _ = child.kill().await;
+        let _ = child.wait().await;
+        let body = fetched?;
+        Ok(parse_serve_index(&body).into_iter().collect())
+    }
+
+    /// `GET /` on a tdln serve server (its media index page), bearer-authenticated.
+    async fn serve_index(&self, port: u16, token: &str) -> Result<String> {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let mut stream = tokio::time::timeout(
+            Duration::from_secs(15),
+            tokio::net::TcpStream::connect(("127.0.0.1", port)),
+        )
+        .await
+        .map_err(|_| TelegramError::ExecutionFailed("tdln serve: connect timed out".into()))?
+        .map_err(TelegramError::Io)?;
+        stream
+            .write_all(
+                format!(
+                    "GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {token}\r\nConnection: close\r\n\r\n"
+                )
+                .as_bytes(),
+            )
+            .await?;
+        let mut raw = Vec::new();
+        tokio::time::timeout(Duration::from_secs(15), stream.read_to_end(&mut raw))
+            .await
+            .map_err(|_| TelegramError::ExecutionFailed("tdln serve: read timed out".into()))?
+            .map_err(TelegramError::Io)?;
+        let text = String::from_utf8_lossy(&raw);
+        Ok(text.split("\r\n\r\n").nth(1).unwrap_or("").to_owned())
+    }
+
     /// Get media files from multiple URLs (for chat export with multiple messages)
     pub async fn extract_media_from_multiple_urls(
         &self,
@@ -749,6 +872,36 @@ fn hide_console(cmd: &mut TokioCommand) {
     {
         let _ = cmd;
     }
+}
+
+/// Sizes from tdln serve's index page: each line is
+/// `<a href="/<chat>/<message>">…</a> — <name> (NNN bytes)`.
+fn parse_serve_index(body: &str) -> Vec<(i64, u64)> {
+    let mut out = Vec::new();
+    for part in body.split("<a href=\"").skip(1) {
+        let Some(close) = part.find("\">") else {
+            continue;
+        };
+        let Some(msg) = part[..close]
+            .rsplit('/')
+            .next()
+            .and_then(|s| s.parse::<i64>().ok())
+        else {
+            continue;
+        };
+        let rest = &part[close..];
+        let Some(open) = rest.find('(') else {
+            continue;
+        };
+        let digits: String = rest[open + 1..]
+            .chars()
+            .take_while(|c| c.is_ascii_digit())
+            .collect();
+        if let Ok(size) = digits.parse::<u64>() {
+            out.push((msg, size));
+        }
+    }
+    out
 }
 
 /// tdln emits a pretty-printed JSON result (not JSONL). Some versions prefix
@@ -878,5 +1031,22 @@ mod tests {
         ));
         assert!(!is_transient_network_error("AUTH_KEY_UNREGISTERED"));
         assert!(!is_transient_network_error("chat not found"));
+        assert!(is_transient_network_error(
+            "rpc error 400: AUTH_BYTES_INVALID caused by auth.importAuthorization"
+        ));
+    }
+
+    #[test]
+    fn parses_serve_index_sizes() {
+        let body = "<!DOCTYPE html><html><body><h1>Allowed Media</h1><ul>\
+            <li><a href=\"/1964276504/35603\">1964276504/35603</a> &mdash; \
+            photo_5793243006759538944.jpg (141591 bytes)</li>\
+            <li><a href=\"/1964276504/35612\">1964276504/35612</a> &mdash; \
+            photo_5792925299438719167.jpg (200952 bytes)</li></ul></body></html>";
+        assert_eq!(
+            parse_serve_index(body),
+            vec![(35603, 141591), (35612, 200952)]
+        );
+        assert!(parse_serve_index("<p>nothing here</p>").is_empty());
     }
 }
