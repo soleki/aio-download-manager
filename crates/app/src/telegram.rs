@@ -39,6 +39,11 @@ impl TelegramJob {
         let message_id = media.id;
         let (p, c, pid_download) = (progress.clone(), cancelled.clone(), pid.clone());
         let handle = rt.spawn(async move {
+            // One tdln at a time: every tdln process on a namespace shares its session
+            // storage, and concurrent launches mostly die on it (an album's 10 photos
+            // started together landed only 2). The single permit queues the rest;
+            // cancelling while queued drops the acquire future, permit untouched.
+            let _permit = tdln_gate().acquire_owned().await;
             let on_spawn: aio_telegram::PidCallback = {
                 let pid = pid_download.clone();
                 Arc::new(move |child| {
@@ -145,6 +150,12 @@ impl TelegramJob {
             abort.abort();
         }
     }
+}
+
+/// The one-at-a-time gate for tdln processes (see `TelegramJob::start`).
+fn tdln_gate() -> Arc<tokio::sync::Semaphore> {
+    static GATE: std::sync::OnceLock<Arc<tokio::sync::Semaphore>> = std::sync::OnceLock::new();
+    GATE.get_or_init(|| Arc::new(tokio::sync::Semaphore::new(1))).clone()
 }
 
 /// Bytes the process has written so far (its download volume, roughly: tdln also writes
