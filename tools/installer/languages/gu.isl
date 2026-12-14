@@ -1,4 +1,4 @@
-﻿; Mister Download Manager's installer in Gujarati: tools/installer/languages.py
+﻿; AIO Download Manager's installer in Gujarati: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=%1 અનઇન્સ્ટોલ કરી �
 
 [CustomMessages]
 TaskBrowser=બ્રાઉઝર ઇન્ટિગ્રેશન સેટ કરો (&B) (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Mister Download Manager સાથે .&torrent ફાઇલો અને મેગ્નેટ લિંક્સ ખોલો
-TaskStartup=જ્યારે &Windows શરૂ થાય ત્યારે Mister Download Manager શરૂ કરો
+TaskTorrents=AIO Download Manager સાથે .&torrent ફાઇલો અને મેગ્નેટ લિંક્સ ખોલો
+TaskStartup=જ્યારે &Windows શરૂ થાય ત્યારે AIO Download Manager શરૂ કરો
 TaskGroupOther=અન્ય:
-Launch=Mister Download Manager શરૂ કરો
+Launch=AIO Download Manager શરૂ કરો
 KeepData=તમારી ડાઉનલોડ સૂચિ અને સેટિંગ્સ પણ કાઢી નાખવા છે?%n%nતમારી ડાઉનલોડ કરેલી ફાઇલોને કોઈપણ રીતે સ્પર્શ કરવામાં આવશે નહીં.

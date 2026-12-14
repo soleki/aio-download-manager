@@ -1,13 +1,13 @@
-// Mister Download Manager's Safari extension: the native half. Safari's extension can't start a
+// AIO Download Manager's Safari extension: the native half. Safari's extension can't start a
 // program of its own (no native messaging host manifests), it can only talk to this app
 // extension. So this does nothing but pass each message on to the same helper the other browsers
-// start (misterdownloadmanager-nmhost; the build puts a copy of it in this extension, signed to
+// start (aio-download-manager-nmhost; the build puts a copy of it in this extension, signed to
 // run inside its sandbox), and hand its answer back. All the rules live in the helper and in
 // extension/ (one source for every browser): when the extension learns to say something new,
 // nothing here changes.
 //
 // The sandbox (Safari only loads sandboxed extensions) is opened just as far as the helper needs:
-// MDM's data folder (the channel to the app, Options' rules) and the loopback connection to the
+// AIO's data folder (the channel to the app, Options' rules) and the loopback connection to the
 // app (extension.entitlements).
 //
 // The helper speaks the browsers' native messaging protocol: a 32-bit little-endian length,
@@ -33,16 +33,16 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
 
     /// The helper, in this extension: X.appex/Contents/MacOS.
     private static var helper: URL {
-        Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/misterdownloadmanager-nmhost")
+        Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/aio-download-manager-nmhost")
     }
 
-    /// MDM's data folder in the user's real home: the sandbox gives this process a home of its
-    /// own, where the app's files are not (the helper reads MDM_DATA_DIR before anything).
+    /// AIO's data folder in the user's real home: the sandbox gives this process a home of its
+    /// own, where the app's files are not (the helper reads AIO_DATA_DIR before anything).
     private static var dataFolder: String? {
         // (selftest.sh points it at a folder of its own.)
-        if let given = ProcessInfo.processInfo.environment["MDM_DATA_DIR"] { return given }
+        if let given = ProcessInfo.processInfo.environment["AIO_DATA_DIR"] { return given }
         guard let entry = getpwuid(getuid()) else { return nil }
-        return String(cString: entry.pointee.pw_dir) + "/Library/Application Support/misterdownloadmanager"
+        return String(cString: entry.pointee.pw_dir) + "/Library/Application Support/aio-download-manager"
     }
 
     static func relay(_ message: Any?) -> [String: Any]? {
@@ -52,7 +52,7 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         process.executableURL = helper
         process.arguments = ["--safari"]
         if let folder = dataFolder {
-            process.environment = ProcessInfo.processInfo.environment.merging(["MDM_DATA_DIR": folder]) { $1 }
+            process.environment = ProcessInfo.processInfo.environment.merging(["AIO_DATA_DIR": folder]) { $1 }
         }
         let input = Pipe(), output = Pipe()
         process.standardInput = input

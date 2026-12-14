@@ -1,4 +1,4 @@
-﻿; Mister Download Manager's installer in Tatar: tools/installer/languages.py
+﻿; AIO Download Manager's installer in Tatar: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=%1 бетерелә.
 
 [CustomMessages]
 TaskBrowser=Браузер интеграциясен көйләү (&B) (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Mister Download Manager белән .&torrent файлларын һәм магнит сылтамаларын ачу
-TaskStartup=&Windows эшләтеп җибәрелгәндә Mister Download Managerны эшләтеп җибәрү
+TaskTorrents=AIO Download Manager белән .&torrent файлларын һәм магнит сылтамаларын ачу
+TaskStartup=&Windows эшләтеп җибәрелгәндә AIO Download Managerны эшләтеп җибәрү
 TaskGroupOther=Башкалар:
-Launch=Mister Download Managerны эшләтеп җибәрү
+Launch=AIO Download Managerны эшләтеп җибәрү
 KeepData=Йөкләү исемлеген һәм көйләүләрне дә бетерергәме?%n%nЙөкләнгән файлларыгызга берни дә булмаячак.

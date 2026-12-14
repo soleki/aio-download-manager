@@ -1,6 +1,6 @@
 {
-  "name": "Mister Download Manager",
-  "short_name": "MDM",
+  "name": "AIO Download Manager",
+  "short_name": "AIO",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

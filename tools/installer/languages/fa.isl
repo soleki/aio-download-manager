@@ -1,4 +1,4 @@
-﻿; Mister Download Manager's installer in Persian: tools/installer/languages.py
+﻿; AIO Download Manager's installer in Persian: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -292,8 +292,8 @@ ShutdownBlockReasonUninstallingApp=در حال حذف نصب %1.
 
 [CustomMessages]
 TaskBrowser=ادغام &مرورگر را تنظیم کنید (Chrome, Edge, Brave, Firefox)
-TaskTorrents=باز کردن فایل‌های &torrent. و پیوندهای آهنربایی با Mister Download Manager
-TaskStartup=اجرای Mister Download Manager هنگام راه‌اندازی &Windows
+TaskTorrents=باز کردن فایل‌های &torrent. و پیوندهای آهنربایی با AIO Download Manager
+TaskStartup=اجرای AIO Download Manager هنگام راه‌اندازی &Windows
 TaskGroupOther=سایر:
-Launch=اجرای Mister Download Manager
+Launch=اجرای AIO Download Manager
 KeepData=آیا فهرست دانلود و تنظیمات شما نیز حذف شود؟%n%nفایل‌های دانلود شده شما در هر صورت دست‌نخورده باقی می‌مانند.

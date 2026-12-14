@@ -83,7 +83,7 @@ for pair in "${targets[@]}"; do
 <dict>
   <key>CFBundleName</key><string>AIO Download Manager</string>
   <key>CFBundleDisplayName</key><string>AIO Download Manager</string>
-  <key>CFBundleIdentifier</key><string>io.github.anefzaoui.aio-download-manager</string>
+  <key>CFBundleIdentifier</key><string>io.github.aio-download-manager</string>
   <key>CFBundleVersion</key><string>$version</string>
   <key>CFBundleShortVersionString</key><string>$version</string>
   <key>CFBundlePackageType</key><string>APPL</string>

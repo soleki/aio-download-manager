@@ -16,7 +16,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 app="$1" target="$2" ext="$3" helper="$4" version="$5" identity="${6:--}"
 min_macos="${target##*macos}"
-bundle_id="io.github.anefzaoui.aio-download-manager.safari"
+bundle_id="io.github.aio-download-manager.safari"
 appex="$app/Contents/PlugIns/AIO Download Manager.appex"
 
 # A real identity: the hardened runtime and Apple's timestamp, which notarization asks for.

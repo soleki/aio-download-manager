@@ -1,4 +1,4 @@
-﻿; Mister Download Manager's installer in Lao: tools/installer/languages.py
+﻿; AIO Download Manager's installer in Lao: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=ກຳລັງຖອນການຕິດຕ
 
 [CustomMessages]
 TaskBrowser=ຕັ້ງຄ່າການເຊື່ອມໂຍງກັບໂປຣແກຣມທ່ອງເວັບ (&browser integration) (Chrome, Edge, Brave, Firefox)
-TaskTorrents=ເປີດໄຟລ໌ .&torrent ແລະລິ້ງແມັກເນັດດ້ວຍ Mister Download Manager
-TaskStartup=ເລີ່ມ Mister Download Manager ເມື່ອ &Windows ເລີ່ມຕົ້ນ
+TaskTorrents=ເປີດໄຟລ໌ .&torrent ແລະລິ້ງແມັກເນັດດ້ວຍ AIO Download Manager
+TaskStartup=ເລີ່ມ AIO Download Manager ເມື່ອ &Windows ເລີ່ມຕົ້ນ
 TaskGroupOther=ອື່ນໆ:
-Launch=ເລີ່ມ Mister Download Manager
+Launch=ເລີ່ມ AIO Download Manager
 KeepData=ລຶບລາຍການດາວໂຫຼດ ແລະການຕັ້ງຄ່າຂອງທ່ານນຳບໍ່?%n%nໄຟລ໌ທີ່ດາວໂຫຼດແລ້ວຂອງທ່ານຈະບໍ່ຖືກແຕະຕ້ອງບໍ່ວ່າທາງໃດກໍຕາມ.
