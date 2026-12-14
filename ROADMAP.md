@@ -431,6 +431,17 @@ Everything below ships together, in version 0.5.0.
   docs, the README and the website brought up to date
   ([#186](https://github.com/aio-download-manager/aio-download-manager/issues/186))
 
+## AIO fork (unreleased)
+
+- ✅ Renamed throughout to AIO Download Manager (window title, programs, crates, data
+  folder, browser host, installer), and English is the default language
+- ✅ **Add Mega**: a mega.nz file or folder link (current and legacy formats) resolves to
+  its files, chosen in the dialog like a torrent's, and downloads decrypted as it arrives
+  (port of soleki's dm-mega, MIT)
+- ✅ **Add Telegram**: a t.me post link resolves through tdln (bundled on Windows, AGPL-3.0,
+  run as a separate program) to its media, chosen in the dialog and downloaded with tdln's
+  own resume; sign-in starts tdln's login in its own window (port of soleki's dm-telegram, MIT)
+
 ## Version 0.5.2
 
 Bug fixes from the first days of 0.5.0, a Safari extension, and more file types.

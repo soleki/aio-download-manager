@@ -249,6 +249,10 @@ pub struct Settings {
     /// Torrents keep sharing after they finish (D-018: off; a finished torrent stops, like any
     /// download).
     pub torrent_keep_sharing: bool,
+    /// The tdln account namespace Add Telegram uses (`None`: tdln's `default`, the account
+    /// signed in with tdln itself). tdln keeps its own session state outside AIO's folders.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub telegram_namespace: Option<String>,
     /// Windows opens magnet links and .torrent files with AIO (D-018: opt-in, current user).
     pub torrent_associations: bool,
     /// Torrent settings → Network (#40, `torrent_config`): accept incoming connections, map
@@ -436,6 +440,7 @@ impl Default for Settings {
             remote_port: aio_remote::PORT,
             remote_listen: String::new(),
             torrent_keep_sharing: false,
+            telegram_namespace: None,
             torrent_associations: false,
             torrent_incoming: true,
             torrent_upnp: true,

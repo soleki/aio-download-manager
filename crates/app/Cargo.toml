@@ -37,7 +37,9 @@ aio-extract.workspace = true
 aio-geo.workspace = true
 aio-ipc.workspace = true
 # The remote control (#141): a paired phone adds and controls downloads over the local network.
+aio-mega.workspace = true
 aio-remote.workspace = true
+aio-telegram.workspace = true
 aio-tools.workspace = true
 aio-torrent.workspace = true
 open.workspace = true

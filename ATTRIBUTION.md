@@ -40,6 +40,13 @@ unRAR restriction for its RAR code), run as a separate program when the user has
 It is neither bundled nor linked: UnRAR's licence doesn't allow its code in a GPL program, and a
 built-in 7z decoder made MDM about 1 MB larger.
 
+## Mega and Telegram (Add Mega / Add Telegram)
+
+| Component | Author | Licence | Where |
+|---|---|---|---|
+| dm-mega and dm-telegram, ported into AIO's `crates/mega` and `crates/telegram` (with progress/cancellation added to dm-mega's download loop) | soleki, Download Manager | MIT — `crates/mega/LICENSE-MIT`, `crates/telegram/LICENSE-MIT` | Add Mega / Add Telegram |
+| tdln (TDL Next) binary, run as a separate program beside the app (never linked) | beautifulrem and contributors, <https://github.com/beautifulrem/tdl-next> | AGPL-3.0 — `tdln-LICENSE.txt` and `tdln-NOTICE.txt` as installed (`tools/tdln/`) | Add Telegram |
+
 System resources used at run time and **not** bundled: Windows fonts (Segoe UI, Tahoma,
 Arial) and each system's own file-type icons (the Windows shell's, macOS Finder's, the Linux
 desktop's icon theme).

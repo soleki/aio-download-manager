@@ -3698,6 +3698,26 @@ pub fn thread_usage(tid: u32) -> Option<crate::crash::Usage> {
     }
 }
 
+/// Bytes written by process `pid` so far (`GetProcessIoCounters`): tdln's download
+/// volume, roughly (it writes its session files too; the caller subtracts a baseline).
+pub fn process_written_bytes(pid: u32) -> Option<u64> {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{
+        GetProcessIoCounters, IO_COUNTERS, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
+    };
+    // SAFETY: the handle is checked and closed.
+    unsafe {
+        let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if h.is_null() {
+            return None;
+        }
+        let mut counters = IO_COUNTERS::default();
+        let ok = GetProcessIoCounters(h, &mut counters);
+        CloseHandle(h);
+        (ok != 0).then_some(counters.WriteTransferCount)
+    }
+}
+
 /// Is process `pid` still running?
 pub fn process_alive(pid: u32) -> bool {
     use windows_sys::Win32::Foundation::{CloseHandle, WAIT_TIMEOUT};

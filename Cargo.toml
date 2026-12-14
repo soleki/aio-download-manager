@@ -20,9 +20,14 @@ aio-geo = { path = "crates/geo" }
 aio-ipc = { path = "crates/ipc" }
 aio-labserver = { path = "crates/labserver" }
 aio-mcp = { path = "crates/mcp" }
+aio-mega = { path = "crates/mega" }
 aio-remote = { path = "crates/remote" }
+aio-telegram = { path = "crates/telegram" }
 aio-tools = { path = "crates/tools" }
 aio-torrent = { path = "crates/torrent" }
+# MEGA's AES-128-CTR file encryption (crates/mega, ported from soleki's Download Manager, MIT).
+aes = "0.8"
+ctr = "0.9"
 
 # storytold craft-libs (D-003), pinned by commit.
 craft-atomic = { git = "https://github.com/storytold/craft-libs", rev = "1a11a4897865f7410c40d25ca6e452ce399a1a2c" }

@@ -56,7 +56,7 @@
 #. in a download's log, after extracting: entries of the archive not written (links, names that would leave the folder)
 #. {n} = a number (keep the braces as they are)
 @plural	{n} entry was left out (a link, or a name leading outside the folder)|{n} entries were left out (links, or names leading outside the folder)	{n} entry was left out (a link, or a name leading outside the folder)|{n} entries were left out (links, or names leading outside the folder)
-#. count in the Batch download window; count in the Link grabber window; count in the Add torrent window; count in torrentfiles.rs
+#. count in the Batch download window; count in the Link grabber window; count in sourcedlg.rs; count in the Add torrent window; count in torrentfiles.rs
 #. how many files the pattern gives in all
 #. Link grabber: a package's row: {n} is its number of links
 #. {n} = a number (keep the braces as they are)
@@ -216,9 +216,13 @@
 #. text in playlistdlg.rs
 #. title of the question asked before a playlist adds many downloads
 	Add many downloads	Add many downloads
+#. window title in sourcedlg.rs
+	Add Mega	Add Mega
 #. message or event log entry in the main window; text in the tray icon's menu
 #. link in the empty download list: opens Add URL
 	Add new download	Add new download
+#. window title in sourcedlg.rs
+	Add Telegram	Add Telegram
 #. text in the Options window
 	Add the duplicate and overwrite the existing file	Add the duplicate and overwrite the existing file
 #. text in the Options window
@@ -606,7 +610,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Canada	Canada
-#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; button in a download's progress window; text in remote.rs; button in the Scheduler window; button in the Add torrent window; button in the Download video window
+#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; button in a download's progress window; text in remote.rs; button in the Scheduler window; button in sourcedlg.rs; button in the Add torrent window; button in the Download video window
 #. button: stop downloading the update
 	Cancel	Cancel
 #. text in errors.rs
@@ -767,6 +771,8 @@
 #. a download's status (state it is in, not a command)
 #. a download's status (state it is in, not a command): finished
 	Complete	Complete
+#. text in sourcedlg.rs
+	Complete the sign-in in the tdln window, then look up again.	Complete the sign-in in the tdln window, then look up again.
 #. text in the download list (sizes, speeds, status)
 #. category name: compressed archives (zip, rar, 7z)
 	Compressed	Compressed
@@ -994,7 +1000,7 @@
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
 #. {mb} = a number of megabytes; {hours} = a number of hours (keep the braces as they are)
 	Download no more than {mb} MBytes\nevery {hours} hours	Download no more than {mb} MBytes\nevery {hours} hours
-#. button in gallerydlg.rs; button in the Add torrent window; button in the Download video window
+#. button in gallerydlg.rs; button in sourcedlg.rs; button in the Add torrent window; button in the Download video window
 	Download Now	Download Now
 #. window title in the Options window
 #. window title: the download button the extension shows over videos
@@ -1254,7 +1260,7 @@
 	File types	File types
 #. text in categories.rs
 	File types:	File types:
-#. text in a download's progress window; text in the Add torrent window
+#. text in a download's progress window; text in sourcedlg.rs; text in the Add torrent window
 #. tab title: the torrent's files
 	Files	Files
 #. window title in a dialog box
@@ -1352,6 +1358,9 @@
 #. message or event log entry in the main window
 	from a magnet link	from a magnet link
 #. message or event log entry in the main window
+#. where a download came from, in its log: a MEGA link
+	from a MEGA link	from a MEGA link
+#. message or event log entry in the main window
 	from a page (yt-dlp)	from a page (yt-dlp)
 #. message or event log entry in the main window
 #. where a download came from (its Properties): a phone or computer paired in Options → Remote
@@ -1359,6 +1368,9 @@
 #. message or event log entry in the main window
 #. where a download came from, in its log: a playlist or channel, by yt-dlp
 	from a playlist (yt-dlp)	from a playlist (yt-dlp)
+#. message or event log entry in the main window
+#. where a download came from, in its log: a Telegram post
+	from a Telegram post	from a Telegram post
 #. message or event log entry in the main window
 	from a torrent file	from a torrent file
 #. option (radio button) in the Options window
@@ -1417,6 +1429,14 @@
 #. still going on; {n} = the seconds it has taken so far ("s" = seconds)
 #. {n} = a number (keep the braces as they are)
 	Getting the file list from peers...  {n} s	Getting the file list from peers...  {n} s
+#. text in sourcedlg.rs
+#. while a MEGA link's file list is fetched
+#. the trailing ... means it is still going on: keep it
+	Getting the link info...	Getting the link info...
+#. text in sourcedlg.rs
+#. while a Telegram post's media list is fetched through tdln
+#. the trailing ... means it is still going on: keep it
+	Getting the post's media...	Getting the post's media...
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Ghana	Ghana
@@ -1716,7 +1736,7 @@
 #. text in a download's Properties window
 #. {last} = the date and time of the last attempt to download
 	Last try  {last}	Last try  {last}
-#. button in gallerydlg.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Add torrent window; text in the Download video window
+#. button in gallerydlg.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in sourcedlg.rs; text in the Add torrent window; text in the Download video window
 #. button: not now (download the update later)
 #. button: add it now, start downloading later
 	Later	Later
@@ -1796,6 +1816,9 @@
 #. text in the Add torrent window
 #. where a magnet's peers came from: computers on your own network; {peers} = "3 peers"
 	Local network: {peers}	Local network: {peers}
+#. button in sourcedlg.rs
+#. button: start tdln's Telegram sign-in in its own window
+	Log in to Telegram	Log in to Telegram
 #. text in the Batch download window; text in a dialog box; text in a download's Properties window
 #. noun: the user name for the server (an input box follows)
 #. noun: the user name and password section
@@ -1803,7 +1826,7 @@
 #. checkbox in the Options window
 #. Options → Archives → Link grabber check box (IDM's Download all links looks every link up)
 	Look links up when they arrive (name, size, online)	Look links up when they arrive (name, size, online)
-#. text in the Add torrent window; button in the Download video window
+#. text in sourcedlg.rs; text in the Add torrent window; button in the Download video window
 	Look up	Look up
 #. tooltip (why a control is greyed) in the Download video window
 #. why Download Now is greyed: the page address was changed after the look-up
@@ -1896,6 +1919,12 @@
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 	medium	medium
+#. text in sourcedlg.rs
+#. a MEGA folder link (several files)
+	MEGA folder	MEGA folder
+#. text in sourcedlg.rs
+#. noun: label before the MEGA link field
+	MEGA link	MEGA link
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Mexico	Mexico
@@ -1993,7 +2022,7 @@
 #. text in a download's progress window
 #. column title: connection number (abbreviation of Number)
 	N.	N.
-#. text in the Link grabber window; text in the Add torrent window
+#. text in the Link grabber window; text in sourcedlg.rs; text in the Add torrent window
 #. column title: file name
 	Name	Name
 #. text in categories.rs; text in the Link grabber window; text in rssdlg.rs
@@ -2090,6 +2119,8 @@
 #. message or event log entry in the main window
 #. title in the empty download list when there are no downloads at all
 	No downloads yet	No downloads yet
+#. text in sourcedlg.rs
+	No files in this MEGA link	No files in this MEGA link
 #. text in a dialog box
 	No folders yet	No folders yet
 #. text in a dialog box
@@ -2368,6 +2399,12 @@
 	Password:	Password:
 #. text in the Add torrent window
 	Paste a magnet link or choose a .torrent file, then Look up.	Paste a magnet link or choose a .torrent file, then Look up.
+#. text in sourcedlg.rs
+#. "Look up" is the button that reads the link: use its translation
+	Paste a MEGA link, then Look up.	Paste a MEGA link, then Look up.
+#. text in sourcedlg.rs
+#. "Look up" is the button that reads the link: use its translation
+	Paste a Telegram post link, then Look up.	Paste a Telegram post link, then Look up.
 #. text in the Link grabber window
 #. Link grabber, while it is empty
 	Paste links here (Ctrl+V), or send a page's links from the browser.	Paste links here (Ctrl+V), or send a page's links from the browser.
@@ -2653,7 +2690,7 @@
 	Saudi Arabia	Saudi Arabia
 #. text in a dialog box
 	Save As	Save As
-#. text in gallerydlg.rs; text in the Options window; text in the Add torrent window; text in the Download video window
+#. text in gallerydlg.rs; text in the Options window; text in sourcedlg.rs; text in the Add torrent window; text in the Download video window
 #. tab title: where downloads are saved
 	Save to	Save to
 #. group box title in the Options window
@@ -2682,14 +2719,14 @@
 #. text in a dialog box
 #. title of the folder picker
 	Select a folder	Select a folder
-#. button in playlistdlg.rs; button in the Add torrent window; text in torrentfiles.rs
+#. button in playlistdlg.rs; button in sourcedlg.rs; button in the Add torrent window; text in torrentfiles.rs
 #. button in Download video for a playlist: tick every video
 	Select all	Select all
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Select all downloads	Select all downloads
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Select every download up to this one	Select every download up to this one
-#. button in playlistdlg.rs; button in the Add torrent window
+#. button in playlistdlg.rs; button in sourcedlg.rs; button in the Add torrent window
 #. button in Download video for a playlist: untick every video
 	Select none	Select none
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -2704,7 +2741,7 @@
 	Select the first / last download	Select the first / last download
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Select the previous / next download	Select the previous / next download
-#. text in the Add torrent window
+#. text in sourcedlg.rs; text in the Add torrent window
 #. the files chosen: {files} = "3 files", {size} = their total size
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 	Selected: {files}, {size}	Selected: {files}, {size}
@@ -2858,7 +2895,7 @@
 	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system AIO uses yours: install ffmpeg with your package manager.	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system AIO uses yours: install ffmpeg with your package manager.
 #. text in helpers.rs
 	Sites send their best quality as separate video and audio. ffmpeg puts them together into one file that plays anywhere.	Sites send their best quality as separate video and audio. ffmpeg puts them together into one file that plays anywhere.
-#. text in the Link grabber window; text in a download's progress window; text in the Scheduler window; text in the Add torrent window
+#. text in the Link grabber window; text in a download's progress window; text in the Scheduler window; text in sourcedlg.rs; text in the Add torrent window
 #. column title: the file's size
 #. column title: file size
 	Size	Size
@@ -2958,6 +2995,8 @@
 #. a gallery download's log: {version} = gallery-dl's version
 #. {version} = a version number (keep the braces as they are)
 	Started with gallery-dl {version}	Started with gallery-dl {version}
+#. message or event log entry in the main window
+	Started with tdln	Started with tdln
 #. text in the Options window
 #. the same tooltip where no notification area (system tray) shows AIO's icon (some Linux desktops): its window starts minimized instead
 	Started with the computer, it starts minimized: no notification area shows its icon here	Started with the computer, it starts minimized: no notification area shows its icon here
@@ -2980,8 +3019,9 @@
 #. text in a download's Properties window
 #. label before the download's state
 	Status:	Status:
-#. text in remote.rs; text in the Add torrent window
+#. text in remote.rs; text in sourcedlg.rs; text in the Add torrent window
 #. remote control page (on a phone): button: stop a queue
+#. button: stop looking the link up
 	Stop	Stop
 #. text in the Scheduler window; checkbox in the Scheduler window
 	Stop download at	Stop download at
@@ -3078,6 +3118,14 @@
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 	Tasks → Link grabber, or the browser's "Download all links": a split\narchive's volumes are one package, the other links of a page another.	Tasks → Link grabber, or the browser's "Download all links": a split\narchive's volumes are one package, the other links of a page another.
+#. text in sourcedlg.rs
+#. a Telegram album (several media files in one post)
+	Telegram album	Telegram album
+#. text in sourcedlg.rs
+	Telegram is not signed in in tdln. Log in, then look up again.	Telegram is not signed in in tdln. Log in, then look up again.
+#. text in sourcedlg.rs
+#. noun: label before the Telegram post link field
+	Telegram link	Telegram link
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Tell a friend	Tell a friend
 #. group box title in the Options window
@@ -3981,7 +4029,9 @@
 #. text in the download list (sizes, speeds, status)
 #. {m} = minutes; {s} = seconds (keep the braces as they are)
 	{m} min {s} sec	{m} min {s} sec
-#. text in the Add torrent window
+#. text in sourcedlg.rs; text in the Add torrent window
+#. {name} = the file or folder, {files} = "3 files", {size} = the total size
+#. {name} = the file or album, {files} = "3 files", {size} = the total size
 #. the torrent's name, then {files} = "3 files" and {size} = its total size
 #. {name} = a file name; {size} = a file size such as "4.2 MB" (keep the braces as they are)
 	{name}  ({files}, {size})	{name}  ({files}, {size})
@@ -4523,6 +4573,14 @@ menu	Add &batch download	Add &batch download
 #. the trailing ... means it opens a window: keep it
 menu	Add &magnet link...	Add &magnet link...
 #. menu command in the main window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+menu	Add &MEGA link...	Add &MEGA link...
+#. menu command in the main window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+menu	Add &Telegram link...	Add &Telegram link...
+#. menu command in the main window
 #. View → Theme: picks a theme file or a Base16 or pywal colour scheme, copies it into the themes folder and uses it
 menu	Add a theme file…	Add a theme file…
 #. menu command in the main window
@@ -4855,6 +4913,10 @@ menubar	&Tasks	&Tasks
 #. menu bar title in the main window (menus, toolbar, Categories pane)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menubar	&View	&View
+#. toolbar button in the main window
+toolbar	Add Mega	Add Mega
+#. toolbar button in the main window
+toolbar	Add Telegram	Add Telegram
 #. toolbar button in the main window
 toolbar	Add Torrent	Add Torrent
 #. toolbar button in the main window

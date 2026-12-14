@@ -143,6 +143,10 @@ enum Cmd {
     AddMagnet,
     /// Add torrent → Open torrent file…: pick a .torrent, then the Add torrent dialog.
     OpenTorrentFile,
+    /// Add Mega (toolbar): the Add Mega dialog (a mega.nz link, crates/mega).
+    AddMega,
+    /// Add Telegram (toolbar): the Add Telegram dialog (a t.me post through tdln).
+    AddTelegram,
     /// Add torrent → Torrent settings… (sharing after finishing, Windows associations).
     TorrentSettings,
     /// Right-click → Torrent (#39): read every piece again; ask the trackers again; add
@@ -508,6 +512,9 @@ pub struct App {
     /// Download a gallery (#58).
     gallery_dlg: Option<crate::gallerydlg::GalleryDialog>,
     torrent_dlg: Option<crate::torrentdlg::TorrentDialog>,
+    /// Add Mega / Add Telegram dialogs (sourcedlg.rs).
+    mega_dlg: Option<crate::sourcedlg::MegaDialog>,
+    telegram_dlg: Option<crate::sourcedlg::TelegramDialog>,
     torrent_settings: Option<crate::torrentdlg::TorrentSettings>,
     /// Right-click → Torrent → Add trackers… (#39).
     add_trackers: Option<crate::torrentdlg::AddTrackers>,
@@ -1096,6 +1103,8 @@ impl App {
             video_dlg: None,
             gallery_dlg: None,
             torrent_dlg: None,
+            mega_dlg: None,
+            telegram_dlg: None,
             torrent_settings: None,
             add_trackers: None,
             torrent_files: None,
@@ -1977,6 +1986,8 @@ impl App {
         let (window, tab) = name.split_once(':').unwrap_or((name, ""));
         match window {
             "addurl" => self.run(Cmd::AddUrl, None, ctx),
+            "addmega" => self.run(Cmd::AddMega, None, ctx),
+            "addtelegram" => self.run(Cmd::AddTelegram, None, ctx),
             // AIO_CRASH_TEST=1 only (crash.rs): the crash reports' own check.
             "crash-test" => crate::crash::test(tab),
             "batch" => self.run(Cmd::Batch(false), None, ctx),
@@ -2521,6 +2532,16 @@ impl App {
         // An image gallery: gallery-dl.
         if self.item(id).is_some_and(|i| i.gallery.is_some()) {
             self.start_gallery(id, show);
+            return;
+        }
+        // A MEGA file: aio-mega's decrypting stream.
+        if self.item(id).is_some_and(|i| i.mega.is_some()) {
+            self.start_mega(id, show);
+            return;
+        }
+        // Telegram media: tdln.
+        if self.item(id).is_some_and(|i| i.telegram.is_some()) {
+            self.start_telegram(id, show);
             return;
         }
         // The download limit is reached: it starts when the window has room again.
@@ -3603,6 +3624,166 @@ impl App {
                 item.error = Some(e.to_string());
             }
         }
+        self.dirty = true;
+        if show && !self.progress.iter().any(|p| p.id == id) {
+            self.progress
+                .push(Progress::new(id, self.settings.show_complete));
+        }
+    }
+
+    /// Add Mega → Download Now / Later: one row per chosen file, its folder path preserved.
+    fn add_mega(&mut self, add: crate::sourcedlg::MegaAdd) {
+        let url = url::Url::parse(&add.source)
+            .unwrap_or_else(|_| url::Url::parse("https://mega.nz/").unwrap());
+        let mut ids = Vec::new();
+        for file in &add.files {
+            let dest = aio_mega::MegaDownloader::destination_path(file, &add.dir);
+            let id = self.push_item(
+                url.clone(),
+                dest,
+                Category::of(&file.name),
+                String::new(),
+                (file.size > 0).then_some(file.size),
+                None,
+                Default::default(),
+                // i18n: where a download came from, in its log: a MEGA link
+                crate::i18n::mark("from a MEGA link"),
+            );
+            if let Some(item) = self.item(id) {
+                item.file_name = file.name.clone();
+                item.mega = Some(model::MegaSpec {
+                    file: file.clone(),
+                    dir: add.dir.clone(),
+                });
+            }
+            ids.push(id);
+        }
+        if let Some(first) = ids.first().copied() {
+            self.selection.set(first);
+            if add.start_now {
+                for (i, id) in ids.iter().enumerate() {
+                    self.start(*id, i == 0);
+                }
+            } else {
+                self.queue_later(ids, self.settings.queue_panel_later);
+            }
+        }
+        self.dirty = true;
+    }
+
+    /// Start a MEGA file: aio-mega streams it decrypted into its folder (no claim_place:
+    /// the crate decides the exact path from the spec, and the list follows it on poll).
+    fn start_mega(&mut self, id: u64, show: bool) {
+        let Some((url, spec)) = self
+            .item(id)
+            .and_then(|i| i.mega.as_ref().map(|s| (i.url.clone(), s.clone())))
+        else {
+            return;
+        };
+        let _ = std::fs::create_dir_all(&spec.dir);
+        let job = crate::mega::MegaJob::start(&self.rt, url, spec.file, spec.dir);
+        let Some(item) = self.item(id) else { return };
+        item.note(crate::i18n::t("Started"));
+        item.live = Some(Live::new(model::Job::Mega(job), item.downloaded));
+        item.status = Status::Downloading;
+        item.error = None;
+        item.last_try = Some(model::now_stamp());
+        self.dirty = true;
+        if show && !self.progress.iter().any(|p| p.id == id) {
+            self.progress
+                .push(Progress::new(id, self.settings.show_complete));
+        }
+    }
+
+    /// Add Telegram → Download Now / Later: one row per chosen media file.
+    fn add_telegram(&mut self, add: crate::sourcedlg::TelegramAdd) {
+        let mut ids = Vec::new();
+        for media in &add.media {
+            let post = media.download_url.clone().unwrap_or_default();
+            let url = url::Url::parse(&post)
+                .unwrap_or_else(|_| url::Url::parse("https://t.me/").unwrap());
+            let id = self.push_item(
+                url,
+                add.dir.join(&media.file_name),
+                Category::of(&media.file_name),
+                String::new(),
+                (media.file_size > 0).then_some(media.file_size as u64),
+                None,
+                Default::default(),
+                // i18n: where a download came from, in its log: a Telegram post
+                crate::i18n::mark("from a Telegram post"),
+            );
+            if let Some(item) = self.item(id) {
+                item.file_name = media.file_name.clone();
+                item.telegram = Some(model::TelegramSpec {
+                    post,
+                    message_id: media.message_id,
+                });
+            }
+            ids.push(id);
+        }
+        if let Some(first) = ids.first().copied() {
+            self.selection.set(first);
+            if add.start_now {
+                for (i, id) in ids.iter().enumerate() {
+                    self.start(*id, i == 0);
+                }
+            } else {
+                self.queue_later(ids, self.settings.queue_panel_later);
+            }
+        }
+        self.dirty = true;
+    }
+
+    /// Start a Telegram file: tdln fetches it (no claim_place: tdln names the file and
+    /// the list follows the saved path on poll).
+    fn start_telegram(&mut self, id: u64, show: bool) {
+        let Some((url, spec, file_name, size, folder)) = self.item(id).and_then(|i| {
+            i.telegram.as_ref().map(|s| {
+                (
+                    i.url.clone(),
+                    s.clone(),
+                    i.file_name.clone(),
+                    i.size,
+                    i.dest.parent().map(PathBuf::from).unwrap_or_default(),
+                )
+            })
+        }) else {
+            return;
+        };
+        let namespace = self.settings.telegram_namespace.clone().unwrap_or_default();
+        let downloader = match aio_telegram::TelegramDownloader::new_with_namespace(namespace) {
+            Ok(d) => d,
+            Err(e) => {
+                if let Some(item) = self.item(id) {
+                    item.status = Status::Error;
+                    item.error = Some(e.to_string());
+                    item.last_try = Some(model::now_stamp());
+                }
+                self.dirty = true;
+                return;
+            }
+        };
+        let media = aio_telegram::TelegramMediaFile {
+            id: spec.message_id,
+            message_id: spec.message_id,
+            file_name,
+            file_size: size.map(|s| s as i64).unwrap_or(0),
+            mime_type: String::new(),
+            date: 0,
+            caption: String::new(),
+            download_url: Some(spec.post.clone()),
+            local_path: None,
+            selected: true,
+        };
+        let _ = std::fs::create_dir_all(&folder);
+        let job = crate::telegram::TelegramJob::start(&self.rt, url, downloader, media, folder);
+        let Some(item) = self.item(id) else { return };
+        item.note(crate::i18n::t("Started with tdln"));
+        item.live = Some(Live::new(model::Job::Telegram(job), item.downloaded));
+        item.status = Status::Downloading;
+        item.error = None;
+        item.last_try = Some(model::now_stamp());
         self.dirty = true;
         if show && !self.progress.iter().any(|p| p.id == id) {
             self.progress
@@ -4995,6 +5176,27 @@ impl App {
             .map(|i| i.dest.clone());
         match cmd {
             Cmd::AddUrl => self.add_url = Some(AddUrl::from_clipboard(&self.settings.url_history)),
+            Cmd::AddMega => {
+                if self.mega_dlg.is_none() {
+                    self.mega_dlg = Some(crate::sourcedlg::MegaDialog::new(
+                        self.downloads.clone(),
+                        self.settings.category_dirs.clone(),
+                        &self.rt,
+                        ctx,
+                    ));
+                }
+            }
+            Cmd::AddTelegram => {
+                if self.telegram_dlg.is_none() {
+                    self.telegram_dlg = Some(crate::sourcedlg::TelegramDialog::new(
+                        self.downloads.clone(),
+                        self.settings.category_dirs.clone(),
+                        self.settings.telegram_namespace.clone().unwrap_or_default(),
+                        &self.rt,
+                        ctx,
+                    ));
+                }
+            }
             Cmd::Exit => {
                 self.exiting = true;
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -5587,6 +5789,8 @@ impl App {
                 I("&Add new download", Cmd::AddUrl, true, false),
                 I("Open &torrent file...", Cmd::OpenTorrentFile, true, false),
                 I("Add &magnet link...", Cmd::AddMagnet, true, false),
+                I("Add &MEGA link...", Cmd::AddMega, true, false),
+                I("Add &Telegram link...", Cmd::AddTelegram, true, false),
                 I("Torrent setti&ngs...", Cmd::TorrentSettings, true, false),
                 I("Add &batch download", Cmd::Batch(false), true, false),
                 I(
@@ -6634,6 +6838,8 @@ impl App {
         let buttons = [
             (Icon::AddUrl, "Add URL", true, Cmd::AddUrl),
             (Icon::AddTorrent, "Add Torrent", true, Cmd::OpenTorrentFile),
+            (Icon::AddMega, "Add Mega", true, Cmd::AddMega),
+            (Icon::AddTelegram, "Add Telegram", true, Cmd::AddTelegram),
             // i18n: verb: continue the selected downloads
             (Icon::Resume, "Resume", resumable, Cmd::Resume),
             // i18n: verb: stop the selected downloads
@@ -8371,6 +8577,26 @@ impl App {
                 Outcome::Done(add) => {
                     self.torrent_dlg = None;
                     self.add_torrent(add);
+                }
+            }
+        }
+        if let Some(d) = &mut self.mega_dlg {
+            match d.show(ctx, &self.rt) {
+                Outcome::Open => {}
+                Outcome::Closed => self.mega_dlg = None,
+                Outcome::Done(add) => {
+                    self.mega_dlg = None;
+                    self.add_mega(add);
+                }
+            }
+        }
+        if let Some(d) = &mut self.telegram_dlg {
+            match d.show(ctx, &self.rt) {
+                Outcome::Open => {}
+                Outcome::Closed => self.telegram_dlg = None,
+                Outcome::Done(add) => {
+                    self.telegram_dlg = None;
+                    self.add_telegram(add);
                 }
             }
         }

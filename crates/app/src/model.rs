@@ -1,7 +1,7 @@
 //! Download list items, IDM's default categories, and IDM-style formatting.
 
 use std::path::{Path, PathBuf};
-use std::time::Instant;
+use std::time::{Instant, SystemTime};
 
 use aio_engine::Download;
 use aio_engine::download::State;
@@ -373,6 +373,14 @@ pub struct Item {
     /// the folder its files go into.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gallery: Option<GallerySpec>,
+    /// A MEGA file (Add Mega): its `url` is the mega.nz link, `dest` the file. The resolved
+    /// node (handle, key, folder path) is kept so a restart asks MEGA for a fresh address.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mega: Option<MegaSpec>,
+    /// Telegram media (Add Telegram): its `url` is the t.me post, `dest` the file tdln
+    /// saves. The spec is the post tdln downloads for this one file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub telegram: Option<TelegramSpec>,
     /// The event log: (unix seconds, what happened), oldest first, the last `LOG` entries.
     #[serde(default)]
     pub log: Vec<(i64, String)>,
@@ -433,7 +441,7 @@ pub struct PackageTag {
 }
 
 /// What runs a download: the engine (a file), yt-dlp (a video from a page), gallery-dl (an
-/// image gallery, #58), or librqbit (a torrent).
+/// image gallery, #58), librqbit (a torrent), MEGA's decrypting stream, or tdln (Telegram).
 pub enum Job {
     File(Download),
     Video {
@@ -447,6 +455,28 @@ pub enum Job {
     Torrent(crate::torrents::Run),
     /// A torrent through a debrid account, then its files over HTTP (#44).
     Remote(aio_debrid::torrents::RemoteTorrent),
+    /// A MEGA file, decrypted as it arrives (crates/mega.rs).
+    Mega(crate::mega::MegaJob),
+    /// Telegram media through tdln (crates/telegram.rs).
+    Telegram(crate::telegram::TelegramJob),
+}
+
+/// A MEGA download's resolved node: kept so a restarted download asks MEGA for a fresh
+/// address with the same key and folder path.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct MegaSpec {
+    pub file: aio_mega::MegaFile,
+    /// The output folder chosen for it (the file's path inside a folder link is
+    /// relative to this).
+    pub dir: PathBuf,
+}
+
+/// A Telegram download's post: the t.me address tdln fetches for this one file.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TelegramSpec {
+    /// The per-message post address (an album item has its own).
+    pub post: String,
+    pub message_id: i64,
 }
 
 /// A torrent sent to a debrid account (#44).
@@ -514,6 +544,68 @@ fn tool_snapshot(p: aio_tools::video::Progress, url: &Url) -> aio_engine::Snapsh
     }
 }
 
+/// A helper download's state (MEGA's stream, tdln): what `tool_snapshot` maps for yt-dlp and
+/// gallery-dl, in one shared shape.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ToolState {
+    #[default]
+    Running,
+    Done,
+    Failed,
+    Stopped,
+}
+
+/// Progress of a MEGA or Telegram download, updated by its job task.
+#[derive(Clone, Debug, Default)]
+pub struct ToolProgress {
+    pub state: ToolState,
+    pub downloaded: u64,
+    pub total: Option<u64>,
+    pub file: Option<PathBuf>,
+    pub error: Option<String>,
+    pub events: Vec<(SystemTime, String)>,
+}
+
+/// A MEGA/Telegram job's view as the engine's: one segment when its size is known.
+fn ext_snapshot(p: &ToolProgress, url: &Url) -> aio_engine::Snapshot {
+    use ToolState as T;
+    let state = match p.state {
+        T::Running => State::Downloading,
+        T::Done => State::Done,
+        T::Failed => State::Failed,
+        T::Stopped => State::Cancelled,
+    };
+    aio_engine::Snapshot {
+        state,
+        url: url.clone(),
+        file: p.file.clone(),
+        size: p.total,
+        downloaded: p.downloaded,
+        resumable: Some(true),
+        segments: p.total.map_or_else(Vec::new, |t| {
+            vec![aio_engine::download::SegmentView {
+                start: 0,
+                cursor: p.downloaded.min(t),
+                end: t,
+            }]
+        }),
+        connections: Vec::new(),
+        error: p.error.clone(),
+        failure: None,
+        events: p
+            .events
+            .iter()
+            .enumerate()
+            .map(|(i, (at, text))| aio_engine::download::Event {
+                seq: i as u64 + 1,
+                at: *at,
+                text: text.clone(),
+            })
+            .collect(),
+        server: None,
+    }
+}
+
 impl Job {
     /// The engine's view, or one made from yt-dlp's progress (one segment, no connections).
     pub fn snapshot(&self) -> aio_engine::Snapshot {
@@ -523,6 +615,8 @@ impl Job {
             Job::Remote(r) => r.snapshot(),
             Job::Video { job, url } => tool_snapshot(job.progress(), url),
             Job::Gallery { job, url } => tool_snapshot(job.progress(), url),
+            Job::Mega(j) => ext_snapshot(&j.progress(), &j.url),
+            Job::Telegram(j) => ext_snapshot(&j.progress(), &j.url),
         }
     }
 
@@ -533,6 +627,8 @@ impl Job {
             Job::Gallery { job, .. } => job.stop(),
             Job::Torrent(t) => t.cancel(),
             Job::Remote(r) => r.cancel(),
+            Job::Mega(j) => j.cancel(),
+            Job::Telegram(j) => j.cancel(),
         }
     }
 
@@ -543,7 +639,7 @@ impl Job {
             Job::File(d) => d.set_speed_limit(rate),
             Job::Torrent(t) => t.set_speed_limit(rate),
             Job::Remote(r) => r.set_speed_limit(rate),
-            Job::Video { .. } | Job::Gallery { .. } => {}
+            Job::Video { .. } | Job::Gallery { .. } | Job::Mega(_) | Job::Telegram(_) => {}
         }
     }
 
@@ -551,7 +647,11 @@ impl Job {
         match self {
             Job::File(d) => d.speed_limit(),
             Job::Torrent(t) => t.speed_limit(),
-            Job::Remote(_) | Job::Video { .. } | Job::Gallery { .. } => None,
+            Job::Remote(_)
+            | Job::Video { .. }
+            | Job::Gallery { .. }
+            | Job::Mega(_)
+            | Job::Telegram(_) => None,
         }
     }
 }
@@ -694,6 +794,8 @@ impl Item {
             video: None,
             torrent: None,
             gallery: None,
+            mega: None,
+            telegram: None,
             log: Vec::new(),
             name_from_url: false,
             package: None,
@@ -844,6 +946,19 @@ impl Item {
                         #[cfg(unix)]
                         crate::unix::mark_downloaded(f, url.as_str(), None);
                     }
+                }
+                // A MEGA or Telegram file, saved by its helper: marked as downloaded, as above.
+                if status == Status::Complete
+                    && matches!(
+                        self.live.as_ref().map(|l| &l.dl),
+                        Some(Job::Mega(_) | Job::Telegram(_))
+                    )
+                    && let Some(f) = &s.file
+                {
+                    #[cfg(windows)]
+                    crate::win32::mark_downloaded(f, self.url.as_str(), None);
+                    #[cfg(unix)]
+                    crate::unix::mark_downloaded(f, self.url.as_str(), None);
                 }
                 for n in &notices {
                     self.note(n.clone());

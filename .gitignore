@@ -1,6 +1,10 @@
 # Build output
 /target/
 
+# tdln (Add Telegram's separate program, AGPL-3.0): its LICENSE/NOTICE are tracked
+# in tools/tdln/, the binary is copied there by whoever builds (see build.ps1).
+/tools/tdln/*.exe
+
 # Local, untracked study material (vendor docs extracted for reading)
 /.study/
 

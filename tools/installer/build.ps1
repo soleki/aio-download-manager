@@ -43,6 +43,9 @@ $iscc = @($env:ISCC, (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
   Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 if (-not $iscc) { throw "Inno Setup 6 (ISCC.exe) not found" }
 
+# tdln (Add Telegram's separate program) ships beside the app; its binary is not in git.
+if (-not (Test-Path (Join-Path $root "tools\tdln\tdln.exe"))) { throw "tools\tdln\tdln.exe not found: copy tdln there first (its LICENSE/NOTICE in that folder ship with it)" }
+
 New-Item -ItemType Directory -Force $dist | Out-Null
 $isccArgs = @("/Qp", "/DAppVersion=$version")
 if ($SignCommand) { $isccArgs += @("/DSign", "/Saiosign=$SignCommand") }
@@ -65,6 +68,9 @@ function New-Zip([string]$name, [bool]$portable) {
   Copy-Item (Join-Path $root "target\extension\aio-firefox.xpi") (Join-Path $stage "extension")
   Copy-Item (Join-Path $root "LICENSE") (Join-Path $stage "LICENSE.txt")
   Copy-Item (Join-Path $root "ATTRIBUTION.md") (Join-Path $stage "ATTRIBUTION.txt")
+  Copy-Item (Join-Path $root "tools\tdln\tdln.exe") $stage
+  Copy-Item (Join-Path $root "tools\tdln\LICENSE") (Join-Path $stage "tdln-LICENSE.txt")
+  Copy-Item (Join-Path $root "tools\tdln\NOTICE") (Join-Path $stage "tdln-NOTICE.txt")
   if ($portable) {
     New-Item -ItemType Directory -Force (Join-Path $stage "data") | Out-Null
     Set-Content -Encoding utf8 (Join-Path $stage "data\README.txt") @"

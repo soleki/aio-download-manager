@@ -27,6 +27,7 @@ mod icons;
 mod langpick;
 mod launch;
 mod list;
+mod mega;
 mod model;
 mod native;
 mod netwatch;
@@ -50,7 +51,9 @@ mod scrollbar;
 mod secrets;
 mod selection;
 mod settings;
+mod sourcedlg;
 mod store;
+mod telegram;
 mod theme;
 mod themefile;
 mod themeicons;
@@ -364,7 +367,7 @@ fn app() -> eframe::Result {
         .window
         .filter(|_| scale::test_zoom().is_none() && !offscreen())
         .filter(|[x, y, w, h]| *w >= 600 && *h >= 300 && on_a_screen(x + 40, y + 10));
-    let size = saved.map_or([930.0 * z, 470.0 * z], |[_, _, w, h]| [w as f32, h as f32]);
+    let size = saved.map_or([1120.0 * z, 470.0 * z], |[_, _, w, h]| [w as f32, h as f32]);
     let mut viewport = quiet(
         egui::ViewportBuilder::default()
             .with_title(MAIN_TITLE)

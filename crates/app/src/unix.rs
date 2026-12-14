@@ -1741,6 +1741,25 @@ pub fn to_trash(files: &[PathBuf]) -> bool {
         || run(Command::new("trash-put").arg("--").args(files))
 }
 
+/// Bytes written by process `pid` so far (Linux `/proc/<pid>/io`): tdln's download
+/// volume, roughly (it writes its session files too; the caller subtracts a baseline).
+/// Elsewhere (macOS) there is no such counter to read cheaply: `None`.
+pub fn process_written_bytes(pid: u32) -> Option<u64> {
+    #[cfg(target_os = "linux")]
+    {
+        let text = std::fs::read_to_string(format!("/proc/{pid}/io")).ok()?;
+        text.lines().find_map(|line| {
+            let (key, value) = line.split_once(':')?;
+            (key.trim() == "write_bytes").then(|| value.trim().parse().ok())?
+        })
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = pid;
+        None
+    }
+}
+
 /// Is process `pid` still running?
 #[allow(unsafe_code)]
 pub fn process_alive(pid: u32) -> bool {

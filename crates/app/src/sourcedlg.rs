@@ -1,0 +1,917 @@
+//! Add Mega and Add Telegram (ours, from soleki's Download Manager's dm-mega / dm-telegram,
+//! MIT): paste a link, look its files up (MEGA's API, or tdln's export of the post), choose
+//! which and where, then Download Now / Later — the Add torrent dialog's shape (torrentdlg.rs),
+//! with the same async look-up slot and file list.
+
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+use std::time::Instant;
+
+use egui::{Pos2, Rect, Ui, pos2, vec2};
+
+use crate::dialogs::{Outcome, window};
+use crate::model::category_folder;
+use crate::winui::{self, ButtonKind, fill_l as fill, r, text};
+
+const ROW: f32 = 17.0;
+
+crate::theme::themed! {
+    // The lists' header colour (winui::LIST_HEADER).
+    LIST_HEAD => header;
+    LIST_LINE => table_line;
+}
+
+/// A look-up's answer slot: the files, or (what went wrong, whether tdln sign-in is the fix).
+type Slot<T> = Arc<Mutex<Option<Result<T, (String, bool)>>>>;
+
+// ---- the file list both dialogs share -----------------------------------------------------
+
+/// The resolved files: a checkbox, the type icon, name and size per row, scrolled.
+struct LinkList {
+    names: Vec<String>,
+    sizes: Vec<u64>,
+    chosen: Vec<bool>,
+    rows: winui::RowList,
+}
+
+impl LinkList {
+    fn new(items: Vec<(String, u64)>) -> Self {
+        let (names, sizes): (Vec<_>, Vec<_>) = items.into_iter().unzip();
+        let chosen = vec![true; names.len()];
+        LinkList {
+            names,
+            sizes,
+            chosen,
+            rows: Default::default(),
+        }
+    }
+
+    fn selection(&self) -> (usize, u64) {
+        self.chosen
+            .iter()
+            .zip(&self.sizes)
+            .filter(|(c, _)| **c)
+            .fold((0, 0), |(n, b), (_, s)| (n + 1, b + s))
+    }
+
+    fn select_all(&mut self, on: bool) {
+        self.chosen.iter_mut().for_each(|c| *c = on);
+    }
+
+    /// The list box at `rect`, with its Name/Size head. `busy`: a spinner; `note`: the centred
+    /// hint while nothing is loaded yet.
+    fn show(&mut self, ui: &mut Ui, list: Rect, id: &'static str, note: &str, busy: bool) {
+        let p = ui.painter().clone();
+        winui::solid(&p, list, winui::FIELD_EDGE());
+        let list = winui::rect(list);
+        let inner = list.shrink(1.0);
+        p.rect_filled(winui::rect(inner), 0.0, winui::FIELD());
+        let head = Rect::from_min_size(inner.min, vec2(inner.width(), 20.0));
+        p.rect_filled(winui::rect(head), 0.0, LIST_HEAD());
+        fill(
+            &p,
+            head.left(),
+            head.bottom() - 1.0,
+            head.right() - 1.0,
+            head.bottom() - 1.0,
+            LIST_LINE(),
+        );
+        text(
+            &p,
+            head.left() + 25.0,
+            head.top() + 14.0,
+            // i18n: column title: file name
+            crate::i18n::t("Name"),
+            winui::TEXT(),
+        );
+        winui::text_right(
+            &p,
+            head.right() - 24.0,
+            head.top() + 14.0,
+            // i18n: column title: file size
+            crate::i18n::t("Size"),
+            winui::TEXT(),
+        );
+        let body = Rect::from_min_max(pos2(inner.left(), head.bottom()), inner.max);
+        if busy {
+            let c = body.center();
+            crate::torrentdlg::spinner(ui, pos2(c.x, c.y - 14.0), 12.0);
+            let w = winui::text_width(&p, note);
+            text(&p, c.x - w / 2.0, c.y + 22.0, note, winui::MUTED());
+            return;
+        }
+        if self.names.is_empty() {
+            let w = winui::text_width(&p, note);
+            text(
+                &p,
+                body.center().x - w / 2.0,
+                body.center().y + 4.0,
+                note,
+                winui::MUTED(),
+            );
+            return;
+        }
+        self.rows.name = crate::i18n::t("Files");
+        let (names, sizes, chosen) = (&self.names, &self.sizes, &self.chosen);
+        let mut toggle = None;
+        let ev = winui::row_list(
+            ui,
+            id,
+            winui::rect(body.expand(1.0)),
+            names.len(),
+            ROW,
+            &mut self.rows,
+            |ui, clip, k, row, look| {
+                let glyph = pos2(row.left() + 6.0, row.top() + 2.0);
+                let mut on = chosen[k];
+                let size = crate::dialogs::dialog_size(sizes[k]);
+                look.name = format!("{}, {size}", names[k]);
+                if winui::row_check(ui, clip, glyph, &mut on, &names[k], (id, k)) {
+                    toggle = Some(k);
+                }
+                crate::fileicons::paint_at(
+                    ui,
+                    clip,
+                    crate::fileicons::Kind::File(&names[k]),
+                    pos2(glyph.x + 19.0, row.top() + (ROW - 16.0) / 2.0),
+                    16.0,
+                );
+                let left = glyph.x + 19.0 + crate::fileicons::INDENT;
+                let size_w = winui::text_width(clip, &size);
+                let max = row.right() - 8.0 - size_w - 12.0;
+                winui::fit(
+                    ui,
+                    clip,
+                    left,
+                    row.top() + 12.0,
+                    &crate::i18n::isolate(&names[k]),
+                    look.ink,
+                    max,
+                    (id, k),
+                );
+                winui::text_right(clip, row.right() - 8.0, row.top() + 12.0, &size, look.ink);
+            },
+        );
+        if let Some(k) = toggle.or(ev.double_clicked).or(ev.space) {
+            self.chosen[k] = !self.chosen[k];
+        }
+    }
+}
+
+// ---- shared chrome: link field, status, folder, buttons -----------------------------------
+
+struct Chrome {
+    source: String,
+    folder: String,
+    started: Option<Instant>,
+    error: Option<String>,
+    focused: bool,
+    start_now: Option<bool>,
+    asking: Option<(crate::dialogs::CreateFolder, ())>,
+}
+
+impl Chrome {
+    fn new(source: String, downloads: PathBuf, category_dirs: Vec<(String, String)>) -> Self {
+        let folder = category_folder(crate::model::Category::General, &downloads, &category_dirs);
+        Chrome {
+            source,
+            folder: folder.display().to_string(),
+            started: None,
+            error: None,
+            focused: false,
+            start_now: None,
+            asking: None,
+        }
+    }
+
+    fn kind(on: bool, default: bool) -> ButtonKind {
+        match (on, default) {
+            (false, _) => ButtonKind::Disabled,
+            (true, true) => ButtonKind::Default,
+            (true, false) => ButtonKind::Normal,
+        }
+    }
+
+    /// The link field and its Look up button (Stop while looking). Returns the button's click;
+    /// Enter in the field clicks it too, as Add torrent's does.
+    fn link_row(&mut self, ui: &mut Ui, o: Pos2, label: &str, busy: bool, has: bool) -> bool {
+        let p = ui.painter().clone();
+        let folder_label = crate::i18n::t("Save to");
+        let fx = winui::label_column(&p, 11.0, &[label, folder_label], 70.0);
+        text(&p, o.x + 11.0, o.y + 23.0, label, winui::TEXT());
+        let edit = winui::edit(
+            ui,
+            r(o, fx, 9.0, 480.0 - fx, 21.0),
+            &mut self.source,
+            !busy,
+            false,
+        );
+        if !self.focused {
+            edit.request_focus();
+            self.focused = true;
+        }
+        let can_look = !busy && !self.source.trim().is_empty();
+        winui::button(
+            ui,
+            r(o, 486.0, 9.0, 103.0, 21.0),
+            if busy {
+                // i18n: button: stop looking the link up
+                crate::i18n::mark("Stop")
+            } else {
+                crate::i18n::mark("Look up")
+            },
+            Self::kind(can_look || busy, !has),
+            false,
+            None,
+        )
+        .clicked()
+            || (edit.has_focus()
+                && can_look
+                && winui::enter_pressed(ui)
+                && winui::take_key(ui, egui::Key::Enter))
+    }
+
+    /// Folder row with its browse button; returns the label column (`fx`) for alignments.
+    fn folder_row(&mut self, ui: &mut Ui, o: Pos2, fx: f32, pick_id: &'static str) {
+        let p = ui.painter().clone();
+        text(
+            &p,
+            o.x + 11.0,
+            o.y + 305.0,
+            crate::i18n::t("Save to"),
+            winui::TEXT(),
+        );
+        winui::edit(
+            ui,
+            r(o, fx, 291.0, 561.0 - fx, 21.0),
+            &mut self.folder,
+            true,
+            false,
+        );
+        if winui::button(
+            ui,
+            r(o, 567.0, 291.0, 22.0, 21.0),
+            "...",
+            ButtonKind::Normal,
+            false,
+            None,
+        )
+        .clicked()
+        {
+            let from = self.folder.clone();
+            winui::start_pick(ui.ctx(), pick_id, move || {
+                rfd::FileDialog::new().set_directory(from).pick_folder()
+            });
+        }
+        if let Some(d) = winui::picked(ui.ctx(), pick_id) {
+            self.folder = d.display().to_string();
+        }
+    }
+
+    /// Select all / none and the chosen count, as Add torrent's.
+    fn select_row(&mut self, ui: &mut Ui, o: Pos2, list: &mut LinkList, has: bool) {
+        let p = ui.painter().clone();
+        let [all_at, none_at] = winui::buttons_from_left(
+            &p,
+            11.0,
+            6.0,
+            &[("Select all", 90.0), ("Select none", 90.0)],
+            160.0,
+        )[..] else {
+            unreachable!("two buttons")
+        };
+        if winui::button(
+            ui,
+            r(o, all_at.0, 262.0, all_at.1, 21.0),
+            "Select all",
+            Self::kind(has, false),
+            false,
+            None,
+        )
+        .clicked()
+        {
+            list.select_all(true);
+        }
+        if winui::button(
+            ui,
+            r(o, none_at.0, 262.0, none_at.1, 21.0),
+            "Select none",
+            Self::kind(has, false),
+            false,
+            None,
+        )
+        .clicked()
+        {
+            list.select_all(false);
+        }
+        if has {
+            let (count, bytes) = list.selection();
+            winui::text_right(
+                &p,
+                o.x + 589.0,
+                o.y + 277.0,
+                &crate::i18n::fmt(
+                    // i18n: the files chosen: {files} = "3 files", {size} = their total size
+                    crate::i18n::t("Selected: {files}, {size}"),
+                    &[
+                        (
+                            "files",
+                            &crate::i18n::tn(count as u64, "{n} file", "{n} files"),
+                        ),
+                        ("size", &crate::dialogs::dialog_size(bytes)),
+                    ],
+                ),
+                winui::TEXT(),
+            );
+        }
+    }
+
+    /// Download Now / Later / Cancel. `Open` while nothing was clicked.
+    fn bottom_row(&mut self, ui: &mut Ui, o: Pos2, ready: bool) -> Outcome<()> {
+        let p = ui.painter().clone();
+        let [now_at, later_at, cancel_at] = winui::buttons_to_right(
+            &p,
+            589.0,
+            6.0,
+            &[("Download Now", 105.0), ("Later", 91.0), ("Cancel", 91.0)],
+            160.0,
+        )[..] else {
+            unreachable!("three buttons")
+        };
+        let now = winui::button(
+            ui,
+            r(o, now_at.0, 358.0, now_at.1, 21.0),
+            "Download Now",
+            Self::kind(ready, true),
+            false,
+            None,
+        )
+        .clicked()
+            || (ready && winui::enter_pressed(ui));
+        let later = winui::button(
+            ui,
+            r(o, later_at.0, 358.0, later_at.1, 21.0),
+            // i18n: button: add it now, start downloading later
+            "Later",
+            Self::kind(ready, false),
+            false,
+            None,
+        )
+        .clicked();
+        let cancel = winui::button(
+            ui,
+            r(o, cancel_at.0, 358.0, cancel_at.1, 21.0),
+            "Cancel",
+            ButtonKind::Normal,
+            false,
+            None,
+        )
+        .clicked();
+        if cancel || winui::escape_pressed(ui) {
+            return Outcome::Closed;
+        }
+        if ready && (now || later) {
+            self.start_now = Some(now);
+            return Outcome::Done(());
+        }
+        Outcome::Open
+    }
+
+    fn ready(&self, chosen: usize, busy: bool) -> bool {
+        chosen > 0 && !self.folder.trim().is_empty() && !busy
+    }
+
+    fn folder_path(&self) -> PathBuf {
+        crate::dialogs::resolve_path(&self.folder)
+    }
+}
+
+// ---- Add Mega -----------------------------------------------------------------------------
+
+/// What Download Now / Later adds: the chosen MEGA files and where.
+pub struct MegaAdd {
+    pub files: Vec<aio_mega::MegaFile>,
+    pub dir: PathBuf,
+    pub start_now: bool,
+    /// The link as entered (the items' address).
+    pub source: String,
+}
+
+pub struct MegaDialog {
+    chrome: Chrome,
+    slot: Option<Slot<Vec<aio_mega::MegaFile>>>,
+    task: Option<tokio::task::JoinHandle<()>>,
+    files: Vec<aio_mega::MegaFile>,
+    list: LinkList,
+}
+
+impl MegaDialog {
+    pub fn new(
+        downloads: PathBuf,
+        category_dirs: Vec<(String, String)>,
+        rt: &tokio::runtime::Handle,
+        ctx: &egui::Context,
+    ) -> Self {
+        let source = crate::clipboard_text()
+            .filter(|t| t.contains("mega.nz"))
+            .map(|t| t.trim().to_owned())
+            .unwrap_or_default();
+        let chrome = Chrome::new(source.clone(), downloads, category_dirs);
+        let mut d = MegaDialog {
+            chrome,
+            slot: None,
+            task: None,
+            files: Vec::new(),
+            list: LinkList::new(vec![]),
+        };
+        if !source.is_empty() {
+            d.look_up(rt, ctx);
+        }
+        d
+    }
+
+    fn look_up(&mut self, rt: &tokio::runtime::Handle, ctx: &egui::Context) {
+        let text = self.chrome.source.trim().to_owned();
+        let slot: Slot<Vec<aio_mega::MegaFile>> = Arc::new(Mutex::new(None));
+        let (out, ctx2) = (slot.clone(), ctx.clone());
+        let task = rt.spawn(async move {
+            let res = aio_mega::MegaDownloader::new()
+                .get_public_link_info(&text)
+                .await
+                .map(|files| {
+                    files
+                        .into_iter()
+                        .filter(|f| !f.is_folder)
+                        .collect::<Vec<_>>()
+                })
+                .map_err(|e| (e.to_string(), false));
+            let res = match res {
+                Ok(files) if files.is_empty() => Err((
+                    crate::i18n::t("No files in this MEGA link").to_owned(),
+                    false,
+                )),
+                other => other,
+            };
+            *out.lock().unwrap() = Some(res);
+            ctx2.request_repaint();
+        });
+        self.slot = Some(slot);
+        self.task = Some(task);
+        self.chrome.started = Some(Instant::now());
+        self.chrome.error = None;
+        self.files.clear();
+        self.list = LinkList::new(vec![]);
+    }
+
+    fn stop_task(&mut self) {
+        if let Some(t) = self.task.take() {
+            t.abort();
+        }
+    }
+
+    pub fn show(&mut self, ctx: &egui::Context, rt: &tokio::runtime::Handle) -> Outcome<MegaAdd> {
+        if let Some(res) = self.slot.as_ref().and_then(|s| s.lock().unwrap().take()) {
+            self.slot = None;
+            self.chrome.started = None;
+            match res {
+                Ok(files) => {
+                    self.list =
+                        LinkList::new(files.iter().map(|f| (f.path.clone(), f.size)).collect());
+                    self.files = files;
+                }
+                Err((e, _)) => self.chrome.error = Some(e),
+            }
+        }
+        let out = window(
+            ctx,
+            "add-mega",
+            "Add Mega",
+            [600.0, 400.0],
+            false,
+            winui::BG(),
+            |ui, o| self.body(ui, o, rt),
+        );
+        let folder = self.chrome.folder_path();
+        let out = crate::dialogs::ensure_folder(ctx, &mut self.chrome.asking, out, &folder);
+        match out {
+            Outcome::Open => Outcome::Open,
+            Outcome::Closed => {
+                self.stop_task();
+                Outcome::Closed
+            }
+            Outcome::Done(()) => {
+                let files = self
+                    .files
+                    .iter()
+                    .zip(&self.list.chosen)
+                    .filter(|(_, c)| **c)
+                    .map(|(f, _)| f.clone())
+                    .collect();
+                Outcome::Done(MegaAdd {
+                    files,
+                    dir: folder,
+                    start_now: self.chrome.start_now.unwrap_or(true),
+                    source: self.chrome.source.clone(),
+                })
+            }
+        }
+    }
+
+    fn body(&mut self, ui: &mut Ui, o: Pos2, rt: &tokio::runtime::Handle) -> Outcome<()> {
+        let p = ui.painter().clone();
+        let busy = self.slot.is_some();
+        let has = !self.files.is_empty();
+        // i18n: noun: label before the MEGA link field
+        let label = crate::i18n::t("MEGA link");
+        if self.chrome.link_row(ui, o, label, busy, has) {
+            if busy {
+                self.stop_task();
+                self.slot = None;
+                self.chrome.started = None;
+            } else {
+                self.look_up(rt, ui.ctx());
+            }
+        }
+        let line = o.y + 50.0;
+        if busy {
+            crate::torrentdlg::spinner(ui, pos2(o.x + 18.0, line - 4.0), 6.0);
+            text(
+                &p,
+                o.x + 31.0,
+                line,
+                // i18n: while a MEGA link's file list is fetched
+                crate::i18n::t("Getting the link info..."),
+                winui::TEXT(),
+            );
+        } else if let Some(e) = &self.chrome.error {
+            let (rect, cut) = winui::text_fit(&p, o.x + 11.0, line, e, winui::ERROR(), o.x + 589.0);
+            if cut {
+                winui::full_on_hover(ui, rect, "mega-error", e);
+            }
+        } else if has {
+            let total: u64 = self.files.iter().map(|f| f.size).sum();
+            let name = if self.files.len() == 1 {
+                self.files[0].name.as_str()
+            } else {
+                // i18n: a MEGA folder link (several files)
+                crate::i18n::mark("MEGA folder")
+            };
+            let summary = crate::i18n::fmt(
+                // i18n: {name} = the file or folder, {files} = "3 files", {size} = the total size
+                crate::i18n::t("{name}  ({files}, {size})"),
+                &[
+                    ("name", &crate::i18n::isolate(name)),
+                    (
+                        "files",
+                        &crate::i18n::tn(self.files.len() as u64, "{n} file", "{n} files"),
+                    ),
+                    ("size", &crate::dialogs::dialog_size(total)),
+                ],
+            );
+            let kind = if self.files.len() > 1 {
+                crate::fileicons::Kind::Folder
+            } else {
+                crate::fileicons::Kind::File(name)
+            };
+            crate::fileicons::paint_at(ui, &p, kind, pos2(o.x + 11.0, line - 12.0), 16.0);
+            let x = o.x + 11.0 + crate::fileicons::INDENT;
+            let (rect, cut) = winui::text_fit(&p, x, line, &summary, winui::TEXT(), o.x + 589.0);
+            if cut {
+                winui::full_on_hover(ui, rect, "mega-name", &summary);
+            }
+        }
+        self.list.show(
+            ui,
+            r(o, 11.0, 58.0, 578.0, 196.0),
+            "mega-files",
+            if busy {
+                // i18n: while a MEGA link's file list is fetched
+                crate::i18n::t("Getting the link info...")
+            } else {
+                // i18n: "Look up" is the button that reads the link: use its translation
+                crate::i18n::t("Paste a MEGA link, then Look up.")
+            },
+            busy,
+        );
+        self.chrome.select_row(ui, o, &mut self.list, has);
+        let fx = winui::label_column(&p, 11.0, &[label, crate::i18n::t("Save to")], 70.0);
+        self.chrome.folder_row(ui, o, fx, "mega-folder");
+        let (count, _) = self.list.selection();
+        let ready = self.chrome.ready(count, busy);
+        self.chrome.bottom_row(ui, o, ready)
+    }
+}
+
+// ---- Add Telegram --------------------------------------------------------------------------
+
+/// What Download Now / Later adds: the chosen Telegram media and where.
+pub struct TelegramAdd {
+    pub media: Vec<aio_telegram::TelegramMediaFile>,
+    pub dir: PathBuf,
+    pub start_now: bool,
+}
+
+pub struct TelegramDialog {
+    chrome: Chrome,
+    slot: Option<Slot<Vec<aio_telegram::TelegramMediaFile>>>,
+    task: Option<tokio::task::JoinHandle<()>>,
+    media: Vec<aio_telegram::TelegramMediaFile>,
+    list: LinkList,
+    namespace: String,
+    tdln: Option<PathBuf>,
+    tdln_error: Option<String>,
+    auth: bool,
+    note: Option<String>,
+}
+
+/// tdln's own namespace for a setting left empty: `default` (new_with_namespace agrees).
+fn telegram_ns(raw: &str) -> String {
+    let ns = raw.trim();
+    if ns.is_empty() {
+        "default".to_owned()
+    } else {
+        ns.to_owned()
+    }
+}
+
+impl TelegramDialog {
+    pub fn new(
+        downloads: PathBuf,
+        category_dirs: Vec<(String, String)>,
+        namespace: String,
+        rt: &tokio::runtime::Handle,
+        ctx: &egui::Context,
+    ) -> Self {
+        let source = crate::clipboard_text()
+            .filter(|t| t.contains("t.me/") || t.contains("telegram.me/"))
+            .map(|t| t.trim().to_owned())
+            .unwrap_or_default();
+        let chrome = Chrome::new(source.clone(), downloads, category_dirs);
+        let (tdln, tdln_error) =
+            match aio_telegram::TelegramDownloader::new_with_namespace(namespace.clone()) {
+                Ok(d) => (Some(d.tdln_path().to_path_buf()), None),
+                Err(e) => (None, Some(e.to_string())),
+            };
+        let mut d = TelegramDialog {
+            chrome,
+            slot: None,
+            task: None,
+            media: Vec::new(),
+            list: LinkList::new(vec![]),
+            namespace,
+            tdln,
+            tdln_error,
+            auth: false,
+            note: None,
+        };
+        if !source.is_empty() {
+            d.look_up(rt, ctx);
+        }
+        d
+    }
+
+    fn look_up(&mut self, rt: &tokio::runtime::Handle, ctx: &egui::Context) {
+        if let Some(e) = &self.tdln_error {
+            self.chrome.error = Some(e.clone());
+            self.auth = false;
+            return;
+        }
+        let text = self.chrome.source.trim().to_owned();
+        let ns = telegram_ns(&self.namespace);
+        let slot: Slot<Vec<aio_telegram::TelegramMediaFile>> = Arc::new(Mutex::new(None));
+        let (out, ctx2) = (slot.clone(), ctx.clone());
+        let task = rt.spawn(async move {
+            let signed_out = || {
+                (
+                    crate::i18n::t(
+                        "Telegram is not signed in in tdln. Log in, then look up again.",
+                    )
+                    .to_owned(),
+                    true,
+                )
+            };
+            let res: Result<Vec<aio_telegram::TelegramMediaFile>, (String, bool)> = async {
+                let downloader = aio_telegram::TelegramDownloader::new_with_namespace(ns.clone())
+                    .map_err(|e| (e.to_string(), false))?;
+                let signed_in = downloader.account_list().await.map(|v| {
+                    v.as_array().is_some_and(|items| {
+                        items.iter().any(|i| {
+                            i.get("namespace").and_then(|x| x.as_str()) == Some(ns.as_str())
+                        })
+                    })
+                });
+                if !matches!(signed_in, Ok(true)) {
+                    return Err(signed_out());
+                }
+                downloader.extract_media_from_url(&text).await.map_err(|e| {
+                    let msg = e.to_string();
+                    let low = msg.to_lowercase();
+                    let auth = matches!(e, aio_telegram::TelegramError::AuthRequired(_))
+                        || low.contains("not logged")
+                        || low.contains("unauthorized")
+                        || low.contains("auth");
+                    if auth { signed_out() } else { (msg, false) }
+                })
+            }
+            .await;
+            *out.lock().unwrap() = Some(res);
+            ctx2.request_repaint();
+        });
+        self.slot = Some(slot);
+        self.task = Some(task);
+        self.chrome.started = Some(Instant::now());
+        self.chrome.error = None;
+        self.auth = false;
+        self.note = None;
+        self.media.clear();
+        self.list = LinkList::new(vec![]);
+    }
+
+    fn stop_task(&mut self) {
+        if let Some(t) = self.task.take() {
+            t.abort();
+        }
+    }
+
+    /// `tdln -n <namespace> login` in its own console window, where the sign-in prompts
+    /// (phone, code, QR) are answered by hand.
+    fn spawn_login(&mut self) {
+        let Some(tdln) = &self.tdln else { return };
+        let mut cmd = std::process::Command::new(tdln);
+        cmd.args(["-n", &telegram_ns(&self.namespace), "login"]);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0000_0010); // CREATE_NEW_CONSOLE
+        }
+        if cmd.spawn().is_ok() {
+            self.note = Some(
+                crate::i18n::t("Complete the sign-in in the tdln window, then look up again.")
+                    .to_owned(),
+            );
+        }
+    }
+
+    pub fn show(
+        &mut self,
+        ctx: &egui::Context,
+        rt: &tokio::runtime::Handle,
+    ) -> Outcome<TelegramAdd> {
+        if let Some(res) = self.slot.as_ref().and_then(|s| s.lock().unwrap().take()) {
+            self.slot = None;
+            self.chrome.started = None;
+            match res {
+                Ok(media) => {
+                    self.list = LinkList::new(
+                        media
+                            .iter()
+                            .map(|m| (m.file_name.clone(), m.file_size.max(0) as u64))
+                            .collect(),
+                    );
+                    self.media = media;
+                }
+                Err((e, auth)) => {
+                    self.chrome.error = Some(e);
+                    self.auth = auth;
+                }
+            }
+        }
+        let out = window(
+            ctx,
+            "add-telegram",
+            "Add Telegram",
+            [600.0, 400.0],
+            false,
+            winui::BG(),
+            |ui, o| self.body(ui, o, rt),
+        );
+        let folder = self.chrome.folder_path();
+        let out = crate::dialogs::ensure_folder(ctx, &mut self.chrome.asking, out, &folder);
+        match out {
+            Outcome::Open => Outcome::Open,
+            Outcome::Closed => {
+                self.stop_task();
+                Outcome::Closed
+            }
+            Outcome::Done(()) => {
+                let media = self
+                    .media
+                    .iter()
+                    .zip(&self.list.chosen)
+                    .filter(|(_, c)| **c)
+                    .map(|(m, _)| {
+                        let mut m = m.clone();
+                        m.selected = true;
+                        m
+                    })
+                    .collect();
+                Outcome::Done(TelegramAdd {
+                    media,
+                    dir: folder,
+                    start_now: self.chrome.start_now.unwrap_or(true),
+                })
+            }
+        }
+    }
+
+    fn body(&mut self, ui: &mut Ui, o: Pos2, rt: &tokio::runtime::Handle) -> Outcome<()> {
+        let p = ui.painter().clone();
+        let busy = self.slot.is_some();
+        let has = !self.media.is_empty();
+        // i18n: noun: label before the Telegram post link field
+        let label = crate::i18n::t("Telegram link");
+        if self.chrome.link_row(ui, o, label, busy, has) {
+            if busy {
+                self.stop_task();
+                self.slot = None;
+                self.chrome.started = None;
+            } else {
+                self.look_up(rt, ui.ctx());
+            }
+        }
+        let line = o.y + 50.0;
+        if busy {
+            crate::torrentdlg::spinner(ui, pos2(o.x + 18.0, line - 4.0), 6.0);
+            text(
+                &p,
+                o.x + 31.0,
+                line,
+                // i18n: while a Telegram post's media list is fetched through tdln
+                crate::i18n::t("Getting the post's media..."),
+                winui::TEXT(),
+            );
+        } else if let Some(e) = &self.chrome.error {
+            let until = if self.auth { o.x + 460.0 } else { o.x + 589.0 };
+            let (rect, cut) = winui::text_fit(&p, o.x + 11.0, line, e, winui::ERROR(), until);
+            if cut {
+                winui::full_on_hover(ui, rect, "telegram-error", e);
+            }
+            if self.auth
+                && winui::button(
+                    ui,
+                    r(o, 470.0, 38.0, 119.0, 21.0),
+                    // i18n: button: start tdln's Telegram sign-in in its own window
+                    "Log in to Telegram",
+                    ButtonKind::Normal,
+                    false,
+                    None,
+                )
+                .clicked()
+            {
+                self.spawn_login();
+            }
+        } else if let Some(n) = &self.note {
+            text(&p, o.x + 11.0, line, n, winui::MUTED());
+        } else if has {
+            let total: u64 = self.media.iter().map(|m| m.file_size.max(0) as u64).sum();
+            let name = if self.media.len() == 1 {
+                self.media[0].file_name.as_str()
+            } else {
+                // i18n: a Telegram album (several media files in one post)
+                crate::i18n::mark("Telegram album")
+            };
+            let summary = crate::i18n::fmt(
+                // i18n: {name} = the file or album, {files} = "3 files", {size} = the total size
+                crate::i18n::t("{name}  ({files}, {size})"),
+                &[
+                    ("name", &crate::i18n::isolate(name)),
+                    (
+                        "files",
+                        &crate::i18n::tn(self.media.len() as u64, "{n} file", "{n} files"),
+                    ),
+                    ("size", &crate::dialogs::dialog_size(total)),
+                ],
+            );
+            let kind = if self.media.len() > 1 {
+                crate::fileicons::Kind::Folder
+            } else {
+                crate::fileicons::Kind::File(name)
+            };
+            crate::fileicons::paint_at(ui, &p, kind, pos2(o.x + 11.0, line - 12.0), 16.0);
+            let x = o.x + 11.0 + crate::fileicons::INDENT;
+            let (rect, cut) = winui::text_fit(&p, x, line, &summary, winui::TEXT(), o.x + 589.0);
+            if cut {
+                winui::full_on_hover(ui, rect, "telegram-name", &summary);
+            }
+        }
+        self.list.show(
+            ui,
+            r(o, 11.0, 58.0, 578.0, 196.0),
+            "telegram-files",
+            if busy {
+                // i18n: while a Telegram post's media list is fetched through tdln
+                crate::i18n::t("Getting the post's media...")
+            } else {
+                // i18n: "Look up" is the button that reads the link: use its translation
+                crate::i18n::t("Paste a Telegram post link, then Look up.")
+            },
+            busy,
+        );
+        self.chrome.select_row(ui, o, &mut self.list, has);
+        let fx = winui::label_column(&p, 11.0, &[label, crate::i18n::t("Save to")], 70.0);
+        self.chrome.folder_row(ui, o, fx, "telegram-folder");
+        let (count, _) = self.list.selection();
+        let ready = self.chrome.ready(count, busy);
+        self.chrome.bottom_row(ui, o, ready)
+    }
+}

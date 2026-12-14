@@ -99,6 +99,10 @@ Source: "{#Root}\target\extension\chromium\*"; DestDir: "{app}\extension\chromiu
 Source: "{#Root}\target\extension\aio-firefox.xpi"; DestDir: "{app}\extension"; Flags: ignoreversion
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "{#Root}\ATTRIBUTION.md"; DestDir: "{app}"; DestName: "ATTRIBUTION.txt"; Flags: ignoreversion
+; tdln (TDL Next, AGPL-3.0), Add Telegram's separate program, beside the app with its license.
+Source: "{#Root}\tools\tdln\tdln.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
+Source: "{#Root}\tools\tdln\LICENSE"; DestDir: "{app}"; DestName: "tdln-LICENSE.txt"; Flags: ignoreversion
+Source: "{#Root}\tools\tdln\NOTICE"; DestDir: "{app}"; DestName: "tdln-NOTICE.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"

@@ -1,0 +1,92 @@
+tdl-next (`beautifulrem/tdl-next`) — Copyright & Third-Party Attribution Notice
+================================================================================
+
+`tdl-next` (CLI binary `tdln`) is licensed under the GNU Affero General Public
+License v3.0 (`AGPL-3.0-only`). See `LICENSE` for the full license text.
+
+1. Project Lineage & Archived Go Baseline Attribution
+-----------------------------------------------------
+`tdl-next` (`main` branch) is a standalone, clean-room Rust rewrite and
+architectural modernization inspired by:
+
+- `iyear/tdl` (historical Go implementation, archived for reference on branch
+  `Go` at commit `77cb441be6c41b71335b236155e08cc9f453477a`)
+  License: GNU Affero General Public License v3.0 (`AGPL-3.0`)
+  Repository: https://github.com/iyear/tdl
+
+2. Key Direct & Ecosystem Rust Dependencies
+-------------------------------------------
+`tdl-next` incorporates the following third-party open-source libraries via Cargo
+(full transitive license and RustSec advisory compliance is enforced in CI via
+`deny.toml` and `cargo-deny`):
+
+- `grammers` (`grammers-mtsender`, `grammers-mtproto`, `grammers-session`,
+  `grammers-crypto`, `grammers-tl-types` 0.12.0)
+  Author/Project: Lonami Exo and grammers contributors
+  License: `MIT OR Apache-2.0`
+  Repository: https://codeberg.org/Lonami/grammers
+
+- `ratatui` (0.30.x)
+  Author/Project: Ratatui Developers
+  License: `MIT`
+  Repository: https://github.com/ratatui/ratatui
+
+- `crossterm` (0.29.x)
+  Author/Project: Timon Post and Crossterm contributors
+  License: `MIT`
+  Repository: https://github.com/crossterm-rs/crossterm
+
+- `clap` & `clap_complete` (4.6.x)
+  Author/Project: Clap contributors
+  License: `MIT OR Apache-2.0`
+  Repository: https://github.com/clap-rs/clap
+
+- `tokio` (1.x)
+  Author/Project: Tokio contributors
+  License: `MIT`
+  Repository: https://github.com/tokio-rs/tokio
+
+- `hyper` (1.x) & `reqwest` (0.12.x)
+  Author/Project: Hyperium / reqwest contributors
+  License: `MIT` (`hyper`), `MIT OR Apache-2.0` (`reqwest`)
+  Repositories: https://github.com/hyperium/hyper, https://github.com/seanmonstar/reqwest
+
+- `rustls`, `tokio-rustls`, & `rustls-native-certs`
+  Author/Project: Rustls contributors
+  License: `Apache-2.0 OR ISC OR MIT`
+  Repository: https://github.com/rustls/rustls
+
+- `rusqlite` (0.43.x) & `hashlink` (0.12.x)
+  Author/Project: Rusqlite & hashlink contributors
+  License: `MIT` (`rusqlite`), `MIT OR Apache-2.0` (`hashlink`)
+  Repository: https://github.com/rusqlite/rusqlite
+
+- `keyring` (4.2.x)
+  Author/Project: keyring-rs contributors
+  License: `MIT OR Apache-2.0`
+  Repository: https://github.com/open-source-cooperative/keyring-rs
+
+- `RustCrypto` crates (`aes`, `ctr`, `chacha20poly1305`, `argon2`, `hkdf`,
+  `hmac`, `pbkdf2`, `sha1`, `sha2`, `md5`)
+  Author/Project: RustCrypto Developers
+  License: `MIT OR Apache-2.0` / `Apache-2.0 OR MIT`
+
+- `ring` (0.17.x)
+  Author/Project: Brian Smith and contributors
+  License: `Apache-2.0 AND ISC`
+  Repository: https://github.com/briansmith/ring
+
+- `zstd` (0.14.x)
+  Author/Project: gyscos / zstd-rs & Facebook Zstandard contributors
+  License: `BSD-3-Clause`
+  Repository: https://github.com/gyscos/zstd-rs
+
+- `serde` & `serde_json` (1.0.x), `unicode-width` (0.2.x), `unicode-segmentation` (1.x),
+  `qrcode` (0.15.x)
+  License: `MIT OR Apache-2.0`
+
+3. Clean-Room Specification References
+--------------------------------------
+Protocol compliance and CLI UX follow official Telegram specifications
+(`core.telegram.org`) and public standards (`clig.dev`, RFC 9110, RFC 5987).
+Zero code was copied from incompatible (`GPL-2.0`-only) or unlicensed projects.
