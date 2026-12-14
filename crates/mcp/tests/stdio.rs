@@ -1,5 +1,5 @@
 //! The MCP server end to end: the real program over stdio, as an assistant starts it, against a
-//! stand-in for the app that listens and answers as the app's channel does (mdm_ipc).
+//! stand-in for the app that listens and answers as the app's channel does (aio_ipc).
 
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
@@ -55,8 +55,8 @@ struct Mcp {
 
 impl Mcp {
     fn start(data: &std::path::Path) -> Self {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_misterdownloadmanager-mcp"))
-            .env("MDM_DATA_DIR", data)
+        let mut child = Command::new(env!("CARGO_BIN_EXE_aio-download-manager-mcp"))
+            .env("AIO_DATA_DIR", data)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()
@@ -77,7 +77,7 @@ impl Mcp {
                 "clientInfo": { "name": "test", "version": "1" },
             }),
         );
-        assert_eq!(init["serverInfo"]["name"], "misterdownloadmanager");
+        assert_eq!(init["serverInfo"]["name"], "aio-download-manager");
         assert!(init["instructions"].as_str().unwrap().contains("api on"));
         mcp.send(json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }));
         mcp
@@ -171,7 +171,7 @@ fn an_assistant_lists_adds_and_acts_through_the_app() {
     let (_, err) = mcp.call("start_queue", json!({}));
     assert!(!err);
 
-    // What reached the app: the fields its channel reads (mdm_ipc::Command), with the token.
+    // What reached the app: the fields its channel reads (aio_ipc::Command), with the token.
     let seen = seen.lock().unwrap();
     let add = seen.iter().find(|r| r["url"].is_string()).unwrap();
     assert_eq!(add["url"], "https://example.com/a.zip");

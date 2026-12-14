@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "AIO Download Manager"
   },
   "description": {
-    "message": "Prenose iz brskalnika preda programu Mister Download Manager."
+    "message": "Prenose iz brskalnika preda programu AIO Download Manager."
   },
   "menu": {
-    "message": "Prenesi z Mister Download Manager"
+    "message": "Prenesi z AIO Download Manager"
   },
   "video_download": {
     "message": "Prenesi video"
@@ -30,25 +30,25 @@
     "message": "Nastavitve gumba..."
   },
   "video_sent": {
-    "message": "Poslano v Mister Download Manager"
+    "message": "Poslano v AIO Download Manager"
   },
   "video_failed": {
-    "message": "Mister Download Manager ni nameščen ali se ni zagnal"
+    "message": "AIO Download Manager ni nameščen ali se ni zagnal"
   },
   "video_drag": {
     "message": "Povlecite za premikanje ob robu videoposnetka"
   },
   "menu_selected": {
-    "message": "Prenesi izbrane povezave z Mister Download Manager"
+    "message": "Prenesi izbrane povezave z AIO Download Manager"
   },
   "menu_all": {
-    "message": "Prenesi vse povezave z Mister Download Manager"
+    "message": "Prenesi vse povezave z AIO Download Manager"
   },
   "status_connected": {
-    "message": "Povezano z Mister Download Manager"
+    "message": "Povezano z AIO Download Manager"
   },
   "status_connected_version": {
-    "message": "Povezano z Mister Download Manager $version$",
+    "message": "Povezano z AIO Download Manager $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Začasno ustavljeno: prenosi ostanejo v brskalniku"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager ni nameščen ali njegova integracija brskalnika ni nastavljena"
+    "message": "AIO Download Manager ni nameščen ali njegova integracija brskalnika ni nastavljena"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager ne sprejema te kopije razširitve"
+    "message": "AIO Download Manager ne sprejema te kopije razširitve"
   },
   "status_not_running": {
-    "message": "Mister Download Manager se ni zagnal pravočasno"
+    "message": "AIO Download Manager se ni zagnal pravočasno"
   },
   "status_host_failed": {
-    "message": "Povezava z Mister Download Manager ni uspela"
+    "message": "Povezava z AIO Download Manager ni uspela"
   },
   "status_too_large": {
     "message": "Podrobnosti tega prenosa so bile prevelike za predajo"
   },
   "status_update_app": {
-    "message": "Posodobite Mister Download Manager, da boste lahko uporabljali vse, kar ponuja ta razširitev"
+    "message": "Posodobite AIO Download Manager, da boste lahko uporabljali vse, kar ponuja ta razširitev"
   },
   "popup_take": {
     "message": "Prevzemi prenose iz tega brskalnika"
@@ -84,10 +84,10 @@
     "message": "Pošlji prenose prek posrednika ali razširitve VPN tega brskalnika"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager nato prenaša prek istega posrednika kot ta brskalnik. Brskalnik vas enkrat vpraša, ali to dovolite; če to izklopite, se dovoljenje prekliče."
+    "message": "AIO Download Manager nato prenaša prek istega posrednika kot ta brskalnik. Brskalnik vas enkrat vpraša, ali to dovolite; če to izklopite, se dovoljenje prekliče."
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager nato prenaša prek istega posrednika kot ta brskalnik. Ko je to izklopljeno, razširitev ne bere brskalnikovega posrednika."
+    "message": "AIO Download Manager nato prenaša prek istega posrednika kot ta brskalnik. Ko je to izklopljeno, razširitev ne bere brskalnikovega posrednika."
   },
   "popup_exclude_site": {
     "message": "Nikoli ne prevzemi prenosov s spletnega mesta $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Odpri Mister Download Manager"
+    "message": "Odpri AIO Download Manager"
   },
   "popup_options": {
     "message": "Možnosti..."
@@ -117,7 +117,7 @@
     "message": "Pomoč"
   },
   "popup_support": {
-    "message": "Podprite MDM"
+    "message": "Podprite AIO"
   },
   "popup_fix": {
     "message": "Kako odpraviti težavo"
@@ -195,7 +195,7 @@
     "message": "Ta računalnik"
   },
   "popup_send_remote": {
-    "message": "Drugi Mister Download Manager (strežnik)"
+    "message": "Drugi AIO Download Manager (strežnik)"
   },
   "popup_remote_code": {
     "message": "Koda za seznanjanje"
@@ -207,7 +207,7 @@
     "message": "Seznani"
   },
   "popup_remote_help": {
-    "message": "Enkrat odprite njegov naslov in sprejmite njegovo potrdilo, nato vnesite kodo iz možnosti, oddaljeno, seznani napravo (ali misterdownloadmanager-cli pair)."
+    "message": "Enkrat odprite njegov naslov in sprejmite njegovo potrdilo, nato vnesite kodo iz možnosti, oddaljeno, seznani napravo (ali aio-download-manager-cli pair)."
   },
   "status_remote": {
     "message": "Prenosi gredo na $address$",

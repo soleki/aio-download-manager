@@ -20,7 +20,7 @@ const ROW: f32 = 26.0;
 type Entry = Option<&'static str>;
 
 pub struct Picker {
-    /// The first start: no "Windows' language" row (Windows' own is preselected instead).
+    /// The first start: no "Windows' language" row (English is preselected instead).
     first: bool,
     filter: String,
     selected: Entry,
@@ -34,7 +34,7 @@ impl Picker {
     pub fn new(first: bool, current: Option<&str>) -> Self {
         let pick = |code: &str| crate::i18n::info(code).map(|i| i.code);
         let selected = if first {
-            pick(current.unwrap_or_else(|| crate::i18n::system_code())).or(Some("en"))
+            pick(current.unwrap_or("en")).or(Some("en"))
         } else {
             current.and_then(pick)
         };
@@ -96,7 +96,7 @@ impl Picker {
                     o.x + 12.0,
                     o.y + 20.0,
                     crate::i18n::t(
-                        "Choose the language Mister Download Manager shows its windows in:",
+                        "Choose the language AIO Download Manager shows its windows in:",
                     ),
                     ink,
                     o.x + W - 12.0,

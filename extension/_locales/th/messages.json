@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "AIO Download Manager"
   },
   "description": {
-    "message": "ส่งการดาวน์โหลดจากเบราว์เซอร์ไปยัง Mister Download Manager"
+    "message": "ส่งการดาวน์โหลดจากเบราว์เซอร์ไปยัง AIO Download Manager"
   },
   "menu": {
-    "message": "ดาวน์โหลดด้วย Mister Download Manager"
+    "message": "ดาวน์โหลดด้วย AIO Download Manager"
   },
   "video_download": {
     "message": "ดาวน์โหลดวิดีโอ"
@@ -30,25 +30,25 @@
     "message": "การตั้งค่าปุ่ม..."
   },
   "video_sent": {
-    "message": "ส่งไปยัง Mister Download Manager"
+    "message": "ส่งไปยัง AIO Download Manager"
   },
   "video_failed": {
-    "message": "Mister Download Manager ไม่ได้ติดตั้งหรือไม่ได้เริ่มทำงาน"
+    "message": "AIO Download Manager ไม่ได้ติดตั้งหรือไม่ได้เริ่มทำงาน"
   },
   "video_drag": {
     "message": "ลากเพื่อย้ายไปตามขอบวิดีโอ"
   },
   "menu_selected": {
-    "message": "ดาวน์โหลดลิงก์ที่เลือกด้วย Mister Download Manager"
+    "message": "ดาวน์โหลดลิงก์ที่เลือกด้วย AIO Download Manager"
   },
   "menu_all": {
-    "message": "ดาวน์โหลดลิงก์ทั้งหมดด้วย Mister Download Manager"
+    "message": "ดาวน์โหลดลิงก์ทั้งหมดด้วย AIO Download Manager"
   },
   "status_connected": {
-    "message": "เชื่อมต่อกับ Mister Download Manager แล้ว"
+    "message": "เชื่อมต่อกับ AIO Download Manager แล้ว"
   },
   "status_connected_version": {
-    "message": "เชื่อมต่อกับ Mister Download Manager $version$ แล้ว",
+    "message": "เชื่อมต่อกับ AIO Download Manager $version$ แล้ว",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "หยุดชั่วคราว: การดาวน์โหลดจะยังคงอยู่ในเบราว์เซอร์"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager ไม่ได้ติดตั้ง หรือไม่ได้ตั้งค่าการรวมเบราว์เซอร์"
+    "message": "AIO Download Manager ไม่ได้ติดตั้ง หรือไม่ได้ตั้งค่าการรวมเบราว์เซอร์"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager ไม่ยอมรับส่วนขยายนี้"
+    "message": "AIO Download Manager ไม่ยอมรับส่วนขยายนี้"
   },
   "status_not_running": {
-    "message": "Mister Download Manager ไม่เริ่มทำงานทันเวลา"
+    "message": "AIO Download Manager ไม่เริ่มทำงานทันเวลา"
   },
   "status_host_failed": {
-    "message": "การเชื่อมต่อกับ Mister Download Manager ล้มเหลว"
+    "message": "การเชื่อมต่อกับ AIO Download Manager ล้มเหลว"
   },
   "status_too_large": {
     "message": "รายละเอียดการดาวน์โหลดนี้มีขนาดใหญ่เกินกว่าที่จะส่งมอบได้"
   },
   "status_update_app": {
-    "message": "อัปเดต Mister Download Manager เพื่อใช้ทุกสิ่งที่ส่วนขยายนี้มีให้"
+    "message": "อัปเดต AIO Download Manager เพื่อใช้ทุกสิ่งที่ส่วนขยายนี้มีให้"
   },
   "popup_take": {
     "message": "รับการดาวน์โหลดจากเบราว์เซอร์นี้"
@@ -84,10 +84,10 @@
     "message": "ส่งการดาวน์โหลดผ่านพร็อกซีหรือส่วนขยาย VPN ของเบราว์เซอร์นี้"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager จะดาวน์โหลดผ่านพร็อกซีเดียวกับเบราว์เซอร์นี้ เบราว์เซอร์จะขออนุญาตคุณหนึ่งครั้ง การปิดตัวเลือกนี้จะยกเลิกการอนุญาตนั้น"
+    "message": "AIO Download Manager จะดาวน์โหลดผ่านพร็อกซีเดียวกับเบราว์เซอร์นี้ เบราว์เซอร์จะขออนุญาตคุณหนึ่งครั้ง การปิดตัวเลือกนี้จะยกเลิกการอนุญาตนั้น"
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager จะดาวน์โหลดผ่านพร็อกซีเดียวกับเบราว์เซอร์นี้ ขณะที่ปิดอยู่ ส่วนขยายจะไม่สามารถอ่านพร็อกซีของเบราว์เซอร์ได้"
+    "message": "AIO Download Manager จะดาวน์โหลดผ่านพร็อกซีเดียวกับเบราว์เซอร์นี้ ขณะที่ปิดอยู่ ส่วนขยายจะไม่สามารถอ่านพร็อกซีของเบราว์เซอร์ได้"
   },
   "popup_exclude_site": {
     "message": "ห้ามดาวน์โหลดจาก $site$ อีก",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "เปิด Mister Download Manager"
+    "message": "เปิด AIO Download Manager"
   },
   "popup_options": {
     "message": "ตัวเลือก..."
@@ -117,7 +117,7 @@
     "message": "วิธีใช้"
   },
   "popup_support": {
-    "message": "สนับสนุน MDM"
+    "message": "สนับสนุน AIO"
   },
   "popup_fix": {
     "message": "วิธีแก้ไข"
@@ -195,7 +195,7 @@
     "message": "คอมพิวเตอร์เครื่องนี้"
   },
   "popup_send_remote": {
-    "message": "Mister Download Manager อื่น (เซิร์ฟเวอร์)"
+    "message": "AIO Download Manager อื่น (เซิร์ฟเวอร์)"
   },
   "popup_remote_code": {
     "message": "รหัสจับคู่"
@@ -207,7 +207,7 @@
     "message": "จับคู่"
   },
   "popup_remote_help": {
-    "message": "เปิดที่อยู่ของเครื่องหนึ่งครั้งและยอมรับใบรับรอง จากนั้นป้อนรหัสจากตัวเลือก ระยะไกล จับคู่อุปกรณ์ (หรือ misterdownloadmanager-cli pair)"
+    "message": "เปิดที่อยู่ของเครื่องหนึ่งครั้งและยอมรับใบรับรอง จากนั้นป้อนรหัสจากตัวเลือก ระยะไกล จับคู่อุปกรณ์ (หรือ aio-download-manager-cli pair)"
   },
   "status_remote": {
     "message": "กำลังส่งการดาวน์โหลดไปยัง $address$",

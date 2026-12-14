@@ -1,7 +1,7 @@
-//! The log MDM keeps in release builds too: `<data>/logs/mdm.log`, rolled over at a size into
-//! `mdm.1.log` … `mdm.3.log` (the crash monitor keeps `monitor.log` the same way). Each line is
+//! The log AIO keeps in release builds too: `<data>/logs/aio.log`, rolled over at a size into
+//! `aio.1.log` … `aio.3.log` (the crash monitor keeps `monitor.log` the same way). Each line is
 //! written through at once (a crash loses nothing that was logged), and a report takes the last
-//! lines of MDM's.
+//! lines of AIO's.
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 
 /// A log file grows to this, then rolls over.
 pub const MAX_BYTES: u64 = 2 * 1024 * 1024;
-/// Rolled-over files kept (`mdm.1.log` newest).
+/// Rolled-over files kept (`aio.1.log` newest).
 pub const KEEP: usize = 3;
 
 /// The log of a data folder.
@@ -19,7 +19,7 @@ pub fn dir(data: &Path) -> PathBuf {
 }
 
 /// The app's log; the monitor's is "monitor".
-pub const APP: &str = "mdm";
+pub const APP: &str = "aio";
 pub const MONITOR: &str = "monitor";
 
 fn current(dir: &Path, name: &str) -> PathBuf {
@@ -30,7 +30,7 @@ fn rolled(dir: &Path, name: &str, n: usize) -> PathBuf {
     dir.join(format!("{name}.{n}.log"))
 }
 
-/// The writer behind the log: appends to `mdm.log`, rolling it over past [`MAX_BYTES`].
+/// The writer behind the log: appends to `aio.log`, rolling it over past [`MAX_BYTES`].
 #[derive(Clone)]
 pub struct Rolling {
     inner: Arc<Mutex<Inner>>,
@@ -107,18 +107,18 @@ impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for Rolling {
     }
 }
 
-/// Start logging into `<data>/logs`: MDM's own crates at `info`, everything else (egui, winit,
-/// the network stack) at `warn`; `MDM_LOG` overrides it with an `EnvFilter` (e.g.
-/// `MDM_LOG=debug`). Returns false when the folder can't be written (MDM runs on without a log).
+/// Start logging into `<data>/logs`: AIO's own crates at `info`, everything else (egui, winit,
+/// the network stack) at `warn`; `AIO_LOG` overrides it with an `EnvFilter` (e.g.
+/// `AIO_LOG=debug`). Returns false when the folder can't be written (AIO runs on without a log).
 pub fn init(data: &Path, name: &'static str) -> bool {
     use tracing_subscriber::EnvFilter;
     let Ok(writer) = Rolling::new(dir(data), name) else {
         return false;
     };
-    let filter = std::env::var("MDM_LOG")
+    let filter = std::env::var("AIO_LOG")
         .ok()
         .and_then(|f| EnvFilter::try_new(f).ok())
-        .unwrap_or_else(|| EnvFilter::new("warn,minidump=error,minidump_processor=error,minidump_unwind=error,breakpad_symbols=error,mdm=info,mdm_app=info,misterdownloadmanager=info,mdm_engine=info,mdm_torrent=info,mdm_crash=info,mdm_tools=info,mdm_ipc=info"));
+        .unwrap_or_else(|| EnvFilter::new("warn,minidump=error,minidump_processor=error,minidump_unwind=error,breakpad_symbols=error,aio=info,aio_app=info,aio-download-manager=info,aio_engine=info,aio_torrent=info,aio_crash=info,aio_tools=info,aio_ipc=info"));
     tracing_subscriber::fmt()
         .with_writer(writer)
         .with_ansi(false)
@@ -129,7 +129,7 @@ pub fn init(data: &Path, name: &'static str) -> bool {
         .is_ok()
 }
 
-/// The last `n` lines of the log (across the roll-over: the end of `mdm.1.log` when `mdm.log`
+/// The last `n` lines of the log (across the roll-over: the end of `aio.1.log` when `aio.log`
 /// is short).
 pub fn tail(data: &Path, n: usize) -> Vec<String> {
     let dir = dir(data);
@@ -157,7 +157,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let mut w = Rolling::new(dir(tmp.path()), APP).unwrap();
         let line = "x".repeat(1023) + "\n";
-        // Past the size: the first lines move to mdm.1.log.
+        // Past the size: the first lines move to aio.1.log.
         for _ in 0..(MAX_BYTES / 1024 + 10) {
             w.write_all(line.as_bytes()).unwrap();
         }

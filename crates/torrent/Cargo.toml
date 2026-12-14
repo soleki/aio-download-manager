@@ -1,6 +1,6 @@
 [package]
-name = "mdm-torrent"
-description = "BitTorrent and magnet downloads for Mister Download Manager (librqbit, D-014)"
+name = "aio-torrent"
+description = "BitTorrent and magnet downloads for AIO Download Manager (librqbit, D-014)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,9 +11,9 @@ publish.workspace = true
 [dependencies]
 # 9.1.0 and later: upstream's robustness fixes for what peers send.
 librqbit = { version = "9.1.0", default-features = false, features = ["rust-tls"] }
-# The TLS setup of the session's HTTP clients (trackers, UPnP), MDM's own: a system without CA
-# certificates still starts a session (mdm_engine::tls).
-mdm-engine.workspace = true
+# The TLS setup of the session's HTTP clients (trackers, UPnP), AIO's own: a system without CA
+# certificates still starts a session (aio_engine::tls).
+aio-engine.workspace = true
 flate2.workspace = true
 # Reading librqbit's saved session (session.json) before it starts (lib.rs).
 serde_json.workspace = true

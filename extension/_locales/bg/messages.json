@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "AIO Download Manager"
   },
   "description": {
-    "message": "Прехвърля изтеглянията от браузъра към Mister Download Manager."
+    "message": "Прехвърля изтеглянията от браузъра към AIO Download Manager."
   },
   "menu": {
-    "message": "Изтеглете с Mister Download Manager"
+    "message": "Изтеглете с AIO Download Manager"
   },
   "video_download": {
     "message": "Изтеглете видео"
@@ -30,25 +30,25 @@
     "message": "Настройки на бутона..."
   },
   "video_sent": {
-    "message": "Изпратено до Mister Download Manager"
+    "message": "Изпратено до AIO Download Manager"
   },
   "video_failed": {
-    "message": "Mister Download Manager не е инсталиран или не е стартиран"
+    "message": "AIO Download Manager не е инсталиран или не е стартиран"
   },
   "video_drag": {
     "message": "Плъзнете, за да го преместите по ръба на видеоклипа"
   },
   "menu_selected": {
-    "message": "Изтеглете избрани връзки с Mister Download Manager"
+    "message": "Изтеглете избрани връзки с AIO Download Manager"
   },
   "menu_all": {
-    "message": "Изтеглете всички връзки с Mister Download Manager"
+    "message": "Изтеглете всички връзки с AIO Download Manager"
   },
   "status_connected": {
-    "message": "Свързан с Mister Download Manager"
+    "message": "Свързан с AIO Download Manager"
   },
   "status_connected_version": {
-    "message": "Свързан с Mister Download Manager $version$",
+    "message": "Свързан с AIO Download Manager $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "На пауза: изтеглянията остават в браузъра"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager не е инсталиран или интеграцията му с браузъра не е настроена"
+    "message": "AIO Download Manager не е инсталиран или интеграцията му с браузъра не е настроена"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager не приема това копие на разширението"
+    "message": "AIO Download Manager не приема това копие на разширението"
   },
   "status_not_running": {
-    "message": "Mister Download Manager не стартира навреме"
+    "message": "AIO Download Manager не стартира навреме"
   },
   "status_host_failed": {
-    "message": "Връзката с Mister Download Manager прекъсна"
+    "message": "Връзката с AIO Download Manager прекъсна"
   },
   "status_too_large": {
     "message": "Данните за това изтегляне бяха твърде големи, за да бъдат предадени"
   },
   "status_update_app": {
-    "message": "Актуализирайте Mister Download Manager, за да използвате всичко, което предлага това разширение"
+    "message": "Актуализирайте AIO Download Manager, за да използвате всичко, което предлага това разширение"
   },
   "popup_take": {
     "message": "Приемайте изтегляния от този браузър"
@@ -84,10 +84,10 @@
     "message": "Изпращайте изтеглянията през прокси или VPN разширението на този браузър"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager след това изтегля през същия прокси сървър като този браузър. Браузърът ще ви попита веднъж дали да го разрешите; изключването на тази опция отменя това."
+    "message": "AIO Download Manager след това изтегля през същия прокси сървър като този браузър. Браузърът ще ви попита веднъж дали да го разрешите; изключването на тази опция отменя това."
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager изтегля през същия прокси сървър като този браузър. Докато тази опция е изключена, разширението не чете прокси сървъра на браузъра."
+    "message": "AIO Download Manager изтегля през същия прокси сървър като този браузър. Докато тази опция е изключена, разширението не чете прокси сървъра на браузъра."
   },
   "popup_exclude_site": {
     "message": "Никога не вземайте изтегляния от $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Отворете Mister Download Manager"
+    "message": "Отворете AIO Download Manager"
   },
   "popup_options": {
     "message": "Опции..."
@@ -117,7 +117,7 @@
     "message": "Помощ"
   },
   "popup_support": {
-    "message": "Подкрепете MDM"
+    "message": "Подкрепете AIO"
   },
   "popup_fix": {
     "message": "Как да го поправите"
@@ -195,7 +195,7 @@
     "message": "Този компютър"
   },
   "popup_send_remote": {
-    "message": "Друг Mister Download Manager (сървър)"
+    "message": "Друг AIO Download Manager (сървър)"
   },
   "popup_remote_code": {
     "message": "Код за сдвояване"
@@ -207,7 +207,7 @@
     "message": "Сдвояване"
   },
   "popup_remote_help": {
-    "message": "Отворете адреса му веднъж и приемете сертификата му, след което въведете код от неговите Опции, Отдалечен, Сдвояване на устройство (или misterdownloadmanager-cli pair)."
+    "message": "Отворете адреса му веднъж и приемете сертификата му, след което въведете код от неговите Опции, Отдалечен, Сдвояване на устройство (или aio-download-manager-cli pair)."
   },
   "status_remote": {
     "message": "Изтеглянията отиват на $address$",

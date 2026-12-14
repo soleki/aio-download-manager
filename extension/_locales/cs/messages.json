@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "AIO Download Manager"
   },
   "description": {
-    "message": "Předává stahování z prohlížeče do Mister Download Manager."
+    "message": "Předává stahování z prohlížeče do AIO Download Manager."
   },
   "menu": {
-    "message": "Stáhnout pomocí Mister Download Manager"
+    "message": "Stáhnout pomocí AIO Download Manager"
   },
   "video_download": {
     "message": "Stáhnout video"
@@ -30,25 +30,25 @@
     "message": "Nastavení tlačítka..."
   },
   "video_sent": {
-    "message": "Odesláno do Mister Download Manager"
+    "message": "Odesláno do AIO Download Manager"
   },
   "video_failed": {
-    "message": "Aplikace Mister Download Manager není nainstalovaná nebo se nespustila"
+    "message": "Aplikace AIO Download Manager není nainstalovaná nebo se nespustila"
   },
   "video_drag": {
     "message": "Přetažením přesunete podél okraje videa"
   },
   "menu_selected": {
-    "message": "Stáhnout vybrané odkazy pomocí Mister Download Manager"
+    "message": "Stáhnout vybrané odkazy pomocí AIO Download Manager"
   },
   "menu_all": {
-    "message": "Stáhnout všechny odkazy pomocí Mister Download Manager"
+    "message": "Stáhnout všechny odkazy pomocí AIO Download Manager"
   },
   "status_connected": {
-    "message": "Připojeno k Mister Download Manager"
+    "message": "Připojeno k AIO Download Manager"
   },
   "status_connected_version": {
-    "message": "Připojeno k Mister Download Manager $version$",
+    "message": "Připojeno k AIO Download Manager $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Pozastaveno: stahování zůstává v prohlížeči"
   },
   "status_not_installed": {
-    "message": "Aplikace Mister Download Manager není nainstalovaná nebo není nastavená její integrace s prohlížečem"
+    "message": "Aplikace AIO Download Manager není nainstalovaná nebo není nastavená její integrace s prohlížečem"
   },
   "status_forbidden": {
-    "message": "Aplikace Mister Download Manager tuto kopii rozšíření nepřijímá"
+    "message": "Aplikace AIO Download Manager tuto kopii rozšíření nepřijímá"
   },
   "status_not_running": {
-    "message": "Mister Download Manager se nespustil včas"
+    "message": "AIO Download Manager se nespustil včas"
   },
   "status_host_failed": {
-    "message": "Připojení k Mister Download Manager selhalo"
+    "message": "Připojení k AIO Download Manager selhalo"
   },
   "status_too_large": {
     "message": "Podrobnosti tohoto stahování byly příliš velké na předání"
   },
   "status_update_app": {
-    "message": "Aktualizujte Mister Download Manager, abyste mohli používat vše, co toto rozšíření nabízí"
+    "message": "Aktualizujte AIO Download Manager, abyste mohli používat vše, co toto rozšíření nabízí"
   },
   "popup_take": {
     "message": "Přebírat stahování z tohoto prohlížeče"
@@ -84,10 +84,10 @@
     "message": "Předávat stahování přes proxy server nebo rozšíření VPN tohoto prohlížeče"
   },
   "popup_proxy_title": {
-    "message": "Aplikace Mister Download Manager pak stahuje přes stejný proxy server jako tento prohlížeč. Prohlížeč vás jednou požádá o povolení; vypnutím této možnosti toto povolení zrušíte."
+    "message": "Aplikace AIO Download Manager pak stahuje přes stejný proxy server jako tento prohlížeč. Prohlížeč vás jednou požádá o povolení; vypnutím této možnosti toto povolení zrušíte."
   },
   "popup_proxy_title_chromium": {
-    "message": "Aplikace Mister Download Manager pak stahuje přes stejný proxy server jako tento prohlížeč. Pokud je tato možnost vypnutá, rozšíření proxy server prohlížeče nenačítá."
+    "message": "Aplikace AIO Download Manager pak stahuje přes stejný proxy server jako tento prohlížeč. Pokud je tato možnost vypnutá, rozšíření proxy server prohlížeče nenačítá."
   },
   "popup_exclude_site": {
     "message": "Nikdy nepřebírat stahování z webu $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Otevřít Mister Download Manager"
+    "message": "Otevřít AIO Download Manager"
   },
   "popup_options": {
     "message": "Možnosti..."
@@ -117,7 +117,7 @@
     "message": "Nápověda"
   },
   "popup_support": {
-    "message": "Podpořte MDM"
+    "message": "Podpořte AIO"
   },
   "popup_fix": {
     "message": "Jak to opravit"
@@ -195,7 +195,7 @@
     "message": "Tento počítač"
   },
   "popup_send_remote": {
-    "message": "Jiný Mister Download Manager (server)"
+    "message": "Jiný AIO Download Manager (server)"
   },
   "popup_remote_code": {
     "message": "Párovací kód"
@@ -207,7 +207,7 @@
     "message": "Spárovat"
   },
   "popup_remote_help": {
-    "message": "Otevřete jeho adresu jednou a přijměte jeho certifikát, poté zadejte kód z jeho Možnosti, Vzdálené, Spárovat zařízení (nebo misterdownloadmanager-cli pair)."
+    "message": "Otevřete jeho adresu jednou a přijměte jeho certifikát, poté zadejte kód z jeho Možnosti, Vzdálené, Spárovat zařízení (nebo aio-download-manager-cli pair)."
   },
   "status_remote": {
     "message": "Stahování jde na $address$",

@@ -1,16 +1,16 @@
 # The progress window of a video and of a torrent, for the docs (progress-video.png,
 # progress-torrent.png: docs/images/*.webp through `tools/shots/make.py docs`), at 1x and off the screens, as docs-shots.ps1 takes the others. Each
-# runs in a Mister Download Manager instance of its own (MDM_DATA_DIR, MDM_OFFSCREEN) whose list
+# runs in a AIO Download Manager instance of its own (AIO_DATA_DIR, AIO_OFFSCREEN) whose list
 # holds that one download; the automation API starts it and /show progress opens its window,
 # so nothing is clicked or typed. The video comes from the labserver through yt-dlp (copied
-# from your own MDM's tools folder: Tasks → Download video from a page installs it); the
+# from your own AIO's tools folder: Tasks → Download video from a page installs it); the
 # torrent from the swarm example (seeders and a tracker on this computer):
 #
-#   cargo build --release -p mdm-app -p mdm-cli -p mdm-labserver
-#   cargo build --release -p mdm-torrent --example swarm
+#   cargo build --release -p aio-app -p aio-cli -p aio-labserver
+#   cargo build --release -p aio-torrent --example swarm
 #   tools\lab\progress-shots.ps1 -Bin target\release
 #
-# On a machine without MDM (GitHub's runner, docs-shots.yml), yt-dlp comes from -YtDlp:
+# On a machine without AIO (GitHub's runner, docs-shots.yml), yt-dlp comes from -YtDlp:
 #
 #   tools\lab\progress-shots.ps1 -Bin target\debug -YtDlp <yt-dlp.exe> -Work C:\Demo\p -At 40,40
 param(
@@ -27,20 +27,20 @@ param(
   # -Suffix ("-dark") after each.
   [switch]$Dark,
   [string]$Suffix = "",
-  # A yt-dlp.exe to use instead of your own MDM's (its tools folder): on a machine without MDM
+  # A yt-dlp.exe to use instead of your own AIO's (its tools folder): on a machine without AIO
   # (GitHub's runner, docs-shots.yml).
   [string]$YtDlp = "",
   # The run's temporary folder (its path shows in the torrent's window); default
   # target\progress-shots in this checkout.
   [string]$Work = "",
-  # Where the windows open instead of far off the screens (MDM_OFFSCREEN_AT, as docs-shots.ps1).
+  # Where the windows open instead of far off the screens (AIO_OFFSCREEN_AT, as docs-shots.ps1).
   [string]$At = ""
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $bin = (Resolve-Path (Join-Path $root $Bin)).Path
-$exe = Join-Path $bin "misterdownloadmanager.exe"
-$cli = Join-Path $bin "misterdownloadmanager-cli.exe"
+$exe = Join-Path $bin "aio-download-manager.exe"
+$cli = Join-Path $bin "aio-download-manager-cli.exe"
 $out = if ([IO.Path]::IsPathRooted($OutDir)) { $OutDir } else { Join-Path $root $OutDir }
 # Under the repository (ignored target/): the temp folder's path names the user.
 $work = if ($Work) { $Work } else { Join-Path $root "target\progress-shots" }
@@ -97,9 +97,9 @@ function Scenario([string]$name, [hashtable]$item, [int]$wait, [scriptblock]$pre
   }
   if ($prepare) { & $prepare $dir }
   [IO.File]::WriteAllText("$dir\data\downloads.json", ($list | ConvertTo-Json -Depth 8))
-  $env:MDM_DATA_DIR = "$dir\data"
-  $env:MDM_OFFSCREEN = "1"
-  if ($At) { $env:MDM_OFFSCREEN_AT = $At }
+  $env:AIO_DATA_DIR = "$dir\data"
+  $env:AIO_OFFSCREEN = "1"
+  if ($At) { $env:AIO_OFFSCREEN_AT = $At }
   $app = Start-Process -PassThru $exe
   try {
     Start-Sleep 3
@@ -134,7 +134,7 @@ function Scenario([string]$name, [hashtable]$item, [int]$wait, [scriptblock]$pre
     }
   } finally {
     Stop-Process -Id $app.Id -ErrorAction SilentlyContinue
-    Remove-Item Env:MDM_DATA_DIR, Env:MDM_OFFSCREEN, Env:MDM_OFFSCREEN_AT, Env:MDM_LAB_PEERS -ErrorAction SilentlyContinue
+    Remove-Item Env:AIO_DATA_DIR, Env:AIO_OFFSCREEN, Env:AIO_OFFSCREEN_AT, Env:AIO_LAB_PEERS -ErrorAction SilentlyContinue
   }
 }
 
@@ -144,15 +144,15 @@ try {
   New-Item -ItemType Directory -Force $work, $out | Out-Null
 
   if (Want "video") {
-    $tools = Join-Path ([Environment]::GetFolderPath("ApplicationData")) "misterdownloadmanager\tools"
+    $tools = Join-Path ([Environment]::GetFolderPath("ApplicationData")) "aio-download-manager\tools"
     if ($YtDlp) {
-      # A tools folder of the run's own, holding the given yt-dlp as MDM installs it.
+      # A tools folder of the run's own, holding the given yt-dlp as AIO installs it.
       $tools = Join-Path $work "tools"
       New-Item -ItemType Directory -Force "$tools\yt-dlp\given" | Out-Null
       Copy-Item (Resolve-Path $YtDlp).Path "$tools\yt-dlp\given\yt-dlp.exe"
       [IO.File]::WriteAllText("$tools\yt-dlp\current.json", (@{ version = "given"; exe = "$tools\yt-dlp\given\yt-dlp.exe" } | ConvertTo-Json))
     }
-    if (-not (Test-Path "$tools\yt-dlp\current.json")) { throw "no yt-dlp in ${tools}: install it from MDM first, or pass -YtDlp" }
+    if (-not (Test-Path "$tools\yt-dlp\current.json")) { throw "no yt-dlp in ${tools}: install it from AIO first, or pass -YtDlp" }
     $srv = Start-Process -PassThru -WindowStyle Hidden (Join-Path $bin "labserver.exe") -ArgumentList "--bind 127.0.0.1:$Port"
     $video = "open-movie-trailer.mp4"
     $item = @{
@@ -161,7 +161,7 @@ try {
       status = "Queued"; category = "Video"; description = ""; last_try = $null; error = $null
       resumable = $null; video = @{ selector = "b" }
     }
-    # yt-dlp (and ffmpeg) from your own MDM, each tool's current.json pointing at its copy.
+    # yt-dlp (and ffmpeg) from your own AIO, each tool's current.json pointing at its copy.
     $copyTools = {
       param($dir)
       foreach ($t in "yt-dlp", "ffmpeg") {
@@ -192,9 +192,9 @@ try {
     if ($lines.Count -lt 3) { throw "the swarm never got ready" }
     $torrent = $lines[0]
     $hash = ([regex]::Match($lines[1], '[0-9a-f]{40}')).Value
-    # MDM leaves out trackers on this computer (#40): an off-screen copy is handed the seeders
-    # instead (MDM_LAB_PEERS, torrents.rs).
-    $env:MDM_LAB_PEERS = $lines[2] -replace '^peers ', ''
+    # AIO leaves out trackers on this computer (#40): an off-screen copy is handed the seeders
+    # instead (AIO_LAB_PEERS, torrents.rs).
+    $env:AIO_LAB_PEERS = $lines[2] -replace '^peers ', ''
     $name = "Open Movie Night"
     $folder = "$work\torrent\Downloads\Torrents\$name"
     $item = @{

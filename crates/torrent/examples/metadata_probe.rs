@@ -4,7 +4,7 @@
 //! fresh session in a temporary folder, as the app's first torrent does, with everything on
 //! (listening on every address: Windows Firewall asks about this program once).
 //!
-//!   cargo run --release -p mdm-torrent --example metadata_probe -- [options] SOURCE...
+//!   cargo run --release -p aio-torrent --example metadata_probe -- [options] SOURCE...
 //!
 //! SOURCE: a magnet link, or a .torrent file (looked up as its magnet link, with its trackers).
 //! Options: `--no-trackers` (the DHT alone), `--no-dht` (the trackers alone), `--runs N` (each
@@ -14,7 +14,7 @@
 
 use std::time::{Duration, Instant};
 
-use mdm_torrent::{Config, Lookup, LookupStatus, Source, Torrents};
+use aio_torrent::{Config, Lookup, LookupStatus, Source, Torrents};
 
 #[derive(Default)]
 struct Marks {
@@ -75,8 +75,8 @@ fn magnet_of(source: &str, no_trackers: bool) -> (String, String) {
     let magnet = if source.starts_with("magnet:") {
         source.to_owned()
     } else {
-        let bytes = mdm_torrent::read_file(std::path::Path::new(source)).expect(".torrent read");
-        mdm_torrent::magnet_link(&bytes).expect("a .torrent")
+        let bytes = aio_torrent::read_file(std::path::Path::new(source)).expect(".torrent read");
+        aio_torrent::magnet_link(&bytes).expect("a .torrent")
     };
     let magnet = if no_trackers {
         magnet

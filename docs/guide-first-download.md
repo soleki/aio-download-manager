@@ -7,7 +7,7 @@ From a copied link to an opened file in a minute or two.
 ## Steps
 
 1. In your browser, right-click the link to the file and choose **Copy link**.
-2. In MDM, click **Add URL** on the toolbar (or press **Ctrl+N**). The address is already filled in.
+2. In AIO, click **Add URL** on the toolbar (or press **Ctrl+N**). The address is already filled in.
 3. Click **OK**.
 4. **Download File Info** shows the file's name, its size and where it will be saved. The folder depends on the file's type: a ZIP goes to `Downloads\Compressed`, a video to `Downloads\Video`, and so on. Change the folder or the category if you like.
 5. Click **Start Download**.
@@ -31,7 +31,7 @@ The download stays in the list under **Finished**. To get rid of the entry later
 
 - **The address isn't filled in:** the clipboard didn't hold a web address. Paste it into **Address** yourself.
 - **The video window opens instead:** the address is a video's page. See [Download a video from a page](guide-video-from-page.md).
-- **MDM asks to create a folder:** the folder doesn't exist yet. Click **Yes**.
+- **AIO asks to create a folder:** the folder doesn't exist yet. Click **Yes**.
 - **The download stops with an error:** see [Resume a broken download](guide-resume-broken-download.md).
 
 ## Next steps

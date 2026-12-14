@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "AIO Download Manager"
   },
   "description": {
-    "message": "Menyerahkan unduhan dari browser ke Mister Download Manager."
+    "message": "Menyerahkan unduhan dari browser ke AIO Download Manager."
   },
   "menu": {
-    "message": "Unduh dengan Mister Download Manager"
+    "message": "Unduh dengan AIO Download Manager"
   },
   "video_download": {
     "message": "Unduh video"
@@ -30,25 +30,25 @@
     "message": "Pengaturan tombol..."
   },
   "video_sent": {
-    "message": "Dikirim ke Mister Download Manager"
+    "message": "Dikirim ke AIO Download Manager"
   },
   "video_failed": {
-    "message": "Mister Download Manager tidak terinstal atau tidak dimulai"
+    "message": "AIO Download Manager tidak terinstal atau tidak dimulai"
   },
   "video_drag": {
     "message": "Seret untuk memindahkannya di sepanjang tepi video"
   },
   "menu_selected": {
-    "message": "Unduh tautan yang dipilih dengan Mister Download Manager"
+    "message": "Unduh tautan yang dipilih dengan AIO Download Manager"
   },
   "menu_all": {
-    "message": "Unduh semua tautan dengan Mister Download Manager"
+    "message": "Unduh semua tautan dengan AIO Download Manager"
   },
   "status_connected": {
-    "message": "Terhubung ke Mister Download Manager"
+    "message": "Terhubung ke AIO Download Manager"
   },
   "status_connected_version": {
-    "message": "Terhubung ke Mister Download Manager $version$",
+    "message": "Terhubung ke AIO Download Manager $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Dijeda: unduhan tetap di browser"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager tidak terinstal, atau integrasi browsernya tidak diatur"
+    "message": "AIO Download Manager tidak terinstal, atau integrasi browsernya tidak diatur"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager tidak menerima salinan ekstensi ini"
+    "message": "AIO Download Manager tidak menerima salinan ekstensi ini"
   },
   "status_not_running": {
-    "message": "Mister Download Manager tidak dimulai tepat waktu"
+    "message": "AIO Download Manager tidak dimulai tepat waktu"
   },
   "status_host_failed": {
-    "message": "Koneksi ke Mister Download Manager gagal"
+    "message": "Koneksi ke AIO Download Manager gagal"
   },
   "status_too_large": {
     "message": "Detail unduhan ini terlalu besar untuk diserahkan"
   },
   "status_update_app": {
-    "message": "Perbarui Mister Download Manager untuk menggunakan semua yang ditawarkan ekstensi ini"
+    "message": "Perbarui AIO Download Manager untuk menggunakan semua yang ditawarkan ekstensi ini"
   },
   "popup_take": {
     "message": "Ambil unduhan dari browser ini"
@@ -84,10 +84,10 @@
     "message": "Kirim unduhan melalui proxy atau ekstensi VPN browser ini"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager kemudian mengunduh melalui proxy yang sama dengan browser ini. Browser meminta Anda sekali untuk mengizinkannya; mematikan ini akan membatalkannya."
+    "message": "AIO Download Manager kemudian mengunduh melalui proxy yang sama dengan browser ini. Browser meminta Anda sekali untuk mengizinkannya; mematikan ini akan membatalkannya."
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager kemudian mengunduh melalui proxy yang sama dengan browser ini. Saat opsi ini nonaktif, ekstensi tidak membaca proxy browser."
+    "message": "AIO Download Manager kemudian mengunduh melalui proxy yang sama dengan browser ini. Saat opsi ini nonaktif, ekstensi tidak membaca proxy browser."
   },
   "popup_exclude_site": {
     "message": "Jangan pernah mengambil unduhan dari $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Buka Mister Download Manager"
+    "message": "Buka AIO Download Manager"
   },
   "popup_options": {
     "message": "Opsi..."
@@ -117,7 +117,7 @@
     "message": "Bantuan"
   },
   "popup_support": {
-    "message": "Dukung MDM"
+    "message": "Dukung AIO"
   },
   "popup_fix": {
     "message": "Cara memperbaikinya"
@@ -195,7 +195,7 @@
     "message": "Komputer ini"
   },
   "popup_send_remote": {
-    "message": "Mister Download Manager lain (server)"
+    "message": "AIO Download Manager lain (server)"
   },
   "popup_remote_code": {
     "message": "Kode pemasangan"
@@ -207,7 +207,7 @@
     "message": "Pasangkan"
   },
   "popup_remote_help": {
-    "message": "Buka alamatnya sekali dan terima sertifikatnya, lalu masukkan kode dari Opsi, Jarak Jauh, Pasangkan perangkat (atau misterdownloadmanager-cli pair)."
+    "message": "Buka alamatnya sekali dan terima sertifikatnya, lalu masukkan kode dari Opsi, Jarak Jauh, Pasangkan perangkat (atau aio-download-manager-cli pair)."
   },
   "status_remote": {
     "message": "Unduhan masuk ke $address$",

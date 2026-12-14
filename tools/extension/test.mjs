@@ -197,7 +197,7 @@ function fakeApi({
       onClicked: event("menu"),
     },
     // The browser's language: German here.
-    i18n: { getMessage: (key) => ({ menu: "Mit Mister Download Manager herunterladen" })[key] ?? "" },
+    i18n: { getMessage: (key) => ({ menu: "Mit AIO Download Manager herunterladen" })[key] ?? "" },
   };
   if (safari) delete api.downloads;
   if (!firefox && !safari) api.declarativeNetRequest = { getSessionRules: async () => [], updateSessionRules: async (r) => calls.push(["dnr", r]) };
@@ -278,7 +278,7 @@ const ok = (what) => {
   const cookies = calls.find((c) => c[0] === "cookies");
   assert.deepEqual(cookies[1], { url: "https://x/a.zip", storeId: "firefox-container-2" });
   const native = calls.find((c) => c[0] === "native");
-  assert.equal(native[1], "com.misterdownloadmanager.host");
+  assert.equal(native[1], "com.aio-download-manager.host");
   const m = native[2];
   assert.deepEqual(
     [m.url, m.referrer, m.cookies, m.filename, m.size, m.mime, m.userAgent, m.v],
@@ -320,10 +320,10 @@ const ok = (what) => {
   await settle();
   assert.deepEqual(natives(calls), []);
   assert.deepEqual(steps(calls), []);
-  // Said, for MDM's log, under its own key and without an address.
+  // Said, for AIO's log, under its own key and without an address.
   assert.deepEqual(notices(calls), [{ why: "file-type", name: "page.html", site: "x" }]);
   assert.ok(!calls.some((c) => c[0] === "native" && c[2].declined && "url" in c[2]));
-  ok("a type not listed stays with the browser, and MDM's log hears why");
+  ok("a type not listed stays with the browser, and AIO's log hears why");
 }
 
 // Chrome: incognito downloads use the incognito store; the address asked for goes as the
@@ -396,7 +396,7 @@ const ok = (what) => {
   ok("the app's file types decide, asked once");
 }
 
-// Mister Download Manager not installed (no host): everything stays with the browser, and the
+// AIO Download Manager not installed (no host): everything stays with the browser, and the
 // toolbar button says something is wrong.
 {
   const { api, calls, listeners, store } = fakeApi({ firefox: false, host: false });
@@ -425,7 +425,7 @@ const ok = (what) => {
   await settle();
   assert.ok(calls.some((c) => c[0] === "openTab" && c[1].endsWith("#not-installed")));
   const items = calls.filter((c) => c[0] === "menu-item").map((c) => c[1].id);
-  assert.deepEqual(items, ["mdm-link", "mdm-selected", "mdm-all"]);
+  assert.deepEqual(items, ["aio-link", "aio-selected", "aio-all"]);
   ok("installed without the app: the help page, the menus");
 }
 
@@ -552,21 +552,21 @@ const ok = (what) => {
   ok("opened types: the session rule follows the app's list");
 }
 
-// Right-click → Download with Mister Download Manager: handed over as an explicit request, so
+// Right-click → Download with AIO Download Manager: handed over as an explicit request, so
 // the host takes any link (an .html page here); a failure opens the help page's section.
 {
   const { api, calls, listeners } = fakeApi({ firefox: false });
   load(api, false);
-  await listeners.menu({ menuItemId: "mdm-link", linkUrl: "https://x/page.html", pageUrl: "https://x/" }, { incognito: false });
+  await listeners.menu({ menuItemId: "aio-link", linkUrl: "https://x/page.html", pageUrl: "https://x/" }, { incognito: false });
   await settle();
   const [m] = natives(calls);
   assert.deepEqual([m.url, m.explicit, m.referrer], ["https://x/page.html", true, "https://x/"]);
-  await listeners.menu({ menuItemId: "mdm-all", pageUrl: "https://x/" }, { id: 1, incognito: false });
+  await listeners.menu({ menuItemId: "aio-all", pageUrl: "https://x/" }, { id: 1, incognito: false });
   await settle();
   assert.deepEqual(natives(calls)[1].links, ["https://x/1.zip", "https://x/2.zip"]);
   const failing = fakeApi({ firefox: false, reply: { ok: false, why: "not-running" } });
   load(failing.api, false);
-  await failing.listeners.menu({ menuItemId: "mdm-link", linkUrl: "https://x/a.zip", pageUrl: "https://x/" }, {});
+  await failing.listeners.menu({ menuItemId: "aio-link", linkUrl: "https://x/a.zip", pageUrl: "https://x/" }, {});
   await settle();
   assert.ok(failing.calls.some((c) => c[0] === "openTab" && c[1].endsWith("#not-running")));
   ok("context menus: explicit links, a page's links, failures explained");
@@ -645,7 +645,7 @@ const ok = (what) => {
   listeners.responseStarted({ tabId: 7, frameId: 2, url: "https://cdn.test/s/master.m3u8", responseHeaders: [] });
   listeners.responseStarted({ tabId: 7, frameId: 0, url: "https://other.test/x/main.mpd", responseHeaders: [] });
   await listeners.menu(
-    { menuItemId: "mdm-link", srcUrl: "blob:https://player.test/1", frameId: 2, frameUrl: "https://player.test/embed", pageUrl: "https://blog.test/post" },
+    { menuItemId: "aio-link", srcUrl: "blob:https://player.test/1", frameId: 2, frameUrl: "https://player.test/embed", pageUrl: "https://blog.test/post" },
     { id: 7, incognito: false },
   );
   await settle();
@@ -656,16 +656,16 @@ const ok = (what) => {
     "the frame's stream, not the page alone",
   );
   assert.ok(calls.some((c) => c[0] === "cookies" && c[1].url === "https://cdn.test/s/master.m3u8"), "the stream's cookies");
-  await listeners.menu({ menuItemId: "mdm-link", linkUrl: "https://cdn.test/s/other.m3u8", pageUrl: "https://blog.test/post" }, { id: 7, incognito: false });
+  await listeners.menu({ menuItemId: "aio-link", linkUrl: "https://cdn.test/s/other.m3u8", pageUrl: "https://blog.test/post" }, { id: 7, incognito: false });
   await settle();
   assert.equal(natives(calls).filter((x) => x.video)[1].src, "https://cdn.test/s/other.m3u8");
   assert.ok(calls.some((c) => c[0] === "cookies" && c[1].url === "https://cdn.test/s/other.m3u8"), "the manifest's cookies");
   // Firefox names no address for a player fed by a MediaSource: the same stream goes.
-  await listeners.menu({ menuItemId: "mdm-link", mediaType: "video", frameId: 2, frameUrl: "https://player.test/embed", pageUrl: "https://blog.test/post" }, { id: 7, incognito: false });
+  await listeners.menu({ menuItemId: "aio-link", mediaType: "video", frameId: 2, frameUrl: "https://player.test/embed", pageUrl: "https://blog.test/post" }, { id: 7, incognito: false });
   await settle();
   assert.equal(natives(calls).filter((x) => x.video).pop().src, "https://cdn.test/s/master.m3u8", "Firefox: no srcUrl");
   // Nothing loaded in that tab: the page, as before (a page yt-dlp may know).
-  await listeners.menu({ menuItemId: "mdm-link", srcUrl: "blob:https://tube.test/2", frameId: 0, pageUrl: "https://tube.test/watch" }, { id: 9, incognito: false });
+  await listeners.menu({ menuItemId: "aio-link", srcUrl: "blob:https://tube.test/2", frameId: 0, pageUrl: "https://tube.test/watch" }, { id: 9, incognito: false });
   await settle();
   const page = natives(calls).filter((x) => x.video).pop();
   assert.deepEqual([page.url, page.src], ["https://tube.test/watch", undefined]);
@@ -1060,7 +1060,7 @@ const MPD = (protect) => `<?xml version="1.0"?>
   await settle();
   fetched.length = 0;
   await listeners.menu(
-    { menuItemId: "mdm-link", srcUrl: "blob:https://emb.test/1", frameId: 2, frameUrl: "https://emb.test/player", pageUrl: "https://blog.test/post" },
+    { menuItemId: "aio-link", srcUrl: "blob:https://emb.test/1", frameId: 2, frameUrl: "https://emb.test/player", pageUrl: "https://blog.test/post" },
     { id: 7, incognito: false },
   );
   await settle();
@@ -1249,7 +1249,7 @@ const MPD = (protect) => `<?xml version="1.0"?>
   load(api, false);
   await listeners.installed({ reason: "update" });
   const item = calls.find((c) => c[0] === "menu-item")[1];
-  assert.equal(item.title, "Mit Mister Download Manager herunterladen");
+  assert.equal(item.title, "Mit AIO Download Manager herunterladen");
   const dir = new URL("../../extension/_locales/", import.meta.url);
   const english = JSON.parse(readFileSync(new URL("en/messages.json", dir), "utf8"));
   for (const locale of readdirSync(dir)) {
@@ -1594,7 +1594,7 @@ const popupState = (listeners) =>
   ok("#208: a private window's refusal names nothing");
 }
 
-// The codes agree end to end: the app's (mdm_ipc::capture::Declined::code), the extension's own
+// The codes agree end to end: the app's (aio_ipc::capture::Declined::code), the extension's own
 // ("site-access"), and a popup text for each.
 {
   const rust = readFileSync(new URL("../../crates/ipc/src/capture.rs", import.meta.url), "utf8");
@@ -1711,7 +1711,7 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
   assert.deepEqual(natives(calls).map((m) => m.proxy), [undefined, undefined, undefined, undefined, "http://10.0.0.9:3128"]);
   ok("Firefox: loopback addresses skip its proxy settings' proxy, as Firefox itself does");
 }
-// A type the app doesn't take: the browser goes on (its dialog shows), MDM's log hears why once,
+// A type the app doesn't take: the browser goes on (its dialog shows), AIO's log hears why once,
 // and the download after the dialog isn't paused or asked again.
 {
   const { api, calls, listeners } = fakeApi({ firefox: true });
@@ -1826,7 +1826,7 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
   assert.ok(en.popup_proxy && en.popup_proxy_title && en.popup_proxy_title_chromium, "the switch's texts");
   ok("manifests: proxy optional in Firefox, required in Chrome; the popup's switch in each");
 }
-// Another MDM (#157): the file types caught for it are the app's defaults, and every message
+// Another AIO (#157): the file types caught for it are the app's defaults, and every message
 // the pairing can end with is there.
 {
   const capture = readFileSync(new URL("../../crates/ipc/src/capture.rs", import.meta.url), "utf8");
@@ -1838,7 +1838,7 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
     assert.ok(english[`remote_${why}`], `remote_${why}`);
   }
   assert.ok(english.status_remote, "status_remote");
-  ok("another MDM: the app's file types, every pairing message");
+  ok("another AIO: the app's file types, every pairing message");
 }
 // Safari has no downloads API: the extension still starts, and a link page.js holds (a file type
 // Options lists) is offered to the app as a browser's download is; the app taking it is told to
@@ -1852,7 +1852,7 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
   const m = natives(calls)[0];
   assert.deepEqual([m.url, m.filename, m.referrer, m.cookies], ["https://x.test/files/a.zip", "a.zip", "https://page.test/dl", "sid=1"]);
   assert.ok(!("explicit" in m), "Options' rules apply, as for the browser's own downloads");
-  // Not a listed type: the click goes on, and MDM's log hears why.
+  // Not a listed type: the click goes on, and AIO's log hears why.
   calls.length = 0;
   assert.deepEqual(await send({ type: "link", url: "https://x.test/page.html" }, sender), { taken: false });
   await settle();

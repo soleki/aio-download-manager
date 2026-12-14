@@ -5,7 +5,7 @@
 //!
 //! One program, three roles (no test harness, `harness = false`):
 //! - run as `fake-ytdlp[.exe]` (a copy of itself): it is yt-dlp;
-//! - run with `MDM_SUBS_RETRY_SECS` set (the retry's pause, shortened): it runs the checks;
+//! - run with `AIO_SUBS_RETRY_SECS` set (the retry's pause, shortened): it runs the checks;
 //! - run plainly (`cargo test`): it runs itself again with that variable, the way to set it
 //!   without touching its own environment.
 
@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 use std::time::{Duration, Instant};
 
-use mdm_tools::video::{State, SubReason, Subs, VideoJob};
+use aio_tools::video::{State, SubReason, Subs, VideoJob};
 
 fn main() -> ExitCode {
     let me = std::env::current_exe().expect("own path");
@@ -21,7 +21,7 @@ fn main() -> ExitCode {
     if name.as_deref() == Some("fake-ytdlp") {
         return fake_ytdlp();
     }
-    if std::env::var_os("MDM_SUBS_RETRY_SECS").is_some() {
+    if std::env::var_os("AIO_SUBS_RETRY_SECS").is_some() {
         checks(&me);
         job_checks(&me);
         list_checks(&me);
@@ -29,7 +29,7 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     let status = Command::new(&me)
-        .env("MDM_SUBS_RETRY_SECS", "1")
+        .env("AIO_SUBS_RETRY_SECS", "1")
         .status()
         .expect("run the checks");
     if status.success() {
@@ -250,7 +250,7 @@ fn fake_in(me: &Path, dir: &Path) -> PathBuf {
 }
 
 /// Download with `subs` while the fake behaves as `mode`; the end state, its log and folder.
-fn download(me: &Path, mode: &str, subs: &Subs) -> (mdm_tools::video::Progress, Vec<String>) {
+fn download(me: &Path, mode: &str, subs: &Subs) -> (aio_tools::video::Progress, Vec<String>) {
     let (p, files, _out) = download_as(me, mode, subs, "b", "Talk");
     (p, files)
 }
@@ -262,7 +262,7 @@ fn download_as(
     subs: &Subs,
     selector: &str,
     stem: &str,
-) -> (mdm_tools::video::Progress, Vec<String>, tempfile::TempDir) {
+) -> (aio_tools::video::Progress, Vec<String>, tempfile::TempDir) {
     let tools = tempfile::tempdir().unwrap();
     let out = tempfile::tempdir().unwrap();
     std::fs::write(out.path().join("mode.txt"), mode).unwrap();
@@ -299,7 +299,7 @@ fn download_as(
     (p, files, out)
 }
 
-fn log_of(p: &mdm_tools::video::Progress) -> Vec<String> {
+fn log_of(p: &aio_tools::video::Progress) -> Vec<String> {
     p.events.iter().map(|(_, t)| t.clone()).collect()
 }
 
@@ -308,7 +308,7 @@ fn log_of(p: &mdm_tools::video::Progress) -> Vec<String> {
 fn job_checks(me: &Path) {
     let none = Subs::default();
 
-    // Silent for 30 s (ffmpeg merging a long video): no timeout of MDM's own ends it.
+    // Silent for 30 s (ffmpeg merging a long video): no timeout of AIO's own ends it.
     let (p, files, _o) = download_as(me, "quiet:30", &none, "b", "Talk");
     assert!(matches!(p.state, State::Done(_)), "quiet: {:?}", p.state);
     assert_eq!(files, ["Talk.mp4"]);
@@ -383,8 +383,8 @@ fn job_checks(me: &Path) {
 /// #69: a list is told from a video, listed whole as it comes (thousands, in order), a channel a
 /// page at a time, and a listing stops when asked, ending yt-dlp.
 fn list_checks(me: &Path) {
-    use mdm_tools::playlist::{Listing, PAGE};
-    use mdm_tools::resolve::{Looked, look_up};
+    use aio_tools::playlist::{Listing, PAGE};
+    use aio_tools::resolve::{Looked, look_up};
     let tools = tempfile::tempdir().unwrap();
     let exe = fake_in(me, tools.path());
     let none = Default::default();
@@ -411,7 +411,7 @@ fn list_checks(me: &Path) {
 
     // #352: cookies that leave yt-dlp nothing to offer: the same page without them.
     let page = "https://cookies.example/none";
-    let cookies = mdm_tools::proc::FromBrowser {
+    let cookies = aio_tools::proc::FromBrowser {
         cookies: Some("LOGIN_INFO=l; SAPISID=s".into()),
         ..Default::default()
     };
@@ -421,13 +421,13 @@ fn list_checks(me: &Path) {
     ));
     let (args, _file) = cookies.args(page).unwrap();
     let out =
-        mdm_tools::proc::look_up(&exe, &["-J".to_owned()], page, Duration::from_secs(30)).unwrap();
+        aio_tools::proc::look_up(&exe, &["-J".to_owned()], page, Duration::from_secs(30)).unwrap();
     assert!(!out.without_cookies, "no cookies, so nothing to retry");
     let first = ["-J".to_owned()]
         .into_iter()
         .chain(args)
         .collect::<Vec<_>>();
-    let out = mdm_tools::proc::look_up(&exe, &first, page, Duration::from_secs(30)).unwrap();
+    let out = aio_tools::proc::look_up(&exe, &first, page, Duration::from_secs(30)).unwrap();
     assert!(out.without_cookies, "the second look-up, without them");
 
     // Six thousand, whole: all of them, in order, the private ones marked.

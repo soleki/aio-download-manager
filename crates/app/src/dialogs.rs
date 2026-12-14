@@ -5,8 +5,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+use aio_engine::ProbeInfo;
 use egui::{Pos2, Ui, ViewportBuilder, ViewportId, vec2};
-use mdm_engine::ProbeInfo;
 use url::Url;
 
 use crate::model::{self, Category};
@@ -18,7 +18,7 @@ pub enum Outcome<T> {
     Closed,
 }
 
-const MAIN_RECT: &str = "mdm-main-rect";
+const MAIN_RECT: &str = "aio-main-rect";
 
 /// The main window publishes its outer rect each frame so dialogs can centre on it, with the
 /// zoom it is measured at (not in the frame the interface size changes: its rect is still
@@ -209,7 +209,7 @@ const QUEUE_GATES: [&str; 2] = ["file-info", "duplicate"];
 
 /// A window that must be on the screen and isn't (hidden, not minimized): shown again after a
 /// moment, however it got that way, directly: winit believes it is still visible and ignores
-/// `Visible(true)`. The other platforms have nothing to ask: MDM's windows have no owner there,
+/// `Visible(true)`. The other platforms have nothing to ask: AIO's windows have no owner there,
 /// and the window manager doesn't say whether it shows a window.
 #[cfg(windows)]
 fn keep_on_screen(ctx: &egui::Context, key: egui::Id, title: &str) {
@@ -610,7 +610,7 @@ impl AddUrl {
         let clip = crate::clipboard_text().unwrap_or_default();
         let clip = clip.trim();
         let address = match Url::parse(clip) {
-            Ok(u) if mdm_engine::supported(&u) || u.scheme() == "magnet" => clip.to_owned(),
+            Ok(u) if aio_engine::supported(&u) || u.scheme() == "magnet" => clip.to_owned(),
             _ => String::new(),
         };
         AddUrl {
@@ -777,7 +777,7 @@ impl AddUrl {
                 }
                 if ok || (enter && !list_was_open) {
                     match crate::model::parse_address(&self.address) {
-                        Ok(url) if mdm_engine::supported(&url) || url.scheme() == "magnet" => {
+                        Ok(url) if aio_engine::supported(&url) || url.scheme() == "magnet" => {
                             return Outcome::Done(NewUrl {
                                 url,
                                 login: self
@@ -807,7 +807,7 @@ pub struct FileInfo {
     /// … category on last selected" says.
     pub remember: bool,
     url_text: String,
-    /// The URL box holds no address MDM downloads: Start and Later wait.
+    /// The URL box holds no address AIO downloads: Start and Later wait.
     url_bad: bool,
     /// Save As has been given the focus (once, when the dialog opens).
     focused: bool,
@@ -818,14 +818,14 @@ pub struct FileInfo {
     probe: Arc<Mutex<Option<Probed>>>,
     info: Option<Result<ProbeInfo, String>>,
     /// The look's open answer, for the download to read instead of asking again (#28).
-    kept: Option<mdm_engine::KeptAnswer>,
+    kept: Option<aio_engine::KeptAnswer>,
     edited: bool,
     downloads: PathBuf,
     /// Options → Save to folders per category (label, folder).
     dirs: Vec<(String, String)>,
     category_open: bool,
     /// Browser request context for the download this dialog adds.
-    pub context: mdm_ipc::Command,
+    pub context: aio_ipc::Command,
     /// Asking to create a missing folder, the dialog's choice held meanwhile.
     asking: Option<(CreateFolder, Start)>,
     /// The download already running while the dialog shows (Options → Downloads → "Start
@@ -862,7 +862,7 @@ impl FileInfo {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         new: NewUrl,
-        context: mdm_ipc::Command,
+        context: aio_ipc::Command,
         request: crate::app::RequestParts,
         route: crate::debrid::Route,
         downloads: PathBuf,
@@ -875,14 +875,14 @@ impl FileInfo {
         let from_browser = context
             .name
             .as_deref()
-            .map(mdm_engine::naming::sanitize)
+            .map(aio_engine::naming::sanitize)
             .filter(|n| !n.is_empty());
         let name = from_browser
             .clone()
-            .unwrap_or_else(|| mdm_engine::naming::file_name(None, &new.url));
+            .unwrap_or_else(|| aio_engine::naming::file_name(None, &new.url));
         let category = Category::of(&name);
         let folder = crate::model::category_folder(category, &downloads, &dirs);
-        let save_as = display_path(&mdm_engine::naming::destination(&folder, &name));
+        let save_as = display_path(&aio_engine::naming::destination(&folder, &name));
         let (probe, info) = match from_browser {
             Some(file_name) => (
                 Arc::new(Mutex::new(None)),
@@ -944,7 +944,7 @@ impl FileInfo {
     }
 
     /// The account that takes the address appeared or changed (the services' host lists are
-    /// read when MDM starts, and Options may change them while the dialog is open): looked up
+    /// read when AIO starts, and Options may change them while the dialog is open): looked up
     /// again its way. A download the browser had started keeps the browser's answer, and goes
     /// directly unless the line is ticked.
     fn follow_route(&mut self, ctx: &egui::Context) {
@@ -959,23 +959,23 @@ impl FileInfo {
         }
     }
 
-    /// The URL box changed: a new address MDM downloads is the one to download (looked up
+    /// The URL box changed: a new address AIO downloads is the one to download (looked up
     /// again; its file name too, unless Save As was edited); anything else holds Start and
     /// Later back.
     fn url_edited(&mut self, ctx: &egui::Context) {
         match crate::model::parse_address(&self.url_text) {
-            Ok(url) if mdm_engine::supported(&url) => {
+            Ok(url) if aio_engine::supported(&url) => {
                 self.url_bad = false;
                 if url == self.url {
                     return;
                 }
                 let from_browser = crate::debrid::browser_started(&self.context);
                 if !self.edited {
-                    let name = mdm_engine::naming::file_name(None, &url);
+                    let name = aio_engine::naming::file_name(None, &url);
                     self.category = Category::of(&name);
                     let dir =
                         crate::model::category_folder(self.category, &self.downloads, &self.dirs);
-                    self.save_as = display_path(&mdm_engine::naming::destination(&dir, &name));
+                    self.save_as = display_path(&aio_engine::naming::destination(&dir, &name));
                 }
                 // Another address: the browser's name, size and form are not its own, and on
                 // another site neither are its cookies and page (never sent there).
@@ -1012,7 +1012,7 @@ impl FileInfo {
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
         // Fitted to the new folder too (#28): a deeper one leaves a long name less room.
-        self.save_as = display_path(&mdm_engine::naming::destination(folder, &name));
+        self.save_as = display_path(&aio_engine::naming::destination(folder, &name));
         self.edited = true;
     }
 
@@ -1029,7 +1029,7 @@ impl FileInfo {
 
     /// The look's open answer, for the download of this address to start from (#28); taken
     /// once.
-    pub fn take_kept(&mut self) -> Option<mdm_engine::KeptAnswer> {
+    pub fn take_kept(&mut self) -> Option<aio_engine::KeptAnswer> {
         self.kept.take()
     }
 
@@ -1064,7 +1064,7 @@ impl FileInfo {
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
         let folder = crate::model::category_folder(c, &self.downloads, &self.dirs);
-        self.save_as = display_path(&mdm_engine::naming::destination(&folder, &name));
+        self.save_as = display_path(&aio_engine::naming::destination(&folder, &name));
     }
 
     /// The dialog; Start (or Download Later) waits for a missing folder to be created.
@@ -1097,7 +1097,7 @@ impl FileInfo {
             if let (Ok(pi), false) = (&res, self.edited) {
                 self.category = Category::of(&pi.file_name);
                 let dir = crate::model::category_folder(self.category, &self.downloads, &self.dirs);
-                self.save_as = display_path(&mdm_engine::naming::destination(&dir, &pi.file_name));
+                self.save_as = display_path(&aio_engine::naming::destination(&dir, &pi.file_name));
             }
             self.info = Some(res);
         }
@@ -1514,7 +1514,7 @@ impl FileInfo {
 /// Look `url` up in the background (name, size) as the download will ask it (`request`), the
 /// answer landing in the slot returned.
 /// A look's result: what it learned, and its open answer when the download can read it.
-type Probed = Result<(ProbeInfo, Option<mdm_engine::KeptAnswer>), String>;
+type Probed = Result<(ProbeInfo, Option<aio_engine::KeptAnswer>), String>;
 
 fn start_probe(
     rt: &tokio::runtime::Handle,
@@ -1527,7 +1527,7 @@ fn start_probe(
     let (headers, opts) = (request.headers.clone(), request.opts.clone());
     rt.spawn(async move {
         // In the interface language (the engine's own words are English).
-        let res = mdm_engine::probe_kept(url, headers, &opts)
+        let res = aio_engine::probe_kept(url, headers, &opts)
             .await
             .map_err(|e| crate::errors::describe(&e));
         *slot.lock().unwrap() = Some(res);
@@ -1817,7 +1817,7 @@ impl SpeedSettings {
                     ui,
                     o + vec2(11.0, 86.0),
                     &mut self.on_startup,
-                    "Always turn on Speed Limiter on Mister Download Manager startup",
+                    "Always turn on Speed Limiter on AIO Download Manager startup",
                     true,
                 );
                 // Beyond IDM: a limit for all downloads together.
@@ -2085,7 +2085,7 @@ impl TurnOffCountdown {
         question(
             ctx,
             "turn-off",
-            "Mister Download Manager",
+            "AIO Download Manager",
             [374.0, 100.0],
             false,
             winui::LIGHT_BG(),
@@ -2252,7 +2252,7 @@ impl ConfirmDelete {
                 let text = if n == 1 && self.unfinished {
                     crate::i18n::t(
                         "The selected download is not complete. Are you sure you want to delete
-it from Mister Download Manager list of downloads?",
+it from AIO Download Manager list of downloads?",
                     )
                     .to_owned()
                 } else if n == 1 {
@@ -2260,7 +2260,7 @@ it from Mister Download Manager list of downloads?",
                     let name = self.name.clone();
                     crate::i18n::fmt(
                         crate::i18n::t(
-                            "Are you sure you want to delete \"{name}\" from Mister Download Manager list of downloads?",
+                            "Are you sure you want to delete \"{name}\" from AIO Download Manager list of downloads?",
                         ),
                         // A file name keeps its own direction (an Arabic one reads right to left).
                         &[("name", &crate::i18n::isolate(&name))],
@@ -2272,8 +2272,8 @@ it from Mister Download Manager list of downloads?",
                         // i18n: never shown for a single download
                         &crate::i18n::tn(
                             n,
-                            "Are you sure you want to delete {n} download from Mister Download Manager list of downloads?",
-                            "Are you sure you want to delete these {n} downloads from Mister Download Manager list of downloads?",
+                            "Are you sure you want to delete {n} download from AIO Download Manager list of downloads?",
+                            "Are you sure you want to delete these {n} downloads from AIO Download Manager list of downloads?",
                         ),
                         &[("n", &crate::i18n::integer(n))],
                     )
@@ -3231,7 +3231,7 @@ mod tests {
                         ui.painter().text(
                             origin + vec2(10.0, 10.0),
                             egui::Align2::LEFT_TOP,
-                            "Mister Download Manager",
+                            "AIO Download Manager",
                             egui::FontId::proportional(12.0),
                             egui::Color32::BLACK,
                         );

@@ -516,7 +516,7 @@ impl Drop for LabServer {
 }
 
 /// The index page (`GET /`): every route, parameter and fault.
-pub const HELP: &str = r#"labserver: an HTTP test server for Mister Download Manager
+pub const HELP: &str = r#"labserver: an HTTP test server for AIO Download Manager
 
 FILES  deterministic content: byte i of seed s is the same on every request (src/content.rs)
 GET|HEAD /gen/{size}[/{name}]?seed=N&<file params>&<faults>   size: 12345, 64K, 100M, 1G

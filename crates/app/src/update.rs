@@ -1,7 +1,7 @@
 //! Updating in place (Help → Check for updates → Update now): this copy's release file, fetched
-//! and checked in the background (`mdm_tools::update`: the release's signed checksum list), then
+//! and checked in the background (`aio_tools::update`: the release's signed checksum list), then
 //! put where this copy is, on a thread of its own too (unpacking, `tar`, `hdiutil`, `ditto`: the
-//! window's thread waits for none of them, #222). MDM closes for it; the new copy starts with
+//! window's thread waits for none of them, #222). AIO closes for it; the new copy starts with
 //! `/updated`, waits for the old one to be gone, and removes what the update set aside.
 
 use std::path::{Path, PathBuf};
@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use mdm_tools::update::{Install, Progress};
+use aio_tools::update::{Install, Progress};
 
 /// The switch the updated copy starts with.
 pub const UPDATED: &str = "/updated";
@@ -18,11 +18,11 @@ pub const UPDATED: &str = "/updated";
 /// What follows once the file is in place.
 #[derive(Debug)]
 pub enum Next {
-    /// MDM closes once this has started: the new copy (or the installer, which starts it).
+    /// AIO closes once this has started: the new copy (or the installer, which starts it).
     /// Started by the window when it takes the result, so an update cancelled meanwhile starts
     /// nothing.
     Restart(Command),
-    /// Handed to the system's package installer (a .deb or .rpm): MDM stays open.
+    /// Handed to the system's package installer (a .deb or .rpm): AIO stays open.
     Opened,
 }
 
@@ -38,7 +38,7 @@ pub fn asset_for(install: Install, version: &str, assets: &[(String, String)]) -
 
 /// Where update files are kept until the next start.
 fn folder() -> Option<PathBuf> {
-    mdm_ipc::data_dir().map(|d| d.join("updates"))
+    aio_ipc::data_dir().map(|d| d.join("updates"))
 }
 
 /// A release file on its way: its progress, then the checked file put in place ([`apply`]), or
@@ -79,7 +79,7 @@ impl Job {
         let net = crate::settings::own_net();
         let task = rt.spawn(async move {
             let fetched = match folder() {
-                Some(dir) => mdm_tools::update::fetch(&assets, &name, &dir, &net, &p)
+                Some(dir) => aio_tools::update::fetch(&assets, &name, &dir, &net, &p)
                     .await
                     .map_err(|e| e.to_string()),
                 None => Err("no data folder".into()),
@@ -123,7 +123,7 @@ impl Job {
 fn apply(install: Install, file: &Path) -> Result<Next, String> {
     // Tests only (feature `test-update`): "Installing the update..." held this many seconds.
     #[cfg(feature = "test-update")]
-    if let Some(secs) = std::env::var("MDM_TEST_UPDATE_HOLD")
+    if let Some(secs) = std::env::var("AIO_TEST_UPDATE_HOLD")
         .ok()
         .and_then(|s| s.parse::<u64>().ok())
     {
@@ -143,8 +143,8 @@ fn apply(install: Install, file: &Path) -> Result<Next, String> {
         Ok(Next::Restart(cmd))
     };
     match install {
-        // The installer closes MDM itself (/exit), installs where it was (the same install
-        // mode), and starts it again (/relaunch, tools/installer/mdm.iss).
+        // The installer closes AIO itself (/exit), installs where it was (the same install
+        // mode), and starts it again (/relaunch, tools/installer/aio-download-manager.iss).
         Install::Installer => {
             let mut cmd = Command::new(file);
             cmd.args([
@@ -157,10 +157,10 @@ fn apply(install: Install, file: &Path) -> Result<Next, String> {
         }
         Install::PortableZip | Install::PlainZip => {
             let out = unpack_dir()?;
-            mdm_tools::update::unzip(file, &out).map_err(|e| e.to_string())?;
-            let new = mdm_tools::update::single_folder(&out);
+            aio_tools::update::unzip(file, &out).map_err(|e| e.to_string())?;
+            let new = aio_tools::update::single_folder(&out);
             // A portable copy's list and settings stay where they are.
-            mdm_tools::update::replace_files(&new, &dir, &["data"]).map_err(|e| e.to_string())?;
+            aio_tools::update::replace_files(&new, &dir, &["data"]).map_err(|e| e.to_string())?;
             restart(&exe)
         }
         Install::TarGz => {
@@ -175,8 +175,8 @@ fn apply(install: Install, file: &Path) -> Result<Next, String> {
             if !ok {
                 return Err("couldn't unpack the update".into());
             }
-            let new = mdm_tools::update::single_folder(&out);
-            mdm_tools::update::replace_files(&new, &dir, &[]).map_err(|e| e.to_string())?;
+            let new = aio_tools::update::single_folder(&out);
+            aio_tools::update::replace_files(&new, &dir, &[]).map_err(|e| e.to_string())?;
             restart(&exe)
         }
         Install::AppImage => {
@@ -195,7 +195,7 @@ fn apply(install: Install, file: &Path) -> Result<Next, String> {
             restart(&target)
         }
         Install::Dmg => {
-            let bundle = mdm_tools::update::app_bundle(&exe).ok_or("not in an app bundle")?;
+            let bundle = aio_tools::update::app_bundle(&exe).ok_or("not in an app bundle")?;
             let mount = folder().ok_or("no data folder")?.join("mount");
             std::fs::create_dir_all(&mount).map_err(|e| e.to_string())?;
             let run = |c: &mut Command| c.status().is_ok_and(|s| s.success());
@@ -239,7 +239,7 @@ fn apply(install: Install, file: &Path) -> Result<Next, String> {
 pub fn lock_after_update() -> Option<std::fs::File> {
     let start = Instant::now();
     loop {
-        if let Some(lock) = mdm_ipc::instance_lock() {
+        if let Some(lock) = aio_ipc::instance_lock() {
             return Some(lock);
         }
         if start.elapsed() > Duration::from_secs(20) {
@@ -256,9 +256,9 @@ pub fn tidy() {
         return;
     };
     if let Some(dir) = exe.parent() {
-        mdm_tools::update::remove_old(dir);
+        aio_tools::update::remove_old(dir);
     }
-    if let Some(bundle) = mdm_tools::update::app_bundle(&exe) {
+    if let Some(bundle) = aio_tools::update::app_bundle(&exe) {
         let _ = std::fs::remove_dir_all(bundle.with_extension("app.old"));
     }
     if let Some(dir) = folder() {
@@ -281,16 +281,16 @@ mod tests {
                 .collect()
         };
         let full = a(&[
-            "MisterDownloadManager-0.2.2-setup.exe",
+            "AIODownloadManager-0.2.2-setup.exe",
             "SHA256SUMS.txt",
             "SHA256SUMS.txt.sig",
         ]);
         assert_eq!(
             asset_for(Install::Installer, "0.2.2", &full).as_deref(),
-            Some("MisterDownloadManager-0.2.2-setup.exe")
+            Some("AIODownloadManager-0.2.2-setup.exe")
         );
         // An unsigned release, another kind's file, a build from source: no.
-        let unsigned = a(&["MisterDownloadManager-0.2.2-setup.exe", "SHA256SUMS.txt"]);
+        let unsigned = a(&["AIODownloadManager-0.2.2-setup.exe", "SHA256SUMS.txt"]);
         assert_eq!(asset_for(Install::Installer, "0.2.2", &unsigned), None);
         assert_eq!(asset_for(Install::PortableZip, "0.2.2", &full), None);
         assert_eq!(asset_for(Install::Source, "0.2.2", &full), None);
@@ -307,9 +307,9 @@ mod tests {
                 .map(|n| (n.to_string(), format!("https://x/{n}")))
                 .collect()
         };
-        let old = "MisterDownloadManager-0.3.0-linux-x86_64-experimental.AppImage";
-        let new = "MisterDownloadManager-0.3.0-linux-x86_64.AppImage";
-        let deb = "MisterDownloadManager-0.3.0-linux-x86_64.deb";
+        let old = "AIODownloadManager-0.3.0-linux-x86_64-experimental.AppImage";
+        let new = "AIODownloadManager-0.3.0-linux-x86_64.AppImage";
+        let deb = "AIODownloadManager-0.3.0-linux-x86_64.deb";
         for (assets, want) in [
             (release(&[old]), Some(old)),
             (release(&[new, deb]), Some(new)),

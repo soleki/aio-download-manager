@@ -1,7 +1,7 @@
 //! App settings, saved with the download list (store.rs). Defaults are IDM 6.42's
 //! (notes/ui-spec/options-dialog.md, scheduler-and-misc.md).
 
-use mdm_ipc::capture::host_matches;
+use aio_ipc::capture::host_matches;
 use serde::{Deserialize, Serialize};
 
 /// A debrid service account (#44), as Options → Accounts keeps it.
@@ -10,12 +10,12 @@ use serde::{Deserialize, Serialize};
 pub struct DebridAccount {
     /// Stable, for the order and for errors that name the account.
     pub id: u64,
-    pub service: mdm_debrid::ServiceKind,
+    pub service: aio_debrid::ServiceKind,
     pub enabled: bool,
     /// The account's name at the service, and its state as last read ("premium, 143 days").
     pub user: String,
     pub state: String,
-    /// The credential's JSON (`mdm_debrid::Credential`); on disk its keychain reference, or sealed
+    /// The credential's JSON (`aio_debrid::Credential`); on disk its keychain reference, or sealed
     /// (`sealed`, secrets.rs). Never shown, logged or sent anywhere but the service.
     #[serde(with = "sealed")]
     pub secret: String,
@@ -46,11 +46,11 @@ impl std::fmt::Debug for DebridAccount {
 }
 
 impl DebridAccount {
-    /// For `mdm_debrid`: None when its secret can't be read (signed out, or sealed for another
+    /// For `aio_debrid`: None when its secret can't be read (signed out, or sealed for another
     /// Windows account).
-    pub fn account(&self) -> Option<mdm_debrid::Account> {
+    pub fn account(&self) -> Option<aio_debrid::Account> {
         let credential = serde_json::from_str(&self.secret).ok()?;
-        Some(mdm_debrid::Account {
+        Some(aio_debrid::Account {
             id: self.id,
             service: self.service,
             credential,
@@ -100,13 +100,13 @@ pub struct Settings {
     /// View → Dark Mode support (IDM 6.37): follow Windows' dark app mode; off = always light.
     pub dark_mode_support: bool,
     /// View → Always dark (#60): dark whatever the system says (a desktop that reports no
-    /// preference, or a dark MDM on a light desktop).
+    /// preference, or a dark AIO on a light desktop).
     pub always_dark: bool,
     /// The look (#45): a built-in theme's id ("classic", the default) or a theme file's name in
     /// the data folder's `themes` folder (crate::themefile).
     pub theme: String,
     /// View → Draw with (#89): OpenGL or Direct3D (Windows only), used from the next start.
-    /// None: MDM's default (`renderer::DEFAULT`), which may change.
+    /// None: AIO's default (`renderer::DEFAULT`), which may change.
     pub renderer: Option<crate::renderer::Api>,
     /// View → Interface size (#262), percent: 100, 125, 150, 175 or 200 (crate::scale). Every
     /// window drawn that much larger than the display's own scale makes it.
@@ -123,6 +123,7 @@ pub struct Settings {
     /// (a download manager shouldn't register itself silently).
     pub launch_on_startup: bool,
     /// View → Language: a catalog's code (`ar`, `pt-br`…); `None` follows Windows.
+    /// The AIO fork defaults to English (`Some("en")`) instead of following Windows.
     pub language: Option<String>,
     /// The language has been chosen once (in the installer's wizard or the first start's
     /// picker); until then the first start asks (langpick.rs).
@@ -138,11 +139,11 @@ pub struct Settings {
     pub clipboard_autostart: bool,
     /// General: Minimize hides the main window, and a download's progress window, to the
     /// notification area, as closing the main window does (#63). On by default (the
-    /// maintainer's choice), for existing lists too. Only where a tray shows MDM's icon.
+    /// maintainer's choice), for existing lists too. Only where a tray shows AIO's icon.
     pub minimize_to_tray: bool,
-    /// General: closing the main window keeps MDM running, hidden in the notification area (else
+    /// General: closing the main window keeps AIO running, hidden in the notification area (else
     /// closing quits). On by default, for existing lists too, in every copy. Only where a tray
-    /// shows MDM's icon.
+    /// shows AIO's icon.
     pub close_to_tray: bool,
     pub mv2_extensions: bool,
     pub advanced_integration: bool,
@@ -154,7 +155,7 @@ pub struct Settings {
     pub excluded_sites: String,
     pub excluded_addresses: Vec<String>,
     /// General → Download panels: the download button over videos in the browsers, and the
-    /// sites it stays off (space separated; the native host reads both, mdm_ipc::capture).
+    /// sites it stays off (space separated; the native host reads both, aio_ipc::capture).
     pub video_panel: bool,
     pub video_panel_sites: String,
     /// General: also take the listed types the browser would open itself (a PDF in its viewer,
@@ -200,7 +201,7 @@ pub struct Settings {
     pub proxy_ftp: bool,
     /// Connection → DNS (#36): 0 the system's, 1 plain DNS, 2 DNS over TLS, 3 DNS over HTTPS.
     pub dns_mode: u8,
-    /// A service of `mdm_engine::dns::PRESETS` by id, or "custom".
+    /// A service of `aio_engine::dns::PRESETS` by id, or "custom".
     pub dns_provider: String,
     /// Custom: the servers (plain, TLS) or the DoH server's addresses (optional), as typed.
     pub dns_servers: String,
@@ -235,7 +236,7 @@ pub struct Settings {
     /// Sounds: download complete, download failed, queue started, queue stopped/finished.
     pub sounds: [(bool, String); 4],
     /// The local automation API (beyond IDM): status queries over the command channel. Off by
-    /// default; `misterdownloadmanager-cli api on` turns it on.
+    /// default; `aio-download-manager-cli api on` turns it on.
     pub automation_api: bool,
     /// Options → Remote (#141, beyond IDM): paired phones and computers on the local network
     /// add and control downloads (crates/remote). Off by default.
@@ -243,12 +244,12 @@ pub struct Settings {
     /// Its port.
     pub remote_port: u16,
     /// Where it listens: "" every local network address, `127.0.0.1` this computer only, or
-    /// one address (`mdm_remote::addrs::chosen`).
+    /// one address (`aio_remote::addrs::chosen`).
     pub remote_listen: String,
     /// Torrents keep sharing after they finish (D-018: off; a finished torrent stops, like any
     /// download).
     pub torrent_keep_sharing: bool,
-    /// Windows opens magnet links and .torrent files with MDM (D-018: opt-in, current user).
+    /// Windows opens magnet links and .torrent files with AIO (D-018: opt-in, current user).
     pub torrent_associations: bool,
     /// Torrent settings → Network (#40, `torrent_config`): accept incoming connections, map
     /// the port with the router's UPnP, a fixed port (0: any, picked at each start), the DHT,
@@ -290,7 +291,7 @@ pub struct Settings {
     pub drop_target_pos: Option<(i32, i32)>,
     /// Download video from a page: the subtitles last chosen (#68), offered again for the
     /// next video when it has that language (none at first).
-    pub video_subs: mdm_tools::video::Subs,
+    pub video_subs: aio_tools::video::Subs,
     /// Options → Sites Logins → Cookies for video sites (#229): the browser whose cookies
     /// yt-dlp reads on this computer when the extension passed none (yt-dlp's name: `firefox`,
     /// `chrome`...; empty: off, the default), and its profile (a name or a folder; empty: the
@@ -312,9 +313,9 @@ pub struct Settings {
     pub grabber_hide_pages: bool,
 }
 
-/// Options → File types defaults (IDM 6.42), shared with the browser host (mdm_ipc::capture).
-pub use mdm_ipc::capture::{DEFAULT_AUTO_TYPES, DEFAULT_EXCLUDED_SITES};
-/// The browsers IDM 6.42 lists, plus Firefox's forks MDM tells apart (#41; capture::browser_named),
+/// Options → File types defaults (IDM 6.42), shared with the browser host (aio_ipc::capture).
+pub use aio_ipc::capture::{DEFAULT_AUTO_TYPES, DEFAULT_EXCLUDED_SITES};
+/// The browsers IDM 6.42 lists, plus Firefox's forks AIO tells apart (#41; capture::browser_named),
 /// all captured on.
 pub const BROWSERS: [&str; 12] = [
     "Apple Safari",          // not translated: a product name
@@ -374,7 +375,7 @@ impl Default for Settings {
             limits_hours: 5,
             limits_warn: true,
             launch_on_startup: false,
-            language: None,
+            language: Some("en".into()),
             language_asked: false,
             helpers_asked: false,
             extension_never_ask: false,
@@ -404,7 +405,7 @@ impl Default for Settings {
             queue_panel_batch: true,
             ignore_mtime: false,
             duplicate_action: 0,
-            user_agent: mdm_engine::download::DEFAULT_USER_AGENT.into(),
+            user_agent: aio_engine::download::DEFAULT_USER_AGENT.into(),
             conn_exceptions: Vec::new(),
             proxy_from_browser: true,
             proxy_mode: 0,
@@ -432,7 +433,7 @@ impl Default for Settings {
             sounds: Default::default(),
             automation_api: false,
             remote_on: false,
-            remote_port: mdm_remote::PORT,
+            remote_port: aio_remote::PORT,
             remote_listen: String::new(),
             torrent_keep_sharing: false,
             torrent_associations: false,
@@ -494,7 +495,7 @@ impl Settings {
             "proxy".into(),
             &|| {
                 format!(
-                    "Mister Download Manager: {} {}:{}",
+                    "AIO Download Manager: {} {}:{}",
                     // i18n: the proxy's password in the system's keychain (Credential Manager, the keyring): its name there, followed by the proxy's address
                     crate::i18n::t("proxy server"),
                     self.proxy_host,
@@ -506,7 +507,7 @@ impl Settings {
         for (a, d) in self.debrid_accounts.iter().zip(&mut disk.debrid_accounts) {
             d.secret = kept(
                 format!("debrid/{}", a.id),
-                &|| format!("Mister Download Manager: {} ({})", a.service.name(), a.user),
+                &|| format!("AIO Download Manager: {} ({})", a.service.name(), a.user),
                 &a.secret,
             );
         }
@@ -519,7 +520,7 @@ impl Settings {
 {user}"
                     ))
                 ),
-                &|| format!("Mister Download Manager: {site} ({user})"),
+                &|| format!("AIO Download Manager: {site} ({user})"),
                 pw,
             );
         }
@@ -527,12 +528,12 @@ impl Settings {
         disk
     }
 
-    /// Options → Archives' folder choice, for mdm-extract.
-    pub fn extract_into(&self) -> mdm_extract::Subfolder {
+    /// Options → Archives' folder choice, for aio-extract.
+    pub fn extract_into(&self) -> aio_extract::Subfolder {
         match self.extract_subfolder {
-            1 => mdm_extract::Subfolder::Always,
-            2 => mdm_extract::Subfolder::Never,
-            _ => mdm_extract::Subfolder::Smart,
+            1 => aio_extract::Subfolder::Always,
+            2 => aio_extract::Subfolder::Never,
+            _ => aio_extract::Subfolder::Smart,
         }
     }
 }
@@ -614,7 +615,7 @@ impl Settings {
     /// The torrent engine as Torrent settings say (#40), its data in `state_dir`. None when they
     /// say to use the proxy and Proxy / Socks has no SOCKS5 one: torrents then don't start, never
     /// going around the proxy unasked.
-    pub fn torrent_config(&self, state_dir: std::path::PathBuf) -> Option<mdm_torrent::Config> {
+    pub fn torrent_config(&self, state_dir: std::path::PathBuf) -> Option<aio_torrent::Config> {
         let proxy = match (self.torrent_proxy, self.socks5_proxy()) {
             (true, None) => return None,
             (true, proxy) => proxy,
@@ -622,7 +623,7 @@ impl Settings {
         };
         let blocklist = (!self.torrent_blocklist.trim().is_empty())
             .then(|| state_dir.join(crate::torrents::BLOCKLIST_FILE));
-        Some(mdm_torrent::Config {
+        Some(aio_torrent::Config {
             listen: self.torrent_incoming,
             upnp: self.torrent_upnp,
             port: (self.torrent_port != 0).then_some(self.torrent_port),
@@ -632,12 +633,12 @@ impl Settings {
             blocklist,
             // The chosen network adapter (#35, #143); the session takes it again when it starts.
             bind: crate::torrents::route_bind(&own_route()).ok().flatten(),
-            ..mdm_torrent::Config::new(state_dir)
+            ..aio_torrent::Config::new(state_dir)
         })
     }
 
-    pub fn proxy(&self) -> mdm_engine::Proxy {
-        use mdm_engine::Proxy;
+    pub fn proxy(&self) -> aio_engine::Proxy {
+        use aio_engine::Proxy;
         match self.proxy_mode {
             1 => Proxy::System,
             2 => crate::pacfetch::script(&self.proxy_script)
@@ -672,8 +673,8 @@ impl Settings {
     /// one for it (a VPN or proxy extension, or its settings) and "Use proxy/socks from a
     /// browser's request" is on; else [`Self::proxy`]. A proxy the extension logs in to is
     /// refused (`browser_proxy_refused`), never replaced by a direct connection.
-    pub fn proxy_for(&self, context: &mdm_ipc::Command) -> mdm_engine::Proxy {
-        use mdm_engine::Proxy;
+    pub fn proxy_for(&self, context: &aio_ipc::Command) -> aio_engine::Proxy {
+        use aio_engine::Proxy;
         if self.proxy_from_browser {
             if let Some(url) = &context.proxy {
                 return Proxy::Manual {
@@ -693,11 +694,11 @@ impl Settings {
     }
 
     /// Why a download from the browser can't start (#42): its proxy asks for a login that the
-    /// VPN or proxy extension gives, which MDM can't have. Going around it would show the
+    /// VPN or proxy extension gives, which AIO can't have. Going around it would show the
     /// user's own address, so the download stops and says so.
-    pub fn browser_proxy_refused(&self, context: &mdm_ipc::Command) -> Option<String> {
+    pub fn browser_proxy_refused(&self, context: &aio_ipc::Command) -> Option<String> {
         (self.proxy_from_browser && context.proxy_login).then(|| {
-            // i18n: an error: the browser's VPN or proxy extension logs in to its proxy itself, and MDM can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
+            // i18n: an error: the browser's VPN or proxy extension logs in to its proxy itself, and AIO can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
             crate::i18n::t(
                 "the browser's proxy (a VPN or proxy extension) asks for a login only that extension has: use the VPN's own app, or choose its network adapter in Options → Proxy / Socks",
             )
@@ -707,7 +708,7 @@ impl Settings {
 
     /// Options → Connection → DNS for the engine. A setting that can't work (no server typed,
     /// an address that isn't one) gives the system's DNS; Options won't take one with OK.
-    pub fn dns(&self) -> mdm_engine::DnsChoice {
+    pub fn dns(&self) -> aio_engine::DnsChoice {
         dns_choice(
             self.dns_mode,
             &self.dns_provider,
@@ -724,9 +725,9 @@ impl Settings {
     /// allowed.
     pub fn connection_limit(&self) -> u32 {
         if self.many_connections {
-            mdm_engine::download::MAX_CONNECTIONS_UNLOCKED
+            aio_engine::download::MAX_CONNECTIONS_UNLOCKED
         } else {
-            mdm_engine::download::MAX_CONNECTIONS
+            aio_engine::download::MAX_CONNECTIONS
         }
     }
 
@@ -761,9 +762,9 @@ impl Settings {
     }
 
     /// Should a copied link named `name` be offered? Fewer types than a browser hands over
-    /// (`mdm_ipc::capture::clipboard_type`).
+    /// (`aio_ipc::capture::clipboard_type`).
     pub fn clipboard_type(&self, name: &str) -> bool {
-        mdm_ipc::capture::clipboard_type(&self.auto_types, name)
+        aio_ipc::capture::clipboard_type(&self.auto_types, name)
     }
 
     /// Set (or forget, with `None`) the category's own folder.
@@ -819,8 +820,8 @@ impl Settings {
 }
 
 /// DNS mode numbers (`Settings::dns_mode`) as the engine's.
-pub fn dns_mode(n: u8) -> Option<mdm_engine::dns::Mode> {
-    use mdm_engine::dns::Mode;
+pub fn dns_mode(n: u8) -> Option<aio_engine::dns::Mode> {
+    use aio_engine::dns::Mode;
     match n {
         1 => Some(Mode::Plain),
         2 => Some(Mode::Tls),
@@ -838,10 +839,10 @@ pub fn dns_choice(
     doh_url: &str,
     nextdns_id: &str,
     fallback: bool,
-) -> Result<mdm_engine::DnsChoice, String> {
-    use mdm_engine::dns::{Dns, Mode, Preset, parse_servers, valid_nextdns_profile};
+) -> Result<aio_engine::DnsChoice, String> {
+    use aio_engine::dns::{Dns, Mode, Preset, parse_servers, valid_nextdns_profile};
     let Some(m) = dns_mode(mode) else {
-        return Ok(mdm_engine::DnsChoice::default());
+        return Ok(aio_engine::DnsChoice::default());
     };
     let how = match m {
         // i18n: a way of asking a DNS, in its name in messages: "Cloudflare (plain DNS)"
@@ -920,24 +921,24 @@ pub fn dns_choice(
             }
         }
     };
-    Ok(mdm_engine::DnsChoice {
+    Ok(aio_engine::DnsChoice {
         dns,
         fallback,
         label,
     })
 }
 
-/// The proxy MDM's own downloads go through (its helpers, its updates, a crash report's
+/// The proxy AIO's own downloads go through (its helpers, its updates, a crash report's
 /// symbols): Options → Proxy / Socks, kept in step by the app ([`share_proxy`]); Windows' own
 /// settings in a process without them (the crash monitor).
-static OWN_PROXY: std::sync::RwLock<Option<mdm_engine::Proxy>> = std::sync::RwLock::new(None);
+static OWN_PROXY: std::sync::RwLock<Option<aio_engine::Proxy>> = std::sync::RwLock::new(None);
 /// The same for Options → Connection → DNS ([`share_dns`]).
-static OWN_DNS: std::sync::RwLock<Option<mdm_engine::DnsChoice>> = std::sync::RwLock::new(None);
+static OWN_DNS: std::sync::RwLock<Option<aio_engine::DnsChoice>> = std::sync::RwLock::new(None);
 
 /// Keep [`own_net`] on the settings' proxy (cheap when it didn't change).
-pub fn share_proxy(proxy: mdm_engine::Proxy) {
+pub fn share_proxy(proxy: aio_engine::Proxy) {
     // yt-dlp and gallery-dl go through it too (#363).
-    mdm_tools::proc::set_proxy(proxy.clone());
+    aio_tools::proc::set_proxy(proxy.clone());
     if OWN_PROXY.read().unwrap().as_ref() != Some(&proxy) {
         *OWN_PROXY.write().unwrap() = Some(proxy);
     }
@@ -946,55 +947,55 @@ pub fn share_proxy(proxy: mdm_engine::Proxy) {
 /// Keep [`own_net`] on the settings' DNS (cheap when it didn't change), and the helpers' relay
 /// (#35: the servers of video pages and galleries are looked up with it while an adapter is
 /// chosen).
-pub fn share_dns(dns: mdm_engine::DnsChoice) {
+pub fn share_dns(dns: aio_engine::DnsChoice) {
     if OWN_DNS.read().unwrap().as_ref() != Some(&dns) {
         *OWN_DNS.write().unwrap() = Some(dns.clone());
     }
-    mdm_tools::proc::set_dns(dns);
+    aio_tools::proc::set_dns(dns);
 }
 
-static OWN_ROUTE: std::sync::RwLock<mdm_engine::Route> =
-    std::sync::RwLock::new(mdm_engine::Route::Any);
+static OWN_ROUTE: std::sync::RwLock<aio_engine::Route> =
+    std::sync::RwLock::new(aio_engine::Route::Any);
 
 /// Keep [`own_net`], yt-dlp and the media-server checks on the chosen network adapter as it is
 /// now (#35; the adapter watch in `netwatch`).
-pub fn share_route(route: mdm_engine::Route) {
+pub fn share_route(route: aio_engine::Route) {
     if *OWN_ROUTE.read().unwrap() != route {
         *OWN_ROUTE.write().unwrap() = route.clone();
     }
-    mdm_tools::proc::set_route(route);
+    aio_tools::proc::set_route(route);
 }
 
 impl Settings {
     /// Options → Sites Logins → Cookies for video sites, as yt-dlp is given it (None: off, or
     /// a browser yt-dlp doesn't read).
-    pub fn video_cookies(&self) -> Option<mdm_tools::proc::BrowserCookies> {
-        mdm_tools::proc::BrowserCookies::new(&self.video_cookies, &self.video_cookies_profile)
+    pub fn video_cookies(&self) -> Option<aio_tools::proc::BrowserCookies> {
+        aio_tools::proc::BrowserCookies::new(&self.video_cookies, &self.video_cookies_profile)
     }
 }
 
 /// Keep every yt-dlp run on Options' cookies for video sites (cheap when they didn't change).
 pub fn share_video_cookies(s: &Settings) {
-    mdm_tools::proc::set_browser_cookies(s.video_cookies());
+    aio_tools::proc::set_browser_cookies(s.video_cookies());
 }
 
-/// The network adapter MDM's connections go through now (#35).
-pub fn own_route() -> mdm_engine::Route {
+/// The network adapter AIO's connections go through now (#35).
+pub fn own_route() -> aio_engine::Route {
     OWN_ROUTE.read().unwrap().clone()
 }
 
-/// How MDM downloads its own files: its engine, as itself, through the user's proxy, DNS and
+/// How AIO downloads its own files: its engine, as itself, through the user's proxy, DNS and
 /// network adapter.
-pub fn own_net() -> mdm_engine::Options {
+pub fn own_net() -> aio_engine::Options {
     let proxy = OWN_PROXY
         .read()
         .unwrap()
         .clone()
-        .unwrap_or(mdm_engine::Proxy::System);
-    mdm_engine::Options {
+        .unwrap_or(aio_engine::Proxy::System);
+    aio_engine::Options {
         dns: OWN_DNS.read().unwrap().clone().unwrap_or_default(),
         route: own_route(),
-        ..mdm_tools::net(proxy)
+        ..aio_tools::net(proxy)
     }
 }
 
@@ -1109,7 +1110,7 @@ mod tests {
     #[test]
     fn listed_file_types() {
         let s = Settings::default();
-        let listed = |name| mdm_ipc::capture::type_listed(&s.auto_types, name);
+        let listed = |name| aio_ipc::capture::type_listed(&s.auto_types, name);
         assert!(listed("setup.EXE") && listed("a.r01") && listed("x.zip"));
         assert!(!listed("page.html") && !listed("noext"));
     }
@@ -1140,16 +1141,16 @@ mod tests {
         assert_eq!(old.connections_for(&url("https://fast.org/a")), 32);
         // IDM's default: no proxy, but "use the browser's proxy" ticked — the browser's is
         // Windows' (none set there: direct).
-        assert_eq!(s.proxy(), mdm_engine::Proxy::System);
+        assert_eq!(s.proxy(), aio_engine::Proxy::System);
         s.proxy_from_browser = false;
-        assert_eq!(s.proxy(), mdm_engine::Proxy::None);
+        assert_eq!(s.proxy(), aio_engine::Proxy::None);
         s.proxy_mode = 3;
         s.proxy_host = "10.0.0.1".into();
         s.proxy_port = "3128".into();
         s.proxy_https = true;
         assert!(matches!(
             s.proxy(),
-            mdm_engine::Proxy::Manual { ref url, https: true, http: false, .. }
+            aio_engine::Proxy::Manual { ref url, https: true, http: false, .. }
                 if url == "http://10.0.0.1:3128"
         ));
     }
@@ -1190,7 +1191,7 @@ mod sealed_logins {
 /// system's keychain once it holds it: the settings then keep its reference (secrets.rs,
 /// `keychain:…`, written by [`Settings::for_disk`]). Until then, and where no keychain is used:
 /// Windows seals it with DPAPI, for this account on this computer; Linux and macOS keep it as it
-/// is, in the data folder only its owner may read (mdm_ipc::private_dir). A secret that can't be
+/// is, in the data folder only its owner may read (aio_ipc::private_dir). A secret that can't be
 /// opened (the file copied to another account) reads as none: sign in again.
 pub(crate) mod sealed {
     use serde::{Deserialize, Deserializer, Serializer};
@@ -1317,7 +1318,7 @@ pub(crate) mod sealed {
         }
 
         #[test]
-        fn the_close_button_keeps_mdm_running_unless_told_otherwise() {
+        fn the_close_button_keeps_aio_running_unless_told_otherwise() {
             let s: crate::settings::Settings =
                 serde_json::from_value(serde_json::json!({})).unwrap();
             assert!(

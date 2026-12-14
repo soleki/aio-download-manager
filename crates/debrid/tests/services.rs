@@ -1,13 +1,13 @@
 //! AllDebrid and Premiumize against the lab server's fakes (labserver `debrid`), end to end
-//! through MDM's engine, as `realdebrid.rs` does for Real-Debrid. The fake host `hoster.test`
+//! through AIO's engine, as `realdebrid.rs` does for Real-Debrid. The fake host `hoster.test`
 //! resolves nowhere: a download that completes came through the service's direct link.
 
 use std::sync::Arc;
 use std::time::Duration;
 
-use mdm_debrid::{Account, Credential, Debrid, Http, ServiceKind, Services, check, signin};
-use mdm_engine::{Destination, Download, Error, Options, Refusal, Request, ServiceFault};
-use mdm_labserver::{Config, LabServer, content, debrid::seed};
+use aio_debrid::{Account, Credential, Debrid, Http, ServiceKind, Services, check, signin};
+use aio_engine::{Destination, Download, Error, Options, Refusal, Request, ServiceFault};
+use aio_labserver::{Config, LabServer, content, debrid::seed};
 use url::Url;
 
 async fn lab() -> (LabServer, Arc<Http>) {
@@ -36,7 +36,7 @@ async fn account(http: &Arc<Http>, service: ServiceKind, token: &str) -> Debrid 
 async fn download(d: &Debrid, link: &str) -> Result<std::path::PathBuf, Error> {
     let url: Url = link.parse().unwrap();
     let dir = std::env::temp_dir().join(format!(
-        "mdm-debrid-svc-{}-{}",
+        "aio-debrid-svc-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -199,7 +199,7 @@ async fn premiumize_links_come_through_the_account() {
             }
         )
         .await,
-        Err(mdm_debrid::Fault::Service(ServiceFault::SignIn))
+        Err(aio_debrid::Fault::Service(ServiceFault::SignIn))
     ));
     // Premiumize signs in by its API key only.
     assert!(signin::start(&http, ServiceKind::Premiumize).await.is_err());

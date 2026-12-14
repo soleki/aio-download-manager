@@ -1,6 +1,6 @@
 [package]
-name = "mdm-ipc"
-description = "Command channel between MDM, its command line and the browser host"
+name = "aio-ipc"
+description = "Command channel between AIO, its command line and the browser host"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

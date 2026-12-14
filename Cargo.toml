@@ -11,18 +11,18 @@ authors = ["Ahmed Nefzaoui"]
 publish = false
 
 [workspace.dependencies]
-mdm-cli = { path = "crates/cli" }
-mdm-crash = { path = "crates/crash", default-features = false }
-mdm-debrid = { path = "crates/debrid" }
-mdm-engine = { path = "crates/engine" }
-mdm-extract = { path = "crates/extract" }
-mdm-geo = { path = "crates/geo" }
-mdm-ipc = { path = "crates/ipc" }
-mdm-labserver = { path = "crates/labserver" }
-mdm-mcp = { path = "crates/mcp" }
-mdm-remote = { path = "crates/remote" }
-mdm-tools = { path = "crates/tools" }
-mdm-torrent = { path = "crates/torrent" }
+aio-cli = { path = "crates/cli" }
+aio-crash = { path = "crates/crash", default-features = false }
+aio-debrid = { path = "crates/debrid" }
+aio-engine = { path = "crates/engine" }
+aio-extract = { path = "crates/extract" }
+aio-geo = { path = "crates/geo" }
+aio-ipc = { path = "crates/ipc" }
+aio-labserver = { path = "crates/labserver" }
+aio-mcp = { path = "crates/mcp" }
+aio-remote = { path = "crates/remote" }
+aio-tools = { path = "crates/tools" }
+aio-torrent = { path = "crates/torrent" }
 
 # storytold craft-libs (D-003), pinned by commit.
 craft-atomic = { git = "https://github.com/storytold/craft-libs", rev = "1a11a4897865f7410c40d25ca6e452ce399a1a2c" }
@@ -171,13 +171,13 @@ opt-level = 3
 opt-level = 3
 
 # Dependencies' debug info: file:line only, so backtraces still name them, in debug symbols a
-# fraction of the size (every test program links them all). MDM's own crates keep full debug
+# fraction of the size (every test program links them all). AIO's own crates keep full debug
 # info, for stepping through them in a debugger.
 [profile.dev.package."*"]
 debug = "line-tables-only"
 
-# storytold's egui fork (as storytold/craft-libs, D-003) plus MDM's commits on anefzaoui/egui
-# (branch mdm-start-hidden, on mdm-wgpu, on mdm-accesskit-windows): every window created hidden
+# storytold's egui fork (as storytold/craft-libs, D-003) plus AIO's commits on anefzaoui/egui
+# (branch aio-start-hidden, on aio-wgpu, on aio-accesskit-windows): every window created hidden
 # gets an AccessKit adapter, with OpenGL (glow) and with Direct3D (wgpu, #89), so screen readers
 # read the dialogs and menus; a dialog opened while the main window is minimized no longer panics
 # (emilk/egui#8470); and a window's first accessibility request is answered with its last tree
@@ -190,7 +190,7 @@ debug = "line-tables-only"
 [patch.crates-io]
 # librqbit 9.1.0 with per-torrent rate limits that change while a torrent runs (#39), and a
 # magnet lookup's progress counted (#92), and every socket bound to one address (`bind_ip`,
-# #143), and every HTTP client of a session built through MDM's TLS setup (`configure_http_client`:
+# #143), and every HTTP client of a session built through AIO's TLS setup (`configure_http_client`:
 # a system without CA certificates), until upstream has them (ikatson/rqbit); every crate of that
 # repository from the same commit.
 librqbit = { git = "https://github.com/anefzaoui/rqbit.git", rev = "ef50d87f4a9d5be9e3951b74f722433f9b46bd76" }

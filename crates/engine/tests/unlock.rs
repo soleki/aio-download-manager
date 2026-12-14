@@ -6,11 +6,11 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use futures::future::BoxFuture;
-use mdm_engine::{
+use aio_engine::{
     Destination, Download, Error, Options, Refusal, Request, ServiceFault, Unlocked, Unlocker,
 };
-use mdm_labserver::{Config, LabServer, content};
+use aio_labserver::{Config, LabServer, content};
+use futures::future::BoxFuture;
 use reqwest::header::{COOKIE, HeaderMap, HeaderValue};
 use tokio_util::sync::CancellationToken;
 use url::Url;
@@ -250,7 +250,7 @@ async fn the_look_names_and_sizes_the_file_through_the_service() {
             chunks: None,
         },
     );
-    let info = mdm_engine::probe(
+    let info = aio_engine::probe(
         "http://hoster.test/file/xyz/name.bin".parse().unwrap(),
         HeaderMap::new(),
         &options(u),
@@ -304,7 +304,7 @@ async fn a_download_begun_directly_continues_through_the_service_once_set_to() {
         hosts,
         ..options(u.clone())
     };
-    let state = mdm_engine::state::state_path(&file);
+    let state = aio_engine::state::state_path(&file);
     let out = Download::resume(state, HeaderMap::new(), opts)
         .unwrap()
         .wait()

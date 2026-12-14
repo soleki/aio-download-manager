@@ -161,6 +161,318 @@ dependencies = [
 ]
 
 [[package]]
+name = "aio-app"
+version = "0.5.2"
+dependencies = [
+ "aio-cli",
+ "aio-crash",
+ "aio-debrid",
+ "aio-engine",
+ "aio-extract",
+ "aio-geo",
+ "aio-ipc",
+ "aio-labserver",
+ "aio-remote",
+ "aio-tools",
+ "aio-torrent",
+ "arboard",
+ "base64 0.23.1",
+ "brotli",
+ "brotli-decompressor",
+ "chrono",
+ "craft-atomic",
+ "craft-i18n",
+ "dirs 7.0.0",
+ "drag",
+ "eframe",
+ "egui",
+ "egui-wgpu",
+ "egui_extras",
+ "image",
+ "libc",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "open",
+ "percent-encoding",
+ "qrcodegen",
+ "raw-window-handle",
+ "regex",
+ "reqwest 0.13.5",
+ "rfd",
+ "roxmltree",
+ "security-framework",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "toml 1.1.8+spec-1.1.0",
+ "tracing",
+ "tracing-subscriber",
+ "tray-icon",
+ "unicode-segmentation",
+ "url",
+ "wgpu",
+ "windows 0.62.2",
+ "windows-sys 0.61.2",
+ "winit",
+ "winresource",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "aio-cli"
+version = "0.5.2"
+dependencies = [
+ "aio-engine",
+ "aio-ipc",
+ "aio-tools",
+ "aio-torrent",
+ "anyhow",
+ "clap",
+ "ctrlc",
+ "reqwest 0.13.5",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "url",
+]
+
+[[package]]
+name = "aio-crash"
+version = "0.5.2"
+dependencies = [
+ "aio-engine",
+ "breakpad-symbols",
+ "chrono",
+ "crash-handler",
+ "libc",
+ "minidump",
+ "minidump-processor",
+ "minidump-unwind",
+ "minidumper",
+ "reqwest 0.13.5",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "url",
+ "windows-sys 0.61.2",
+ "zip",
+]
+
+[[package]]
+name = "aio-debrid"
+version = "0.5.2"
+dependencies = [
+ "aio-engine",
+ "aio-labserver",
+ "bytes",
+ "futures",
+ "reqwest 0.13.5",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "tracing-subscriber",
+ "url",
+]
+
+[[package]]
+name = "aio-engine"
+version = "0.5.2"
+dependencies = [
+ "aio-labserver",
+ "base64 0.23.1",
+ "bytes",
+ "core-foundation 0.10.1",
+ "core-foundation-sys",
+ "craft-atomic",
+ "crc32fast",
+ "futures",
+ "hex",
+ "hickory-resolver",
+ "http",
+ "httpdate",
+ "hyper-util",
+ "md-5",
+ "network-interface",
+ "percent-encoding",
+ "proptest",
+ "reqwest 0.13.5",
+ "rquickjs",
+ "rustix 1.1.6",
+ "rustls",
+ "rustls-platform-verifier",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "socket2",
+ "suppaftp",
+ "sysinfo",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-rustls",
+ "tokio-util",
+ "tower-layer",
+ "tower-service",
+ "url",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "aio-extract"
+version = "0.5.2"
+dependencies = [
+ "aio-engine",
+ "flate2",
+ "lzma-rust2",
+ "tar",
+ "tempfile",
+ "tracing",
+ "zip",
+]
+
+[[package]]
+name = "aio-geo"
+version = "0.5.2"
+dependencies = [
+ "lzma-rust2",
+ "png 0.18.1",
+ "resvg",
+]
+
+[[package]]
+name = "aio-ipc"
+version = "0.5.2"
+dependencies = [
+ "craft-atomic",
+ "dirs 7.0.0",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "aio-labserver"
+version = "0.5.2"
+dependencies = [
+ "anyhow",
+ "axum",
+ "bytes",
+ "clap",
+ "futures",
+ "hex",
+ "http-range-header",
+ "httpdate",
+ "percent-encoding",
+ "rcgen",
+ "reqwest 0.13.5",
+ "rustls",
+ "serde",
+ "serde_json",
+ "serde_urlencoded",
+ "sha2",
+ "tokio",
+ "tokio-rustls",
+ "url",
+]
+
+[[package]]
+name = "aio-mcp"
+version = "0.5.2"
+dependencies = [
+ "aio-ipc",
+ "rmcp",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "url",
+]
+
+[[package]]
+name = "aio-nmhost"
+version = "0.5.2"
+dependencies = [
+ "aio-ipc",
+ "chrono",
+ "serde",
+ "serde_json",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "aio-remote"
+version = "0.5.2"
+dependencies = [
+ "aio-engine",
+ "aio-ipc",
+ "aws-lc-rs",
+ "axum",
+ "hex",
+ "rcgen",
+ "reqwest 0.13.5",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tokio",
+ "tokio-rustls",
+ "tracing",
+]
+
+[[package]]
+name = "aio-tools"
+version = "0.5.2"
+dependencies = [
+ "aio-engine",
+ "aio-ipc",
+ "aio-labserver",
+ "aws-lc-rs",
+ "base64 0.23.1",
+ "craft-atomic",
+ "hex",
+ "percent-encoding",
+ "reqwest 0.13.5",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "url",
+ "win32job",
+ "zip",
+]
+
+[[package]]
+name = "aio-torrent"
+version = "0.5.2"
+dependencies = [
+ "aio-engine",
+ "flate2",
+ "librqbit",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing-subscriber",
+ "url",
+]
+
+[[package]]
 name = "alloc-no-stdlib"
 version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4424,318 +4736,6 @@ checksum = "69b6441f590336821bb897fb28fc622898ccceb1d6cea3fde5ea86b090c4de98"
 dependencies = [
  "cfg-if",
  "digest",
-]
-
-[[package]]
-name = "mdm-app"
-version = "0.5.2"
-dependencies = [
- "arboard",
- "base64 0.23.1",
- "brotli",
- "brotli-decompressor",
- "chrono",
- "craft-atomic",
- "craft-i18n",
- "dirs 7.0.0",
- "drag",
- "eframe",
- "egui",
- "egui-wgpu",
- "egui_extras",
- "image",
- "libc",
- "mdm-cli",
- "mdm-crash",
- "mdm-debrid",
- "mdm-engine",
- "mdm-extract",
- "mdm-geo",
- "mdm-ipc",
- "mdm-labserver",
- "mdm-remote",
- "mdm-tools",
- "mdm-torrent",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "open",
- "percent-encoding",
- "qrcodegen",
- "raw-window-handle",
- "regex",
- "reqwest 0.13.5",
- "rfd",
- "roxmltree",
- "security-framework",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "toml 1.1.8+spec-1.1.0",
- "tracing",
- "tracing-subscriber",
- "tray-icon",
- "unicode-segmentation",
- "url",
- "wgpu",
- "windows 0.62.2",
- "windows-sys 0.61.2",
- "winit",
- "winresource",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "mdm-cli"
-version = "0.5.2"
-dependencies = [
- "anyhow",
- "clap",
- "ctrlc",
- "mdm-engine",
- "mdm-ipc",
- "mdm-tools",
- "mdm-torrent",
- "reqwest 0.13.5",
- "serde_json",
- "tempfile",
- "tokio",
- "tokio-util",
- "url",
-]
-
-[[package]]
-name = "mdm-crash"
-version = "0.5.2"
-dependencies = [
- "breakpad-symbols",
- "chrono",
- "crash-handler",
- "libc",
- "mdm-engine",
- "minidump",
- "minidump-processor",
- "minidump-unwind",
- "minidumper",
- "reqwest 0.13.5",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "url",
- "windows-sys 0.61.2",
- "zip",
-]
-
-[[package]]
-name = "mdm-debrid"
-version = "0.5.2"
-dependencies = [
- "bytes",
- "futures",
- "mdm-engine",
- "mdm-labserver",
- "reqwest 0.13.5",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "tokio-util",
- "tracing",
- "tracing-subscriber",
- "url",
-]
-
-[[package]]
-name = "mdm-engine"
-version = "0.5.2"
-dependencies = [
- "base64 0.23.1",
- "bytes",
- "core-foundation 0.10.1",
- "core-foundation-sys",
- "craft-atomic",
- "crc32fast",
- "futures",
- "hex",
- "hickory-resolver",
- "http",
- "httpdate",
- "hyper-util",
- "md-5",
- "mdm-labserver",
- "network-interface",
- "percent-encoding",
- "proptest",
- "reqwest 0.13.5",
- "rquickjs",
- "rustix 1.1.6",
- "rustls",
- "rustls-platform-verifier",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "socket2",
- "suppaftp",
- "sysinfo",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-rustls",
- "tokio-util",
- "tower-layer",
- "tower-service",
- "url",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "mdm-extract"
-version = "0.5.2"
-dependencies = [
- "flate2",
- "lzma-rust2",
- "mdm-engine",
- "tar",
- "tempfile",
- "tracing",
- "zip",
-]
-
-[[package]]
-name = "mdm-geo"
-version = "0.5.2"
-dependencies = [
- "lzma-rust2",
- "png 0.18.1",
- "resvg",
-]
-
-[[package]]
-name = "mdm-ipc"
-version = "0.5.2"
-dependencies = [
- "craft-atomic",
- "dirs 7.0.0",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "mdm-labserver"
-version = "0.5.2"
-dependencies = [
- "anyhow",
- "axum",
- "bytes",
- "clap",
- "futures",
- "hex",
- "http-range-header",
- "httpdate",
- "percent-encoding",
- "rcgen",
- "reqwest 0.13.5",
- "rustls",
- "serde",
- "serde_json",
- "serde_urlencoded",
- "sha2",
- "tokio",
- "tokio-rustls",
- "url",
-]
-
-[[package]]
-name = "mdm-mcp"
-version = "0.5.2"
-dependencies = [
- "mdm-ipc",
- "rmcp",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "url",
-]
-
-[[package]]
-name = "mdm-nmhost"
-version = "0.5.2"
-dependencies = [
- "chrono",
- "mdm-ipc",
- "serde",
- "serde_json",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "mdm-remote"
-version = "0.5.2"
-dependencies = [
- "aws-lc-rs",
- "axum",
- "hex",
- "mdm-engine",
- "mdm-ipc",
- "rcgen",
- "reqwest 0.13.5",
- "rustls",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "tokio",
- "tokio-rustls",
- "tracing",
-]
-
-[[package]]
-name = "mdm-tools"
-version = "0.5.2"
-dependencies = [
- "aws-lc-rs",
- "base64 0.23.1",
- "craft-atomic",
- "hex",
- "mdm-engine",
- "mdm-ipc",
- "mdm-labserver",
- "percent-encoding",
- "reqwest 0.13.5",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "url",
- "win32job",
- "zip",
-]
-
-[[package]]
-name = "mdm-torrent"
-version = "0.5.2"
-dependencies = [
- "flate2",
- "librqbit",
- "mdm-engine",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tracing-subscriber",
- "url",
 ]
 
 [[package]]

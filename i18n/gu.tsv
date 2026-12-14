@@ -1,4 +1,4 @@
-# Mister Download Manager in Gujarati (ગુજરાતી): tools/i18n/translate.py
+# AIO Download Manager in Gujarati (ગુજરાતી): tools/i18n/translate.py
 # writes the rows marked '#, machine'; a native speaker deletes that line after checking.
 # context	source	translation (craft-i18n format, rows as in en.tsv)
 @id	language.name	ગુજરાતી
@@ -11,7 +11,7 @@
 #. never shown for a single download
 #. {n} = a number (keep the braces as they are)
 #, machine
-@plural	Are you sure you want to delete {n} download from Mister Download Manager list of downloads?|Are you sure you want to delete these {n} downloads from Mister Download Manager list of downloads?	શું તમે Mister Download Managerની ડાઉનલોડ્સની સૂચિમાંથી {n} ડાઉનલોડ કાઢી નાખવા માંગો છો?|શું તમે Mister Download Managerની ડાઉનલોડ્સની સૂચિમાંથી આ {n} ડાઉનલોડ કાઢી નાખવા માંગો છો?
+@plural	Are you sure you want to delete {n} download from AIO Download Manager list of downloads?|Are you sure you want to delete these {n} downloads from AIO Download Manager list of downloads?	શું તમે AIO Download Managerની ડાઉનલોડ્સની સૂચિમાંથી {n} ડાઉનલોડ કાઢી નાખવા માંગો છો?|શું તમે AIO Download Managerની ડાઉનલોડ્સની સૂચિમાંથી આ {n} ડાઉનલોડ કાઢી નાખવા માંગો છો?
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
 #. {n} = a number (keep the braces as they are)
@@ -186,7 +186,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives MDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	ડીબ્રીડ સેવા તમારા પોતાના પેઇડ એકાઉન્ટ સાથે ફાઇલ હોસ્ટની લિંક ડાઉનલોડ કરે છે અને MDM ને સીધી લિંક આપે છે. ફક્ત તમારા પોતાના એકાઉન્ટનો ઉપયોગ કરો: એકાઉન્ટ અથવા તેની લિંક્સ શેર કરવાથી સેવાઓની શરતોનો ભંગ થાય છે અને તે સસ્પેન્ડ થઈ શકે છે. બ્રાઉઝરે પહેલેથી શરૂ કરેલા ડાઉનલોડ્સ જેમ છે તેમ જ રહેશે.
+	A debrid service downloads a file host's link with your own paid account and gives AIO a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	ડીબ્રીડ સેવા તમારા પોતાના પેઇડ એકાઉન્ટ સાથે ફાઇલ હોસ્ટની લિંક ડાઉનલોડ કરે છે અને AIO ને સીધી લિંક આપે છે. ફક્ત તમારા પોતાના એકાઉન્ટનો ઉપયોગ કરો: એકાઉન્ટ અથવા તેની લિંક્સ શેર કરવાથી સેવાઓની શરતોનો ભંગ થાય છે અને તે સસ્પેન્ડ થઈ શકે છે. બ્રાઉઝરે પહેલેથી શરૂ કરેલા ડાઉનલોડ્સ જેમ છે તેમ જ રહેશે.
 #. text in errors.rs
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
@@ -217,7 +217,7 @@
 #, machine
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	આ કમ્પ્યુટર પરના સર્વરે ડાઉનલોડને અન્યત્ર મોકલ્યું, જે {adapter} દ્વારા જશે નહીં
 #. text in the Add torrent window
-#. Add trackers: MDM never contacts a tracker on this computer or the local network
+#. Add trackers: AIO never contacts a tracker on this computer or the local network
 #, machine
 	A tracker on this computer or the local network is never contacted: {line}	આ કમ્પ્યુટર અથવા સ્થાનિક નેટવર્ક પરના ટ્રેકરનો ક્યારેય સંપર્ક કરવામાં આવતો નથી: {line}
 #. text in extracting archives (a download's log, the Archive password window)
@@ -226,7 +226,7 @@
 	a volume of it is missing	તેનો એક વોલ્યુમ ખૂટે છે
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	About Mister Download Manager	Mister Download Manager વિશે
+	About AIO Download Manager	AIO Download Manager વિશે
 #. text in whereis.rs
 #. a download's server's round trip: {ms} a number of milliseconds, {reach} near, medium or far
 #, machine
@@ -280,7 +280,7 @@
 #. window title in extension.rs
 #. title of the window that offers the browser extension
 #, machine
-	Add Mister Download Manager to your browser	તમારા બ્રાઉઝરમાં Mister Download Manager ઉમેરો
+	Add AIO Download Manager to your browser	તમારા બ્રાઉઝરમાં AIO Download Manager ઉમેરો
 #. message or event log entry in the main window; text in the tray icon's menu
 #. link in the empty download list: opens Add URL
 #, machine
@@ -342,9 +342,9 @@
 #, machine
 	Added.	ઉમેરાયું.
 #. text in remote.rs
-#. remote control page (on a phone): a magnet link or .torrent file was added; MDM reads the torrent's files first
+#. remote control page (on a phone): a magnet link or .torrent file was added; AIO reads the torrent's files first
 #, machine
-	Added. MDM is reading the torrent: it joins the list in a moment.	ઉમેરાયું. MDM ટોરેન્ટ વાંચી રહ્યું છે: તે થોડીવારમાં સૂચિમાં જોડાશે.
+	Added. AIO is reading the torrent: it joins the list in a moment.	ઉમેરાયું. AIO ટોરેન્ટ વાંચી રહ્યું છે: તે થોડીવારમાં સૂચિમાં જોડાશે.
 #. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window
 #. noun: the web address (URL)
 #. column title: the web address (URL)
@@ -428,7 +428,7 @@
 #, machine
 	Already reported as issue #{number}: {title}	પહેલેથી જ ઇશ્યૂ #{number} તરીકે રિપોર્ટ થઈ ચૂક્યું છે: {title}
 #. checkbox in crashui.rs
-#. crash report window: checkbox; the .dmp file holds what MDM had in memory
+#. crash report window: checkbox; the .dmp file holds what AIO had in memory
 #, machine
 	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords	ક્રેશ ડેટા (.dmp) પણ જોડો: તેમાં સરનામાં, કૂકીઝ અને પાસવર્ડ્સ હોઈ શકે છે
 #. text in a dialog box
@@ -447,7 +447,7 @@
 	Always into a folder named after it	હંમેશા તેના નામ પરથી ફોલ્ડરમાં
 #. checkbox in a dialog box
 #, machine
-	Always turn on Speed Limiter on Mister Download Manager startup	Mister Download Manager શરૂ થાય ત્યારે હંમેશા સ્પીડ લિમિટર ચાલુ કરો
+	Always turn on Speed Limiter on AIO Download Manager startup	AIO Download Manager શરૂ થાય ત્યારે હંમેશા સ્પીડ લિમિટર ચાલુ કરો
 #. text in regional.rs; text in the Scheduler window
 #. before noon, after a time of day (12-hour clock). Its pair is "PM": write both the same way (this language's own short marks, or both kept as AM and PM)
 #, machine
@@ -513,7 +513,7 @@
 #. text in a dialog box
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	Are you sure you want to delete "{name}" from Mister Download Manager list of downloads?	શું તમે Mister Download Manager ની ડાઉનલોડ્સની સૂચિમાંથી "{name}" કાઢી નાખવા માંગો છો?
+	Are you sure you want to delete "{name}" from AIO Download Manager list of downloads?	શું તમે AIO Download Manager ની ડાઉનલોડ્સની સૂચિમાંથી "{name}" કાઢી નાખવા માંગો છો?
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -652,7 +652,7 @@
 	Bosnia and Herzegovina	બોસ્નિયા અને હર્ઝેગોવિના
 #. text in helpers.rs
 #, machine
-	Both are open source. MDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	બંને ઓપન સોર્સ છે. MDM તેમને તેના પોતાના ડાઉનલોડર સાથે તેમની સત્તાવાર રિલીઝમાંથી મેળવે છે અને ચલાવતા પહેલા દરેક ફાઇલની સહી તપાસે છે. લગભગ 100 MB, એકવાર.
+	Both are open source. AIO gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	બંને ઓપન સોર્સ છે. AIO તેમને તેના પોતાના ડાઉનલોડર સાથે તેમની સત્તાવાર રિલીઝમાંથી મેળવે છે અને ચલાવતા પહેલા દરેક ફાઇલની સહી તપાસે છે. લગભગ 100 MB, એકવાર.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -682,7 +682,7 @@
 	Browse...	બ્રાઉઝ કરો...
 #. text in extension.rs
 #, machine
-	Browser integration isn't set up on this computer, so no browser can reach Mister Download Manager yet.	આ કમ્પ્યુટર પર બ્રાઉઝર ઇન્ટિગ્રેશન સેટ કરેલ નથી, તેથી કોઈ બ્રાઉઝર હજી સુધી Mister Download Manager સુધી પહોંચી શકતું નથી.
+	Browser integration isn't set up on this computer, so no browser can reach AIO Download Manager yet.	આ કમ્પ્યુટર પર બ્રાઉઝર ઇન્ટિગ્રેશન સેટ કરેલ નથી, તેથી કોઈ બ્રાઉઝર હજી સુધી AIO Download Manager સુધી પહોંચી શકતું નથી.
 #. page title in the Options window
 #, machine
 	Browser/System Integration	બ્રાઉઝર/સિસ્ટમ એકીકરણ
@@ -814,16 +814,16 @@
 #, machine
 	Check for updates	અપડેટ્સ માટે તપાસો
 #. checkbox in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. check box in the update window: look for a new version every time MDM starts
+#. check box in the update window: look for a new version every time AIO starts
 #, machine
 	Check for updates at every start	દરેક શરૂઆતમાં અપડેટ્સ માટે તપાસો
 #. text in helpers.rs
 #, machine
 	Check your connection, then try again, or get them later from the video window.	તમારું કનેક્શન તપાસો, પછી ફરી પ્રયાસ કરો અથવા પછીથી વીડિયો વિન્ડોમાંથી મેળવો.
 #. text in the Options window
-#. tooltip of the close-setting: checked keeps MDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
+#. tooltip of the close-setting: checked keeps AIO running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
-	Checked, closing the window keeps MDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits MDM	ચેક કરેલું હોય ત્યારે વિન્ડો બંધ કરવાથી MDM ચાલુ રહે છે: નોટિફિકેશન એરિયા ઉપલબ્ધ હોય ત્યારે ત્યાં છુપાઈ જાય છે, અન્યથા ટાસ્કબારમાં મિનિમાઇઝ થાય છે, અને ડાઉનલોડ ચાલુ રહે છે; ચેક કરેલું ન હોય ત્યારે વિન્ડો બંધ કરવાથી MDM બંધ થાય છે.
+	Checked, closing the window keeps AIO running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits AIO	ચેક કરેલું હોય ત્યારે વિન્ડો બંધ કરવાથી AIO ચાલુ રહે છે: નોટિફિકેશન એરિયા ઉપલબ્ધ હોય ત્યારે ત્યાં છુપાઈ જાય છે, અન્યથા ટાસ્કબારમાં મિનિમાઇઝ થાય છે, અને ડાઉનલોડ ચાલુ રહે છે; ચેક કરેલું ન હોય ત્યારે વિન્ડો બંધ કરવાથી AIO બંધ થાય છે.
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -882,7 +882,7 @@
 	Choose a language	ભાષા પસંદ કરો
 #. text in langpick.rs
 #, machine
-	Choose the language Mister Download Manager shows its windows in:	Mister Download Manager તેની વિન્ડોઝમાં જે ભાષા બતાવે છે તે પસંદ કરો:
+	Choose the language AIO Download Manager shows its windows in:	AIO Download Manager તેની વિન્ડોઝમાં જે ભાષા બતાવે છે તે પસંદ કરો:
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the title of the window, and the tooltip of the button, that pick a browser profile's folder
 #, machine
@@ -962,7 +962,7 @@
 #, machine
 	Congo	કોંગો
 #. text in extension.rs
-#. in the browser extension's window, beside a browser whose extension reached MDM
+#. in the browser extension's window, beside a browser whose extension reached AIO
 #, machine
 	Connected	કનેક્ટેડ
 #. text in extension.rs
@@ -1038,13 +1038,13 @@
 	Customize "Download progress" dialog	"ડાઉનલોડ પ્રગતિ" ડાયલોગ કસ્ટમાઇઝ કરો
 #. text in the Options window
 #, machine
-	Customize keys to prevent or force downloading with MDM	MDM સાથે ડાઉનલોડ અટકાવવા અથવા ચાલુ કરવા માટેની કી કસ્ટમાઇઝ કરો
+	Customize keys to prevent or force downloading with AIO	AIO સાથે ડાઉનલોડ અટકાવવા અથવા ચાલુ કરવા માટેની કી કસ્ટમાઇઝ કરો
 #. text in the Options window
 #, machine
-	Customize MDM Download panels in browsers	બ્રાઉઝર્સમાં MDM ડાઉનલોડ પેનલ્સ કસ્ટમાઇઝ કરો
+	Customize AIO Download panels in browsers	બ્રાઉઝર્સમાં AIO ડાઉનલોડ પેનલ્સ કસ્ટમાઇઝ કરો
 #. text in the Options window
 #, machine
-	Customize MDM menu items in context menu of browsers	બ્રાઉઝર્સના સંદર્ભ મેનૂમાં MDM મેનૂ આઇટમ્સ કસ્ટમાઇઝ કરો
+	Customize AIO menu items in context menu of browsers	બ્રાઉઝર્સના સંદર્ભ મેનૂમાં AIO મેનૂ આઇટમ્સ કસ્ટમાઇઝ કરો
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1417,9 +1417,9 @@
 #, machine
 	Empty: all of them. On most sites the newest come first.	ખાલી: તે બધા. મોટાભાગની સાઇટ્સ પર સૌથી નવા પહેલા આવે છે.
 #. text in crashui.rs
-#. crash report window button: end the frozen MDM and start it again
+#. crash report window button: end the frozen AIO and start it again
 #, machine
-	End and restart MDM	MDM સમાપ્ત કરો અને ફરીથી શરૂ કરો
+	End and restart AIO	AIO સમાપ્ત કરો અને ફરીથી શરૂ કરો
 #. text in the Add torrent window
 #, machine
 	Enter a magnet link or choose a .torrent file	મેગ્નેટ લિંક દાખલ કરો અથવા .torrent ફાઇલ પસંદ કરો
@@ -1502,7 +1502,7 @@
 	Exit	બહાર નીકળો
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 #, machine
-	Exit Mister Download Manager when done	પૂર્ણ થયા પછી Mister Download Manager માંથી બહાર નીકળો
+	Exit AIO Download Manager when done	પૂર્ણ થયા પછી AIO Download Manager માંથી બહાર નીકળો
 #. text in the Checksum window
 #, machine
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	અપેક્ષિત ચેકસમ (MD5, SHA-1, SHA-256, SHA-512 અથવા CRC32):
@@ -1688,7 +1688,7 @@
 #, machine
 	For example:  {address}	ઉદાહરણ તરીકે: {address}
 #. text in the Add torrent window
-#. Torrent settings, under the switch that makes MDM open magnet links and .torrent files (macOS, Linux)
+#. Torrent settings, under the switch that makes AIO open magnet links and .torrent files (macOS, Linux)
 #, machine
 	For your account only. Another app set as the default stays first.	ફક્ત તમારા એકાઉન્ટ માટે. ડિફોલ્ટ તરીકે સેટ કરેલી બીજી એપ્લિકેશન પ્રથમ રહે છે.
 #. text in the Add torrent window
@@ -1698,7 +1698,7 @@
 #, machine
 	Force processes to terminate	પ્રક્રિયાઓને સમાપ્ત કરવા દબાણ કરો
 #. text in remote.rs
-#. remote control page (on a phone): menu command: unpair this phone or computer from MDM
+#. remote control page (on a phone): menu command: unpair this phone or computer from AIO
 #, machine
 	Forget this device	આ ઉપકરણ ભૂલી જાઓ
 #. text in remote.rs
@@ -1909,11 +1909,11 @@
 #, machine
 	Help	મદદ
 #. window title in helpers.rs
-#. window title: where MDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where AIO takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
 #, machine
 	Helpers	હેલ્પર્સ
 #. button in gallerydlg.rs; button in the Download video window
-#. button in Download video: where MDM takes yt-dlp and ffmpeg from
+#. button in Download video: where AIO takes yt-dlp and ffmpeg from
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Helpers...	સહાયકો...
@@ -1938,7 +1938,7 @@
 	Hide web pages	વેબ પૃષ્ઠો છુપાવો
 #. text in the Options window
 #, machine
-	Hold Alt while clicking a link to let the browser download it instead of Mister Download Manager.	Mister Download Manager ને બદલે બ્રાઉઝરને ડાઉનલોડ કરવા દેવા માટે લિંક પર ક્લિક કરતી વખતે Alt દબાવી રાખો.
+	Hold Alt while clicking a link to let the browser download it instead of AIO Download Manager.	AIO Download Manager ને બદલે બ્રાઉઝરને ડાઉનલોડ કરવા દેવા માટે લિંક પર ક્લિક કરતી વખતે Alt દબાવી રાખો.
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Home page	હોમ પેજ
@@ -1974,7 +1974,7 @@
 	Hungary	હંગેરી
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	I download with Mister Download Manager: fast, free, and it looks like the download manager you already know. {link}	હું Mister Download Managerથી ડાઉનલોડ કરું છું: ઝડપી, મફત અને તમે પહેલેથી જાણો છો તે ડાઉનલોડ મેનેજર જેવું. {link}
+	I download with AIO Download Manager: fast, free, and it looks like the download manager you already know. {link}	હું AIO Download Managerથી ડાઉનલોડ કરું છું: ઝડપી, મફત અને તમે પહેલેથી જાણો છો તે ડાઉનલોડ મેનેજર જેવું. {link}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2002,7 +2002,7 @@
 #, machine
 	In the categories: the selected category's menu	શ્રેણીઓમાં: પસંદ કરેલી શ્રેણીનું મેનૂ
 #. text in the Options window
-#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; MDM never unlocks it
+#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; AIO never unlocks it
 #, machine
 	in the locked keyring	લૉક કરેલી કીરીંગમાં
 #. text in standard windows
@@ -2042,7 +2042,7 @@
 #, machine
 	Install it by hand	તેને જાતે ઇન્સ્ટોલ કરો
 #. text in unix.rs
-#. Linux, after a missing library's name, on a distribution MDM doesn't know
+#. Linux, after a missing library's name, on a distribution AIO doesn't know
 #, machine
 	Install what's missing from your distribution's packages.	તમારા ડિસ્ટ્રિબ્યુશનના પેકેજોમાંથી ખૂટતું ઇન્સ્ટોલ કરો.
 #. text in the Download video window
@@ -2101,7 +2101,7 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
-	it is not an archive MDM extracts	તે MDM એક્સટ્રેક્ટ કરતું આર્કાઇવ નથી
+	it is not an archive AIO extracts	તે AIO એક્સટ્રેક્ટ કરતું આર્કાઇવ નથી
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -2122,7 +2122,7 @@
 #. text in the Batch download window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to MDM download queue. Use the asterisk wildcard for the file name pattern.	img001.jpg, img002.jpg, વગેરે, img100.jpg જેવા ક્રમિક ફાઇલ નામોના જૂથને MDM ડાઉનલોડ કતારમાં ઉમેરી શકાય છે.\nફાઇલ નામની પેટર્ન માટે એસ્ટરિસ્ક વાઇલ્ડકાર્ડનો ઉપયોગ કરો.
+	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to AIO download queue. Use the asterisk wildcard for the file name pattern.	img001.jpg, img002.jpg, વગેરે, img100.jpg જેવા ક્રમિક ફાઇલ નામોના જૂથને AIO ડાઉનલોડ કતારમાં ઉમેરી શકાય છે.\nફાઇલ નામની પેટર્ન માટે એસ્ટરિસ્ક વાઇલ્ડકાર્ડનો ઉપયોગ કરો.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2170,9 +2170,9 @@
 #, machine
 	KBytes/sec	KBytes/સેકન્ડ
 #. text in the Options window
-#. checkbox: closing keeps MDM running, in the notification area when available or else the taskbar, instead of quitting
+#. checkbox: closing keeps AIO running, in the notification area when available or else the taskbar, instead of quitting
 #, machine
-	Keep running when closing the window	વિન્ડો બંધ થાય ત્યારે MDM ચાલુ રાખો
+	Keep running when closing the window	વિન્ડો બંધ થાય ત્યારે AIO ચાલુ રાખો
 #. checkbox in the Add torrent window
 #, machine
 	Keep sharing torrents after they finish	ટોરેન્ટ્સ પૂર્ણ થયા પછી પણ શેર કરતા રહો
@@ -2188,7 +2188,7 @@
 #, machine
 	Keyboard shortcuts	કીબોર્ડ શૉર્ટકટ્સ
 #. window title in the Options window
-#. window title: the keys that force or prevent downloading with MDM
+#. window title: the keys that force or prevent downloading with AIO
 #, machine
 	Keys	કી
 #. button in the Options window
@@ -2224,14 +2224,14 @@
 #, machine
 	Laos	લાઓસ
 #. message or event log entry in the main window
-#. RSS: a feed bigger than MDM reads (5 MB)
+#. RSS: a feed bigger than AIO reads (5 MB)
 #, machine
 	larger than a feed can be	ફીડ હોઈ શકે તેના કરતાં મોટું
 #. text in the Batch download window
 #, machine
 	Last file:	છેલ્લી ફાઇલ:
 #. text in the Options window
-#. column title: when the device last reached MDM
+#. column title: when the device last reached AIO
 #, machine
 	Last seen	છેલ્લે જોયું
 #. text in a download's Properties window
@@ -2249,7 +2249,7 @@
 	Latvia	લાતવિયા
 #. text in the Options window
 #, machine
-	Launch Mister Download Manager on startup	શરૂઆતમાં Mister Download Manager લોંચ કરો
+	Launch AIO Download Manager on startup	શરૂઆતમાં AIO Download Manager લોંચ કરો
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2261,7 +2261,7 @@
 #. checkbox in the Options window
 #. Options → Remote check box (off by default)
 #, machine
-	Let phones and computers on the local network control MDM	સ્થાનિક નેટવર્ક પરના ફોન અને કમ્પ્યુટર્સને MDM ને નિયંત્રિત કરવા દો
+	Let phones and computers on the local network control AIO	સ્થાનિક નેટવર્ક પરના ફોન અને કમ્પ્યુટર્સને AIO ને નિયંત્રિત કરવા દો
 #. option (radio button) in the Batch download window
 #. the * in the address runs through letters
 #, machine
@@ -2310,7 +2310,7 @@
 #, machine
 	List the rest	બાકીની સૂચિ બનાવો
 #. text in the Options window
-#. Options → Remote: label before the choice of the address MDM listens on
+#. Options → Remote: label before the choice of the address AIO listens on
 #, machine
 	Listen on:	આના પર સાંભળો:
 #. text in playlistdlg.rs
@@ -2479,32 +2479,32 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: the remote control isn't listening (no network, port taken): the Remote page says why
 #, machine
-	MDM can't be reached on the network now: Options → Remote says why.	MDM નેટવર્ક પર હવે પહોંચી શકાતું નથી: વિકલ્પો → રીમોટ શા માટે તે કહે છે.
+	AIO can't be reached on the network now: Options → Remote says why.	AIO નેટવર્ક પર હવે પહોંચી શકાતું નથી: વિકલ્પો → રીમોટ શા માટે તે કહે છે.
 #. text in remote.rs
-#. remote control page (on a phone): the address typed isn't one MDM downloads (not http, https, ftp or magnet)
+#. remote control page (on a phone): the address typed isn't one AIO downloads (not http, https, ftp or magnet)
 #, machine
-	MDM cannot download this address.	MDM આ સરનામું ડાઉનલોડ કરી શકતું નથી.
+	AIO cannot download this address.	AIO આ સરનામું ડાઉનલોડ કરી શકતું નથી.
 #. text in remote.rs
 #. remote control page (on a phone): adding a download failed
 #, machine
-	MDM could not add it.	MDM તેને ઉમેરી શક્યું નથી.
+	AIO could not add it.	AIO તેને ઉમેરી શક્યું નથી.
 #. text in remote.rs
 #. remote control page (on a phone): an action failed
 #, machine
-	MDM could not do it.	MDM તે કરી શક્યું નથી.
+	AIO could not do it.	AIO તે કરી શક્યું નથી.
 #. text in remote.rs
-#. remote control page (on a phone): MDM can't be reached while pairing
+#. remote control page (on a phone): AIO can't be reached while pairing
 #, machine
-	MDM does not answer. Check that it is running and on the same network.	MDM જવાબ આપતું નથી. તપાસો કે તે ચાલી રહ્યું છે અને તે જ નેટવર્ક પર છે.
+	AIO does not answer. Check that it is running and on the same network.	AIO જવાબ આપતું નથી. તપાસો કે તે ચાલી રહ્યું છે અને તે જ નેટવર્ક પર છે.
 #. text in remote.rs
-#. remote control page (on a phone): MDM can't be reached now; the page keeps trying by itself
+#. remote control page (on a phone): AIO can't be reached now; the page keeps trying by itself
 #. the trailing ... means it is still going on: keep it
 #, machine
-	MDM does not answer. Trying again...	MDM જવાબ આપતું નથી. ફરી પ્રયાસ કરી રહ્યું છે...
+	AIO does not answer. Trying again...	AIO જવાબ આપતું નથી. ફરી પ્રયાસ કરી રહ્યું છે...
 #. text in remote.rs
-#. remote control page (on a phone): no pairing code is shown in MDM; "Pair a device" is MDM's button
+#. remote control page (on a phone): no pairing code is shown in AIO; "Pair a device" is AIO's button
 #, machine
-	MDM shows no code now. Click Pair a device there first.	MDM હવે કોઈ કોડ બતાવતું નથી. પહેલા ત્યાં ઉપકરણ જોડો પર ક્લિક કરો.
+	AIO shows no code now. Click Pair a device there first.	AIO હવે કોઈ કોડ બતાવતું નથી. પહેલા ત્યાં ઉપકરણ જોડો પર ક્લિક કરો.
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 #, machine
@@ -2522,7 +2522,7 @@
 #, machine
 	Minimize	નાનું કરો
 #. text in the Options window
-#. checkbox: the Minimize button hides MDM's windows to the notification area (system tray) instead of the taskbar
+#. checkbox: the Minimize button hides AIO's windows to the notification area (system tray) instead of the taskbar
 #, machine
 	Minimize to the notification area	સૂચના ક્ષેત્રમાં નાનું કરો
 #. text in rssdlg.rs; text in the Add torrent window
@@ -2536,54 +2536,54 @@
 	Missing	ગુમ થયેલ
 #. message or event log entry in the main window; window title in a dialog box; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Mister Download Manager	Mister Download Manager
+	AIO Download Manager	AIO Download Manager
 #. text in unix.rs
 #. Linux, at start, on the terminal and in a message box: a library the window needs isn't installed; {libraries} = its file names (libxkbcommon-x11.so.0…), left as they are
 #, machine
-	Mister Download Manager can't open its window: this system lacks {libraries}.	Mister Download Manager તેની વિન્ડો ખોલી શકતું નથી: આ સિસ્ટમમાં {libraries} નો અભાવ છે.
+	AIO Download Manager can't open its window: this system lacks {libraries}.	AIO Download Manager તેની વિન્ડો ખોલી શકતું નથી: આ સિસ્ટમમાં {libraries} નો અભાવ છે.
 #. text in crashui.rs
-#. crash report window heading: MDM crashed and is gone
+#. crash report window heading: AIO crashed and is gone
 #, machine
-	Mister Download Manager closed unexpectedly	Mister Download Manager અનપેક્ષિત રીતે બંધ થયું
+	AIO Download Manager closed unexpectedly	AIO Download Manager અનપેક્ષિત રીતે બંધ થયું
 #. window title in the Options window
 #, machine
-	Mister Download Manager Configuration	Mister Download Manager ગોઠવણી
+	AIO Download Manager Configuration	AIO Download Manager ગોઠવણી
 #. text in crashui.rs
 #, machine
-	Mister Download Manager crash report	Mister Download Manager ક્રેશ રિપોર્ટ
+	AIO Download Manager crash report	AIO Download Manager ક્રેશ રિપોર્ટ
 #. text in crashui.rs
-#. crash report window heading: an internal error, MDM still running
+#. crash report window heading: an internal error, AIO still running
 #, machine
-	Mister Download Manager hit an internal error	Mister Download Manager માં આંતરિક ભૂલ આવી
+	AIO Download Manager hit an internal error	AIO Download Manager માં આંતરિક ભૂલ આવી
 #. text in wake.rs
 #. why the computer isn't going to sleep, in the system's list of programs that keep it awake; {queue} = the queue's name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
-	Mister Download Manager is running the queue "{queue}"	Mister Download Manager “{queue}” કતાર ચલાવી રહ્યું છે
+	AIO Download Manager is running the queue "{queue}"	AIO Download Manager “{queue}” કતાર ચલાવી રહ્યું છે
 #. text in crashui.rs
-#. crash report window heading: MDM's window doesn't answer (frozen)
+#. crash report window heading: AIO's window doesn't answer (frozen)
 #, machine
-	Mister Download Manager stopped responding	Mister Download Manager પ્રતિસાદ આપવાનું બંધ કરી દીધું
+	AIO Download Manager stopped responding	AIO Download Manager પ્રતિસાદ આપવાનું બંધ કરી દીધું
 #. text in crashui.rs
 #, machine
-	Mister Download Manager stopped responding for a while	Mister Download Manager થોડા સમય માટે પ્રતિસાદ આપવાનું બંધ કરી દીધું
+	AIO Download Manager stopped responding for a while	AIO Download Manager થોડા સમય માટે પ્રતિસાદ આપવાનું બંધ કરી દીધું
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	Mister Download Manager writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	Mister Download Manager દરેક કનેક્શન સીધા અંતિમ ફાઇલમાં લખે છે\n(તેની બાજુમાં એક સ્પાર્સ પાર્ટ ફાઇલ), તેથી કોઈ અસ્થાયી ડિરેક્ટરી અને કોઈ\nએસેમ્બલિંગ સ્ટેપની જરૂર નથી.
+	AIO Download Manager writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	AIO Download Manager દરેક કનેક્શન સીધા અંતિમ ફાઇલમાં લખે છે\n(તેની બાજુમાં એક સ્પાર્સ પાર્ટ ફાઇલ), તેથી કોઈ અસ્થાયી ડિરેક્ટરી અને કોઈ\nએસેમ્બલિંગ સ્ટેપની જરૂર નથી.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Mister Download Manager {version} is available (released {date}).	Mister Download Manager {version} ઉપલબ્ધ છે ({date} ના રોજ રિલીઝ થયું).
+	AIO Download Manager {version} is available (released {date}).	AIO Download Manager {version} ઉપલબ્ધ છે ({date} ના રોજ રિલીઝ થયું).
 #. text in helpers.rs
-#. Video helpers: {version} = the version of MDM's own copy
+#. Video helpers: {version} = the version of AIO's own copy
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Mister Download Manager's own copy, version {version}	Mister Download Managerની પોતાની કૉપિ, વર્ઝન {version}
+	AIO Download Manager's own copy, version {version}	AIO Download Managerની પોતાની કૉપિ, વર્ઝન {version}
 #. text in unix.rs
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
-	Mister Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	Mister Download Manager ની X11 વિન્ડોને {libraries} ની જરૂર છે, જે આ સિસ્ટમમાં નથી: તે Wayland પર ખુલે છે, જ્યાં તેના મેનુ તેમના શીર્ષકોથી દૂર ખુલી શકે છે.
+	AIO Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	AIO Download Manager ની X11 વિન્ડોને {libraries} ની જરૂર છે, જે આ સિસ્ટમમાં નથી: તે Wayland પર ખુલે છે, જ્યાં તેના મેનુ તેમના શીર્ષકોથી દૂર ખુલી શકે છે.
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -2788,11 +2788,11 @@
 #, machine
 	No addresses yet	હજી સુધી કોઈ સરનામાં નથી
 #. text in extension.rs
-#. a check of Test browser integration (Linux, macOS): MDM found no browser it can connect to (one installed as a Flatpak isn't found)
+#. a check of Test browser integration (Linux, macOS): AIO found no browser it can connect to (one installed as a Flatpak isn't found)
 #, machine
-	No browser MDM can connect to was found	MDM કનેક્ટ કરી શકે તેવું કોઈ બ્રાઉઝર મળ્યું નથી
+	No browser AIO can connect to was found	AIO કનેક્ટ કરી શકે તેવું કોઈ બ્રાઉઝર મળ્યું નથી
 #. text in extension.rs
-#. a check of Test browser integration: no browser's extension has reached MDM
+#. a check of Test browser integration: no browser's extension has reached AIO
 #, machine
 	No browser's extension has connected yet	હજી સુધી કોઈ બ્રાઉઝર એક્સટેન્શન કનેક્ટ થયું નથી
 #. text in torrent downloads
@@ -2858,9 +2858,9 @@
 #, machine
 	No proxy/socks	કોઈ પ્રોક્સી/SOCKS નહીં
 #. text in the Options window
-#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in MDM's settings folder, which only the user's account may read
+#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in AIO's settings folder, which only the user's account may read
 #, machine
-	No system keyring answered, so sign-ins and passwords are kept in MDM's settings, which only you can read.	કોઈ સિસ્ટમ કીરીંગે જવાબ આપ્યો નથી, તેથી સાઇન-ઇન અને પાસવર્ડ MDMની સેટિંગ્સમાં રાખવામાં આવે છે, જે ફક્ત તમે જ વાંચી શકો છો.
+	No system keyring answered, so sign-ins and passwords are kept in AIO's settings, which only you can read.	કોઈ સિસ્ટમ કીરીંગે જવાબ આપ્યો નથી, તેથી સાઇન-ઇન અને પાસવર્ડ AIOની સેટિંગ્સમાં રાખવામાં આવે છે, જે ફક્ત તમે જ વાંચી શકો છો.
 #. message or event log entry in the main window
 #. event log entry: Add trackers changed nothing, the torrent had them all
 #, machine
@@ -2991,7 +2991,7 @@
 #. text in the Options window
 #. Options → Remote → Status: the remote control is off
 #, machine
-	Off: nothing on the network can reach MDM.	બંધ: નેટવર્ક પર કંઈપણ MDM સુધી પહોંચી શકતું નથી.
+	Off: nothing on the network can reach AIO.	બંધ: નેટવર્ક પર કંઈપણ AIO સુધી પહોંચી શકતું નથી.
 #. text in the Options window
 #, machine
 	Offer to download links copied to the clipboard	ક્લિપબોર્ડ પર કૉપિ કરેલી લિંક્સ ડાઉનલોડ કરવાની ઑફર કરો
@@ -3018,7 +3018,7 @@
 #, machine
 	On macOS, only an administrator can schedule a wake	macOS પર, ફક્ત એડમિનિસ્ટ્રેટર જ વેક શેડ્યૂલ કરી શકે છે
 #. text in remote.rs
-#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are MDM's dialog, tab and button
+#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are AIO's dialog, tab and button
 #, machine
 	On the computer, open Options, then Remote, and click Pair a device. Enter the code it shows.	કમ્પ્યુટર પર, વિકલ્પો ખોલો, પછી રીમોટ, અને ઉપકરણ જોડો પર ક્લિક કરો. તે બતાવેલો કોડ દાખલ કરો.
 #. text in the Options window
@@ -3067,9 +3067,9 @@
 #. text in the Options window
 #. Options → Remote, at the bottom of the page
 #, machine
-	Only paired devices see or change anything. The first time, the phone's browser warns about MDM's own certificate: its fingerprint is the one above.	ફક્ત જોડેલા ઉપકરણો જ કંઈપણ જોઈ અથવા બદલી શકે છે. પ્રથમ વખત, ફોનનું બ્રાઉઝર MDM ના પોતાના પ્રમાણપત્ર વિશે ચેતવણી આપે છે: તેની ફિંગરપ્રિન્ટ ઉપરની છે.
+	Only paired devices see or change anything. The first time, the phone's browser warns about AIO's own certificate: its fingerprint is the one above.	ફક્ત જોડેલા ઉપકરણો જ કંઈપણ જોઈ અથવા બદલી શકે છે. પ્રથમ વખત, ફોનનું બ્રાઉઝર AIO ના પોતાના પ્રમાણપત્ર વિશે ચેતવણી આપે છે: તેની ફિંગરપ્રિન્ટ ઉપરની છે.
 #. text in playlistdlg.rs
-#. in Download video, a list longer than MDM lists: only its first {n} videos are shown
+#. in Download video, a list longer than AIO lists: only its first {n} videos are shown
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Only the first {n} videos are listed.	ફક્ત પહેલા {n} વીડિયો જ સૂચિબદ્ધ છે.
@@ -3089,10 +3089,10 @@
 	Open folder	ફોલ્ડર ખોલો
 #. checkbox in the Add torrent window
 #, machine
-	Open magnet links and .torrent files with Mister Download Manager	મેગ્નેટ લિંક્સ અને .torrent ફાઇલો Mister Download Manager વડે ખોલો
+	Open magnet links and .torrent files with AIO Download Manager	મેગ્નેટ લિંક્સ અને .torrent ફાઇલો AIO Download Manager વડે ખોલો
 #. text in the tray icon's menu
 #, machine
-	Open Mister Download Manager	Mister Download Manager ખોલો
+	Open AIO Download Manager	AIO Download Manager ખોલો
 #. text in extension.rs
 #. step 2 of turning on the Safari extension; Cmd is the Command key
 #, machine
@@ -3148,7 +3148,7 @@
 #, machine
 	Page address	પૃષ્ઠનું સરનામું
 #. text in remote.rs
-#. remote control page (on a phone): button: pair this phone with MDM
+#. remote control page (on a phone): button: pair this phone with AIO
 #, machine
 	Pair	જોડો
 #. window title in the Options window
@@ -3163,7 +3163,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): title of the pairing screen
 #, machine
-	Pair with Mister Download Manager	Mister Download Manager સાથે જોડો
+	Pair with AIO Download Manager	AIO Download Manager સાથે જોડો
 #. text in the Options window
 #. column title: when the device was paired
 #, machine
@@ -3446,11 +3446,11 @@
 #, machine
 	Remember this path for "{category}" category	"{category}" શ્રેણી માટે આ પાથ યાદ રાખો
 #. text in the Options window
-#. tab title: control MDM from a phone or another computer on the local network
+#. tab title: control AIO from a phone or another computer on the local network
 #, machine
 	Remote	રિમોટ
 #. text in the Options window
-#. Options page title: control MDM from a phone or another computer on the local network
+#. Options page title: control AIO from a phone or another computer on the local network
 #, machine
 	Remote control	રિમોટ કંટ્રોલ
 #. button in the Options window; text in remote.rs; button in rssdlg.rs
@@ -3476,9 +3476,9 @@
 #, machine
 	Replace asterisk to	તારાંકિત ચિહ્નને આનાથી બદલો
 #. text in crashui.rs
-#. crash report window button: start MDM again
+#. crash report window button: start AIO again
 #, machine
-	Restart MDM	MDM ફરીથી શરૂ કરો
+	Restart AIO	AIO ફરીથી શરૂ કરો
 #. button in the Options window; text in the Options window
 #, machine
 	Restore the built-in categories	બિલ્ટ-ઇન કેટેગરીઝ પુનઃસ્થાપિત કરો
@@ -3649,7 +3649,7 @@
 	Select or unselect the download with the dotted outline	ટપકાવાળી રૂપરેખા સાથેના ડાઉનલોડને પસંદ કરો અથવા પસંદગી રદ કરો
 #. group box title in the Options window
 #, machine
-	Select sounds for Mister Download Manager events	Mister Download Manager ઇવેન્ટ્સ માટે અવાજો પસંદ કરો
+	Select sounds for AIO Download Manager events	AIO Download Manager ઇવેન્ટ્સ માટે અવાજો પસંદ કરો
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Select the downloads in the box	બોક્સમાંના ડાઉનલોડ્સ પસંદ કરો
@@ -3672,7 +3672,7 @@
 #, machine
 	Send this to a friend:	આ મિત્રને મોકલો:
 #. text in the Options window
-#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; MDM then downloads the files from it (no connections to peers)
+#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; AIO then downloads the files from it (no connections to peers)
 #, machine
 	Send torrents and magnet links to the first account instead of to peers	ટોરન્ટ્સ અને મેગ્નેટ લિંક્સને પીઅર્સને બદલે પ્રથમ એકાઉન્ટ પર મોકલો
 #. text in countries.rs
@@ -3717,8 +3717,8 @@
 #, machine
 	Set file creation date as provided by the server	સર્વર દ્વારા પ્રદાન કરાયેલ ફાઇલ બનાવટની તારીખ સેટ કરો
 #. button in extension.rs; button in the Options window
-#. button in the browser extension's window: register MDM's helper with the browsers
-#. button in Test browser integration: register MDM's helper with the browsers
+#. button in the browser extension's window: register AIO's helper with the browsers
+#. button in Test browser integration: register AIO's helper with the browsers
 #, machine
 	Set it up	તેને સેટ કરો
 #. message or event log entry in the main window
@@ -3865,7 +3865,7 @@
 	Sites Logins	સાઇટ્સ લોગિન
 #. text in helpers.rs
 #, machine
-	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system MDM uses yours: install ffmpeg with your package manager.	સાઇટ્સ તેમની શ્રેષ્ઠ ગુણવત્તાને અલગ વીડિયો અને ઑડિયો તરીકે મોકલે છે, અને ffmpeg તેમને જોડે છે. આ સિસ્ટમ પર MDM તમારું વાપરે છે: તમારા પેકેજ મેનેજર સાથે ffmpeg ઇન્સ્ટોલ કરો.
+	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system AIO uses yours: install ffmpeg with your package manager.	સાઇટ્સ તેમની શ્રેષ્ઠ ગુણવત્તાને અલગ વીડિયો અને ઑડિયો તરીકે મોકલે છે, અને ffmpeg તેમને જોડે છે. આ સિસ્ટમ પર AIO તમારું વાપરે છે: તમારા પેકેજ મેનેજર સાથે ffmpeg ઇન્સ્ટોલ કરો.
 #. text in helpers.rs
 #, machine
 	Sites send their best quality as separate video and audio. ffmpeg puts them together into one file that plays anywhere.	સાઇટ્સ તેમની શ્રેષ્ઠ ગુણવત્તાને અલગ વીડિયો અને ઑડિયો તરીકે મોકલે છે. ffmpeg તેમને એક ફાઇલમાં એકસાથે મૂકે છે જે ગમે ત્યાં ચાલે છે.
@@ -3975,7 +3975,7 @@
 	Start download at	આના પર ડાઉનલોડ શરૂ કરો
 #. checkbox in the Scheduler window
 #, machine
-	Start download on Mister Download Manager startup	Mister Download Manager શરૂ થવા પર ડાઉનલોડ શરૂ કરો
+	Start download on AIO Download Manager startup	AIO Download Manager શરૂ થવા પર ડાઉનલોડ શરૂ કરો
 #. checkbox in the Options window
 #, machine
 	Start downloading immediately while displaying "Download File Info" dialog	"ડાઉનલોડ ફાઇલ માહિતી" ડાયલોગ પ્રદર્શિત કરતી વખતે તરત જ ડાઉનલોડ કરવાનું શરૂ કરો
@@ -4006,11 +4006,11 @@
 #, machine
 	Started with gallery-dl {version}	gallery-dl {version} સાથે શરૂ થયું
 #. text in the Options window
-#. the same tooltip where no notification area (system tray) shows MDM's icon (some Linux desktops): its window starts minimized instead
+#. the same tooltip where no notification area (system tray) shows AIO's icon (some Linux desktops): its window starts minimized instead
 #, machine
 	Started with the computer, it starts minimized: no notification area shows its icon here	કમ્પ્યુટર સાથે શરૂ થયું, તે નાનું કરીને શરૂ થાય છે: અહીં કોઈ સૂચના ક્ષેત્ર તેનું આયકન બતાવતું નથી
 #. text in the Options window
-#. tooltip of "Launch Mister Download Manager on startup": started with the computer, MDM's window stays hidden, its icon in the notification area (system tray)
+#. tooltip of "Launch AIO Download Manager on startup": started with the computer, AIO's window stays hidden, its icon in the notification area (system tray)
 #, machine
 	Started with the computer, it waits in the notification area	કમ્પ્યુટર સાથે શરૂ થયું, તે સૂચના ક્ષેત્રમાં રાહ જુએ છે
 #. message or event log entry in the main window
@@ -4114,7 +4114,7 @@
 	Sunday	રવિવાર
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Support MDM on GitHub Sponsors	GitHub Sponsors પર MDM ને સપોર્ટ કરો
+	Support AIO on GitHub Sponsors	GitHub Sponsors પર AIO ને સપોર્ટ કરો
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4225,13 +4225,13 @@
 #, machine
 	The best qualities, MP3, Opus and FLAC need ffmpeg: install it with your system's package manager (or Homebrew).	શ્રેષ્ઠ ગુણવત્તા, MP3, Opus અને FLAC માટે ffmpeg જરૂરી છે: તેને તમારી સિસ્ટમના પેકેજ મેનેજર (અથવા Homebrew) વડે ઇન્સ્ટોલ કરો.
 #. text in the settings
-#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and MDM can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
+#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and AIO can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
 #, machine
 	the browser's proxy (a VPN or proxy extension) asks for a login only that extension has: use the VPN's own app, or choose its network adapter in Options → Proxy / Socks	બ્રાઉઝરનો પ્રોક્સી (VPN અથવા પ્રોક્સી એક્સ્ટેંશન) ફક્ત તે એક્સ્ટેંશન પાસે હોય તેવા લૉગિન માટે પૂછે છે: VPN ની પોતાની ઍપનો ઉપયોગ કરો અથવા વિકલ્પો → પ્રોક્સી / SOCKS માં તેનું નેટવર્ક ઍડપ્ટર પસંદ કરો
 #. text in extension.rs
-#. a check of Test browser integration: the browsers find MDM's helper program
+#. a check of Test browser integration: the browsers find AIO's helper program
 #, machine
-	The browsers can find Mister Download Manager	બ્રાઉઝર Mister Download Manager શોધી શકે છે
+	The browsers can find AIO Download Manager	બ્રાઉઝર AIO Download Manager શોધી શકે છે
 #. text in the Options window
 #. Options → Remote → Status: the settings were changed; they apply on OK
 #, machine
@@ -4255,7 +4255,7 @@
 #. text in the Scheduler window
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 #, machine
-	The computer is woken a minute before the start time and kept awake while the queue runs. Mister Download Manager has to be running (it can wait in the notification area).	કમ્પ્યુટર શરૂઆતના સમયની એક મિનિટ પહેલાં જાગે છે અને કતાર ચાલે ત્યાં સુધી જાગતું રહે છે. Mister Download Manager ચાલતું હોવું જરૂરી છે (તે નોટિફિકેશન એરિયામાં રાહ જોઈ શકે છે).
+	The computer is woken a minute before the start time and kept awake while the queue runs. AIO Download Manager has to be running (it can wait in the notification area).	કમ્પ્યુટર શરૂઆતના સમયની એક મિનિટ પહેલાં જાગે છે અને કતાર ચાલે ત્યાં સુધી જાગતું રહે છે. AIO Download Manager ચાલતું હોવું જરૂરી છે (તે નોટિફિકેશન એરિયામાં રાહ જોઈ શકે છે).
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -4300,7 +4300,7 @@
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
-	The download list could not be saved: {error}. Changes are kept while MDM runs.	ડાઉનલોડ સૂચિ સાચવી શકાઈ નથી: {error}. MDM ચાલતું હોય ત્યારે ફેરફારો રાખવામાં આવે છે.
+	The download list could not be saved: {error}. Changes are kept while AIO runs.	ડાઉનલોડ સૂચિ સાચવી શકાઈ નથી: {error}. AIO ચાલતું હોય ત્યારે ફેરફારો રાખવામાં આવે છે.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit.	તમે પહેલાથી જ જાણો છો તે ડાઉનલોડ મેનેજર, ઝડપી બનવા માટે ફરીથી બનાવવામાં આવ્યું છે. GNU GPL, સંસ્કરણ 3 અથવા પછીના હેઠળ મફત અને ઓપન સોર્સ. વિડિઓઝ yt-dlp દ્વારા મળે છે; ટૉરેન્ટ્સ librqbit પર ચાલે છે.
@@ -4376,7 +4376,7 @@
 #, machine
 	the FTP server answered {code} {reply}	FTP સર્વરે {code} {reply} જવાબ આપ્યો
 #. text in extension.rs
-#. a check of Test browser integration: the browsers are set up, but the small helper program they start (misterdownloadmanager-nmhost) is gone
+#. a check of Test browser integration: the browsers are set up, but the small helper program they start (aio-download-manager-nmhost) is gone
 #, machine
 	The helper program the browsers start is missing	બ્રાઉઝર શરૂ કરે છે તે સહાયક પ્રોગ્રામ ખૂટે છે
 #. message or event log entry in the main window
@@ -4426,7 +4426,7 @@
 #. text in a dialog box
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	The selected download is not complete. Are you sure you want to delete\nit from Mister Download Manager list of downloads?	પસંદ કરેલ ડાઉનલોડ પૂર્ણ નથી. શું તમે તેને\nMister Download Managerની ડાઉનલોડ સૂચિમાંથી કાઢી નાખવા માંગો છો?
+	The selected download is not complete. Are you sure you want to delete\nit from AIO Download Manager list of downloads?	પસંદ કરેલ ડાઉનલોડ પૂર્ણ નથી. શું તમે તેને\nAIO Download Managerની ડાઉનલોડ સૂચિમાંથી કાઢી નાખવા માંગો છો?
 #. text in errors.rs
 #, machine
 	the server answered {status}	સર્વરે {status}નો જવાબ આપ્યો
@@ -4461,9 +4461,9 @@
 #, machine
 	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).	સિમ્બોલ્સ મેળવી શકાયા નથી: રિપોર્ટની કેટલીક લીટીઓમાં નામોને બદલે સરનામાં દેખાય છે (ડેવલપર્સ હજી પણ તેમને વાંચી શકે છે).
 #. text in the Options window
-#. Options → Accounts (Linux): the system keyring is locked (MDM never unlocks it: that would ask for its password), so the sign-ins stay in MDM's settings folder, which only the user's account may read
+#. Options → Accounts (Linux): the system keyring is locked (AIO never unlocks it: that would ask for its password), so the sign-ins stay in AIO's settings folder, which only the user's account may read
 #, machine
-	The system keyring is locked and MDM doesn't unlock it, so sign-ins and passwords are kept in MDM's settings, which only you can read.	સિસ્ટમ કીરીંગ લૉક છે અને MDM તેને અનલૉક કરતું નથી, તેથી સાઇન-ઇન અને પાસવર્ડ MDMની સેટિંગ્સમાં રાખવામાં આવે છે, જે ફક્ત તમે જ વાંચી શકો છો.
+	The system keyring is locked and AIO doesn't unlock it, so sign-ins and passwords are kept in AIO's settings, which only you can read.	સિસ્ટમ કીરીંગ લૉક છે અને AIO તેને અનલૉક કરતું નથી, તેથી સાઇન-ઇન અને પાસવર્ડ AIOની સેટિંગ્સમાં રાખવામાં આવે છે, જે ફક્ત તમે જ વાંચી શકો છો.
 #. text in the Options window
 #. Options → Connection → DNS: the operating system's own DNS (the default)
 #, machine
@@ -4495,7 +4495,7 @@
 #, machine
 	The web page from which this file was obtained:	આ ફાઇલ જે વેબ પૃષ્ઠ પરથી મેળવવામાં આવી હતી:
 #. message or event log entry in the main window
-#. the kind of file View → Theme → Add a theme file lists: MDM's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
+#. the kind of file View → Theme → Add a theme file lists: AIO's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
 #, machine
 	Themes and colour schemes	થીમ્સ અને રંગ યોજનાઓ
 #. text in the Options window
@@ -4554,7 +4554,7 @@
 #, machine
 	This date has passed: the queue will not start	આ તારીખ વીતી ગઈ છે: કતાર શરૂ થશે નહીં
 #. text in remote.rs
-#. remote control page (on a phone): label of the box naming this phone (shown in MDM's list of paired devices)
+#. remote control page (on a phone): label of the box naming this phone (shown in AIO's list of paired devices)
 #, machine
 	This device's name	આ ઉપકરણનું નામ
 #. message or event log entry in the main window
@@ -4653,7 +4653,7 @@
 #. message or event log entry in the main window
 #. event log: a torrent goes through the user's debrid account, not to peers; {service} its name ("Real-Debrid")
 #, machine
-	Through {service}: the service downloads the torrent, then MDM its files	{service} દ્વારા: સેવા ટોરેન્ટ ડાઉનલોડ કરે છે, પછી MDM તેની ફાઇલો ડાઉનલોડ કરે છે
+	Through {service}: the service downloads the torrent, then AIO its files	{service} દ્વારા: સેવા ટોરેન્ટ ડાઉનલોડ કરે છે, પછી AIO તેની ફાઇલો ડાઉનલોડ કરે છે
 #. text in the Scheduler window
 #, machine
 	Thursday	ગુરુવાર
@@ -4790,7 +4790,7 @@
 #. text in extension.rs
 #. step 8 of turning on the Safari extension
 #, machine
-	Turn on "Mister Download Manager" and allow it on all websites.	“Mister Download Manager” ચાલુ કરો અને તેને બધી વેબસાઇટ પર મંજૂરી આપો.
+	Turn on "AIO Download Manager" and allow it on all websites.	“AIO Download Manager” ચાલુ કરો અને તેને બધી વેબસાઇટ પર મંજૂરી આપો.
 #. text in extension.rs
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 #, machine
@@ -4846,7 +4846,7 @@
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
 #, machine
-	Type this code at {page} and allow MDM; waiting for you (the code expires in {time}).	{page} પર આ કોડ ટાઇપ કરો અને MDM ને મંજૂરી આપો; તમારી રાહ જોઈ રહ્યું છે (કોડ {time} માં સમાપ્ત થાય છે).
+	Type this code at {page} and allow AIO; waiting for you (the code expires in {time}).	{page} પર આ કોડ ટાઇપ કરો અને AIO ને મંજૂરી આપો; તમારી રાહ જોઈ રહ્યું છે (કોડ {time} માં સમાપ્ત થાય છે).
 #. tooltip (why a control is greyed) in the Find window
 #. tooltip of the greyed Find button
 #, machine
@@ -4941,9 +4941,9 @@
 #, machine
 	Use FTP in PASV mode	PASV મોડમાં FTP નો ઉપયોગ કરો
 #. button in helpers.rs
-#. Video helpers: button: go back to the copy MDM downloads and checks itself
+#. Video helpers: button: go back to the copy AIO downloads and checks itself
 #, machine
-	Use MDM's own copy	MDMની પોતાની કૉપિનો ઉપયોગ કરો
+	Use AIO's own copy	AIOની પોતાની કૉપિનો ઉપયોગ કરો
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
@@ -5137,9 +5137,9 @@
 #, machine
 	Windows allows wake timers only while plugged in	Windows વેક ટાઇમરની મંજૂરી ફક્ત પ્લગ ઇન હોય ત્યારે આપે છે
 #. text in the Options window
-#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in MDM's settings, encrypted so that only this Windows account can read them
+#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in AIO's settings, encrypted so that only this Windows account can read them
 #, machine
-	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in MDM's settings, encrypted for your Windows account.	Windows ક્રેડેન્શિયલ મેનેજરે જવાબ આપ્યો નથી, તેથી સાઇન-ઇન અને પાસવર્ડ MDMની સેટિંગ્સમાં રાખવામાં આવે છે, જે તમારા Windows એકાઉન્ટ માટે એન્ક્રિપ્ટેડ છે.
+	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in AIO's settings, encrypted for your Windows account.	Windows ક્રેડેન્શિયલ મેનેજરે જવાબ આપ્યો નથી, તેથી સાઇન-ઇન અને પાસવર્ડ AIOની સેટિંગ્સમાં રાખવામાં આવે છે, જે તમારા Windows એકાઉન્ટ માટે એન્ક્રિપ્ટેડ છે.
 #. text in a dialog box
 #. why the computer could not be put to sleep (fills {error})
 #, machine
@@ -5171,7 +5171,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed and the code is void now
 #, machine
-	Wrong code. Show a new code in MDM and try again.	ખોટો કોડ. MDM માં નવો કોડ બતાવો અને ફરી પ્રયાસ કરો.
+	Wrong code. Show a new code in AIO and try again.	ખોટો કોડ. AIO માં નવો કોડ બતાવો અને ફરી પ્રયાસ કરો.
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed; {n} = how many more codes may be tried
 #. {n} = a number (keep the braces as they are)
@@ -5203,9 +5203,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	You have the latest version of Mister Download Manager ({version}).	તમારી પાસે Mister Download Managerનું નવીનતમ સંસ્કરણ ({version}) છે.
+	You have the latest version of AIO Download Manager ({version}).	તમારી પાસે AIO Download Managerનું નવીનતમ સંસ્કરણ ({version}) છે.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. Check for updates, under the new version's line, when MDM was installed by the Linux system's package manager (pacman, ...), which MDM can't update itself
+#. Check for updates, under the new version's line, when AIO was installed by the Linux system's package manager (pacman, ...), which AIO can't update itself
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	You have version {version}, from your system's package manager: update it there.	તમારી પાસે સિસ્ટમના પેકેજ મેનેજર દ્વારા ઇન્સ્ટોલ કરેલું વર્ઝન {version} છે: તેને ત્યાંથી અપડેટ કરો.
@@ -5226,10 +5226,10 @@
 #, machine
 	your Google account has no access to this file, or its owner turned off downloading	તમારા Google એકાઉન્ટને આ ફાઇલની ઍક્સેસ નથી, અથવા તેના માલિકે ડાઉનલોડ કરવાનું બંધ કર્યું છે
 #. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest MDM can use
+#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest AIO can use
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Your own program ({version}) is too old: MDM needs {oldest} or newer	તમારો પોતાનો પ્રોગ્રામ ({version}) ખૂબ જૂનો છે: MDM ને {oldest} અથવા તેનાથી નવો પ્રોગ્રામ જોઈએ છે
+	Your own program ({version}) is too old: AIO needs {oldest} or newer	તમારો પોતાનો પ્રોગ્રામ ({version}) ખૂબ જૂનો છે: AIO ને {oldest} અથવા તેનાથી નવો પ્રોગ્રામ જોઈએ છે
 #. text in helpers.rs
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
@@ -5324,7 +5324,7 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: done; {device} = the name it was given
 #, machine
-	{device} is paired. It can control MDM now.	{device} જોડાયેલ છે. તે હવે MDM ને નિયંત્રિત કરી શકે છે.
+	{device} is paired. It can control AIO now.	{device} જોડાયેલ છે. તે હવે AIO ને નિયંત્રિત કરી શકે છે.
 #. text in remote.rs
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -5404,7 +5404,7 @@
 #. in the "7-Zip needed" window: {name} is the archive's file name; 7-Zip is a program's name
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	{name} is a 7z or RAR archive. MDM extracts those with 7-Zip, which isn't installed.	{name} 7z અથવા RAR આર્કાઇવ છે. MDM તેને 7-Zip વડે એક્સટ્રેક્ટ કરે છે, પરંતુ 7-Zip ઇન્સ્ટોલ કરેલું નથી.
+	{name} is a 7z or RAR archive. AIO extracts those with 7-Zip, which isn't installed.	{name} 7z અથવા RAR આર્કાઇવ છે. AIO તેને 7-Zip વડે એક્સટ્રેક્ટ કરે છે, પરંતુ 7-Zip ઇન્સ્ટોલ કરેલું નથી.
 #. text in extracting archives (a download's log, the Archive password window)
 #. in Archive password: {name} is the archive's file name
 #. {name} = a file name (keep the braces as they are)
@@ -5416,10 +5416,10 @@
 #, machine
 	{name} isn't offered as {how}.	{name} {how} તરીકે ઉપલબ્ધ નથી.
 #. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one MDM can use
+#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one AIO can use
 #. {name} = a file name; {version} = a version number (keep the braces as they are)
 #, machine
-	{name} {version} is too old: MDM needs {oldest} or newer	{name} {version} ખૂબ જૂનો છે: MDM ને {oldest} અથવા તેનાથી નવો પ્રોગ્રામ જોઈએ છે
+	{name} {version} is too old: AIO needs {oldest} or newer	{name} {version} ખૂબ જૂનો છે: AIO ને {oldest} અથવા તેનાથી નવો પ્રોગ્રામ જોઈએ છે
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -5435,16 +5435,16 @@
 #, machine
 	{n} of {total} selected	{total}માંથી {n} પસંદ કરેલા
 #. text in the download list (sizes, speeds, status)
-#. a torrent's status while the user's debrid service downloads it, before MDM gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
+#. a torrent's status while the user's debrid service downloads it, before AIO gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
 #, machine
 	{percent} at {service}	{service} પર {percent}
 #. text in errors.rs
 #, machine
 	{problem} ({cause})	{problem} ({cause})
 #. text in errors.rs
-#. a debrid service's error: too many requests; MDM waits and retries
+#. a debrid service's error: too many requests; AIO waits and retries
 #, machine
-	{service} asks to slow down; MDM will try again in a minute	{service} ધીમું કરવા કહે છે; MDM એક મિનિટમાં ફરી પ્રયાસ કરશે
+	{service} asks to slow down; AIO will try again in a minute	{service} ધીમું કરવા કહે છે; AIO એક મિનિટમાં ફરી પ્રયાસ કરશે
 #. text in errors.rs
 #. a debrid service's error: it wants the user to allow this computer (it sent an email)
 #, machine
@@ -5454,7 +5454,7 @@
 	{service} can't get this torrent: nobody shares it, or its link can't be read	{service} આ ટૉરેન્ટ મેળવી શકતું નથી: કોઈ તેને શેર કરતું નથી અથવા તેની લિંક વાંચી શકાતી નથી
 #. text in errors.rs
 #, machine
-	{service} can't reach this file host right now; MDM will try again later	{service} અત્યારે આ ફાઇલ હોસ્ટ સુધી પહોંચી શકતું નથી; MDM પછીથી ફરી પ્રયાસ કરશે
+	{service} can't reach this file host right now; AIO will try again later	{service} અત્યારે આ ફાઇલ હોસ્ટ સુધી પહોંચી શકતું નથી; AIO પછીથી ફરી પ્રયાસ કરશે
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 #, machine
@@ -5489,7 +5489,7 @@
 	{service}: this needs a premium account	{service}: આને પ્રીમિયમ એકાઉન્ટની જરૂર છે
 #. text in errors.rs
 #, machine
-	{service}: too many downloads at once through your account; MDM will try again	{service}: તમારા એકાઉન્ટ દ્વારા એકસાથે ઘણા બધા ડાઉનલોડ થઈ રહ્યા છે; MDM ફરી પ્રયાસ કરશે
+	{service}: too many downloads at once through your account; AIO will try again	{service}: તમારા એકાઉન્ટ દ્વારા એકસાથે ઘણા બધા ડાઉનલોડ થઈ રહ્યા છે; AIO ફરી પ્રયાસ કરશે
 #. text in errors.rs
 #. a debrid service's error: the account's limit (traffic) for this host is used up
 #, machine
@@ -5524,7 +5524,7 @@
 #, machine
 	{title}: already in the list	{title}: પહેલેથી જ સૂચિમાં છે
 #. message or event log entry in the main window
-#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (MDM never writes into them unasked)
+#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (AIO never writes into them unasked)
 #, machine
 	{title}: not added: files of its names are already in {folder}	{title}: ઉમેરાયું નથી: તેના નામોની ફાઇલો પહેલેથી જ {folder} માં છે
 #. message or event log entry in the main window
@@ -5590,15 +5590,15 @@ column	Time left	બાકીનો સમય
 #, machine
 column	Transfer rate	ટ્રાન્સફર રેટ
 #. text in the browser extension
-#. choice under Send downloads to: an MDM running on another computer of the network, such as a home server; keep the name Mister Download Manager as it is
+#. choice under Send downloads to: an AIO running on another computer of the network, such as a home server; keep the name AIO Download Manager as it is
 #, machine
-extension	Another Mister Download Manager (a server)	બીજું Mister Download Manager (એક સર્વર)
+extension	Another AIO Download Manager (a server)	બીજું AIO Download Manager (એક સર્વર)
 #. text in the browser extension
-#. the name this browser gets in the other MDM's list of paired devices
+#. the name this browser gets in the other AIO's list of paired devices
 #, machine
 extension	Browser extension	બ્રાઉઝર એક્સ્ટેંશન
 #. text in the browser extension
-#. menu command of the download button over a video: opens its settings in Mister Download Manager
+#. menu command of the download button over a video: opens its settings in AIO Download Manager
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Button settings...	બટન સેટિંગ્સ...
@@ -5607,41 +5607,41 @@ extension	Button settings...	બટન સેટિંગ્સ...
 #, machine
 extension	Can't tell which video this is: open its own page and try there	આ કયો વીડિયો છે તે જાણી શકાતું નથી: તેનું પોતાનું પેજ ખોલીને ત્યાં પ્રયાસ કરો
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app; keep the name Mister Download Manager as it is
+#. the toolbar button's status when the browser reaches the app; keep the name AIO Download Manager as it is
 #, machine
-extension	Connected to Mister Download Manager	Mister Download Manager સાથે કનેક્ટેડ
+extension	Connected to AIO Download Manager	AIO Download Manager સાથે કનેક્ટેડ
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name Mister Download Manager as it is
+#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name AIO Download Manager as it is
 #. {version} = a version number (keep the braces as they are)
 #, machine
-extension	Connected to Mister Download Manager {version}	Mister Download Manager {version} સાથે કનેક્ટેડ
+extension	Connected to AIO Download Manager {version}	AIO Download Manager {version} સાથે કનેક્ટેડ
 #. text in the browser extension
 #. button beside a video, sound or stream in the toolbar button's popup: download it with the app; verb; short
 #, machine
 extension	Download	ડાઉનલોડ કરો
 #. text in the browser extension
-#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name Mister Download Manager as it is
+#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name AIO Download Manager as it is
 #, machine
-extension	Download all links with Mister Download Manager	Mister Download Manager સાથે બધી લિંક્સ ડાઉનલોડ કરો
+extension	Download all links with AIO Download Manager	AIO Download Manager સાથે બધી લિંક્સ ડાઉનલોડ કરો
 #. text in the browser extension
-#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name Mister Download Manager as it is
+#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name AIO Download Manager as it is
 #, machine
-extension	Download selected links with Mister Download Manager	Mister Download Manager સાથે પસંદ કરેલી લિંક્સ ડાઉનલોડ કરો
+extension	Download selected links with AIO Download Manager	AIO Download Manager સાથે પસંદ કરેલી લિંક્સ ડાઉનલોડ કરો
 #. text in the browser extension
 #. the button over a video on a web page that downloads it; verb; short (it sits on the video)
 #, machine
 extension	Download video	વીડિયો ડાઉનલોડ કરો
 #. text in the browser extension
-#. command in the browser's right-click menu on a link, picture, video or sound; keep the name Mister Download Manager as it is
+#. command in the browser's right-click menu on a link, picture, video or sound; keep the name AIO Download Manager as it is
 #, machine
-extension	Download with Mister Download Manager	Mister Download Manager વડે ડાઉનલોડ કરો
+extension	Download with AIO Download Manager	AIO Download Manager વડે ડાઉનલોડ કરો
 #. text in the browser extension
 #. shown in the toolbar button's popup after the site was excluded
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 extension	Downloads from {site} stay with the browser	{site} માંથી ડાઉનલોડ્સ બ્રાઉઝર સાથે રહે છે
 #. text in the browser extension
-#. the toolbar button's status while downloads go to another MDM
+#. the toolbar button's status while downloads go to another AIO
 #, machine
 extension	Downloads go to {address}	ડાઉનલોડ્સ {address} પર જાય છે
 #. text in the browser extension
@@ -5653,9 +5653,9 @@ extension	Drag to move it along the video's edge	વીડિયોની કિ
 #, machine
 extension	Enter its https:// address.	તેનું https:// સરનામું દાખલ કરો.
 #. text in the browser extension
-#. the extension's description in the browser's list of extensions; keep the name Mister Download Manager as it is
+#. the extension's description in the browser's list of extensions; keep the name AIO Download Manager as it is
 #, machine
-extension	Hands downloads from the browser to Mister Download Manager.	બ્રાઉઝર પરથી Mister Download Manager પર ડાઉનલોડ્સ આપે છે.
+extension	Hands downloads from the browser to AIO Download Manager.	બ્રાઉઝર પરથી AIO Download Manager પર ડાઉનલોડ્સ આપે છે.
 #. text in the browser extension
 #. link in the toolbar button's popup to the help page
 #, machine
@@ -5677,7 +5677,7 @@ extension	How to fix it	તેને કેવી રીતે ઠીક કર�
 #, machine
 extension	It didn't work. Try again.	તે કામ ન કર્યું. ફરી પ્રયાસ કરો.
 #. text in the browser extension
-#. pairing failed: the other MDM shows no pairing code; Pair a device is its button
+#. pairing failed: the other AIO shows no pairing code; Pair a device is its button
 #, machine
 extension	It shows no code now: click Pair a device there first.	તે હવે કોઈ કોડ બતાવતું નથી: પહેલા ત્યાં Pair a device પર ક્લિક કરો.
 #. text in the browser extension
@@ -5710,33 +5710,33 @@ extension	Live	લાઇવ
 #, machine
 extension	Media on this page	આ પૃષ્ઠ પર મીડિયા
 #. text in the browser extension
-#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name Mister Download Manager as it is
+#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager	Mister Download Manager
+extension	AIO Download Manager	AIO Download Manager
 #. text in the browser extension
-#. status when the app was started for a download but didn't answer in time; keep the name Mister Download Manager as it is
+#. status when the app was started for a download but didn't answer in time; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager didn't start in time	Mister Download Manager સમયસર શરૂ થયું નથી
+extension	AIO Download Manager didn't start in time	AIO Download Manager સમયસર શરૂ થયું નથી
 #. text in the browser extension
-#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name Mister Download Manager as it is
+#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager doesn't accept this copy of the extension	Mister Download Manager એક્સટેન્શનની આ કૉપિ સ્વીકારતું નથી
+extension	AIO Download Manager doesn't accept this copy of the extension	AIO Download Manager એક્સટેન્શનની આ કૉપિ સ્વીકારતું નથી
 #. text in the browser extension
-#. shown briefly on the download button when the app could not be reached; keep the name Mister Download Manager as it is
+#. shown briefly on the download button when the app could not be reached; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager isn't installed or didn't start	Mister Download Manager ઇન્સ્ટોલ કરેલ નથી અથવા શરૂ થયું નથી
+extension	AIO Download Manager isn't installed or didn't start	AIO Download Manager ઇન્સ્ટોલ કરેલ નથી અથવા શરૂ થયું નથી
 #. text in the browser extension
-#. status when the browser can't find the app's connection; keep the name Mister Download Manager as it is
+#. status when the browser can't find the app's connection; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager isn't installed, or its browser integration isn't set up	Mister Download Manager ઇન્સ્ટોલ કરેલ નથી, અથવા તેનું બ્રાઉઝર ઇન્ટિગ્રેશન સેટ અપ કરેલું નથી
+extension	AIO Download Manager isn't installed, or its browser integration isn't set up	AIO Download Manager ઇન્સ્ટોલ કરેલ નથી, અથવા તેનું બ્રાઉઝર ઇન્ટિગ્રેશન સેટ અપ કરેલું નથી
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name Mister Download Manager as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	Mister Download Manager પછી આ બ્રાઉઝર જેવા જ પ્રોક્સી દ્વારા ડાઉનલોડ કરે છે. બ્રાઉઝર તમને એક વાર તેને મંજૂરી આપવા માટે પૂછે છે; આ બંધ કરવાથી તે મંજૂરી પાછી ખેંચાઈ જાય છે.
+extension	AIO Download Manager then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	AIO Download Manager પછી આ બ્રાઉઝર જેવા જ પ્રોક્સી દ્વારા ડાઉનલોડ કરે છે. બ્રાઉઝર તમને એક વાર તેને મંજૂરી આપવા માટે પૂછે છે; આ બંધ કરવાથી તે મંજૂરી પાછી ખેંચાઈ જાય છે.
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name Mister Download Manager as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	Mister Download Manager પછી આ બ્રાઉઝર જેવા જ પ્રોક્સી દ્વારા ડાઉનલોડ કરે છે. જ્યારે આ બંધ હોય, ત્યારે એક્સ્ટેંશન બ્રાઉઝરના પ્રોક્સીને વાંચતું નથી.
+extension	AIO Download Manager then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	AIO Download Manager પછી આ બ્રાઉઝર જેવા જ પ્રોક્સી દ્વારા ડાઉનલોડ કરે છે. જ્યારે આ બંધ હોય, ત્યારે એક્સ્ટેંશન બ્રાઉઝરના પ્રોક્સીને વાંચતું નથી.
 #. text in the browser extension
 #. the small arrow next to the Download video button that opens its menu (read aloud by screen readers)
 #, machine
@@ -5756,32 +5756,32 @@ extension	Never take downloads from {site}	હવેથી {site} માંથ�
 #, machine
 extension	No video or sound found on this page yet. Play it, then open this again.	આ પૃષ્ઠ પર હજી સુધી કોઈ વિડિયો કે ધ્વનિ મળ્યાં નથી. તેને ચલાવો, પછી આ ફરીથી ખોલો.
 #. text in the browser extension
-#. pairing failed: the other MDM didn't answer
+#. pairing failed: the other AIO didn't answer
 #, machine
 extension	Not reached. Open its address once in this browser and accept its certificate, then try again.	પહોંચી શકાયું નથી. આ બ્રાઉઝરમાં તેનું સરનામું એકવાર ખોલો અને તેનું પ્રમાણપત્ર સ્વીકારો, પછી ફરી પ્રયાસ કરો.
 #. text in the browser extension
-#. button: open the other MDM's address in a tab (to accept its certificate once)
+#. button: open the other AIO's address in a tab (to accept its certificate once)
 #, machine
 extension	Open it	તે ખોલો
 #. text in the browser extension
-#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep misterdownloadmanager-cli pair as it is
+#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep aio-download-manager-cli pair as it is
 #, machine
-extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or misterdownloadmanager-cli pair).	તેનું સરનામું એકવાર ખોલો અને તેનું પ્રમાણપત્ર સ્વીકારો, પછી તેના Options, Remote, Pair a device (અથવા misterdownloadmanager-cli pair) માંથી કોડ દાખલ કરો.
+extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or aio-download-manager-cli pair).	તેનું સરનામું એકવાર ખોલો અને તેનું પ્રમાણપત્ર સ્વીકારો, પછી તેના Options, Remote, Pair a device (અથવા aio-download-manager-cli pair) માંથી કોડ દાખલ કરો.
 #. text in the browser extension
-#. button in the toolbar button's popup; keep the name Mister Download Manager as it is
+#. button in the toolbar button's popup; keep the name AIO Download Manager as it is
 #, machine
-extension	Open Mister Download Manager	Mister Download Manager ખોલો
+extension	Open AIO Download Manager	AIO Download Manager ખોલો
 #. text in the browser extension
 #. button in the toolbar button's popup: open the app's Options
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Options...	વિકલ્પો...
 #. text in the browser extension
-#. button: pair this browser with the other MDM using the code
+#. button: pair this browser with the other AIO using the code
 #, machine
 extension	Pair	જોડી બનાવો
 #. text in the browser extension
-#. placeholder of the box for the 8-digit code the other MDM shows
+#. placeholder of the box for the 8-digit code the other AIO shows
 #, machine
 extension	Pairing code	જોડી બનાવવાનો કોડ
 #. text in the browser extension
@@ -5809,13 +5809,13 @@ extension	Send downloads through this browser's proxy or VPN extension	આ બ�
 #, machine
 extension	Send downloads to	ડાઉનલોડ્સ અહીં મોકલો
 #. text in the browser extension
-#. shown briefly on the download button after it was clicked; keep the name Mister Download Manager as it is
+#. shown briefly on the download button after it was clicked; keep the name AIO Download Manager as it is
 #, machine
-extension	Sent to Mister Download Manager	Mister Download Manager પર મોકલવામાં આવ્યું
+extension	Sent to AIO Download Manager	AIO Download Manager પર મોકલવામાં આવ્યું
 #. text in the browser extension
-#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (MDM is free; this is an optional donation)
+#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (AIO is free; this is an optional donation)
 #, machine
-extension	Support MDM	MDM ને સપોર્ટ કરો
+extension	Support AIO	AIO ને સપોર્ટ કરો
 #. text in the browser extension
 #. check box in the toolbar button's popup: on, downloads go to the app; off, the browser keeps them
 #, machine
@@ -5825,9 +5825,9 @@ extension	Take downloads from this browser	આ બ્રાઉઝરમાંથ
 #, machine
 extension	The Chrome Web Store's rules keep this copy of the add-on away from this site's videos. Help says what you can do.	Chrome Web Store ના નિયમો એડ-ઓનની આ નકલને આ સાઇટના વીડિયોથી દૂર રાખે છે. તમે શું કરી શકો તે «મદદ»માં જણાવેલું છે.
 #. text in the browser extension
-#. status when the connection to the app broke off (often security software blocking it); keep the name Mister Download Manager as it is
+#. status when the connection to the app broke off (often security software blocking it); keep the name AIO Download Manager as it is
 #, machine
-extension	The connection to Mister Download Manager failed	Mister Download Manager સાથેનું કનેક્શન નિષ્ફળ થયું
+extension	The connection to AIO Download Manager failed	AIO Download Manager સાથેનું કનેક્શન નિષ્ફળ થયું
 #. text in the browser extension
 #. shown briefly on the download button over a video when the app's settings keep the button off on this web site
 #, machine
@@ -5845,7 +5845,7 @@ extension	The last download was left to the browser.	છેલ્લું ડ�
 #, machine
 extension	This browser isn't ticked in Options → General.	આ બ્રાઉઝર વિકલ્પો → સામાન્યમાં ટિક કરેલું નથી.
 #. text in the browser extension
-#. choice under Send downloads to: the Mister Download Manager on this computer
+#. choice under Send downloads to: the AIO Download Manager on this computer
 #, machine
 extension	This computer	આ કમ્પ્યુટર
 #. text in the browser extension
@@ -5857,9 +5857,9 @@ extension	This download's details were too large to hand over	આ ડાઉન�
 #, machine
 extension	This page's player streams its video in pieces, so there's no file to list. Point at the video and use its Download video button.	આ પેજનું પ્લેયર વીડિયોને ટુકડાઓમાં સ્ટ્રીમ કરે છે, તેથી યાદીમાં બતાવવા કોઈ ફાઇલ નથી. વીડિયો પર પોઇન્ટર લઈ જઈ તેનું «વીડિયો ડાઉનલોડ કરો» બટન વાપરો.
 #. text in the browser extension
-#. status when the app is older than the extension; keep the name Mister Download Manager as it is
+#. status when the app is older than the extension; keep the name AIO Download Manager as it is
 #, machine
-extension	Update Mister Download Manager to use everything this extension offers	આ એક્સ્ટેંશન જે કંઈ આપે છે તેનો ઉપયોગ કરવા માટે Mister Download Manager અપડેટ કરો
+extension	Update AIO Download Manager to use everything this extension offers	આ એક્સ્ટેંશન જે કંઈ આપે છે તેનો ઉપયોગ કરવા માટે AIO Download Manager અપડેટ કરો
 #. text in the browser extension
 #. why a download stayed with the browser: the app's setting 'Use advanced browser integration' is off; keep the setting's name as the app shows it
 #, machine
@@ -5975,7 +5975,7 @@ key	Up / Down	ઉપર / નીચે
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	&About Mister Download Manager	Mister Download Manager વિશે(&A)
+menu	&About AIO Download Manager	AIO Download Manager વિશે(&A)
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6011,7 +6011,7 @@ menu	&Exit	બહાર નીકળો(&E)
 #, machine
 menu	&Import	આયાત કરો(&I)
 #. menu command in the main window
-#. View menu: submenu choosing how large MDM draws its windows and text (100 % to 200 %), as a browser's zoom
+#. View menu: submenu choosing how large AIO draws its windows and text (100 % to 200 %), as a browser's zoom
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Interface size	ઇન્ટરફેસનું &કદ
@@ -6128,9 +6128,9 @@ menu	Adwaita	Adwaita
 #, machine
 menu	Aero	Aero
 #. menu command in the main window
-#. View → Draw with: a greyed note under the choices; the choice takes effect when MDM is started again
+#. View → Draw with: a greyed note under the choices; the choice takes effect when AIO is started again
 #, machine
-menu	Applies the next time MDM starts	આગલી વખતે MDM શરૂ થાય ત્યારે લાગુ પડે છે
+menu	Applies the next time AIO starts	આગલી વખતે AIO શરૂ થાય ત્યારે લાગુ પડે છે
 #. menu command in the main window
 #. View → Theme: a style theme's name (Mac OS X's look), a name: keep "Aqua" as written
 #, machine
@@ -6205,7 +6205,7 @@ menu	C&ustomize URL List...	URL સૂચિ કસ્ટમાઇઝ કરો.
 #, machine
 menu	Check for &updates...	અપડેટ્સ માટે તપાસો...(&U)
 #. menu command in the main window
-#. View → Theme: MDM's own look, the default (IDM's layout, Windows 11's controls)
+#. View → Theme: AIO's own look, the default (IDM's layout, Windows 11's controls)
 #, machine
 menu	Classic	ક્લાસિક
 #. menu command in the main window
@@ -6251,7 +6251,7 @@ menu	Download &video from a page...	પૃષ્ઠમાંથી વિડિ�
 #, machine
 menu	Download in order	ક્રમમાં ડાઉનલોડ કરો
 #. menu command in the main window
-#. View menu: submenu choosing what draws MDM's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
+#. View menu: submenu choosing what draws AIO's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
 #, machine
 menu	Draw with	આના વડે રેન્ડર કરો
 #. menu command in the main window
@@ -6307,15 +6307,15 @@ menu	Hide drop target	ડ્રોપ લક્ષ્ય છુપાવો
 #, machine
 menu	High contrast	ઉચ્ચ કોન્ટ્રાસ્ટ
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in MDM's log
+#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in AIO's log
 #, machine
 menu	It couldn't start: the log says why	તે શરૂ થઈ શક્યું નથી: લોગ કારણ જણાવે છે
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so MDM started again with OpenGL
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so AIO started again with OpenGL
 #, machine
 menu	Its first frame didn't show within 10 seconds	તેની પ્રથમ ફ્રેમ 10 સેકન્ડમાં દેખાઈ નહોતી
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: MDM crashed or was closed while starting with it
+#. View → Draw with: a greyed note under "… didn't start here"; why: AIO crashed or was closed while starting with it
 #, machine
 menu	Its last start ended before its first frame	તેની છેલ્લી શરૂઆત તેની પ્રથમ ફ્રેમ પહેલાં સમાપ્ત થઈ
 #. menu command in the main window
@@ -6337,7 +6337,7 @@ menu	Metro	મેટ્રો
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Mister Download Manager &Home Page	Mister Download Manager હોમ &પેજ
+menu	AIO Download Manager &Home Page	AIO Download Manager હોમ &પેજ
 #. menu command in the main window
 #, machine
 menu	Move/Rename (Ctrl-M)	ખસેડો/નામ બદલો (Ctrl-M)
@@ -6450,7 +6450,7 @@ menu	Select &all	બધા &પસંદ કરો
 menu	Show &drop target	ડ્રોપ ટાર્ગેટ બતાવો(&d)
 #. menu command in the main window
 #, machine
-menu	Show Mister Download Manager	Mister Download Manager બતાવો
+menu	Show AIO Download Manager	AIO Download Manager બતાવો
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6472,7 +6472,7 @@ menu	Stop Download	ડાઉનલોડ રોકો
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Support &MDM	MDM ને સપોર્ટ કરો(&M)
+menu	Support &AIO	AIO ને સપોર્ટ કરો(&M)
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6482,7 +6482,7 @@ menu	Tell a &friend	મિત્રને કહો(&f)
 #, machine
 menu	The graphics card was lost twice in 10 minutes	ગ્રાફિક્સ કાર્ડ 10 મિનિટમાં બે વાર બંધ થઈ ગયું
 #. menu command in the main window
-#. View menu: submenu choosing MDM's look (colours, sizes, icons): Classic, Native…
+#. View menu: submenu choosing AIO's look (colours, sizes, icons): Classic, Native…
 #, machine
 menu	Theme	થીમ
 #. menu command in the main window

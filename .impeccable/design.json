@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-11-01T21:52:56+00:00",
-  "title": "Design System: Mister Download Manager website",
+  "title": "Design System: AIO Download Manager website",
   "extensions": {
     "colorMeta": {
       "board": {
@@ -629,14 +629,14 @@
     "chartPalette": {
       "light": {
         "bench-idm": "#6b7280",
-        "bench-mdm": "#2f9a33",
+        "bench-aio": "#2f9a33",
         "bench-startup": "#b7791f",
         "bench-transfer": "#2563c9",
         "bench-finish": "#7d4fc0"
       },
       "dark": {
         "bench-idm": "#98a1b1",
-        "bench-mdm": "#57cc5a",
+        "bench-aio": "#57cc5a",
         "bench-startup": "#e0a53a",
         "bench-transfer": "#7aa9f5",
         "bench-finish": "#b48cf2"
@@ -666,7 +666,7 @@
       "kind": "custom",
       "refersTo": "waybill",
       "description": "The signature label: ink band, label headline, fields, a real Code 128 barcode under a dashed tear line.",
-      "html": "<div class=\"ds-waybill\"><div class=\"ds-wb-band\"><b>Mister Download Manager</b><small>Free and open source · GPL-3.0</small></div><p class=\"ds-wb-head\">The download manager you already know.</p><dl class=\"ds-fields\"><div><dt>Postage</dt><dd>Free</dd></div><div><dt>Delivery</dt><dd>1 GiB in 1.0 s</dd></div><div><dt>For</dt><dd>Windows 10 and 11</dd></div><div><dt>Version</dt><dd>0.2.4</dd></div></dl><div class=\"ds-wb-code\"><svg class=\"ds-barcode\" viewBox=\"0 0 154 48\" preserveAspectRatio=\"none\" role=\"img\" aria-label=\"MDM 0.2.4\"><path fill=\"currentColor\" d=\"M10 0h2v48h-2zM13 0h1v48h-1zM16 0h1v48h-1zM21 0h1v48h-1zM23 0h3v48h-3zM27 0h2v48h-2zM32 0h1v48h-1zM34 0h2v48h-2zM39 0h1v48h-1zM43 0h1v48h-1zM45 0h3v48h-3zM49 0h2v48h-2zM54 0h2v48h-2zM57 0h2v48h-2zM61 0h2v48h-2zM65 0h1v48h-1zM68 0h3v48h-3zM72 0h2v48h-2zM76 0h1v48h-1zM79 0h2v48h-2zM83 0h3v48h-3zM87 0h2v48h-2zM91 0h3v48h-3zM96 0h1v48h-1zM98 0h1v48h-1zM101 0h2v48h-2zM105 0h3v48h-3zM109 0h2v48h-2zM113 0h1v48h-1zM116 0h3v48h-3zM120 0h2v48h-2zM125 0h1v48h-1zM128 0h1v48h-1zM131 0h2v48h-2zM136 0h3v48h-3zM140 0h1v48h-1zM142 0h2v48h-2z\"/></svg><span>MDM 0.2.4</span></div></div>",
+      "html": "<div class=\"ds-waybill\"><div class=\"ds-wb-band\"><b>AIO Download Manager</b><small>Free and open source · GPL-3.0</small></div><p class=\"ds-wb-head\">The download manager you already know.</p><dl class=\"ds-fields\"><div><dt>Postage</dt><dd>Free</dd></div><div><dt>Delivery</dt><dd>1 GiB in 1.0 s</dd></div><div><dt>For</dt><dd>Windows 10 and 11</dd></div><div><dt>Version</dt><dd>0.2.4</dd></div></dl><div class=\"ds-wb-code\"><svg class=\"ds-barcode\" viewBox=\"0 0 154 48\" preserveAspectRatio=\"none\" role=\"img\" aria-label=\"AIO 0.2.4\"><path fill=\"currentColor\" d=\"M10 0h2v48h-2zM13 0h1v48h-1zM16 0h1v48h-1zM21 0h1v48h-1zM23 0h3v48h-3zM27 0h2v48h-2zM32 0h1v48h-1zM34 0h2v48h-2zM39 0h1v48h-1zM43 0h1v48h-1zM45 0h3v48h-3zM49 0h2v48h-2zM54 0h2v48h-2zM57 0h2v48h-2zM61 0h2v48h-2zM65 0h1v48h-1zM68 0h3v48h-3zM72 0h2v48h-2zM76 0h1v48h-1zM79 0h2v48h-2zM83 0h3v48h-3zM87 0h2v48h-2zM91 0h3v48h-3zM96 0h1v48h-1zM98 0h1v48h-1zM101 0h2v48h-2zM105 0h3v48h-3zM109 0h2v48h-2zM113 0h1v48h-1zM116 0h3v48h-3zM120 0h2v48h-2zM125 0h1v48h-1zM128 0h1v48h-1zM131 0h2v48h-2zM136 0h3v48h-3zM140 0h1v48h-1zM142 0h2v48h-2z\"/></svg><span>AIO 0.2.4</span></div></div>",
       "css": ".ds-waybill { width: 380px; background: var(--paper, #fcfcfb); color: var(--ink, #111318); border-radius: 12px; box-shadow: 0 1px 1px rgba(3,14,44,.22), 0 6px 10px -4px rgba(3,14,44,.3), 18px 34px 50px -16px rgba(3,14,44,.55), 40px 70px 90px -40px rgba(3,14,44,.45); transform: rotate(-2deg); font-family: Archivo, 'Segoe UI', system-ui, sans-serif; overflow: hidden; } .ds-wb-band { padding: 12px 18px; background: var(--ink, #111318); color: var(--paper, #fcfcfb); } .ds-wb-band b { display: block; font-size: 17px; font-weight: 800; font-stretch: 80%; } .ds-wb-band small { font-size: 12.5px; opacity: .78; } .ds-wb-head { margin: 0; padding: 20px 20px 18px; font-size: 34px; font-weight: 850; font-stretch: 72%; line-height: 1; letter-spacing: -.012em; } .ds-fields { display: grid; grid-template-columns: 1fr 1fr; margin: 0; } .ds-fields > div { padding: 10px 16px 11px; border-top: 1.5px solid currentColor; } .ds-fields > div:nth-child(even) { border-inline-start: 1.5px solid currentColor; } .ds-fields dt { font-size: 12px; font-weight: 750; font-stretch: 74%; letter-spacing: .045em; text-transform: uppercase; color: var(--ink-3, #5f6676); } .ds-fields dd { margin: 2px 0 0; font-size: 16.5px; font-weight: 650; font-variant-numeric: tabular-nums; } .ds-wb-code { padding: 14px 24px 16px; border-top: 2px dashed color-mix(in srgb, currentColor 45%, transparent); text-align: center; } .ds-barcode { display: block; width: 100%; height: 54px; } .ds-wb-code span { display: block; margin-top: 6px; font: 600 12px/1 'Cascadia Mono', Consolas, monospace; letter-spacing: .32em; }"
     },
     {
@@ -706,7 +706,7 @@
       "kind": "nav",
       "refersTo": "header",
       "description": "The board's slim sticky header: brand, links, language, the green Download.",
-      "html": "<header class=\"ds-top\"><b class=\"ds-brand\">Mister Download Manager</b><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Features</a><a href=\"#\">Download</a><a href=\"#\">Help</a><a href=\"#\">Benchmark</a></nav><a class=\"ds-langs\" href=\"#\">English</a><a class=\"ds-top-dl\" href=\"#\">Download</a></header>",
+      "html": "<header class=\"ds-top\"><b class=\"ds-brand\">AIO Download Manager</b><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Features</a><a href=\"#\">Download</a><a href=\"#\">Help</a><a href=\"#\">Benchmark</a></nav><a class=\"ds-langs\" href=\"#\">English</a><a class=\"ds-top-dl\" href=\"#\">Download</a></header>",
       "css": ".ds-top { display: flex; align-items: center; gap: 24px; height: 68px; padding: 0 24px; background: var(--board, #1f63d6); color: var(--on-board, #ffffff); border-bottom: 1px solid var(--board-edge, #3b78e0); font-family: Archivo, 'Segoe UI', system-ui, sans-serif; } .ds-brand { font-size: 18px; font-weight: 800; font-stretch: 80%; } .ds-nav { display: flex; gap: 4px; } .ds-nav a, .ds-langs { padding: 8px 10px; border-radius: 6px; color: inherit; font-size: 15px; font-weight: 600; text-decoration: none; } .ds-nav a:hover, .ds-langs:hover { background: color-mix(in srgb, currentColor 12%, transparent); } .ds-nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; } .ds-langs { margin-inline-start: auto; border-radius: 8px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 55%, transparent); } .ds-top-dl { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 8px; background: var(--go, #57cc5a); color: var(--go-ink, #08200b); font-weight: 700; font-size: 15px; text-decoration: none; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18), 0 0 0 1.5px rgba(4,32,10,.55); } .ds-top-dl:hover { background: var(--go-hover, #47b94a); } .ds-top a:focus-visible { outline: 3px solid var(--link, #0d58c9); outline-offset: 2px; }"
     },
     {

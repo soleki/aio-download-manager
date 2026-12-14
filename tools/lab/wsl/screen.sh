@@ -4,7 +4,7 @@
 # the screen reads what was drawn). Nothing of it shows on Windows (env.sh).
 #
 #   screen.sh start     started if it isn't (shots.sh starts it itself)
-#   screen.sh stop      the screen ended, with every MDM, lab server and window on it (all of the
+#   screen.sh stop      the screen ended, with every AIO, lab server and window on it (all of the
 #                       lab user's: not while someone else's shots.sh runs, it holds ~/lab/screen.lock)
 #   screen.sh status
 . "$HOME/lab/tools/env.sh"
@@ -34,10 +34,10 @@ case "${1:-status}" in
   stop)
     exec 9>"$HOME/lab/screen.lock"
     flock -n 9 || { echo "shots.sh is running (~/lab/screen.lock): not stopped"; exit 1; }
-    pkill -u "$(id -u)" -x misterdownloadm
+    pkill -u "$(id -u)" -x aio-download-ma
     pkill -u "$(id -u)" -x labserver
     sleep 1
-    pkill -9 -u "$(id -u)" -x misterdownloadm
+    pkill -9 -u "$(id -u)" -x aio-download-ma
     pkill -u "$(id -u)" -x metacity
     [ -f "$run/dbus.pid" ] && kill "$(cat "$run/dbus.pid")" 2>/dev/null; rm -f "$run/dbus.pid" "$run/bus"
     pkill -u "$(id -u)" -x Xvfb

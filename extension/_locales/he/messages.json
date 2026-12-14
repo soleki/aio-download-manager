@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "AIO Download Manager"
   },
   "description": {
-    "message": "מעביר הורדות מהדפדפן אל Mister Download Manager."
+    "message": "מעביר הורדות מהדפדפן אל AIO Download Manager."
   },
   "menu": {
-    "message": "הורד באמצעות Mister Download Manager"
+    "message": "הורד באמצעות AIO Download Manager"
   },
   "video_download": {
     "message": "הורד סרטון"
@@ -30,25 +30,25 @@
     "message": "הגדרות לחצן..."
   },
   "video_sent": {
-    "message": "נשלח אל Mister Download Manager"
+    "message": "נשלח אל AIO Download Manager"
   },
   "video_failed": {
-    "message": "Mister Download Manager אינו מותקן או לא הופעל"
+    "message": "AIO Download Manager אינו מותקן או לא הופעל"
   },
   "video_drag": {
     "message": "גרור כדי להזיז אותו לאורך קצה הסרטון"
   },
   "menu_selected": {
-    "message": "הורד את הקישורים שנבחרו באמצעות Mister Download Manager"
+    "message": "הורד את הקישורים שנבחרו באמצעות AIO Download Manager"
   },
   "menu_all": {
-    "message": "הורד את כל הקישורים באמצעות Mister Download Manager"
+    "message": "הורד את כל הקישורים באמצעות AIO Download Manager"
   },
   "status_connected": {
-    "message": "מחובר אל Mister Download Manager"
+    "message": "מחובר אל AIO Download Manager"
   },
   "status_connected_version": {
-    "message": "מחובר אל Mister Download Manager $version$",
+    "message": "מחובר אל AIO Download Manager $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "מושהה: ההורדות נשארות בדפדפן"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager אינו מותקן, או ששילוב הדפדפן שלו אינו מוגדר"
+    "message": "AIO Download Manager אינו מותקן, או ששילוב הדפדפן שלו אינו מוגדר"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager אינו מקבל עותק זה של ההרחבה"
+    "message": "AIO Download Manager אינו מקבל עותק זה של ההרחבה"
   },
   "status_not_running": {
-    "message": "Mister Download Manager לא הופעל בזמן"
+    "message": "AIO Download Manager לא הופעל בזמן"
   },
   "status_host_failed": {
-    "message": "החיבור ל- Mister Download Manager נכשל"
+    "message": "החיבור ל- AIO Download Manager נכשל"
   },
   "status_too_large": {
     "message": "פרטי ההורדה הזו היו גדולים מדי למסירה"
   },
   "status_update_app": {
-    "message": "עדכן את Mister Download Manager כדי להשתמש בכל מה שתוסף זה מציע"
+    "message": "עדכן את AIO Download Manager כדי להשתמש בכל מה שתוסף זה מציע"
   },
   "popup_take": {
     "message": "קבל הורדות מדפדפן זה"
@@ -84,10 +84,10 @@
     "message": "שלח הורדות דרך שרת ה-Proxy או הרחבת ה-VPN של דפדפן זה"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager מוריד אז דרך אותו שרת Proxy כמו הדפדפן הזה. הדפדפן יבקש ממך פעם אחת לאפשר זאת; כיבוי אפשרות זו מבטל זאת."
+    "message": "AIO Download Manager מוריד אז דרך אותו שרת Proxy כמו הדפדפן הזה. הדפדפן יבקש ממך פעם אחת לאפשר זאת; כיבוי אפשרות זו מבטל זאת."
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager יוריד אז דרך אותו שרת proxy שבו משתמש הדפדפן הזה. כשהאפשרות הזו כבויה, התוסף לא קורא את שרת ה-proxy של הדפדפן."
+    "message": "AIO Download Manager יוריד אז דרך אותו שרת proxy שבו משתמש הדפדפן הזה. כשהאפשרות הזו כבויה, התוסף לא קורא את שרת ה-proxy של הדפדפן."
   },
   "popup_exclude_site": {
     "message": "לעולם אל תיקח הורדות מ־$site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "פתח את Mister Download Manager"
+    "message": "פתח את AIO Download Manager"
   },
   "popup_options": {
     "message": "אפשרויות..."
@@ -117,7 +117,7 @@
     "message": "עזרה"
   },
   "popup_support": {
-    "message": "תמוך ב-MDM"
+    "message": "תמוך ב-AIO"
   },
   "popup_fix": {
     "message": "איך לתקן זאת"
@@ -195,7 +195,7 @@
     "message": "מחשב זה"
   },
   "popup_send_remote": {
-    "message": "Mister Download Manager אחר (שרת)"
+    "message": "AIO Download Manager אחר (שרת)"
   },
   "popup_remote_code": {
     "message": "קוד צימוד"
@@ -207,7 +207,7 @@
     "message": "צמד"
   },
   "popup_remote_help": {
-    "message": "פתח את הכתובת שלו פעם אחת וקבל את האישור שלו, ואז הזן קוד מ'אפשרויות', 'מרוחק', 'צמד התקן' (או misterdownloadmanager-cli pair)."
+    "message": "פתח את הכתובת שלו פעם אחת וקבל את האישור שלו, ואז הזן קוד מ'אפשרויות', 'מרוחק', 'צמד התקן' (או aio-download-manager-cli pair)."
   },
   "status_remote": {
     "message": "ההורדות עוברות אל $address$",

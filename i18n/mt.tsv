@@ -1,4 +1,4 @@
-# Mister Download Manager in Maltese (Malti): tools/i18n/translate.py
+# AIO Download Manager in Maltese (Malti): tools/i18n/translate.py
 # writes the rows marked '#, machine'; a native speaker deletes that line after checking.
 # context	source	translation (craft-i18n format, rows as in en.tsv)
 @id	language.name	Malti
@@ -11,7 +11,7 @@
 #. never shown for a single download
 #. {n} = a number (keep the braces as they are)
 #, machine
-@plural	Are you sure you want to delete {n} download from Mister Download Manager list of downloads?|Are you sure you want to delete these {n} downloads from Mister Download Manager list of downloads?	Żgur li trid tħassar {n} tniżżil mil-lista tat-tniżżil ta’ Mister Download Manager?|Żgur li trid tħassar dawn {n} tniżżiliet mil-lista tat-tniżżil ta’ Mister Download Manager?|Żgur li trid tħassar dawn {n} tniżżiliet mil-lista tat-tniżżil ta’ Mister Download Manager?|Żgur li trid tħassar dawn {n} tniżżiliet mil-lista tat-tniżżil ta’ Mister Download Manager?|Żgur li trid tħassar dawn {n} tniżżiliet mil-lista tat-tniżżil ta’ Mister Download Manager?
+@plural	Are you sure you want to delete {n} download from AIO Download Manager list of downloads?|Are you sure you want to delete these {n} downloads from AIO Download Manager list of downloads?	Żgur li trid tħassar {n} tniżżil mil-lista tat-tniżżil ta’ AIO Download Manager?|Żgur li trid tħassar dawn {n} tniżżiliet mil-lista tat-tniżżil ta’ AIO Download Manager?|Żgur li trid tħassar dawn {n} tniżżiliet mil-lista tat-tniżżil ta’ AIO Download Manager?|Żgur li trid tħassar dawn {n} tniżżiliet mil-lista tat-tniżżil ta’ AIO Download Manager?|Żgur li trid tħassar dawn {n} tniżżiliet mil-lista tat-tniżżil ta’ AIO Download Manager?
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
 #. {n} = a number (keep the braces as they are)
@@ -186,7 +186,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives MDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Servizz ta’ debrid iniżżel fajl minn link ta’ host tal-fajls billi juża l-kont imħallas tiegħek, u jagħti lil MDM link dirett. Uża l-kont tiegħek biss: il-qsim ta’ kont jew tal-links tiegħu jikser it-termini tas-servizzi u jista’ jwassal biex il-kont jiġi sospiż. It-tniżżil li l-brawżer ikun diġà beda jibqa’ kif inhu.
+	A debrid service downloads a file host's link with your own paid account and gives AIO a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Servizz ta’ debrid iniżżel fajl minn link ta’ host tal-fajls billi juża l-kont imħallas tiegħek, u jagħti lil AIO link dirett. Uża l-kont tiegħek biss: il-qsim ta’ kont jew tal-links tiegħu jikser it-termini tas-servizzi u jista’ jwassal biex il-kont jiġi sospiż. It-tniżżil li l-brawżer ikun diġà beda jibqa’ kif inhu.
 #. text in errors.rs
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
@@ -217,7 +217,7 @@
 #, machine
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	Server fuq dan il-kompjuter idderieġa t-tniżżil x'imkien ieħor, u dan ma jgħaddix minn {adapter}
 #. text in the Add torrent window
-#. Add trackers: MDM never contacts a tracker on this computer or the local network
+#. Add trackers: AIO never contacts a tracker on this computer or the local network
 #, machine
 	A tracker on this computer or the local network is never contacted: {line}	Tracker fuq dan il-kompjuter jew in-netwerk lokali qatt ma jiġi kkuntattjat: {line}
 #. text in extracting archives (a download's log, the Archive password window)
@@ -226,7 +226,7 @@
 	a volume of it is missing	volum minnu huwa nieqes
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	About Mister Download Manager	Dwar Mister Download Manager
+	About AIO Download Manager	Dwar AIO Download Manager
 #. text in whereis.rs
 #. a download's server's round trip: {ms} a number of milliseconds, {reach} near, medium or far
 #, machine
@@ -280,7 +280,7 @@
 #. window title in extension.rs
 #. title of the window that offers the browser extension
 #, machine
-	Add Mister Download Manager to your browser	Żid Mister Download Manager mal-brawżer tiegħek
+	Add AIO Download Manager to your browser	Żid AIO Download Manager mal-brawżer tiegħek
 #. message or event log entry in the main window; text in the tray icon's menu
 #. link in the empty download list: opens Add URL
 #, machine
@@ -342,9 +342,9 @@
 #, machine
 	Added.	Miżjud.
 #. text in remote.rs
-#. remote control page (on a phone): a magnet link or .torrent file was added; MDM reads the torrent's files first
+#. remote control page (on a phone): a magnet link or .torrent file was added; AIO reads the torrent's files first
 #, machine
-	Added. MDM is reading the torrent: it joins the list in a moment.	Miżjud. MDM qed jaqra t-torrent: jingħaqad mal-lista fi ftit mumenti.
+	Added. AIO is reading the torrent: it joins the list in a moment.	Miżjud. AIO qed jaqra t-torrent: jingħaqad mal-lista fi ftit mumenti.
 #. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window
 #. noun: the web address (URL)
 #. column title: the web address (URL)
@@ -428,7 +428,7 @@
 #, machine
 	Already reported as issue #{number}: {title}	Diġà rrapportat bħala kwistjoni #{number}: {title}
 #. checkbox in crashui.rs
-#. crash report window: checkbox; the .dmp file holds what MDM had in memory
+#. crash report window: checkbox; the .dmp file holds what AIO had in memory
 #, machine
 	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords	Inkludi wkoll id-dejta tal-ħabta (.dmp): jista’ jkun fiha indirizzi, cookies u passwords
 #. text in a dialog box
@@ -447,7 +447,7 @@
 	Always into a folder named after it	Dejjem f'folder imsemmi għalih
 #. checkbox in a dialog box
 #, machine
-	Always turn on Speed Limiter on Mister Download Manager startup	Il-Limiter tal-Veloċità jinxtegħel dejjem mal-istartjar ta' Mister Download Manager
+	Always turn on Speed Limiter on AIO Download Manager startup	Il-Limiter tal-Veloċità jinxtegħel dejjem mal-istartjar ta' AIO Download Manager
 #. text in regional.rs; text in the Scheduler window
 #. before noon, after a time of day (12-hour clock). Its pair is "PM": write both the same way (this language's own short marks, or both kept as AM and PM)
 #, machine
@@ -513,7 +513,7 @@
 #. text in a dialog box
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	Are you sure you want to delete "{name}" from Mister Download Manager list of downloads?	Int żgur li trid tħassar "{name}" mil-lista ta' downloads ta' Mister Download Manager?
+	Are you sure you want to delete "{name}" from AIO Download Manager list of downloads?	Int żgur li trid tħassar "{name}" mil-lista ta' downloads ta' AIO Download Manager?
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -652,7 +652,7 @@
 	Bosnia and Herzegovina	Bożnja u Ħerzegovina
 #. text in helpers.rs
 #, machine
-	Both are open source. MDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	It-tnejn huma open source. MDM iġibhom mir-rilaxxi uffiċjali tagħhom bid-downloader tiegħu stess u jiċċekkja l-firma ta' kull fajl qabel ma jaħdem. Madwar 100 MB, darba.
+	Both are open source. AIO gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	It-tnejn huma open source. AIO iġibhom mir-rilaxxi uffiċjali tagħhom bid-downloader tiegħu stess u jiċċekkja l-firma ta' kull fajl qabel ma jaħdem. Madwar 100 MB, darba.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -682,7 +682,7 @@
 	Browse...	Agħżel...
 #. text in extension.rs
 #, machine
-	Browser integration isn't set up on this computer, so no browser can reach Mister Download Manager yet.	L-integrazzjoni tal-brawżer mhijiex imwaqqfa fuq dan il-kompjuter, għalhekk l-ebda brawżer ma jista’ jilħaq Mister Download Manager s’issa.
+	Browser integration isn't set up on this computer, so no browser can reach AIO Download Manager yet.	L-integrazzjoni tal-brawżer mhijiex imwaqqfa fuq dan il-kompjuter, għalhekk l-ebda brawżer ma jista’ jilħaq AIO Download Manager s’issa.
 #. page title in the Options window
 #, machine
 	Browser/System Integration	Integrazzjoni tal-Brawżer/Sistema
@@ -814,16 +814,16 @@
 #, machine
 	Check for updates	Iċċekkja għal aġġornamenti
 #. checkbox in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. check box in the update window: look for a new version every time MDM starts
+#. check box in the update window: look for a new version every time AIO starts
 #, machine
 	Check for updates at every start	Iċċekkja għal aġġornamenti f'kull bidu
 #. text in helpers.rs
 #, machine
 	Check your connection, then try again, or get them later from the video window.	Iċċekkja l-konnessjoni tiegħek, imbagħad erġa' pprova, jew niżżilhom aktar tard mit-tieqa tal-vidjo.
 #. text in the Options window
-#. tooltip of the close-setting: checked keeps MDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
+#. tooltip of the close-setting: checked keeps AIO running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
-	Checked, closing the window keeps MDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits MDM	Jekk tkun magħżula, meta tagħlaq it-tieqa MDM jibqa’ jaħdem: jinħeba fiż-żona tan-notifiki jekk disponibbli, jew inkella jimminimizza għat-taskbar, u t-tniżżil ikompli; jekk ma tkunx magħżula, meta tagħlaq MDM jagħlaq għal kollox
+	Checked, closing the window keeps AIO running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits AIO	Jekk tkun magħżula, meta tagħlaq it-tieqa AIO jibqa’ jaħdem: jinħeba fiż-żona tan-notifiki jekk disponibbli, jew inkella jimminimizza għat-taskbar, u t-tniżżil ikompli; jekk ma tkunx magħżula, meta tagħlaq AIO jagħlaq għal kollox
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -882,7 +882,7 @@
 	Choose a language	Agħżel lingwa
 #. text in langpick.rs
 #, machine
-	Choose the language Mister Download Manager shows its windows in:	Agħżel il-lingwa li Mister Download Manager juri t-twieqi tiegħu fiha:
+	Choose the language AIO Download Manager shows its windows in:	Agħżel il-lingwa li AIO Download Manager juri t-twieqi tiegħu fiha:
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the title of the window, and the tooltip of the button, that pick a browser profile's folder
 #, machine
@@ -962,7 +962,7 @@
 #, machine
 	Congo	Kongo
 #. text in extension.rs
-#. in the browser extension's window, beside a browser whose extension reached MDM
+#. in the browser extension's window, beside a browser whose extension reached AIO
 #, machine
 	Connected	Konness
 #. text in extension.rs
@@ -1038,13 +1038,13 @@
 	Customize "Download progress" dialog	Ippersonalizza d-djalogu “Progress tat-tniżżil”
 #. text in the Options window
 #, machine
-	Customize keys to prevent or force downloading with MDM	Ippersonalizza ċ-ċwievet biex tipprevjeni jew iġġiegħel it-tniżżil b'MDM
+	Customize keys to prevent or force downloading with AIO	Ippersonalizza ċ-ċwievet biex tipprevjeni jew iġġiegħel it-tniżżil b'AIO
 #. text in the Options window
 #, machine
-	Customize MDM Download panels in browsers	Ippersonalizza l-pannelli tat-tniżżil ta’ MDM fil-brawżers
+	Customize AIO Download panels in browsers	Ippersonalizza l-pannelli tat-tniżżil ta’ AIO fil-brawżers
 #. text in the Options window
 #, machine
-	Customize MDM menu items in context menu of browsers	Ippersonalizza l-oġġetti tal-menu ta’ MDM fil-menu tal-kuntest tal-brawżers
+	Customize AIO menu items in context menu of browsers	Ippersonalizza l-oġġetti tal-menu ta’ AIO fil-menu tal-kuntest tal-brawżers
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1417,9 +1417,9 @@
 #, machine
 	Empty: all of them. On most sites the newest come first.	Voja: kollha. Fuq il-biċċa l-kbira tas-siti l-aktar ġodda jiġu l-ewwel.
 #. text in crashui.rs
-#. crash report window button: end the frozen MDM and start it again
+#. crash report window button: end the frozen AIO and start it again
 #, machine
-	End and restart MDM	Itfi u erġa' ibda l-MDM
+	End and restart AIO	Itfi u erġa' ibda l-AIO
 #. text in the Add torrent window
 #, machine
 	Enter a magnet link or choose a .torrent file	Daħħal link manjetika jew agħżel fajl .torrent
@@ -1502,7 +1502,7 @@
 	Exit	Agħlaq
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 #, machine
-	Exit Mister Download Manager when done	Agħlaq Mister Download Manager meta jitlesta t-tniżżil
+	Exit AIO Download Manager when done	Agħlaq AIO Download Manager meta jitlesta t-tniżżil
 #. text in the Checksum window
 #, machine
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	Checksum mistenni (MD5, SHA-1, SHA-256, SHA-512 jew CRC32):
@@ -1688,7 +1688,7 @@
 #, machine
 	For example:  {address}	Pereżempju: {address}
 #. text in the Add torrent window
-#. Torrent settings, under the switch that makes MDM open magnet links and .torrent files (macOS, Linux)
+#. Torrent settings, under the switch that makes AIO open magnet links and .torrent files (macOS, Linux)
 #, machine
 	For your account only. Another app set as the default stays first.	Għall-kont tiegħek biss. App oħra ssettjata bħala l-app awtomatika tibqa' l-ewwel.
 #. text in the Add torrent window
@@ -1698,7 +1698,7 @@
 #, machine
 	Force processes to terminate	Iġġiegħel il-proċessi jintemmu
 #. text in remote.rs
-#. remote control page (on a phone): menu command: unpair this phone or computer from MDM
+#. remote control page (on a phone): menu command: unpair this phone or computer from AIO
 #, machine
 	Forget this device	Insa dan l-apparat
 #. text in remote.rs
@@ -1909,11 +1909,11 @@
 #, machine
 	Help	Għajnuna
 #. window title in helpers.rs
-#. window title: where MDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where AIO takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
 #, machine
 	Helpers	Helpers
 #. button in gallerydlg.rs; button in the Download video window
-#. button in Download video: where MDM takes yt-dlp and ffmpeg from
+#. button in Download video: where AIO takes yt-dlp and ffmpeg from
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Helpers...	Għajnuniet...
@@ -1938,7 +1938,7 @@
 	Hide web pages	Aħbi l-paġni tal-web
 #. text in the Options window
 #, machine
-	Hold Alt while clicking a link to let the browser download it instead of Mister Download Manager.	Żomm Alt waqt li tikklikkja link biex tħalli lill-brawżer iniżżilha minflok Mister Download Manager.
+	Hold Alt while clicking a link to let the browser download it instead of AIO Download Manager.	Żomm Alt waqt li tikklikkja link biex tħalli lill-brawżer iniżżilha minflok AIO Download Manager.
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Home page	Paġna ewlenija
@@ -1974,7 +1974,7 @@
 	Hungary	Ungerija
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	I download with Mister Download Manager: fast, free, and it looks like the download manager you already know. {link}	Niżżel b'Mister Download Manager: veloċi, b'xejn, u jidher bħall-maniġer tat-tniżżil li diġà taf. {link}
+	I download with AIO Download Manager: fast, free, and it looks like the download manager you already know. {link}	Niżżel b'AIO Download Manager: veloċi, b'xejn, u jidher bħall-maniġer tat-tniżżil li diġà taf. {link}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2002,7 +2002,7 @@
 #, machine
 	In the categories: the selected category's menu	Fil-kategoriji: il-menu tal-kategorija magħżula
 #. text in the Options window
-#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; MDM never unlocks it
+#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; AIO never unlocks it
 #, machine
 	in the locked keyring	fil-keyring illokkjat
 #. text in standard windows
@@ -2042,7 +2042,7 @@
 #, machine
 	Install it by hand	Installa manwalment
 #. text in unix.rs
-#. Linux, after a missing library's name, on a distribution MDM doesn't know
+#. Linux, after a missing library's name, on a distribution AIO doesn't know
 #, machine
 	Install what's missing from your distribution's packages.	Installa dak li hemm nieqes mill-pakketti tad-distribuzzjoni tiegħek.
 #. text in the Download video window
@@ -2101,7 +2101,7 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
-	it is not an archive MDM extracts	mhuwiex arkivju li MDM jista' joħroġ minnu
+	it is not an archive AIO extracts	mhuwiex arkivju li AIO jista' joħroġ minnu
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -2122,7 +2122,7 @@
 #. text in the Batch download window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to MDM download queue. Use the asterisk wildcard for the file name pattern.	Tista’ żżid grupp ta’ ismijiet ta’ fajls sekwenzjali, bħal img001.jpg, img002.jpg, eċċ.,\nimg100.jpg, fil-kju tat-tniżżil tal-MDM. Uża l-wildcard asterisk għall-mudell tal-isem tal-fajl.
+	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to AIO download queue. Use the asterisk wildcard for the file name pattern.	Tista’ żżid grupp ta’ ismijiet ta’ fajls sekwenzjali, bħal img001.jpg, img002.jpg, eċċ.,\nimg100.jpg, fil-kju tat-tniżżil tal-AIO. Uża l-wildcard asterisk għall-mudell tal-isem tal-fajl.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2170,7 +2170,7 @@
 #, machine
 	KBytes/sec	KBytes/sek
 #. text in the Options window
-#. checkbox: closing keeps MDM running, in the notification area when available or else the taskbar, instead of quitting
+#. checkbox: closing keeps AIO running, in the notification area when available or else the taskbar, instead of quitting
 #, machine
 	Keep running when closing the window	Żomm jaħdem meta tagħlaq it-tieqa
 #. checkbox in the Add torrent window
@@ -2188,7 +2188,7 @@
 #, machine
 	Keyboard shortcuts	Shortcuts tat-tastiera
 #. window title in the Options window
-#. window title: the keys that force or prevent downloading with MDM
+#. window title: the keys that force or prevent downloading with AIO
 #, machine
 	Keys	Ċwievet
 #. button in the Options window
@@ -2224,14 +2224,14 @@
 #, machine
 	Laos	Laos
 #. message or event log entry in the main window
-#. RSS: a feed bigger than MDM reads (5 MB)
+#. RSS: a feed bigger than AIO reads (5 MB)
 #, machine
 	larger than a feed can be	akbar minn kemm jista' jinqara feed
 #. text in the Batch download window
 #, machine
 	Last file:	L-aħħar fajl:
 #. text in the Options window
-#. column title: when the device last reached MDM
+#. column title: when the device last reached AIO
 #, machine
 	Last seen	L-aħħar darba li deher
 #. text in a download's Properties window
@@ -2249,7 +2249,7 @@
 	Latvia	Latvja
 #. text in the Options window
 #, machine
-	Launch Mister Download Manager on startup	Ibda Mister Download Manager mal-istartjar
+	Launch AIO Download Manager on startup	Ibda AIO Download Manager mal-istartjar
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2261,7 +2261,7 @@
 #. checkbox in the Options window
 #. Options → Remote check box (off by default)
 #, machine
-	Let phones and computers on the local network control MDM	Ħalli t-telefowns u l-kompjuters fuq in-netwerk lokali jikkontrollaw l-MDM
+	Let phones and computers on the local network control AIO	Ħalli t-telefowns u l-kompjuters fuq in-netwerk lokali jikkontrollaw l-AIO
 #. option (radio button) in the Batch download window
 #. the * in the address runs through letters
 #, machine
@@ -2310,7 +2310,7 @@
 #, machine
 	List the rest	Elenka l-bqija
 #. text in the Options window
-#. Options → Remote: label before the choice of the address MDM listens on
+#. Options → Remote: label before the choice of the address AIO listens on
 #, machine
 	Listen on:	Isma' fuq:
 #. text in playlistdlg.rs
@@ -2479,32 +2479,32 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: the remote control isn't listening (no network, port taken): the Remote page says why
 #, machine
-	MDM can't be reached on the network now: Options → Remote says why.	L-MDM ma jistax jintlaħaq fuq in-netwerk issa: L-Għażliet → Remote jgħid għaliex.
+	AIO can't be reached on the network now: Options → Remote says why.	L-AIO ma jistax jintlaħaq fuq in-netwerk issa: L-Għażliet → Remote jgħid għaliex.
 #. text in remote.rs
-#. remote control page (on a phone): the address typed isn't one MDM downloads (not http, https, ftp or magnet)
+#. remote control page (on a phone): the address typed isn't one AIO downloads (not http, https, ftp or magnet)
 #, machine
-	MDM cannot download this address.	L-MDM ma jistax iniżżel dan l-indirizz.
+	AIO cannot download this address.	L-AIO ma jistax iniżżel dan l-indirizz.
 #. text in remote.rs
 #. remote control page (on a phone): adding a download failed
 #, machine
-	MDM could not add it.	L-MDM ma setax iżidu.
+	AIO could not add it.	L-AIO ma setax iżidu.
 #. text in remote.rs
 #. remote control page (on a phone): an action failed
 #, machine
-	MDM could not do it.	L-MDM ma setax jagħmlu.
+	AIO could not do it.	L-AIO ma setax jagħmlu.
 #. text in remote.rs
-#. remote control page (on a phone): MDM can't be reached while pairing
+#. remote control page (on a phone): AIO can't be reached while pairing
 #, machine
-	MDM does not answer. Check that it is running and on the same network.	L-MDM ma jweġibx. Iċċekkja li qed jaħdem u fuq l-istess netwerk.
+	AIO does not answer. Check that it is running and on the same network.	L-AIO ma jweġibx. Iċċekkja li qed jaħdem u fuq l-istess netwerk.
 #. text in remote.rs
-#. remote control page (on a phone): MDM can't be reached now; the page keeps trying by itself
+#. remote control page (on a phone): AIO can't be reached now; the page keeps trying by itself
 #. the trailing ... means it is still going on: keep it
 #, machine
-	MDM does not answer. Trying again...	L-MDM ma jweġibx. Qed jerġa' jipprova...
+	AIO does not answer. Trying again...	L-AIO ma jweġibx. Qed jerġa' jipprova...
 #. text in remote.rs
-#. remote control page (on a phone): no pairing code is shown in MDM; "Pair a device" is MDM's button
+#. remote control page (on a phone): no pairing code is shown in AIO; "Pair a device" is AIO's button
 #, machine
-	MDM shows no code now. Click Pair a device there first.	L-MDM ma jurix kodiċi issa. Ikklikkja Qabbad apparat hemm l-ewwel.
+	AIO shows no code now. Click Pair a device there first.	L-AIO ma jurix kodiċi issa. Ikklikkja Qabbad apparat hemm l-ewwel.
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 #, machine
@@ -2522,7 +2522,7 @@
 #, machine
 	Minimize	Imminimizza
 #. text in the Options window
-#. checkbox: the Minimize button hides MDM's windows to the notification area (system tray) instead of the taskbar
+#. checkbox: the Minimize button hides AIO's windows to the notification area (system tray) instead of the taskbar
 #, machine
 	Minimize to the notification area	Imminimizza fiż-żona tan-notifiki
 #. text in rssdlg.rs; text in the Add torrent window
@@ -2536,54 +2536,54 @@
 	Missing	Nieqes
 #. message or event log entry in the main window; window title in a dialog box; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Mister Download Manager	Mister Download Manager
+	AIO Download Manager	AIO Download Manager
 #. text in unix.rs
 #. Linux, at start, on the terminal and in a message box: a library the window needs isn't installed; {libraries} = its file names (libxkbcommon-x11.so.0…), left as they are
 #, machine
-	Mister Download Manager can't open its window: this system lacks {libraries}.	Il-Mister Download Manager ma jistax jiftaħ it-tieqa tiegħu: din is-sistema m'għandhiex {libraries}.
+	AIO Download Manager can't open its window: this system lacks {libraries}.	Il-AIO Download Manager ma jistax jiftaħ it-tieqa tiegħu: din is-sistema m'għandhiex {libraries}.
 #. text in crashui.rs
-#. crash report window heading: MDM crashed and is gone
+#. crash report window heading: AIO crashed and is gone
 #, machine
-	Mister Download Manager closed unexpectedly	Mister Download Manager ingħalaq bla mistenni
+	AIO Download Manager closed unexpectedly	AIO Download Manager ingħalaq bla mistenni
 #. window title in the Options window
 #, machine
-	Mister Download Manager Configuration	Konfigurazzjoni ta' Mister Download Manager
+	AIO Download Manager Configuration	Konfigurazzjoni ta' AIO Download Manager
 #. text in crashui.rs
 #, machine
-	Mister Download Manager crash report	Rapport tal-ħabta ta' Mister Download Manager
+	AIO Download Manager crash report	Rapport tal-ħabta ta' AIO Download Manager
 #. text in crashui.rs
-#. crash report window heading: an internal error, MDM still running
+#. crash report window heading: an internal error, AIO still running
 #, machine
-	Mister Download Manager hit an internal error	Mister Download Manager sab żball intern
+	AIO Download Manager hit an internal error	AIO Download Manager sab żball intern
 #. text in wake.rs
 #. why the computer isn't going to sleep, in the system's list of programs that keep it awake; {queue} = the queue's name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
-	Mister Download Manager is running the queue "{queue}"	Mister Download Manager qed imexxi l-kju "{queue}"
+	AIO Download Manager is running the queue "{queue}"	AIO Download Manager qed imexxi l-kju "{queue}"
 #. text in crashui.rs
-#. crash report window heading: MDM's window doesn't answer (frozen)
+#. crash report window heading: AIO's window doesn't answer (frozen)
 #, machine
-	Mister Download Manager stopped responding	Mister Download Manager waqaf jirrispondi
+	AIO Download Manager stopped responding	AIO Download Manager waqaf jirrispondi
 #. text in crashui.rs
 #, machine
-	Mister Download Manager stopped responding for a while	Mister Download Manager waqaf jirrispondi għal ftit
+	AIO Download Manager stopped responding for a while	AIO Download Manager waqaf jirrispondi għal ftit
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	Mister Download Manager writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	Mister Download Manager jikteb kull konnessjoni direttament fil-fajl\nfinali (fajl ta' parti sparse ħdejh), għalhekk m'hemmx bżonn ta' direttorju\ntemporanju u l-ebda pass ta' assemblaġġ.
+	AIO Download Manager writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	AIO Download Manager jikteb kull konnessjoni direttament fil-fajl\nfinali (fajl ta' parti sparse ħdejh), għalhekk m'hemmx bżonn ta' direttorju\ntemporanju u l-ebda pass ta' assemblaġġ.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Mister Download Manager {version} is available (released {date}).	Mister Download Manager {version} huwa disponibbli (rilaxxat {date}).
+	AIO Download Manager {version} is available (released {date}).	AIO Download Manager {version} huwa disponibbli (rilaxxat {date}).
 #. text in helpers.rs
-#. Video helpers: {version} = the version of MDM's own copy
+#. Video helpers: {version} = the version of AIO's own copy
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Mister Download Manager's own copy, version {version}	Il-kopja ta' Mister Download Manager, verżjoni {version}
+	AIO Download Manager's own copy, version {version}	Il-kopja ta' AIO Download Manager, verżjoni {version}
 #. text in unix.rs
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
-	Mister Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	It-tieqa X11 ta' Mister Download Manager teħtieġ {libraries}, li din is-sistema m'għandhiex: tiftaħ fuq Wayland minflok, fejn il-menus tagħha jistgħu jinfetħu 'l bogħod mit-titli tagħhom.
+	AIO Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	It-tieqa X11 ta' AIO Download Manager teħtieġ {libraries}, li din is-sistema m'għandhiex: tiftaħ fuq Wayland minflok, fejn il-menus tagħha jistgħu jinfetħu 'l bogħod mit-titli tagħhom.
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -2788,11 +2788,11 @@
 #, machine
 	No addresses yet	Għad m'hemmx indirizzi
 #. text in extension.rs
-#. a check of Test browser integration (Linux, macOS): MDM found no browser it can connect to (one installed as a Flatpak isn't found)
+#. a check of Test browser integration (Linux, macOS): AIO found no browser it can connect to (one installed as a Flatpak isn't found)
 #, machine
-	No browser MDM can connect to was found	Ma nstab l-ebda browser li MDM jista' jgħaqqad miegħu
+	No browser AIO can connect to was found	Ma nstab l-ebda browser li AIO jista' jgħaqqad miegħu
 #. text in extension.rs
-#. a check of Test browser integration: no browser's extension has reached MDM
+#. a check of Test browser integration: no browser's extension has reached AIO
 #, machine
 	No browser's extension has connected yet	L-ebda estensjoni tal-brawżer għadha ma kkonnettjat
 #. text in torrent downloads
@@ -2858,9 +2858,9 @@
 #, machine
 	No proxy/socks	Ebda proxy/socks
 #. text in the Options window
-#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in MDM's settings folder, which only the user's account may read
+#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in AIO's settings folder, which only the user's account may read
 #, machine
-	No system keyring answered, so sign-ins and passwords are kept in MDM's settings, which only you can read.	L-ebda keyring tas-sistema ma wieġeb, għalhekk id-dettalji tad-dħul u l-passwords jinżammu fis-settings tal-MDM, li int biss tista' taqra.
+	No system keyring answered, so sign-ins and passwords are kept in AIO's settings, which only you can read.	L-ebda keyring tas-sistema ma wieġeb, għalhekk id-dettalji tad-dħul u l-passwords jinżammu fis-settings tal-AIO, li int biss tista' taqra.
 #. message or event log entry in the main window
 #. event log entry: Add trackers changed nothing, the torrent had them all
 #, machine
@@ -2991,7 +2991,7 @@
 #. text in the Options window
 #. Options → Remote → Status: the remote control is off
 #, machine
-	Off: nothing on the network can reach MDM.	Mitfi: xejn fuq in-netwerk ma jista' jilħaq l-MDM.
+	Off: nothing on the network can reach AIO.	Mitfi: xejn fuq in-netwerk ma jista' jilħaq l-AIO.
 #. text in the Options window
 #, machine
 	Offer to download links copied to the clipboard	Offri li tniżżel links ikkupjati fil-clipboard
@@ -3018,7 +3018,7 @@
 #, machine
 	On macOS, only an administrator can schedule a wake	Fuq macOS, amministratur biss jista' jiskeda qawmien
 #. text in remote.rs
-#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are MDM's dialog, tab and button
+#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are AIO's dialog, tab and button
 #, machine
 	On the computer, open Options, then Remote, and click Pair a device. Enter the code it shows.	Fuq il-kompjuter, iftaħ l-Għażliet, imbagħad Remote, u kklikkja Qabbad apparat. Daħħal il-kodiċi li juri.
 #. text in the Options window
@@ -3067,9 +3067,9 @@
 #. text in the Options window
 #. Options → Remote, at the bottom of the page
 #, machine
-	Only paired devices see or change anything. The first time, the phone's browser warns about MDM's own certificate: its fingerprint is the one above.	Apparati mqabbda biss jaraw jew ibiddlu xi ħaġa. L-ewwel darba, il-browser tat-telefon iwissi dwar iċ-ċertifikat tal-MDM stess: il-marka tas-swaba' tiegħu hija dik ta' hawn fuq.
+	Only paired devices see or change anything. The first time, the phone's browser warns about AIO's own certificate: its fingerprint is the one above.	Apparati mqabbda biss jaraw jew ibiddlu xi ħaġa. L-ewwel darba, il-browser tat-telefon iwissi dwar iċ-ċertifikat tal-AIO stess: il-marka tas-swaba' tiegħu hija dik ta' hawn fuq.
 #. text in playlistdlg.rs
-#. in Download video, a list longer than MDM lists: only its first {n} videos are shown
+#. in Download video, a list longer than AIO lists: only its first {n} videos are shown
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Only the first {n} videos are listed.	L-ewwel {n} vidjos biss huma elenkati.
@@ -3089,10 +3089,10 @@
 	Open folder	Iftaħ il-folder
 #. checkbox in the Add torrent window
 #, machine
-	Open magnet links and .torrent files with Mister Download Manager	Iftaħ links manjetiċi u fajls .torrent b'Mister Download Manager
+	Open magnet links and .torrent files with AIO Download Manager	Iftaħ links manjetiċi u fajls .torrent b'AIO Download Manager
 #. text in the tray icon's menu
 #, machine
-	Open Mister Download Manager	Iftaħ Mister Download Manager
+	Open AIO Download Manager	Iftaħ AIO Download Manager
 #. text in extension.rs
 #. step 2 of turning on the Safari extension; Cmd is the Command key
 #, machine
@@ -3148,7 +3148,7 @@
 #, machine
 	Page address	Indirizz tal-paġna
 #. text in remote.rs
-#. remote control page (on a phone): button: pair this phone with MDM
+#. remote control page (on a phone): button: pair this phone with AIO
 #, machine
 	Pair	Qabbad
 #. window title in the Options window
@@ -3163,7 +3163,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): title of the pairing screen
 #, machine
-	Pair with Mister Download Manager	Għaqqad ma' Mister Download Manager
+	Pair with AIO Download Manager	Għaqqad ma' AIO Download Manager
 #. text in the Options window
 #. column title: when the device was paired
 #, machine
@@ -3446,11 +3446,11 @@
 #, machine
 	Remember this path for "{category}" category	Ftakar din it-triq għall-kategorija "{category}"
 #. text in the Options window
-#. tab title: control MDM from a phone or another computer on the local network
+#. tab title: control AIO from a phone or another computer on the local network
 #, machine
 	Remote	Remote
 #. text in the Options window
-#. Options page title: control MDM from a phone or another computer on the local network
+#. Options page title: control AIO from a phone or another computer on the local network
 #, machine
 	Remote control	Kontroll mill-bogħod
 #. button in the Options window; text in remote.rs; button in rssdlg.rs
@@ -3476,9 +3476,9 @@
 #, machine
 	Replace asterisk to	Ibdel l-asterisk b'
 #. text in crashui.rs
-#. crash report window button: start MDM again
+#. crash report window button: start AIO again
 #, machine
-	Restart MDM	Erġa' ibda l-MDM
+	Restart AIO	Erġa' ibda l-AIO
 #. button in the Options window; text in the Options window
 #, machine
 	Restore the built-in categories	Irrestawra l-kategoriji integrati
@@ -3649,7 +3649,7 @@
 	Select or unselect the download with the dotted outline	Agħżel jew neħħi l-għażla tat-tniżżil bil-kontorn bit-tikek
 #. group box title in the Options window
 #, machine
-	Select sounds for Mister Download Manager events	Agħżel ħsejjes għall-avvenimenti ta' Mister Download Manager
+	Select sounds for AIO Download Manager events	Agħżel ħsejjes għall-avvenimenti ta' AIO Download Manager
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Select the downloads in the box	Agħżel it-tniżżil fil-kaxxa
@@ -3672,7 +3672,7 @@
 #, machine
 	Send this to a friend:	Ibgħat dan lil ħabib:
 #. text in the Options window
-#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; MDM then downloads the files from it (no connections to peers)
+#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; AIO then downloads the files from it (no connections to peers)
 #, machine
 	Send torrents and magnet links to the first account instead of to peers	Ibgħat torrents u links manjetiċi lill-ewwel kont minflok lill-pari
 #. text in countries.rs
@@ -3717,8 +3717,8 @@
 #, machine
 	Set file creation date as provided by the server	Issettja d-data tal-ħolqien tal-fajl kif ipprovduta mis-server
 #. button in extension.rs; button in the Options window
-#. button in the browser extension's window: register MDM's helper with the browsers
-#. button in Test browser integration: register MDM's helper with the browsers
+#. button in the browser extension's window: register AIO's helper with the browsers
+#. button in Test browser integration: register AIO's helper with the browsers
 #, machine
 	Set it up	Waħħalha
 #. message or event log entry in the main window
@@ -3865,7 +3865,7 @@
 	Sites Logins	Logins tas-Siti
 #. text in helpers.rs
 #, machine
-	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system MDM uses yours: install ffmpeg with your package manager.	Is-siti jibagħtu l-aqwa kwalità tagħhom bħala vidjo u awdjo separati, u ffmpeg jgħaqqadhom. Fuq din is-sistema MDM juża l-verżjoni tiegħek: installa ffmpeg bil-maniġer tal-pakketti tiegħek.
+	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system AIO uses yours: install ffmpeg with your package manager.	Is-siti jibagħtu l-aqwa kwalità tagħhom bħala vidjo u awdjo separati, u ffmpeg jgħaqqadhom. Fuq din is-sistema AIO juża l-verżjoni tiegħek: installa ffmpeg bil-maniġer tal-pakketti tiegħek.
 #. text in helpers.rs
 #, machine
 	Sites send their best quality as separate video and audio. ffmpeg puts them together into one file that plays anywhere.	Is-siti jibagħtu l-aqwa kwalità tagħhom bħala vidjo u awdjo separati. ffmpeg jgħaqqadhom f'fajl wieħed li jista' jintlagħab kullimkien.
@@ -3975,7 +3975,7 @@
 	Start download at	Ibda tniżżil fi
 #. checkbox in the Scheduler window
 #, machine
-	Start download on Mister Download Manager startup	Ibda tniżżil mal-istartjar ta' Mister Download Manager
+	Start download on AIO Download Manager startup	Ibda tniżżil mal-istartjar ta' AIO Download Manager
 #. checkbox in the Options window
 #, machine
 	Start downloading immediately while displaying "Download File Info" dialog	Ibda tniżżil immedjatament waqt li jintwera d-djalogu "Informazzjoni tal-Fajl tat-Tniżżil"
@@ -4006,11 +4006,11 @@
 #, machine
 	Started with gallery-dl {version}	Beda b'gallery-dl {version}
 #. text in the Options window
-#. the same tooltip where no notification area (system tray) shows MDM's icon (some Linux desktops): its window starts minimized instead
+#. the same tooltip where no notification area (system tray) shows AIO's icon (some Linux desktops): its window starts minimized instead
 #, machine
 	Started with the computer, it starts minimized: no notification area shows its icon here	Meta jibda mal-kompjuter, jibda minimizzat: l-ebda żona ta' notifika ma turi l-ikona tiegħu hawn
 #. text in the Options window
-#. tooltip of "Launch Mister Download Manager on startup": started with the computer, MDM's window stays hidden, its icon in the notification area (system tray)
+#. tooltip of "Launch AIO Download Manager on startup": started with the computer, AIO's window stays hidden, its icon in the notification area (system tray)
 #, machine
 	Started with the computer, it waits in the notification area	Meta jibda mal-kompjuter, jistenna fiż-żona tan-notifika
 #. message or event log entry in the main window
@@ -4114,7 +4114,7 @@
 	Sunday	Il-Ħadd
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Support MDM on GitHub Sponsors	Appoġġja lil MDM fuq GitHub Sponsors
+	Support AIO on GitHub Sponsors	Appoġġja lil AIO fuq GitHub Sponsors
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4225,13 +4225,13 @@
 #, machine
 	The best qualities, MP3, Opus and FLAC need ffmpeg: install it with your system's package manager (or Homebrew).	L-aqwa kwalitajiet, MP3, Opus u FLAC jeħtieġu ffmpeg: installah bil-maniġer tal-pakketti tas-sistema tiegħek (jew Homebrew).
 #. text in the settings
-#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and MDM can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
+#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and AIO can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
 #, machine
 	the browser's proxy (a VPN or proxy extension) asks for a login only that extension has: use the VPN's own app, or choose its network adapter in Options → Proxy / Socks	il-proxy tal-brawżer (estensjoni tal-VPN jew tal-proxy) jitlob login li għandha biss dik l-estensjoni: uża l-app tal-VPN stess, jew agħżel l-adapter tan-netwerk tagħha f'Għażliet → Proxy / Socks
 #. text in extension.rs
-#. a check of Test browser integration: the browsers find MDM's helper program
+#. a check of Test browser integration: the browsers find AIO's helper program
 #, machine
-	The browsers can find Mister Download Manager	Il-brawżers jistgħu jsibu Mister Download Manager
+	The browsers can find AIO Download Manager	Il-brawżers jistgħu jsibu AIO Download Manager
 #. text in the Options window
 #. Options → Remote → Status: the settings were changed; they apply on OK
 #, machine
@@ -4255,7 +4255,7 @@
 #. text in the Scheduler window
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 #, machine
-	The computer is woken a minute before the start time and kept awake while the queue runs. Mister Download Manager has to be running (it can wait in the notification area).	Il-kompjuter jitqajjem minuta qabel il-ħin tal-bidu u jinżamm imqajjem waqt li l-kju jaħdem. Mister Download Manager irid ikun qed jaħdem (jista' jistenna fiż-żona tan-notifiki).
+	The computer is woken a minute before the start time and kept awake while the queue runs. AIO Download Manager has to be running (it can wait in the notification area).	Il-kompjuter jitqajjem minuta qabel il-ħin tal-bidu u jinżamm imqajjem waqt li l-kju jaħdem. AIO Download Manager irid ikun qed jaħdem (jista' jistenna fiż-żona tan-notifiki).
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -4300,7 +4300,7 @@
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
-	The download list could not be saved: {error}. Changes are kept while MDM runs.	Il-lista tat-tniżżil ma setgħetx tiġi ssejvjata: {error}. Il-bidliet jinżammu waqt li MDM ikun qed jaħdem.
+	The download list could not be saved: {error}. Changes are kept while AIO runs.	Il-lista tat-tniżżil ma setgħetx tiġi ssejvjata: {error}. Il-bidliet jinżammu waqt li AIO ikun qed jaħdem.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit.	Il-maniġer tat-tniżżil li diġà taf, mibni mill-ġdid biex ikun aktar veloċi. B'xejn u open source taħt il-GNU GPL, verżjoni 3 jew aktar tard. Il-vidjows jinstabu minn yt-dlp; it-torrents jaħdmu fuq librqbit.
@@ -4376,7 +4376,7 @@
 #, machine
 	the FTP server answered {code} {reply}	is-server FTP wieġeb {code} {reply}
 #. text in extension.rs
-#. a check of Test browser integration: the browsers are set up, but the small helper program they start (misterdownloadmanager-nmhost) is gone
+#. a check of Test browser integration: the browsers are set up, but the small helper program they start (aio-download-manager-nmhost) is gone
 #, machine
 	The helper program the browsers start is missing	Il-programm awżiljarju li jibdew il-browsers huwa nieqes
 #. message or event log entry in the main window
@@ -4426,7 +4426,7 @@
 #. text in a dialog box
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	The selected download is not complete. Are you sure you want to delete\nit from Mister Download Manager list of downloads?	It-tniżżil magħżul mhuwiex komplut. Inti żgur li trid tħassarha\nmill-lista ta' tniżżil ta' Mister Download Manager?
+	The selected download is not complete. Are you sure you want to delete\nit from AIO Download Manager list of downloads?	It-tniżżil magħżul mhuwiex komplut. Inti żgur li trid tħassarha\nmill-lista ta' tniżżil ta' AIO Download Manager?
 #. text in errors.rs
 #, machine
 	the server answered {status}	is-server wieġeb {status}
@@ -4461,9 +4461,9 @@
 #, machine
 	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).	Is-simboli ma setgħux jinġiebu: xi linji tar-rapport juru indirizzi minflok ismijiet (l-iżviluppaturi xorta jistgħu jaqrawhom).
 #. text in the Options window
-#. Options → Accounts (Linux): the system keyring is locked (MDM never unlocks it: that would ask for its password), so the sign-ins stay in MDM's settings folder, which only the user's account may read
+#. Options → Accounts (Linux): the system keyring is locked (AIO never unlocks it: that would ask for its password), so the sign-ins stay in AIO's settings folder, which only the user's account may read
 #, machine
-	The system keyring is locked and MDM doesn't unlock it, so sign-ins and passwords are kept in MDM's settings, which only you can read.	Il-keyring tas-sistema huwa msakkar u l-MDM ma jiftaħux, għalhekk id-dettalji tad-dħul u l-passwords jinżammu fis-settings tal-MDM, li int biss tista' taqra.
+	The system keyring is locked and AIO doesn't unlock it, so sign-ins and passwords are kept in AIO's settings, which only you can read.	Il-keyring tas-sistema huwa msakkar u l-AIO ma jiftaħux, għalhekk id-dettalji tad-dħul u l-passwords jinżammu fis-settings tal-AIO, li int biss tista' taqra.
 #. text in the Options window
 #. Options → Connection → DNS: the operating system's own DNS (the default)
 #, machine
@@ -4495,7 +4495,7 @@
 #, machine
 	The web page from which this file was obtained:	Il-paġna web li minnha nkiseb dan il-fajl:
 #. message or event log entry in the main window
-#. the kind of file View → Theme → Add a theme file lists: MDM's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
+#. the kind of file View → Theme → Add a theme file lists: AIO's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
 #, machine
 	Themes and colour schemes	Temi u skemi tal-kulur
 #. text in the Options window
@@ -4554,7 +4554,7 @@
 #, machine
 	This date has passed: the queue will not start	Din id-data għaddiet: il-kju mhux se jibda
 #. text in remote.rs
-#. remote control page (on a phone): label of the box naming this phone (shown in MDM's list of paired devices)
+#. remote control page (on a phone): label of the box naming this phone (shown in AIO's list of paired devices)
 #, machine
 	This device's name	Isem dan l-apparat
 #. message or event log entry in the main window
@@ -4653,7 +4653,7 @@
 #. message or event log entry in the main window
 #. event log: a torrent goes through the user's debrid account, not to peers; {service} its name ("Real-Debrid")
 #, machine
-	Through {service}: the service downloads the torrent, then MDM its files	Permezz ta' {service}: is-servizz iniżżel it-torrent, imbagħad MDM iniżżel il-fajls tiegħu
+	Through {service}: the service downloads the torrent, then AIO its files	Permezz ta' {service}: is-servizz iniżżel it-torrent, imbagħad AIO iniżżel il-fajls tiegħu
 #. text in the Scheduler window
 #, machine
 	Thursday	Il-Ħamis
@@ -4790,7 +4790,7 @@
 #. text in extension.rs
 #. step 8 of turning on the Safari extension
 #, machine
-	Turn on "Mister Download Manager" and allow it on all websites.	Ixgħel “Mister Download Manager” u ippermettiha fuq is-siti web kollha.
+	Turn on "AIO Download Manager" and allow it on all websites.	Ixgħel “AIO Download Manager” u ippermettiha fuq is-siti web kollha.
 #. text in extension.rs
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 #, machine
@@ -4846,7 +4846,7 @@
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
 #, machine
-	Type this code at {page} and allow MDM; waiting for you (the code expires in {time}).	Ittajpja dan il-kodiċi fuq {page} u ħalli lil MDM; qed nistenna għalik (il-kodiċi jiskadi fi {time}).
+	Type this code at {page} and allow AIO; waiting for you (the code expires in {time}).	Ittajpja dan il-kodiċi fuq {page} u ħalli lil AIO; qed nistenna għalik (il-kodiċi jiskadi fi {time}).
 #. tooltip (why a control is greyed) in the Find window
 #. tooltip of the greyed Find button
 #, machine
@@ -4941,9 +4941,9 @@
 #, machine
 	Use FTP in PASV mode	Uża FTP fil-modalità PASV
 #. button in helpers.rs
-#. Video helpers: button: go back to the copy MDM downloads and checks itself
+#. Video helpers: button: go back to the copy AIO downloads and checks itself
 #, machine
-	Use MDM's own copy	Uża l-kopja ta' MDM stess
+	Use AIO's own copy	Uża l-kopja ta' AIO stess
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
@@ -5137,9 +5137,9 @@
 #, machine
 	Windows allows wake timers only while plugged in	Il-Windows tippermetti tajmers tal-qawmien biss meta jkun imqabbad
 #. text in the Options window
-#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in MDM's settings, encrypted so that only this Windows account can read them
+#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in AIO's settings, encrypted so that only this Windows account can read them
 #, machine
-	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in MDM's settings, encrypted for your Windows account.	Il-Windows Credential Manager ma wieġebx, għalhekk id-dħul u l-passwords jinżammu fis-settings tal-MDM, kriptati għall-kont tal-Windows tiegħek.
+	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in AIO's settings, encrypted for your Windows account.	Il-Windows Credential Manager ma wieġebx, għalhekk id-dħul u l-passwords jinżammu fis-settings tal-AIO, kriptati għall-kont tal-Windows tiegħek.
 #. text in a dialog box
 #. why the computer could not be put to sleep (fills {error})
 #, machine
@@ -5171,7 +5171,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed and the code is void now
 #, machine
-	Wrong code. Show a new code in MDM and try again.	Kodiċi żbaljat. Uri kodiċi ġdid f'MDM u erġa' pprova.
+	Wrong code. Show a new code in AIO and try again.	Kodiċi żbaljat. Uri kodiċi ġdid f'AIO u erġa' pprova.
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed; {n} = how many more codes may be tried
 #. {n} = a number (keep the braces as they are)
@@ -5203,9 +5203,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	You have the latest version of Mister Download Manager ({version}).	Għandek l-aħħar verżjoni ta' Mister Download Manager ({version}).
+	You have the latest version of AIO Download Manager ({version}).	Għandek l-aħħar verżjoni ta' AIO Download Manager ({version}).
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. Check for updates, under the new version's line, when MDM was installed by the Linux system's package manager (pacman, ...), which MDM can't update itself
+#. Check for updates, under the new version's line, when AIO was installed by the Linux system's package manager (pacman, ...), which AIO can't update itself
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	You have version {version}, from your system's package manager: update it there.	Għandek il-verżjoni {version} installata permezz tal-maniġer tal-pakketti tas-sistema tiegħek: aġġornaha minn hemm.
@@ -5226,10 +5226,10 @@
 #, machine
 	your Google account has no access to this file, or its owner turned off downloading	il-kont tal-Google tiegħek m'għandux aċċess għal dan il-fajl, jew is-sid tiegħu diżattiva t-tniżżil
 #. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest MDM can use
+#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest AIO can use
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Your own program ({version}) is too old: MDM needs {oldest} or newer	Il-programm tiegħek ({version}) huwa antik wisq: MDM jeħtieġ {oldest} jew aktar ġdid
+	Your own program ({version}) is too old: AIO needs {oldest} or newer	Il-programm tiegħek ({version}) huwa antik wisq: AIO jeħtieġ {oldest} jew aktar ġdid
 #. text in helpers.rs
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
@@ -5324,7 +5324,7 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: done; {device} = the name it was given
 #, machine
-	{device} is paired. It can control MDM now.	{device} huwa mqabbad. Issa jista' jikkontrolla l-MDM.
+	{device} is paired. It can control AIO now.	{device} huwa mqabbad. Issa jista' jikkontrolla l-AIO.
 #. text in remote.rs
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -5404,7 +5404,7 @@
 #. in the "7-Zip needed" window: {name} is the archive's file name; 7-Zip is a program's name
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	{name} is a 7z or RAR archive. MDM extracts those with 7-Zip, which isn't installed.	{name} huwa arkivju 7z jew RAR. MDM jestrattahom b'7-Zip, li mhuwiex installat.
+	{name} is a 7z or RAR archive. AIO extracts those with 7-Zip, which isn't installed.	{name} huwa arkivju 7z jew RAR. AIO jestrattahom b'7-Zip, li mhuwiex installat.
 #. text in extracting archives (a download's log, the Archive password window)
 #. in Archive password: {name} is the archive's file name
 #. {name} = a file name (keep the braces as they are)
@@ -5416,10 +5416,10 @@
 #, machine
 	{name} isn't offered as {how}.	{name} mhuwiex offrut bħala {how}.
 #. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one MDM can use
+#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one AIO can use
 #. {name} = a file name; {version} = a version number (keep the braces as they are)
 #, machine
-	{name} {version} is too old: MDM needs {oldest} or newer	{name} {version} huwa antik wisq: MDM jeħtieġ {oldest} jew aktar ġdid
+	{name} {version} is too old: AIO needs {oldest} or newer	{name} {version} huwa antik wisq: AIO jeħtieġ {oldest} jew aktar ġdid
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -5435,16 +5435,16 @@
 #, machine
 	{n} of {total} selected	{n} minn {total} magħżula
 #. text in the download list (sizes, speeds, status)
-#. a torrent's status while the user's debrid service downloads it, before MDM gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
+#. a torrent's status while the user's debrid service downloads it, before AIO gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
 #, machine
 	{percent} at {service}	{percent} fuq {service}
 #. text in errors.rs
 #, machine
 	{problem} ({cause})	{problem} ({cause})
 #. text in errors.rs
-#. a debrid service's error: too many requests; MDM waits and retries
+#. a debrid service's error: too many requests; AIO waits and retries
 #, machine
-	{service} asks to slow down; MDM will try again in a minute	{service} jitlob biex innaqqsu r-ritmu; MDM jerġa' jipprova f'minuta
+	{service} asks to slow down; AIO will try again in a minute	{service} jitlob biex innaqqsu r-ritmu; AIO jerġa' jipprova f'minuta
 #. text in errors.rs
 #. a debrid service's error: it wants the user to allow this computer (it sent an email)
 #, machine
@@ -5454,7 +5454,7 @@
 	{service} can't get this torrent: nobody shares it, or its link can't be read	{service} ma jistax jikseb dan it-torrent: ħadd ma jaqsmu, jew il-link tiegħu ma tistax tinqara
 #. text in errors.rs
 #, machine
-	{service} can't reach this file host right now; MDM will try again later	{service} ma jistax jilħaq dan il-file host bħalissa; MDM jerġa' jipprova aktar tard
+	{service} can't reach this file host right now; AIO will try again later	{service} ma jistax jilħaq dan il-file host bħalissa; AIO jerġa' jipprova aktar tard
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 #, machine
@@ -5489,7 +5489,7 @@
 	{service}: this needs a premium account	{service}: dan jeħtieġ kont premium
 #. text in errors.rs
 #, machine
-	{service}: too many downloads at once through your account; MDM will try again	{service}: wisq downloads f'daqqa permezz tal-kont tiegħek; MDM jerġa' jipprova
+	{service}: too many downloads at once through your account; AIO will try again	{service}: wisq downloads f'daqqa permezz tal-kont tiegħek; AIO jerġa' jipprova
 #. text in errors.rs
 #. a debrid service's error: the account's limit (traffic) for this host is used up
 #, machine
@@ -5524,7 +5524,7 @@
 #, machine
 	{title}: already in the list	{title}: diġà fil-lista
 #. message or event log entry in the main window
-#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (MDM never writes into them unasked)
+#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (AIO never writes into them unasked)
 #, machine
 	{title}: not added: files of its names are already in {folder}	{title}: ma ġiex miżjud: fajls bl-ismijiet tiegħu diġà jinsabu f'{folder}
 #. message or event log entry in the main window
@@ -5590,15 +5590,15 @@ column	Time left	Ħin li fadal
 #, machine
 column	Transfer rate	Rata ta' trasferiment
 #. text in the browser extension
-#. choice under Send downloads to: an MDM running on another computer of the network, such as a home server; keep the name Mister Download Manager as it is
+#. choice under Send downloads to: an AIO running on another computer of the network, such as a home server; keep the name AIO Download Manager as it is
 #, machine
-extension	Another Mister Download Manager (a server)	Mister Download Manager ieħor (server)
+extension	Another AIO Download Manager (a server)	AIO Download Manager ieħor (server)
 #. text in the browser extension
-#. the name this browser gets in the other MDM's list of paired devices
+#. the name this browser gets in the other AIO's list of paired devices
 #, machine
 extension	Browser extension	Estensjoni tal-brawżer
 #. text in the browser extension
-#. menu command of the download button over a video: opens its settings in Mister Download Manager
+#. menu command of the download button over a video: opens its settings in AIO Download Manager
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Button settings...	Settings tal-buttuna...
@@ -5607,41 +5607,41 @@ extension	Button settings...	Settings tal-buttuna...
 #, machine
 extension	Can't tell which video this is: open its own page and try there	Ma jistax jingħad liema vidjo huwa dan: iftaħ il-paġna tiegħu stess u pprova hemm
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app; keep the name Mister Download Manager as it is
+#. the toolbar button's status when the browser reaches the app; keep the name AIO Download Manager as it is
 #, machine
-extension	Connected to Mister Download Manager	Konness ma' Mister Download Manager
+extension	Connected to AIO Download Manager	Konness ma' AIO Download Manager
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name Mister Download Manager as it is
+#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name AIO Download Manager as it is
 #. {version} = a version number (keep the braces as they are)
 #, machine
-extension	Connected to Mister Download Manager {version}	Konness ma' Mister Download Manager {version}
+extension	Connected to AIO Download Manager {version}	Konness ma' AIO Download Manager {version}
 #. text in the browser extension
 #. button beside a video, sound or stream in the toolbar button's popup: download it with the app; verb; short
 #, machine
 extension	Download	Niżżel
 #. text in the browser extension
-#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name Mister Download Manager as it is
+#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name AIO Download Manager as it is
 #, machine
-extension	Download all links with Mister Download Manager	Niżżel il-links kollha b'Mister Download Manager
+extension	Download all links with AIO Download Manager	Niżżel il-links kollha b'AIO Download Manager
 #. text in the browser extension
-#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name Mister Download Manager as it is
+#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name AIO Download Manager as it is
 #, machine
-extension	Download selected links with Mister Download Manager	Niżżel il-links magħżula b'Mister Download Manager
+extension	Download selected links with AIO Download Manager	Niżżel il-links magħżula b'AIO Download Manager
 #. text in the browser extension
 #. the button over a video on a web page that downloads it; verb; short (it sits on the video)
 #, machine
 extension	Download video	Niżżel il-vidjo
 #. text in the browser extension
-#. command in the browser's right-click menu on a link, picture, video or sound; keep the name Mister Download Manager as it is
+#. command in the browser's right-click menu on a link, picture, video or sound; keep the name AIO Download Manager as it is
 #, machine
-extension	Download with Mister Download Manager	Niżżel b'Mister Download Manager
+extension	Download with AIO Download Manager	Niżżel b'AIO Download Manager
 #. text in the browser extension
 #. shown in the toolbar button's popup after the site was excluded
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 extension	Downloads from {site} stay with the browser	It-tniżżil minn {site} jibqa' mal-brawżer
 #. text in the browser extension
-#. the toolbar button's status while downloads go to another MDM
+#. the toolbar button's status while downloads go to another AIO
 #, machine
 extension	Downloads go to {address}	It-tniżżil imur għal {address}
 #. text in the browser extension
@@ -5653,9 +5653,9 @@ extension	Drag to move it along the video's edge	Iddreggja biex iċċaqlaqha tul
 #, machine
 extension	Enter its https:// address.	Daħħal l-indirizz https:// tiegħu.
 #. text in the browser extension
-#. the extension's description in the browser's list of extensions; keep the name Mister Download Manager as it is
+#. the extension's description in the browser's list of extensions; keep the name AIO Download Manager as it is
 #, machine
-extension	Hands downloads from the browser to Mister Download Manager.	Jgħaddi t-tniżżil mill-brawżer lil Mister Download Manager.
+extension	Hands downloads from the browser to AIO Download Manager.	Jgħaddi t-tniżżil mill-brawżer lil AIO Download Manager.
 #. text in the browser extension
 #. link in the toolbar button's popup to the help page
 #, machine
@@ -5677,7 +5677,7 @@ extension	How to fix it	Kif tirranġaha
 #, machine
 extension	It didn't work. Try again.	Ma ħadimx. Erġa' pprova.
 #. text in the browser extension
-#. pairing failed: the other MDM shows no pairing code; Pair a device is its button
+#. pairing failed: the other AIO shows no pairing code; Pair a device is its button
 #, machine
 extension	It shows no code now: click Pair a device there first.	Ma jurix kodiċi issa: ikklikkja Parra apparat hemm l-ewwel.
 #. text in the browser extension
@@ -5710,33 +5710,33 @@ extension	Live	Live
 #, machine
 extension	Media on this page	Midja f’din il-paġna
 #. text in the browser extension
-#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name Mister Download Manager as it is
+#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager	Mister Download Manager
+extension	AIO Download Manager	AIO Download Manager
 #. text in the browser extension
-#. status when the app was started for a download but didn't answer in time; keep the name Mister Download Manager as it is
+#. status when the app was started for a download but didn't answer in time; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager didn't start in time	Mister Download Manager ma bediex fil-ħin
+extension	AIO Download Manager didn't start in time	AIO Download Manager ma bediex fil-ħin
 #. text in the browser extension
-#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name Mister Download Manager as it is
+#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager doesn't accept this copy of the extension	Mister Download Manager ma jaċċettax din il-kopja tal-estensjoni
+extension	AIO Download Manager doesn't accept this copy of the extension	AIO Download Manager ma jaċċettax din il-kopja tal-estensjoni
 #. text in the browser extension
-#. shown briefly on the download button when the app could not be reached; keep the name Mister Download Manager as it is
+#. shown briefly on the download button when the app could not be reached; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager isn't installed or didn't start	Mister Download Manager mhux installat jew ma bediex
+extension	AIO Download Manager isn't installed or didn't start	AIO Download Manager mhux installat jew ma bediex
 #. text in the browser extension
-#. status when the browser can't find the app's connection; keep the name Mister Download Manager as it is
+#. status when the browser can't find the app's connection; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager isn't installed, or its browser integration isn't set up	Mister Download Manager mhux installat, jew l-integrazzjoni tal-brawżer tiegħu mhix imwaqqfa
+extension	AIO Download Manager isn't installed, or its browser integration isn't set up	AIO Download Manager mhux installat, jew l-integrazzjoni tal-brawżer tiegħu mhix imwaqqfa
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name Mister Download Manager as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	Imbagħad Mister Download Manager iniżżel permezz tal-istess prokura bħal dan il-brawżer. Il-brawżer jistaqsik darba biex tippermetti dan; jekk titfi dan, dan jitneħħa.
+extension	AIO Download Manager then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	Imbagħad AIO Download Manager iniżżel permezz tal-istess prokura bħal dan il-brawżer. Il-brawżer jistaqsik darba biex tippermetti dan; jekk titfi dan, dan jitneħħa.
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name Mister Download Manager as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	Mister Download Manager imbagħad iniżżel permezz tal-istess proxy bħal dan il-browser. Waqt li din tkun mitfija, l-estensjoni ma taqrax il-proxy tal-browser.
+extension	AIO Download Manager then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	AIO Download Manager imbagħad iniżżel permezz tal-istess proxy bħal dan il-browser. Waqt li din tkun mitfija, l-estensjoni ma taqrax il-proxy tal-browser.
 #. text in the browser extension
 #. the small arrow next to the Download video button that opens its menu (read aloud by screen readers)
 #, machine
@@ -5756,32 +5756,32 @@ extension	Never take downloads from {site}	Qatt ma tieħu downloads minn {site}
 #, machine
 extension	No video or sound found on this page yet. Play it, then open this again.	Għadha ma nstabet l-ebda vidjo jew awdjo fuq din il-paġna. Iddoqqha, imbagħad iftaħ dan mill-ġdid.
 #. text in the browser extension
-#. pairing failed: the other MDM didn't answer
+#. pairing failed: the other AIO didn't answer
 #, machine
 extension	Not reached. Open its address once in this browser and accept its certificate, then try again.	Ma ntlaħaqx. Iftaħ l-indirizz tiegħu darba f'dan il-brawżer u aċċetta ċ-ċertifikat tiegħu, imbagħad erġa' pprova.
 #. text in the browser extension
-#. button: open the other MDM's address in a tab (to accept its certificate once)
+#. button: open the other AIO's address in a tab (to accept its certificate once)
 #, machine
 extension	Open it	Iftaħha
 #. text in the browser extension
-#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep misterdownloadmanager-cli pair as it is
+#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep aio-download-manager-cli pair as it is
 #, machine
-extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or misterdownloadmanager-cli pair).	Iftaħ l-indirizz tiegħu darba u aċċetta ċ-ċertifikat tiegħu, imbagħad daħħal kodiċi mill-Għażliet, Remote, Parra apparat (jew misterdownloadmanager-cli pair).
+extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or aio-download-manager-cli pair).	Iftaħ l-indirizz tiegħu darba u aċċetta ċ-ċertifikat tiegħu, imbagħad daħħal kodiċi mill-Għażliet, Remote, Parra apparat (jew aio-download-manager-cli pair).
 #. text in the browser extension
-#. button in the toolbar button's popup; keep the name Mister Download Manager as it is
+#. button in the toolbar button's popup; keep the name AIO Download Manager as it is
 #, machine
-extension	Open Mister Download Manager	Iftaħ Mister Download Manager
+extension	Open AIO Download Manager	Iftaħ AIO Download Manager
 #. text in the browser extension
 #. button in the toolbar button's popup: open the app's Options
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Options...	Għażliet...
 #. text in the browser extension
-#. button: pair this browser with the other MDM using the code
+#. button: pair this browser with the other AIO using the code
 #, machine
 extension	Pair	Parra
 #. text in the browser extension
-#. placeholder of the box for the 8-digit code the other MDM shows
+#. placeholder of the box for the 8-digit code the other AIO shows
 #, machine
 extension	Pairing code	Kodiċi tal-ipparjar
 #. text in the browser extension
@@ -5809,13 +5809,13 @@ extension	Send downloads through this browser's proxy or VPN extension	Ibgħat i
 #, machine
 extension	Send downloads to	Ibgħat it-tniżżil lil
 #. text in the browser extension
-#. shown briefly on the download button after it was clicked; keep the name Mister Download Manager as it is
+#. shown briefly on the download button after it was clicked; keep the name AIO Download Manager as it is
 #, machine
-extension	Sent to Mister Download Manager	Mibgħut lil Mister Download Manager
+extension	Sent to AIO Download Manager	Mibgħut lil AIO Download Manager
 #. text in the browser extension
-#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (MDM is free; this is an optional donation)
+#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (AIO is free; this is an optional donation)
 #, machine
-extension	Support MDM	Appoġġja lil MDM
+extension	Support AIO	Appoġġja lil AIO
 #. text in the browser extension
 #. check box in the toolbar button's popup: on, downloads go to the app; off, the browser keeps them
 #, machine
@@ -5825,9 +5825,9 @@ extension	Take downloads from this browser	Ħu t-tniżżil minn dan il-brawżer
 #, machine
 extension	The Chrome Web Store's rules keep this copy of the add-on away from this site's videos. Help says what you can do.	Ir-regoli tal-Chrome Web Store iżommu din il-kopja tal-estensjoni 'l bogħod mill-vidjows ta’ dan is-sit. L-Għajnuna tgħidlek x’tista’ tagħmel.
 #. text in the browser extension
-#. status when the connection to the app broke off (often security software blocking it); keep the name Mister Download Manager as it is
+#. status when the connection to the app broke off (often security software blocking it); keep the name AIO Download Manager as it is
 #, machine
-extension	The connection to Mister Download Manager failed	Il-konnessjoni ma’ Mister Download Manager falliet
+extension	The connection to AIO Download Manager failed	Il-konnessjoni ma’ AIO Download Manager falliet
 #. text in the browser extension
 #. shown briefly on the download button over a video when the app's settings keep the button off on this web site
 #, machine
@@ -5845,7 +5845,7 @@ extension	The last download was left to the browser.	L-aħħar tniżżil tħalla
 #, machine
 extension	This browser isn't ticked in Options → General.	Dan il-brawżer mhuwiex immarkat f'Għażliet → Ġenerali.
 #. text in the browser extension
-#. choice under Send downloads to: the Mister Download Manager on this computer
+#. choice under Send downloads to: the AIO Download Manager on this computer
 #, machine
 extension	This computer	Dan il-kompjuter
 #. text in the browser extension
@@ -5857,9 +5857,9 @@ extension	This download's details were too large to hand over	Id-dettalji ta’ 
 #, machine
 extension	This page's player streams its video in pieces, so there's no file to list. Point at the video and use its Download video button.	Il-player ta’ din il-paġna jxandar il-vidjo f’biċċiet, għalhekk m’hemm l-ebda fajl x’jitniżżel fil-lista. Immira lejn il-vidjo u uża l-buttuna “Niżżel il-vidjo” tiegħu.
 #. text in the browser extension
-#. status when the app is older than the extension; keep the name Mister Download Manager as it is
+#. status when the app is older than the extension; keep the name AIO Download Manager as it is
 #, machine
-extension	Update Mister Download Manager to use everything this extension offers	Aġġorna Mister Download Manager biex tuża dak kollu li toffri din l-estensjoni
+extension	Update AIO Download Manager to use everything this extension offers	Aġġorna AIO Download Manager biex tuża dak kollu li toffri din l-estensjoni
 #. text in the browser extension
 #. why a download stayed with the browser: the app's setting 'Use advanced browser integration' is off; keep the setting's name as the app shows it
 #, machine
@@ -5975,7 +5975,7 @@ key	Up / Down	Up / Down
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	&About Mister Download Manager	&Dwar Mister Download Manager
+menu	&About AIO Download Manager	&Dwar AIO Download Manager
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6011,7 +6011,7 @@ menu	&Exit	&Oħroġ
 #, machine
 menu	&Import	&Importa
 #. menu command in the main window
-#. View menu: submenu choosing how large MDM draws its windows and text (100 % to 200 %), as a browser's zoom
+#. View menu: submenu choosing how large AIO draws its windows and text (100 % to 200 %), as a browser's zoom
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Interface size	Daqs tal-&interface
@@ -6128,9 +6128,9 @@ menu	Adwaita	Adwaita
 #, machine
 menu	Aero	Aero
 #. menu command in the main window
-#. View → Draw with: a greyed note under the choices; the choice takes effect when MDM is started again
+#. View → Draw with: a greyed note under the choices; the choice takes effect when AIO is started again
 #, machine
-menu	Applies the next time MDM starts	Japplika l-ħin li jmiss li jibda MDM
+menu	Applies the next time AIO starts	Japplika l-ħin li jmiss li jibda AIO
 #. menu command in the main window
 #. View → Theme: a style theme's name (Mac OS X's look), a name: keep "Aqua" as written
 #, machine
@@ -6205,7 +6205,7 @@ menu	C&ustomize URL List...	I&ppersonalizza l-Lista tal-URL...
 #, machine
 menu	Check for &updates...	Iċċekkja għal &aġġornamenti...
 #. menu command in the main window
-#. View → Theme: MDM's own look, the default (IDM's layout, Windows 11's controls)
+#. View → Theme: AIO's own look, the default (IDM's layout, Windows 11's controls)
 #, machine
 menu	Classic	Klassiku
 #. menu command in the main window
@@ -6251,7 +6251,7 @@ menu	Download &video from a page...	Niżżel &video minn paġna...
 #, machine
 menu	Download in order	Niżżel fl-ordni
 #. menu command in the main window
-#. View menu: submenu choosing what draws MDM's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
+#. View menu: submenu choosing what draws AIO's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
 #, machine
 menu	Draw with	Pinġi bi
 #. menu command in the main window
@@ -6307,15 +6307,15 @@ menu	Hide drop target	Aħbi l-mira tal-waqgħa
 #, machine
 menu	High contrast	Kuntrast qawwi
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in MDM's log
+#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in AIO's log
 #, machine
 menu	It couldn't start: the log says why	Ma setax jibda: il-log jgħid għaliex
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so MDM started again with OpenGL
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so AIO started again with OpenGL
 #, machine
 menu	Its first frame didn't show within 10 seconds	L-ewwel qafas tiegħu ma deherx fi żmien 10 sekondi
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: MDM crashed or was closed while starting with it
+#. View → Draw with: a greyed note under "… didn't start here"; why: AIO crashed or was closed while starting with it
 #, machine
 menu	Its last start ended before its first frame	L-aħħar bidu tiegħu spiċċa qabel ma deher l-ewwel qafas tiegħu
 #. menu command in the main window
@@ -6337,7 +6337,7 @@ menu	Metro	Metro
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Mister Download Manager &Home Page	Mister Download Manager Paġna &Ewlenija
+menu	AIO Download Manager &Home Page	AIO Download Manager Paġna &Ewlenija
 #. menu command in the main window
 #, machine
 menu	Move/Rename (Ctrl-M)	Mexxi/Semmi mill-ġdid (Ctrl-M)
@@ -6450,7 +6450,7 @@ menu	Select &all	Agħżel &kollox
 menu	Show &drop target	Uri l-mira tal-&waqgħa
 #. menu command in the main window
 #, machine
-menu	Show Mister Download Manager	Uri Mister Download Manager
+menu	Show AIO Download Manager	Uri AIO Download Manager
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6472,7 +6472,7 @@ menu	Stop Download	Waqqaf it-Tniżżil
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Support &MDM	Appoġġja lil &MDM
+menu	Support &AIO	Appoġġja lil &AIO
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6482,7 +6482,7 @@ menu	Tell a &friend	Għid lil &ħabib
 #, machine
 menu	The graphics card was lost twice in 10 minutes	Il-karta grafika ntilfet darbtejn f'10 minuti
 #. menu command in the main window
-#. View menu: submenu choosing MDM's look (colours, sizes, icons): Classic, Native…
+#. View menu: submenu choosing AIO's look (colours, sizes, icons): Classic, Native…
 #, machine
 menu	Theme	Tema
 #. menu command in the main window

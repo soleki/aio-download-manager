@@ -6,9 +6,9 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
+use aio_tools::resolve::{Choice, Looked, SubChoice, Video};
+use aio_tools::video::{ALL_UPLOADERS, Subs};
 use egui::{Pos2, Ui, pos2};
-use mdm_tools::resolve::{Choice, Looked, SubChoice, Video};
-use mdm_tools::video::{ALL_UPLOADERS, Subs};
 
 use crate::dialogs::{Outcome, window};
 use crate::winui::{self, ButtonKind, r, text};
@@ -30,7 +30,7 @@ pub struct VideoAdd {
     pub start_now: bool,
     /// What the browser's request for the page carried (its button), for yt-dlp to ask the
     /// same; none for an address typed or edited here.
-    pub context: mdm_ipc::Command,
+    pub context: aio_ipc::Command,
     /// The subtitles to save with it (#68; none for a sound-only choice).
     pub subs: Subs,
     /// The Subtitles choice to remember for the next video (settings.video_subs); none when
@@ -48,18 +48,18 @@ enum Tool {
 pub struct VideoDialog {
     page: String,
     /// The browser's request context for `page` as it came (VideoAdd::context).
-    context: mdm_ipc::Command,
+    context: aio_ipc::Command,
     from_browser: String,
     folder: String,
     name: String,
     lookup: Option<Slot<Looked>>,
     /// The yt-dlp and the browser's context the look-up ran with (a list is listed with them).
-    looking: Option<(PathBuf, mdm_tools::proc::FromBrowser)>,
+    looking: Option<(PathBuf, aio_tools::proc::FromBrowser)>,
     /// The page is a playlist or a channel: its videos (#69).
     list: Option<crate::playlistdlg::PlaylistView>,
     /// Adding that many was answered Yes: Download Now (true) or Later goes ahead.
     confirmed: Option<bool>,
-    install: Option<(Tool, Slot<mdm_tools::Installed>)>,
+    install: Option<(Tool, Slot<aio_tools::Installed>)>,
     /// The helpers found (read again when an install ends, not every frame: it reads files).
     tools: Option<Tools>,
     /// The address the choices were looked up for (an edited one needs Look up again).
@@ -92,35 +92,35 @@ pub struct VideoDialog {
 /// What is installed in the tools folder: (folder, yt-dlp, ffmpeg).
 type Tools = (
     Option<PathBuf>,
-    Option<mdm_tools::Installed>,
-    Option<mdm_tools::Installed>,
+    Option<aio_tools::Installed>,
+    Option<aio_tools::Installed>,
 );
 
 /// Keep yt-dlp current: video sites change often and an old yt-dlp is the usual reason a page
 /// stops working. Once per session, when the video window opens and yt-dlp is installed, the
-/// newest release is fetched in the background (mdm_tools::install_latest: signed by yt-dlp's
+/// newest release is fetched in the background (aio_tools::install_latest: signed by yt-dlp's
 /// developers, never older, switched atomically, the previous version kept). Quiet: a failure
 /// leaves the installed version in use.
 pub fn refresh_ytdlp(rt: &tokio::runtime::Handle) {
     use std::sync::atomic::{AtomicBool, Ordering};
     static DONE: AtomicBool = AtomicBool::new(false);
-    let Some(dir) = mdm_tools::tools_dir() else {
+    let Some(dir) = aio_tools::tools_dir() else {
         return;
     };
-    if mdm_tools::installed(&dir).is_none() || DONE.swap(true, Ordering::SeqCst) {
+    if aio_tools::installed(&dir).is_none() || DONE.swap(true, Ordering::SeqCst) {
         return;
     }
     rt.spawn(async move {
-        if let Err(e) = mdm_tools::install_latest(&dir, &crate::settings::own_net(), None).await {
+        if let Err(e) = aio_tools::install_latest(&dir, &crate::settings::own_net(), None).await {
             eprintln!("yt-dlp update check: {e}"); // not translated: a log line
         }
     });
 }
 
 fn tools() -> Tools {
-    let dir = mdm_tools::tools_dir();
-    let ytdlp = dir.as_deref().and_then(mdm_tools::installed);
-    let ffmpeg = dir.as_deref().and_then(mdm_tools::ffmpeg::installed);
+    let dir = aio_tools::tools_dir();
+    let ytdlp = dir.as_deref().and_then(aio_tools::installed);
+    let ffmpeg = dir.as_deref().and_then(aio_tools::ffmpeg::installed);
     (dir, ytdlp, ffmpeg)
 }
 
@@ -168,8 +168,8 @@ impl VideoDialog {
 
     /// Opened for `page` (Add URL was given a video's page, or the browser's button was
     /// clicked with `context`): looks it up at once.
-    pub fn for_page(folder: PathBuf, page: &str, context: mdm_ipc::Command) -> Self {
-        let page = mdm_tools::pages::video_address(page);
+    pub fn for_page(folder: PathBuf, page: &str, context: aio_ipc::Command) -> Self {
+        let page = aio_tools::pages::video_address(page);
         VideoDialog {
             page: page.clone(),
             from_browser: page,
@@ -180,11 +180,11 @@ impl VideoDialog {
     }
 
     /// The browser's context, while the address is still the one it came with.
-    fn context(&self) -> mdm_ipc::Command {
+    fn context(&self) -> aio_ipc::Command {
         if self.page.trim() == self.from_browser {
             self.context.clone()
         } else {
-            mdm_ipc::Command::default()
+            aio_ipc::Command::default()
         }
     }
 
@@ -194,18 +194,18 @@ impl VideoDialog {
         if let Some(title) = self.context.video_title.as_deref().map(str::trim)
             && !title.is_empty()
             && self.page.trim() == self.from_browser
-            && mdm_tools::resolve::named_after_address(&v.title, &self.page)
+            && aio_tools::resolve::named_after_address(&v.title, &self.page)
         {
             v.title = title.to_owned();
         }
         let merge = self.tools.get_or_insert_with(tools).2.is_some();
-        let choices = mdm_tools::resolve::choices(&v, merge);
+        let choices = aio_tools::resolve::choices(&v, merge);
         self.chosen = 0;
         self.rows = Default::default();
         self.error = choices
             .is_empty()
             .then(|| crate::i18n::t("No video this can download on that page").into());
-        self.subs = mdm_tools::resolve::sub_choices(&v, crate::i18n::code());
+        self.subs = aio_tools::resolve::sub_choices(&v, crate::i18n::code());
         self.sub_pick = pick_for(&self.subs, &self.pref);
         self.video = Some((v, choices));
         self.name_from_choice();
@@ -250,7 +250,7 @@ impl VideoDialog {
             "subtitles": {"de": [{"name": "German"}], "pt-PT": [{"name": "Portuguese (Portugal)"}],
                 "ar": [{"name": "Arabic"}]},
             "automatic_captions": {"en-orig": [{"name": "English (Original)"}], "en": [{"name": "English"}]}}"#;
-        if let Some(v) = mdm_tools::resolve::parse(SAMPLE.as_bytes()) {
+        if let Some(v) = aio_tools::resolve::parse(SAMPLE.as_bytes()) {
             self.page = "https://video.example/talk".into();
             self.looked_up = self.page.clone();
             self.auto_look = false;
@@ -266,7 +266,7 @@ impl VideoDialog {
             {"format_id": "140", "ext": "m4a", "vcodec": "none", "acodec": "mp4a", "filesize": 29000000},
             {"format_id": "137", "ext": "mp4", "height": 1080, "vcodec": "avc1", "acodec": "none", "filesize": 412000000},
             {"format_id": "136", "ext": "mp4", "height": 720, "vcodec": "avc1", "acodec": "none", "filesize": 201000000}]}"#;
-        if let Some(v) = mdm_tools::resolve::parse(SAMPLE.as_bytes()) {
+        if let Some(v) = aio_tools::resolve::parse(SAMPLE.as_bytes()) {
             self.page = "https://video.example/talk".into();
             self.looked_up = self.page.clone();
             self.auto_look = false;
@@ -334,7 +334,7 @@ impl VideoDialog {
                     let sent = self.looking.as_ref().is_some_and(|(_, b)| {
                         b.cookies.as_deref().is_some_and(|c| !c.trim().is_empty())
                     });
-                    let store = (!sent).then(mdm_tools::proc::browser_cookies).flatten();
+                    let store = (!sent).then(aio_tools::proc::browser_cookies).flatten();
                     self.error = Some(lookup_error(&e, sent, store.as_ref()));
                 }
             }
@@ -384,7 +384,7 @@ impl VideoDialog {
             winui::BG(),
             |ui, o| self.body(ui, o, rt),
         );
-        // Helpers... open: on Close, the helpers are read again (another program, or MDM's own).
+        // Helpers... open: on Close, the helpers are read again (another program, or AIO's own).
         if let Some(h) = &mut self.helpers
             && !matches!(h.show(ctx), Outcome::Open)
         {
@@ -417,7 +417,7 @@ impl VideoDialog {
                     return Outcome::Closed;
                 };
                 let c = &choices[self.chosen.min(choices.len() - 1)];
-                let name = mdm_engine::naming::sanitize(self.name.trim());
+                let name = aio_engine::naming::sanitize(self.name.trim());
                 let chosen = self.chosen_subs();
                 Outcome::Done(VideoOut::One(VideoAdd {
                     page,
@@ -428,11 +428,11 @@ impl VideoDialog {
                     context: self.context(),
                     // Into the video only where its file type holds them (and with ffmpeg,
                     // which VideoJob checks).
-                    subs: if mdm_tools::resolve::is_audio(c) {
+                    subs: if aio_tools::resolve::is_audio(c) {
                         Subs::default()
                     } else {
                         Subs {
-                            embed: chosen.embed && mdm_tools::resolve::holds_subtitles(c),
+                            embed: chosen.embed && aio_tools::resolve::holds_subtitles(c),
                             ..chosen.clone()
                         }
                     },
@@ -446,7 +446,7 @@ impl VideoDialog {
         if let Some((v, choices)) = &self.video
             && let Some(c) = choices.get(self.chosen)
         {
-            let stem = mdm_engine::naming::sanitize(&v.title);
+            let stem = aio_engine::naming::sanitize(&v.title);
             self.name = format!("{stem}.{}", c.ext);
         }
     }
@@ -459,13 +459,13 @@ impl VideoDialog {
         rt: &tokio::runtime::Handle,
         ctx: &egui::Context,
     ) {
-        let slot: Slot<mdm_tools::Installed> = Arc::new(Mutex::new(None));
+        let slot: Slot<aio_tools::Installed> = Arc::new(Mutex::new(None));
         let (out, ctx) = (slot.clone(), ctx.clone());
         let net = crate::settings::own_net();
         rt.spawn(async move {
             let res = match tool {
-                Tool::YtDlp => mdm_tools::install_latest(&dir, &net, None).await,
-                Tool::Ffmpeg => mdm_tools::ffmpeg::install_latest(&dir, &net, None).await,
+                Tool::YtDlp => aio_tools::install_latest(&dir, &net, None).await,
+                Tool::Ffmpeg => aio_tools::ffmpeg::install_latest(&dir, &net, None).await,
             };
             *out.lock().unwrap() = Some(res.map_err(|e| crate::errors::tools(&e)));
             ctx.request_repaint();
@@ -526,7 +526,7 @@ impl VideoDialog {
             && let Some(tool) = &ytdlp
         {
             // A typed or pasted address too (#359); the box shows what is looked up.
-            self.page = mdm_tools::pages::video_address(self.page.trim());
+            self.page = aio_tools::pages::video_address(self.page.trim());
             let slot: Slot<Looked> = Arc::new(Mutex::new(None));
             let (out, exe, page, ctx, rt) = (
                 slot.clone(),
@@ -539,7 +539,7 @@ impl VideoDialog {
             self.looking = Some((exe.clone(), browser.clone()));
             std::thread::spawn(move || {
                 let mut res =
-                    mdm_tools::resolve::look_up(&exe, &page, &browser).map_err(|e| e.to_string());
+                    aio_tools::resolve::look_up(&exe, &page, &browser).map_err(|e| e.to_string());
                 // A plain file: yt-dlp doesn't say its size, its server does (#320).
                 if let Ok(Looked::Video(v)) = &mut res
                     && v.needs_size()
@@ -570,7 +570,7 @@ impl VideoDialog {
                     "Video lookups use yt-dlp (about 23 MB, checked against its signature).",
                 ),
             )),
-            // MDM installs ffmpeg on Windows only (its builds are Windows ones); elsewhere the
+            // AIO installs ffmpeg on Windows only (its builds are Windows ones); elsewhere the
             // system's package manager has it, and the note says so instead of a button.
             (Some(_), None) if cfg!(windows) => Some((
                 Tool::Ffmpeg,
@@ -603,7 +603,7 @@ impl VideoDialog {
         let merge_note = self
             .video
             .as_ref()
-            .filter(|(v, _)| ffmpeg.is_none() && mdm_tools::resolve::needs_merging(v))
+            .filter(|(v, _)| ffmpeg.is_none() && aio_tools::resolve::needs_merging(v))
             .and(offer.as_ref())
             .map(|(_, _, msg)| *msg);
         if let Some(t) = installing {
@@ -685,7 +685,7 @@ impl VideoDialog {
             .video
             .as_ref()
             .and_then(|(_, c)| c.get(self.chosen))
-            .is_some_and(|c| c.selector == mdm_tools::resolve::FLAC)
+            .is_some_and(|c| c.selector == aio_tools::resolve::FLAC)
         {
             // The honest word on FLAC (#70): the site's sound is compressed with losses already.
             winui::fit(
@@ -881,11 +881,11 @@ impl VideoDialog {
             &[("Helpers...", 90.0)],
             now_at.0 - 8.0 - 11.0,
         )[0];
-        // Where yt-dlp and ffmpeg come from: MDM's own copies or the person's (#51).
+        // Where yt-dlp and ffmpeg come from: AIO's own copies or the person's (#51).
         if winui::button(
             ui,
             r(o, helpers_at.0, 358.0, helpers_at.1, 21.0),
-            // i18n: button in Download video: where MDM takes yt-dlp and ffmpeg from
+            // i18n: button in Download video: where AIO takes yt-dlp and ffmpeg from
             "Helpers...",
             ButtonKind::Normal,
             false,
@@ -963,7 +963,7 @@ impl VideoDialog {
             .as_ref()
             .and_then(|(_, c)| c.get(self.chosen))
             .cloned();
-        let audio = choice.as_ref().is_some_and(mdm_tools::resolve::is_audio);
+        let audio = choice.as_ref().is_some_and(aio_tools::resolve::is_audio);
         let on = !self.subs.is_empty() && !audio;
         let items = sub_items(&self.subs, self.video.is_some());
         let shown: Vec<&str> = items.iter().map(String::as_str).collect();
@@ -981,7 +981,7 @@ impl VideoDialog {
         let chosen = on && self.sub_pick > 0;
         let holds = choice
             .as_ref()
-            .is_some_and(mdm_tools::resolve::holds_subtitles);
+            .is_some_and(aio_tools::resolve::holds_subtitles);
         let mut embed = self.embed && chosen && ffmpeg && holds;
         let resp = winui::checkbox_until(
             ui,
@@ -1016,7 +1016,7 @@ fn all_offered(subs: &[SubChoice]) -> bool {
     subs.iter().filter(|s| !s.automatic).count() >= 2
 }
 
-/// The Subtitles list (English where it is MDM's words; combo_light shows them translated):
+/// The Subtitles list (English where it is AIO's words; combo_light shows them translated):
 /// None, All the uploader's, then each language, the automatic ones marked.
 fn sub_items(subs: &[SubChoice], looked_up: bool) -> Vec<String> {
     let mut out = vec![if looked_up && subs.is_empty() {
@@ -1071,8 +1071,8 @@ fn pick_for(subs: &[SubChoice], pref: &Subs) -> usize {
 }
 
 /// yt-dlp's view of the browser's request context.
-pub fn from_browser(c: &mdm_ipc::Command) -> mdm_tools::proc::FromBrowser {
-    mdm_tools::proc::FromBrowser {
+pub fn from_browser(c: &aio_ipc::Command) -> aio_tools::proc::FromBrowser {
+    aio_tools::proc::FromBrowser {
         referer: c.referer.clone(),
         user_agent: c.user_agent.clone(),
         cookies: c.cookies.clone(),
@@ -1086,7 +1086,7 @@ pub fn from_browser(c: &mdm_ipc::Command) -> mdm_tools::proc::FromBrowser {
 fn direct_size(
     rt: &tokio::runtime::Handle,
     page: &str,
-    browser: &mdm_tools::proc::FromBrowser,
+    browser: &aio_tools::proc::FromBrowser,
 ) -> Option<u64> {
     use reqwest::header::{COOKIE, HeaderMap, HeaderValue, REFERER};
     let url = url::Url::parse(page).ok()?;
@@ -1100,7 +1100,7 @@ fn direct_size(
     if let Some(agent) = &browser.user_agent {
         opts.user_agent = agent.clone();
     }
-    rt.block_on(mdm_engine::probe(url, headers, &opts))
+    rt.block_on(aio_engine::probe(url, headers, &opts))
         .ok()?
         .size
 }
@@ -1124,13 +1124,13 @@ pub fn browser_label(name: &str) -> &'static str {
 /// yt-dlp's reason in plain words where it is one users meet often; otherwise its own text.
 /// `sent`: the browser's extension passed the page's cookies; `store`: else, the browser whose
 /// cookies yt-dlp read (Options → Sites Logins → Cookies for video sites, #229).
-fn lookup_error(e: &str, sent: bool, store: Option<&mdm_tools::proc::BrowserCookies>) -> String {
+fn lookup_error(e: &str, sent: bool, store: Option<&aio_tools::proc::BrowserCookies>) -> String {
     let lower = e.to_ascii_lowercase();
     let browser = store.map_or("?", |b| browser_label(&b.browser));
     let named = |text: &str| crate::i18n::fmt(crate::i18n::t(text), &[("browser", browser)]);
     // The browser's cookies yt-dlp couldn't read come first: the site's "sign in" that follows
     // is only their result.
-    if store.is_some() && mdm_tools::proc::cookie_trouble(&lower) {
+    if store.is_some() && aio_tools::proc::cookie_trouble(&lower) {
         return if lower.contains("could not copy chrome cookie database") {
             // i18n: the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options (Chrome, Edge...), which holds them while it runs; {browser} = its name
             named(
@@ -1196,14 +1196,14 @@ fn lookup_error(e: &str, sent: bool, store: Option<&mdm_tools::proc::BrowserCook
 /// A choice's label in the user's language: the audio choice's words translated, the rest (a
 /// resolution, a type) as they are, kept left to right.
 pub(crate) fn choice_label(label: &str) -> String {
-    if let Some(kind) = label.strip_prefix(mdm_tools::resolve::AUDIO_ORIGINAL) {
+    if let Some(kind) = label.strip_prefix(aio_tools::resolve::AUDIO_ORIGINAL) {
         return crate::i18n::fmt(
             // i18n: a choice in the Download video window: only the sound, the site's own file as it is (not converted); {type} is WEBM, M4A…
             crate::i18n::t("Audio only, original {type}"),
             &[("type", &crate::i18n::ltr(kind.trim()))],
         );
     }
-    match label.strip_prefix(mdm_tools::resolve::AUDIO_ONLY) {
+    match label.strip_prefix(aio_tools::resolve::AUDIO_ONLY) {
         Some(kind) => crate::i18n::fmt(
             // i18n: a choice in the Download video window: only the sound; {type} is MP3, M4A…
             crate::i18n::t("Audio only {type}"),
@@ -1217,15 +1217,15 @@ pub(crate) fn choice_label(label: &str) -> String {
 mod tests {
     use super::*;
 
-    /// #229: yt-dlp's refusals and its trouble with a browser's cookies, in MDM's words, saying
+    /// #229: yt-dlp's refusals and its trouble with a browser's cookies, in AIO's words, saying
     /// which cookies it had.
     #[test]
     fn cookie_and_sign_in_errors_in_plain_words() {
         let bot = "yt-dlp failed: [youtube] A1WG3x-Ebpk: Sign in to confirm you're not a bot. Use --cookies-from-browser or --cookies for the authentication.";
         assert!(lookup_error(bot, false, None).contains("Cookies for video sites"));
         assert!(lookup_error(bot, true, None).contains("even with your browser's cookies"));
-        let firefox = mdm_tools::proc::BrowserCookies::new("firefox", "").unwrap();
-        let chrome = mdm_tools::proc::BrowserCookies::new("chrome", "").unwrap();
+        let firefox = aio_tools::proc::BrowserCookies::new("firefox", "").unwrap();
+        let chrome = aio_tools::proc::BrowserCookies::new("chrome", "").unwrap();
         assert_eq!(
             lookup_error(bot, false, Some(&firefox)),
             "The site wants you signed in, even with Firefox's cookies. Sign in to it in Firefox, then look the page up again."

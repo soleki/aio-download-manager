@@ -1,12 +1,12 @@
 // The whole browser integration in real browsers, with nothing on the screen: each browser runs
 // headless with its own new profile and loads the extension (target/extension, from pack.ps1);
-// the native messaging host (target/release) hands what it sends to a separate Mister Download
-// Manager instance (its own data folder, MDM_DATA_DIR; off the screens, MDM_OFFSCREEN). Each case
-// checks what MDM received (the lab server's request log, the files in MDM's folders, its list
+// the native messaging host (target/release) hands what it sends to a separate AIO Download
+// Manager instance (its own data folder, AIO_DATA_DIR; off the screens, AIO_OFFSCREEN). Each case
+// checks what AIO received (the lab server's request log, the files in AIO's folders, its list
 // through the automation API, its Download video window through UI Automation) and that the
 // browser kept nothing.
 //
-//   cargo build --release -p mdm-app -p mdm-nmhost -p mdm-labserver; tools\extension\pack.ps1
+//   cargo build --release -p aio-app -p aio-nmhost -p aio-labserver; tools\extension\pack.ps1
 //   node tools/extension/e2e.mjs [chrome] [brave] [edge] [firefox] [waterfox] [--only=case,case]
 //
 // Waterfox runs with Firefox's driver (E2E_WATERFOX: its program, when not installed in the usual
@@ -23,9 +23,9 @@
 // .m3u8 or .mpd, served as text/plain or octet-stream, #171), sniffed (#171 without yt-dlp: such
 // streams found only when asked, by the button and the media list, a text decoy never), media (the
 // toolbar button's list of the media a tab loaded: streams, files, a protected stream; #38), video (shown, clicked, dragged,
-// kept; "never on the site" in the last browser), start (MDM not running: the host starts it),
-// remote (Send downloads to → Another MDM, #157: paired from the popup, a link downloaded by a
-// headless MDM; E2E_REMOTE_URL for one running elsewhere, such as the Docker image: remoteServer).
+// kept; "never on the site" in the last browser), start (AIO not running: the host starts it),
+// remote (Send downloads to → Another AIO, #157: paired from the popup, a link downloaded by a
+// headless AIO; E2E_REMOTE_URL for one running elsewhere, such as the Docker image: remoteServer).
 //
 // Windows: the host is registered for the current user while it runs (nmhost --register, as the
 // installer does) and unregistered at the end. Every registry key that touches (the browsers'
@@ -55,19 +55,19 @@ export const exe = (name) => path.join(release, process.platform === "win32" ? `
 const work = process.env.E2E_WORK ? path.resolve(process.env.E2E_WORK) : path.join(root, "target", "e2e");
 const PORT = 8101;
 const LAB = `http://127.0.0.1:${PORT}`;
-// The proxy case (#42): a proxy on 127.0.0.1 that alone knows the name lab.mdm.test (the lab
+// The proxy case (#42): a proxy on 127.0.0.1 that alone knows the name lab.aio.test (the lab
 // server), standing for a VPN extension's proxy.
 const PROXY_PORT = 8102;
-const PROXY_HOST = "lab.mdm.test";
+const PROXY_HOST = "lab.aio.test";
 const proxyLog = [];
 // The same proxy as a PAC script (Chromium's case: inline, or by its address on that proxy).
 const PAC = `function FindProxyForURL(url, host) { return host === "${PROXY_HOST}" ? "PROXY 127.0.0.1:${PROXY_PORT}" : "DIRECT"; }`;
 // The extension's own address in Firefox (moz-extension://UUID/), fixed in the test profile so
 // its pages (the popup) can be opened in a tab.
-const FIREFOX_ID = "integration@misterdownloadmanager.com";
+const FIREFOX_ID = "integration@aio-download-manager.com";
 // The extensions the browsers load: pack.ps1's, or their copies for E2E_HOST_NAME (testHost).
 let chromiumExtension = path.join(root, "target", "extension", "chromium");
-let firefoxExtension = { type: "archivePath", path: path.join(root, "target", "extension", "mdm-firefox.xpi") };
+let firefoxExtension = { type: "archivePath", path: path.join(root, "target", "extension", "aio-firefox.xpi") };
 const FIREFOX_UUID = "5d0c3b8e-7a51-4c1e-9f0a-38e2c4a1d7b6";
 
 const pf = process.env.ProgramFiles || "C:\\Program Files";
@@ -312,7 +312,7 @@ async function chromium(bin, profile, dl, page, ready) {
     const pill = async () => {
       const { root: doc } = await cdp.send("DOM.getDocument", { depth: -1, pierce: true }, sessionId);
       const find = (n) => {
-        if (n.nodeName === "MDM-VIDEO-BUTTON") return n;
+        if (n.nodeName === "AIO-VIDEO-BUTTON") return n;
         for (const c of [...(n.children || []), ...(n.shadowRoots || []), ...(n.contentDocument ? [n.contentDocument] : [])]) {
           const f = find(c);
           if (f) return f;
@@ -417,7 +417,7 @@ async function firefox(bin, profile, dl, page, ready) {
       // An extension's host permissions are granted without asking (MV3 asks the user).
       pref("extensions.originControls.grantByDefault", true),
       // Alt+click saves the link, as in Chromium (Firefox's default ignores an Alt+click on a
-      // link: then nothing is downloaded at all, by the browser or MDM).
+      // link: then nothing is downloaded at all, by the browser or AIO).
       pref("browser.altClickSave", true),
       // The extension's address, known in advance (its popup opened in a tab).
       pref("extensions.webextensions.uuids", JSON.stringify({ [FIREFOX_ID]: FIREFOX_UUID })),
@@ -489,7 +489,7 @@ async function firefox(bin, profile, dl, page, ready) {
     // The pill, through the closed shadow root BiDi serializes with includeShadowTree "all".
     const pill = async () => {
       const r = await bidi.send("script.evaluate", {
-        expression: `document.querySelector("mdm-video-button")`,
+        expression: `document.querySelector("aio-video-button")`,
         target: { context },
         awaitPromise: false,
         resultOwnership: "root",
@@ -602,13 +602,13 @@ async function firefox(bin, profile, dl, page, ready) {
   }
 }
 
-// ---- the test instance of Mister Download Manager ----------------------------------------------
+// ---- the test instance of AIO Download Manager ----------------------------------------------
 
 let data = "";
 let downloads = "";
 // The yt-dlp the test instance uses (the streams case), or "" (none found).
 let ytdlp = "";
-const appExe = exe("misterdownloadmanager");
+const appExe = exe("aio-download-manager");
 
 // One command to the instance over its channel (ipc.json), its one-line answer.
 function ipc(cmd, dir = data) {
@@ -658,7 +658,7 @@ function appProcesses() {
     [
       "-NoProfile",
       "-Command",
-      `Get-CimInstance Win32_Process -Filter "Name='misterdownloadmanager.exe'" | Where-Object { $_.ExecutablePath -eq '${p}' -and $_.CommandLine -notlike '*--headless*' } | ForEach-Object { "$($_.ProcessId) $($_.CommandLine -like '*--crash-monitor*')" }`,
+      `Get-CimInstance Win32_Process -Filter "Name='aio-download-manager.exe'" | Where-Object { $_.ExecutablePath -eq '${p}' -and $_.CommandLine -notlike '*--headless*' } | ForEach-Object { "$($_.ProcessId) $($_.CommandLine -like '*--crash-monitor*')" }`,
     ],
     { encoding: "utf8" },
   ).stdout;
@@ -692,25 +692,25 @@ async function stopApp() {
   }
 }
 
-// The download named `file` in MDM's `sub` folder (under the test's Downloads), complete in its
+// The download named `file` in AIO's `sub` folder (under the test's Downloads), complete in its
 // list and on disk with `size` bytes; its list entry.
 async function arrived(file, size, sub = "Compressed", ms = 45000) {
   const want = path.join(downloads, sub, file);
   let last = null;
   try {
-    return await until(`${file} in Mister Download Manager`, ms, async () => {
+    return await until(`${file} in AIO Download Manager`, ms, async () => {
       const item = (await mdmList().catch(() => [])).find((d) => d.file === file);
       last = item || last;
-      if (item && item.status === "Error") throw new Error(`${file}: MDM's download failed: ${item.error}`);
+      if (item && item.status === "Error") throw new Error(`${file}: AIO's download failed: ${item.error}`);
       if (!item || item.status !== "Complete") return null;
       if (path.resolve(item.path) !== path.resolve(want)) throw new Error(`${file} saved as ${item.path}, not ${want}`);
       return fs.existsSync(want) && fs.statSync(want).size === size && item;
     });
   } catch (e) {
-    if (last && !/MDM's|saved as/.test(e.message)) e.message += ` (MDM: ${last.status} ${last.downloaded}/${last.size} ${last.path})`;
+    if (last && !/AIO's|saved as/.test(e.message)) e.message += ` (AIO: ${last.status} ${last.downloaded}/${last.size} ${last.path})`;
     if (!last) {
       const list = await mdmList().catch(() => []);
-      e.message += ` (MDM's latest: ${list.slice(-2).map((d) => `${d.file} ${d.status} ${d.path}`).join("; ") || "none"})`;
+      e.message += ` (AIO's latest: ${list.slice(-2).map((d) => `${d.file} ${d.status} ${d.path}`).join("; ") || "none"})`;
     }
     throw e;
   }
@@ -724,11 +724,11 @@ async function requests(p) {
 const clearLog = () => fetch(`${LAB}/_log`, { method: "DELETE" });
 const brief = (e) => `${e.method} ${e.status} ${e.outcome} ${e.range || "-"}`;
 
-// ---- another Mister Download Manager (the remote case, #157) -------------------------------------
+// ---- another AIO Download Manager (the remote case, #157) -------------------------------------
 
 // The server the remote case sends downloads to: E2E_REMOTE_URL names one already running (the
-// Docker image: E2E_REMOTE_PAIR is a command printing a pairing code, `docker exec mdm
-// misterdownloadmanager-cli pair`, and E2E_REMOTE_DOWNLOADS the folder its downloads land in, as
+// Docker image: E2E_REMOTE_PAIR is a command printing a pairing code, `docker exec aio
+// aio-download-manager-cli pair`, and E2E_REMOTE_DOWNLOADS the folder its downloads land in, as
 // seen from here); else target/release's app runs headless here, on 127.0.0.1, with its own data
 // and download folders under target/e2e.
 const REMOTE_PORT = 18463;
@@ -753,20 +753,20 @@ async function remoteServer() {
   const downloads = path.join(dir, "Downloads");
   fs.mkdirSync(rdata, { recursive: true });
   const args = ["--headless", "--data", rdata, "--downloads", downloads, "--listen", "127.0.0.1", "--port", String(REMOTE_PORT)];
-  const proc = spawn(appExe, args, { env: { ...process.env, MDM_DATA_DIR: rdata }, stdio: "ignore", windowsHide: true });
+  const proc = spawn(appExe, args, { env: { ...process.env, AIO_DATA_DIR: rdata }, stdio: "ignore", windowsHide: true });
   const code = async () => {
     const a = JSON.parse(await ipc({ pair: true }, rdata));
     if (!a.code) throw new Error(`no pairing code: ${JSON.stringify(a)}`);
     return a.code;
   };
   remote = { url: `https://127.0.0.1:${REMOTE_PORT}/`, downloads, code, proc, data: rdata };
-  await until("the headless MDM", 20000, () => code().then(() => true, () => false));
+  await until("the headless AIO", 20000, () => code().then(() => true, () => false));
   return remote;
 }
 async function stopRemote() {
   if (!remote || !remote.proc) return;
   await ipc({ exit: true }, remote.data).catch(() => {});
-  await until("the headless MDM to quit", 15000, () => remote.proc.exitCode !== null).catch(() => killTree(remote.proc));
+  await until("the headless AIO to quit", 15000, () => remote.proc.exitCode !== null).catch(() => killTree(remote.proc));
 }
 // The file `name` of `size` bytes somewhere in `dir` (a category's folder): its path.
 function findFile(dir, name, size) {
@@ -942,14 +942,14 @@ const near = (a, b, what) => {
 // An element's rectangle (the button's only while shown).
 const rect = (session, sel) =>
   session.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)});
-    if (!e || (e.localName === "mdm-video-button" && e.style.display !== "block")) return null;
+    if (!e || (e.localName === "aio-video-button" && e.style.display !== "block")) return null;
     const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; })()`);
 
 // Point at the video (rectangle `v`) until the button shows; its rectangle, or null.
 async function hover(session, v) {
   for (let i = 0; i < 40; i++) {
     await session.mouse((v.l + v.r) / 2 + (i % 2), (v.t + v.b) / 2);
-    const b = await rect(session, "mdm-video-button");
+    const b = await rect(session, "aio-video-button");
     if (b) return b;
     await sleep(200);
   }
@@ -988,7 +988,7 @@ async function videoButton(session, never) {
   await session.mouse(v.l + 40, v.b - 30);
   await session.mouse(v.l + 40, v.b - 30, "up");
   await sleep(300);
-  b = await rect(session, "mdm-video-button");
+  b = await rect(session, "aio-video-button");
   near(b.l, v.l + 10, "dragged: left edge");
   near(b.b, v.b - 10, "dragged: bottom");
   if (appWindows(appPid()).includes(VIDEO_WINDOW)) throw new Error("a drag opened the video window");
@@ -1007,7 +1007,7 @@ async function videoButton(session, never) {
   await session.key("ArrowDown");
   await session.key("Enter");
   await sleep(500);
-  if (await rect(session, "mdm-video-button")) throw new Error("Never on the site: the button is still shown after the menu command");
+  if (await rect(session, "aio-video-button")) throw new Error("Never on the site: the button is still shown after the menu command");
   await until("the site in the app's list", 15000, () => {
     try {
       const s = JSON.parse(fs.readFileSync(path.join(data, "downloads.json"), "utf8").replace(/^\uFEFF/, "")).settings;
@@ -1027,12 +1027,12 @@ async function videoButton(session, never) {
 class Skip extends Error {}
 
 // A forward proxy on 127.0.0.1 (#42): plain requests in absolute form and CONNECT tunnels, the
-// name lab.mdm.test sent to the lab server, every request logged ({method, target}).
+// name lab.aio.test sent to the lab server, every request logged ({method, target}).
 function startProxy() {
   const to = (host, port) => (host === PROXY_HOST ? ["127.0.0.1", PORT] : [host, Number(port) || 80]);
   const server = http.createServer((req, res) => {
     // Its PAC script, as a VPN extension may set one by its address (Chromium's pac_script.url).
-    if (req.url === "/mdm.pac") {
+    if (req.url === "/aio.pac") {
       res.writeHead(200, { "content-type": "application/x-ns-proxy-autoconfig" }).end(PAC);
       return;
     }
@@ -1075,27 +1075,27 @@ async function clickLink(t, link) {
   await t.session.evaluate("document.getElementById('link').click()");
 }
 
-// The requests MDM made for `p`: all but the browser's own first one.
+// The requests AIO made for `p`: all but the browser's own first one.
 async function mdmRequests(p) {
   const all = await requests(p);
   if (all.length < 2) throw new Error(`${p}: only the browser's request reached the server (${all.map(brief).join("; ")})`);
   return all.slice(1);
 }
 
-// One file through the lab's host (lab.mdm.test, known to the test proxy only): how many of its
-// requests went through the proxy (the browser's own first; MDM's when it got the proxy).
-async function throughProxy(t, label, wantMdm) {
+// One file through the lab's host (lab.aio.test, known to the test proxy only): how many of its
+// requests went through the proxy (the browser's own first; AIO's when it got the proxy).
+async function throughProxy(t, label, wantAio) {
   proxyLog.length = 0;
   const file = `e2e-proxy-${t.name}-${label}.xz`;
   await clickLink(t, `http://${PROXY_HOST}:${PORT}/gen/1M/${file}`);
-  if (wantMdm) await arrived(file, 1 << 20, "");
+  if (wantAio) await arrived(file, 1 << 20, "");
   else await sleep(8000);
   await keptNothing(t.dl);
   return proxyLog.filter((e) => e.target.includes(file)).length;
 }
 
 // With the switch on and a proxy set: an ordinary .zip link on the lab's own address (127.0.0.1,
-// which the browser itself never sends to a proxy) still reaches MDM. How many of its requests
+// which the browser itself never sends to a proxy) still reaches AIO. How many of its requests
 // went through the proxy.
 async function plainWhileProxied(t) {
   proxyLog.length = 0;
@@ -1113,14 +1113,14 @@ function vpnExtension() {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     path.join(dir, "manifest.json"),
-    JSON.stringify({ manifest_version: 3, name: "MDM e2e stand-in VPN", version: "1.0", permissions: ["proxy"] }),
+    JSON.stringify({ manifest_version: 3, name: "AIO e2e stand-in VPN", version: "1.0", permissions: ["proxy"] }),
   );
   // Its page, driven over DevTools by e2e.mjs.
   fs.writeFileSync(path.join(dir, "page.html"), "<!doctype html><title>stand-in VPN</title>");
   return dir;
 }
 
-// Firefox's stand-in VPN add-on: it sends the lab's host (lab.mdm.test) through the test proxy
+// Firefox's stand-in VPN add-on: it sends the lab's host (lab.aio.test) through the test proxy
 // per request (proxy.onRequest), leaving the browser's proxy settings alone.
 function firefoxVpnExtension() {
   const dir = path.join(work, "vpn-addon");
@@ -1129,11 +1129,11 @@ function firefoxVpnExtension() {
     path.join(dir, "manifest.json"),
     JSON.stringify({
       manifest_version: 2,
-      name: "MDM e2e stand-in VPN",
+      name: "AIO e2e stand-in VPN",
       version: "1.0",
       permissions: ["proxy", "<all_urls>"],
       background: { scripts: ["background.js"] },
-      browser_specific_settings: { gecko: { id: "vpn-e2e@misterdownloadmanager.com" } },
+      browser_specific_settings: { gecko: { id: "vpn-e2e@aio-download-manager.com" } },
     }),
   );
   fs.writeFileSync(
@@ -1146,8 +1146,8 @@ function firefoxVpnExtension() {
 // #42 in Chrome and the other Chromium browsers: "proxy" is required there (Chrome can't make it
 // optional), and the popup's switch is the extension's own setting, off as installed. A stand-in
 // VPN extension sets the browser's proxy: a fixed server, then a PAC script (inline, then by its
-// address). Off, MDM gets nothing of it (only the browser's request goes through the proxy); on,
-// MDM downloads through the same proxy. Also: what Chrome warns about on install and update is
+// address). Off, AIO gets nothing of it (only the browser's request goes through the proxy); on,
+// AIO downloads through the same proxy. Also: what Chrome warns about on install and update is
 // the same with and without "proxy" (Chrome counts it as access to every site, which the
 // extension already has), so the update doesn't switch the extension off to ask.
 async function proxyInChromium(t) {
@@ -1157,7 +1157,7 @@ async function proxyInChromium(t) {
     await s.inExtension(`(async () => {
       const m = chrome.runtime.getManifest();
       // As a manifest on its own: its name in plain text, no locale folder to read.
-      const plain = (perms, hosts = m.host_permissions) => JSON.stringify({ manifest_version: 3, name: "MDM", version: m.version, permissions: perms, host_permissions: hosts });
+      const plain = (perms, hosts = m.host_permissions) => JSON.stringify({ manifest_version: 3, name: "AIO", version: m.version, permissions: perms, host_permissions: hosts });
       const warn = (...a) => new Promise((r) => chrome.management.getPermissionWarningsByManifest(plain(...a), r));
       const without = m.permissions.filter((p) => p !== "proxy");
       return JSON.stringify({ api: typeof chrome.proxy, perms: m.permissions, optional: m.optional_permissions || [], with: await warn(m.permissions), without: await warn(without), alone: await warn(["proxy"], []) });
@@ -1199,7 +1199,7 @@ async function proxyInChromium(t) {
     await until("the switch on", 5000, async () => (await popup.evaluate("chrome.storage.local.get('proxyOn').then((v) => v.proxyOn === true)")));
     const on = await throughProxy(t, "on", true);
     if (on < 2) throw new Error(`on: only ${on} request(s) through the proxy`);
-    done.push(`on, a fixed server: ${on} requests through it (the browser's, then MDM's)`);
+    done.push(`on, a fixed server: ${on} requests through it (the browser's, then AIO's)`);
     const local = await plainWhileProxied(t);
     if (local) throw new Error(`on: ${local} request(s) for 127.0.0.1 through the proxy (Chromium sends none there)`);
     done.push("on: an ordinary link on 127.0.0.1 taken, straight (the proxy bypassed, as the browser does)");
@@ -1209,7 +1209,7 @@ async function proxyInChromium(t) {
     if (pacData < 2) throw new Error(`a PAC script (inline): only ${pacData} request(s) through the proxy`);
     done.push(`an inline PAC script: ${pacData} requests through its proxy`);
 
-    await setProxy({ mode: "pac_script", pacScript: { url: `http://127.0.0.1:${PROXY_PORT}/mdm.pac` } });
+    await setProxy({ mode: "pac_script", pacScript: { url: `http://127.0.0.1:${PROXY_PORT}/aio.pac` } });
     const pacUrl = await throughProxy(t, "pac-url", true);
     if (pacUrl < 2) throw new Error(`a PAC script (by its address): only ${pacUrl} request(s) through the proxy`);
     done.push(`a PAC script by its address: ${pacUrl} requests through its proxy`);
@@ -1238,8 +1238,8 @@ async function proxyInChromium(t) {
 }
 
 const CASES = {
-  // #42: the browser behind a proxy (a VPN or proxy extension's). The file's host (lab.mdm.test) is
-  // known to that proxy only, so MDM can download it only through the same proxy, which the
+  // #42: the browser behind a proxy (a VPN or proxy extension's). The file's host (lab.aio.test) is
+  // known to that proxy only, so AIO can download it only through the same proxy, which the
   // extension hands over with the download, once the user switched that on: the popup's switch
   // asks for the optional "proxy" permission (Firefox). Chrome can't make it optional, so its
   // extension has it from the install and the switch is its own setting (proxyInChromium).
@@ -1255,12 +1255,12 @@ const CASES = {
     const popupUrl = `${s.base}popup.html`;
     const granted = async (popup) => popup.evaluate("browser.permissions.contains({ permissions: ['proxy'] })");
     // One file through the lab's host: how many of its requests went through the proxy (the
-    // browser's own first; MDM's when it got the proxy) after `wait` ms.
-    const fetchFile = async (label, wantMdm) => {
+    // browser's own first; AIO's when it got the proxy) after `wait` ms.
+    const fetchFile = async (label, wantAio) => {
       proxyLog.length = 0;
       const file = `e2e-proxy-${t.name}-${label}.xz`;
       await clickLink(t, `http://${PROXY_HOST}:${PORT}/gen/1M/${file}`);
-      if (wantMdm) await arrived(file, 1 << 20, "");
+      if (wantAio) await arrived(file, 1 << 20, "");
       else await sleep(8000);
       await keptNothing(t.dl);
       return proxyLog.filter((e) => e.target.includes(file)).length;
@@ -1300,21 +1300,21 @@ const CASES = {
         if (no !== 1) throw new Error(`refused: ${no} requests through the proxy`);
         done.push(`refused at the prompt (${ids.join(", ")}): off, the browser's request only`);
 
-        // Granted: the switch on, MDM downloads through the same proxy.
+        // Granted: the switch on, AIO downloads through the same proxy.
         await pref("extensions.webextOptionalPermissionPrompts", false);
         await popup.click("#proxy");
         await until("the permission granted", 10000, () => granted(popup));
         await until("the switch on", 5000, () => popup.evaluate("document.getElementById('proxy').checked"));
         const on = await fetchFile("on", true);
         if (on < 2) throw new Error(`granted: only ${on} request(s) through the proxy`);
-        done.push(`granted: ${on} requests through the browser's proxy (the browser's, then MDM's)`);
-        // An ordinary link on 127.0.0.1 is still taken (Firefox itself never proxies it; MDM
+        done.push(`granted: ${on} requests through the browser's proxy (the browser's, then AIO's)`);
+        // An ordinary link on 127.0.0.1 is still taken (Firefox itself never proxies it; AIO
         // may, the test proxy passes it on: said, not failed).
         const local = await plainWhileProxied(t);
         done.push(`granted: an ordinary link on 127.0.0.1 taken (${local} of its requests through the proxy)`);
 
         // Granted, the proxy set per request by a VPN extension (proxy.onRequest, as Firefox's
-        // proxy and VPN add-ons do) rather than in the browser's settings: MDM gets that one too.
+        // proxy and VPN add-ons do) rather than in the browser's settings: AIO gets that one too.
         await pref("network.proxy.type", 0);
         // A failure here is said at the end, after the other steps.
         const vpn = await s.install(firefoxVpnExtension());
@@ -1354,7 +1354,7 @@ const CASES = {
     }
   },
 
-  // A .zip link, throttled (the browser's download is held while MDM is asked: Firefox pauses it)
+  // A .zip link, throttled (the browser's download is held while AIO is asked: Firefox pauses it)
   // and at full speed.
   async link(t) {
     const done = [];
@@ -1393,7 +1393,7 @@ const CASES = {
       // The browser's own request (the first) was stopped before it had the file.
       const [own] = (await requests(`/gen/2M/${file}`)).filter((e) => e.method === "GET");
       if (!own || own.bytes_sent >= size) throw new Error(`the browser downloaded the file itself: ${own ? brief(own) : "no request"}`);
-      return `no dialog, MDM has it, the browser's request stopped after ${own.bytes_sent} bytes`;
+      return `no dialog, AIO has it, the browser's request stopped after ${own.bytes_sent} bytes`;
     } finally {
       await s.inBrowser(`(Services.prefs.setBoolPref(${always}, ${was === true}), "set")`).catch(() => {});
     }
@@ -1407,15 +1407,15 @@ const CASES = {
     const link = `/gen/1M/${file}?require_cookie=sid%3D1&require_referer=${encodeURIComponent(prefix)}`;
     await clickLink(t, link);
     await arrived(file, 1 << 20);
-    const mdm = await mdmRequests(`/gen/1M/${file}`);
-    for (const e of mdm) {
-      if (!/(^|;\s*)sid=1(;|$)/.test(e.cookie || "")) throw new Error(`MDM's request without the cookie: ${brief(e)} cookie=${e.cookie}`);
-      if (!(e.referer || "").startsWith(prefix)) throw new Error(`MDM's request without the referrer: ${brief(e)} referer=${e.referer}`);
-      if (e.user_agent !== t.ua) throw new Error(`MDM's User-Agent ${e.user_agent} is not the browser's ${t.ua}`);
-      if (e.status >= 400) throw new Error(`MDM's request refused: ${brief(e)}`);
+    const aio = await mdmRequests(`/gen/1M/${file}`);
+    for (const e of aio) {
+      if (!/(^|;\s*)sid=1(;|$)/.test(e.cookie || "")) throw new Error(`AIO's request without the cookie: ${brief(e)} cookie=${e.cookie}`);
+      if (!(e.referer || "").startsWith(prefix)) throw new Error(`AIO's request without the referrer: ${brief(e)} referer=${e.referer}`);
+      if (e.user_agent !== t.ua) throw new Error(`AIO's User-Agent ${e.user_agent} is not the browser's ${t.ua}`);
+      if (e.status >= 400) throw new Error(`AIO's request refused: ${brief(e)}`);
     }
     await keptNothing(t.dl);
-    return `${mdm.length} request(s) with sid=1, the page as referrer, the browser's User-Agent`;
+    return `${aio.length} request(s) with sid=1, the page as referrer, the browser's User-Agent`;
   },
 
   // Names from Content-Disposition: filename= and filename*= (UTF-8).
@@ -1438,32 +1438,32 @@ const CASES = {
     return `${plain}, ${star}, ${raw}`;
   },
 
-  // A redirect: MDM keeps the address clicked (it asks it again to renew the link).
+  // A redirect: AIO keeps the address clicked (it asks it again to renew the link).
   async redirect(t) {
     const file = `e2e-r-${t.name}.zip`;
     const link = `/redirect?to=${encodeURIComponent(`/gen/2M/${file}`)}`;
     await clickLink(t, link);
     const item = await arrived(file, 2 << 20);
-    if (item.url !== LAB + link) throw new Error(`MDM's address is ${item.url}, not the one clicked (${LAB + link})`);
+    if (item.url !== LAB + link) throw new Error(`AIO's address is ${item.url}, not the one clicked (${LAB + link})`);
     await mdmRequests(`/gen/2M/${file}`);
     await keptNothing(t.dl);
     return "the address clicked kept, the file from its target";
   },
 
-  // A page that goes to the file by script (#374): MDM gets the file's address, not the page's.
+  // A page that goes to the file by script (#374): AIO gets the file's address, not the page's.
   async leadon(t) {
     const file = `e2e-leadon-${t.name}.zip`;
     const page = `/leadon?to=${encodeURIComponent(`/gen/2M/${file}`)}`;
     await t.session.navigate(`${LAB}${page}`);
     const item = await arrived(file, 2 << 20);
-    if (item.url !== `${LAB}/gen/2M/${file}`) throw new Error(`MDM's address is ${item.url}, not the file's`);
+    if (item.url !== `${LAB}/gen/2M/${file}`) throw new Error(`AIO's address is ${item.url}, not the file's`);
     const asked = await requests(page.split("?")[0]);
     if (asked.length !== 1) throw new Error(`the page was asked ${asked.length} times (only the browser's expected)`);
     await keptNothing(t.dl);
     return "the file's address, the page asked by the browser only";
   },
 
-  // A form's download: MDM posts it again with the form's body; one answered 303 too.
+  // A form's download: AIO posts it again with the form's body; one answered 303 too.
   async form(t) {
     const name = `e2e-form-${t.name}.zip`;
     await t.session.navigate(`${LAB}/formpage?size=1M&name=${encodeURIComponent(name)}`);
@@ -1471,9 +1471,9 @@ const CASES = {
     await arrived(name, 1 << 20);
     const posts = await mdmRequests(`/form/1M/${name}`);
     for (const e of posts) {
-      if (e.method !== "POST") throw new Error(`MDM didn't post the form again: ${brief(e)}`);
-      if (!/(^|&)token=abc(&|$)/.test(e.req_body_head || "")) throw new Error(`MDM's post without token=abc: ${e.req_body_head}`);
-      if (e.status >= 400) throw new Error(`MDM's post refused: ${brief(e)}`);
+      if (e.method !== "POST") throw new Error(`AIO didn't post the form again: ${brief(e)}`);
+      if (!/(^|&)token=abc(&|$)/.test(e.req_body_head || "")) throw new Error(`AIO's post without token=abc: ${e.req_body_head}`);
+      if (e.status >= 400) throw new Error(`AIO's post refused: ${brief(e)}`);
     }
     await keptNothing(t.dl);
     // Posted, answered "303 See Other" with the file's address.
@@ -1486,7 +1486,7 @@ const CASES = {
     return `posted again with token=abc (${posts.length} request(s)); 303: ${seen.map((e) => `${e.method} ${e.path.split("/")[1]} ${e.status}`).join(", ")}`;
   },
 
-  // Alt+click: the browser keeps the download, MDM gets nothing.
+  // Alt+click: the browser keeps the download, AIO gets nothing.
   async alt(t) {
     const file = `e2e-alt-${t.name}.zip`;
     const p = `/gen/1M/${file}`;
@@ -1502,19 +1502,19 @@ const CASES = {
     } catch (e) {
       const item = (await mdmList()).find((d) => d.file === file);
       const tab = await t.session.evaluate("location.href").catch((x) => x.message);
-      e.message += ` (MDM: ${item ? `${item.status} ${item.path}` : "nothing"}; the tab: ${tab}; requests: ${(await requests(p)).map(brief).join("; ") || "none"}; the browser's folder: ${fs.readdirSync(t.dl).join(", ") || "empty"})`;
+      e.message += ` (AIO: ${item ? `${item.status} ${item.path}` : "nothing"}; the tab: ${tab}; requests: ${(await requests(p)).map(brief).join("; ") || "none"}; the browser's folder: ${fs.readdirSync(t.dl).join(", ") || "empty"})`;
       throw e;
     }
     await sleep(1500);
     const item = (await mdmList()).find((d) => d.file === file);
-    if (item) throw new Error(`MDM got it too: ${item.status} ${item.path}`);
+    if (item) throw new Error(`AIO got it too: ${item.status} ${item.path}`);
     const all = await requests(p);
     if (all.length !== 1) throw new Error(`${all.length} requests for it (only the browser's expected): ${all.map(brief).join("; ")}`);
     fs.rmSync(kept);
-    return "the browser's own download, MDM untouched";
+    return "the browser's own download, AIO untouched";
   },
 
-  // Files the browser would show or play, made downloads, MDM's (Chromium 128+, Firefox): typed
+  // Files the browser would show or play, made downloads, AIO's (Chromium 128+, Firefox): typed
   // into the address bar, the tab stays on its page. A PDF sent with "Content-Disposition:
   // inline; filename=..." (as many servers do), one sent without it, an MP3 sent inline.
   async opened(t) {
@@ -1608,7 +1608,7 @@ const CASES = {
     return `sent ${address.replace(LAB, "")}`;
   },
 
-  // #155: an HLS or DASH player (playing from a blob:) handed to MDM, by the button over it, the
+  // #155: an HLS or DASH player (playing from a blob:) handed to AIO, by the button over it, the
   // right-click menu and the toolbar button's media list: yt-dlp gets the stream's manifest, with
   // the cookie and the page as referrer, and reads it. Needs a yt-dlp (E2E_YTDLP, else one on
   // PATH): the test instance uses it as the person's own copy (Helpers).
@@ -1649,7 +1649,7 @@ const CASES = {
       // The right-click menu on the player (Firefox: its menu can be driven headless).
       if (t.session.menu) {
         done.push(await named(`${kind} menu`, () => streamLookedUp(async () => {
-          const r = await t.session.menu((v.l + v.r) / 2, (v.t + v.b) / 2, "Download with Mister Download Manager");
+          const r = await t.session.menu((v.l + v.r) / 2, (v.t + v.b) / 2, "Download with AIO Download Manager");
           if (!String(r).startsWith("chosen")) throw new Error(`the right-click menu: ${r}`);
           if (process.env.E2E_DEBUG) console.error("menu:", r);
         }, manifest, page, cookie)));
@@ -1732,7 +1732,7 @@ const CASES = {
   // #38: the toolbar button's list of what the tab loaded. A page plays a video file (behind a
   // cookie and hotlink protection), a sound, an HLS stream, a DASH stream and a DRM-protected
   // one; the popup (its page, in a tab of its own) lists the five, each stream once with its
-  // qualities, the protected one without a Download button. The file downloads in MDM with the
+  // qualities, the protected one without a Download button. The file downloads in AIO with the
   // page's cookies and referrer; each stream opens the Download video window for its manifest.
   async media(t) {
     await t.session.navigate(`${LAB}/cookie?set=msid=7`);
@@ -1774,15 +1774,15 @@ const CASES = {
       const click = (name) =>
         popup.evaluate(`(() => { const li = [...document.querySelectorAll("#media-list li")].find((x) => x.querySelector(".name").textContent === ${JSON.stringify(name)});
           li.querySelector("button").click(); return true; })()`);
-      // The file: MDM downloads it with the page's cookie and referrer and the browser's UA.
+      // The file: AIO downloads it with the page's cookie and referrer and the browser's UA.
       await click(file);
       await arrived(file, 1 << 20, "Video");
-      const mdm = (await requests(`/gen/1M/${file}`)).filter((e) => e.user_agent === t.ua && e.status < 400);
+      const aio = (await requests(`/gen/1M/${file}`)).filter((e) => e.user_agent === t.ua && e.status < 400);
       const theirs = (await requests(`/gen/1M/${file}`)).filter((e) => e.status >= 400);
       if (theirs.length) throw new Error(`refused: ${theirs.map(brief).join("; ")}`);
-      if (!mdm.length) throw new Error("no request for the file");
+      if (!aio.length) throw new Error("no request for the file");
       const said = await until("the popup's word", 5000, () => popup.evaluate(`document.getElementById("media-said").textContent`));
-      if (!/Sent to Mister Download Manager/.test(said)) throw new Error(`the popup said "${said}"`);
+      if (!/Sent to AIO Download Manager/.test(said)) throw new Error(`the popup said "${said}"`);
       // Each stream: the Download video window, for its manifest.
       const pid = appPid();
       const opened = [];
@@ -1823,7 +1823,7 @@ const CASES = {
     return videoButton(t.session, t.last);
   },
 
-  // MDM not running: the host starts it (off the screens, with the test's data folder: both
+  // AIO not running: the host starts it (off the screens, with the test's data folder: both
   // reach it through the browser's environment) and hands the download over.
   async start(t) {
     await stopApp();
@@ -1840,9 +1840,9 @@ const CASES = {
     return `started by the host (pid ${pids[0]})${WIN ? ", off the screens" : ""}, stopped`;
   },
 
-  // #157: Send downloads to → Another Mister Download Manager. The popup pairs with a server (its
+  // #157: Send downloads to → Another AIO Download Manager. The popup pairs with a server (its
   // address and a code); a link clicked then downloads there, into the server's folders, the
-  // browser's cookies not sent: neither the browser nor this computer's MDM keeps it. The popup
+  // browser's cookies not sent: neither the browser nor this computer's AIO keeps it. The popup
   // goes back to This computer at the end.
   async remote(t) {
     const r = await remoteServer();
@@ -1852,7 +1852,7 @@ const CASES = {
     try {
       await until("the popup", 10000, () => popup.evaluate(`document.readyState === "complete" && Boolean(document.getElementById("to-remote"))`).catch(() => false));
       await sleep(300);
-      // Another MDM chosen: its address and code boxes show (the popup's script may still be
+      // Another AIO chosen: its address and code boxes show (the popup's script may still be
       // starting: chosen again until they do).
       await until("the address and code boxes", 10000, () =>
         popup.evaluate(`(document.getElementById("remote-form").hidden && document.getElementById("to-remote").click(), !document.getElementById("remote-form").hidden)`),
@@ -1884,7 +1884,7 @@ const CASES = {
       const theirs = (await requests(`/gen/1M/${file}`)).filter((e) => e.user_agent !== t.ua);
       if (!theirs.length) throw new Error("no request from the server");
       if (theirs.some((e) => (e.cookie || "").length)) throw new Error(`a cookie went to the server's download: ${theirs.map((e) => e.cookie).join("; ")}`);
-      if ((await mdmList().catch(() => [])).some((d) => d.file === file)) throw new Error("this computer's MDM got it too");
+      if ((await mdmList().catch(() => [])).some((d) => d.file === file)) throw new Error("this computer's AIO got it too");
       await keptNothing(t.dl);
       return `paired (${said}); ${file} downloaded by the server into ${path.relative(r.downloads, at)} (${theirs.length} request(s), no cookie), not by this computer`;
     } finally {
@@ -1904,7 +1904,7 @@ const KNOWN_BUGS = {};
 // The registry keys `nmhost --register` and `--unregister` touch (crates/nmhost REGISTRY_KEYS,
 // FIREFOX_KEY, CHROME_EXTERNAL_KEY): each browser's host entry and Chrome's external extension,
 // per user and for everyone (the latter only read: an installed copy's). [key, 32-bit view].
-const HOST = "com.misterdownloadmanager.host";
+const HOST = "com.aio-download-manager.host";
 const REG_KEYS = ["HKCU", "HKLM"].flatMap((root) => [
   ...[
     "Software\\Google\\Chrome\\NativeMessagingHosts",
@@ -1994,7 +1994,7 @@ export function regRestore(before, dir, written = []) {
   return { changed, differ: differ.map((b) => b.key) };
 }
 
-// E2E_HOST_NAME=com.mdm.sometest (Windows): the host is registered under that test name only, for
+// E2E_HOST_NAME=com.aio.sometest (Windows): the host is registered under that test name only, for
 // this run's browsers only (per user), instead of `nmhost --register`'s every browser under the
 // real name: a browser you have open never reaches the test's host. The extensions loaded are
 // pack.ps1's with that name in background.js (Firefox's family: its folder, as a temporary
@@ -2028,7 +2028,7 @@ function testHost(name, browsers, nmhost) {
   const write = (kind, more) => {
     const file = path.join(work, "host", `${name}.${kind}.json`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ name, description: "Mister Download Manager (test)", path: nmhost, type: "stdio", ...more }, null, 2));
+    fs.writeFileSync(file, JSON.stringify({ name, description: "AIO Download Manager (test)", path: nmhost, type: "stdio", ...more }, null, 2));
     manifests[kind] = file;
   };
   if (kinds.has("chromium")) {
@@ -2090,7 +2090,7 @@ async function run() {
     idmRunning = /IDMan\.exe/i.test(idm);
     if (idmRunning && process.env.E2E_IDM_OK !== "1") throw new Error("Internet Download Manager is running: quit it first (it takes the browsers' downloads), or set E2E_IDM_OK=1 if it leaves 127.0.0.1 alone");
   }
-  for (const p of [appExe, exe("misterdownloadmanager-nmhost"), exe("labserver")]) {
+  for (const p of [appExe, exe("aio-download-manager-nmhost"), exe("labserver")]) {
     if (!fs.existsSync(p)) throw new Error(`build it first: ${p}`);
   }
   const t0 = Date.now();
@@ -2132,13 +2132,13 @@ async function run() {
     fs.writeFileSync(path.join(data, "tools", "programs.json"), JSON.stringify({ "yt-dlp": { version, exe: found } }));
   }
   // The browsers pass these on to the host, and the host to an app it starts.
-  process.env.MDM_DATA_DIR = data;
-  process.env.MDM_OFFSCREEN = "1";
+  process.env.AIO_DATA_DIR = data;
+  process.env.AIO_OFFSCREEN = "1";
 
   before = new Set(appProcesses().map(([pid]) => pid));
   const server = spawn(exe("labserver"), ["--bind", `127.0.0.1:${PORT}`], { stdio: "ignore", windowsHide: true });
   const proxy = startProxy();
-  const nmhost = exe("misterdownloadmanager-nmhost");
+  const nmhost = exe("aio-download-manager-nmhost");
   const results = [];
   let regBefore = null;
   let regCheck = null;
@@ -2148,13 +2148,13 @@ async function run() {
   let testLeft = [];
   try {
     await until("the lab server", 10000, () => fetch(`${LAB}/`).then((r) => r.ok, () => false));
-    // An installed Mister Download Manager's registration is never replaced or removed.
+    // An installed AIO Download Manager's registration is never replaced or removed.
     // Linux and macOS: its manifests (files) are put back byte for byte at the end, so a lab
     // machine's (E2E_REPLACE_HOST=1) may be replaced while the run lasts.
-    const key = "HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\com.misterdownloadmanager.host";
+    const key = "HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\com.aio-download-manager.host";
     const installed = WIN ? spawnSync("reg", ["query", key], { stdio: "ignore" }).status === 0 : regSnapshot().some((m) => m.bytes) && process.env.E2E_REPLACE_HOST !== "1";
     if (installed) {
-      throw new Error("Mister Download Manager's host is already registered (an installed copy): not touching it");
+      throw new Error("AIO Download Manager's host is already registered (an installed copy): not touching it");
     }
     regBefore = regSnapshot(path.join(work, "registry", "before"));
     if (process.env.E2E_HOST_NAME) {
@@ -2169,10 +2169,10 @@ async function run() {
       const [kind, candidates] = BROWSERS[name];
       const bin = candidates.find((p) => fs.existsSync(p));
       // A Snap (Ubuntu's Firefox) reads its profile only from its own folder, and starts the host
-      // through the desktop portal, without the browser's environment (MDM_DATA_DIR): the host
-      // would reach this computer's own MDM, not the test instance, so only the remote case runs.
+      // through the desktop portal, without the browser's environment (AIO_DATA_DIR): the host
+      // would reach this computer's own AIO, not the test instance, so only the remote case runs.
       const snap = Boolean(bin) && bin.startsWith("/snap/");
-      const profile = snap ? path.join(process.env.HOME, "snap", name, "common", "mdm-e2e-profile") : path.join(work, `profile-${name}`);
+      const profile = snap ? path.join(process.env.HOME, "snap", name, "common", "aio-e2e-profile") : path.join(work, `profile-${name}`);
       const dl = path.join(work, `browser-${name}`);
       fs.rmSync(profile, { recursive: true, force: true });
       fs.mkdirSync(profile, { recursive: true });
@@ -2214,7 +2214,7 @@ async function run() {
         const asks = session.inBrowser
           ? `, asks for new types: ${await session.inBrowser(`Services.prefs.getBoolPref("browser.download.always_ask_before_handling_new_types", false)`)}`
           : "";
-        results.push([name, "browser", "ok", `${kind} ${session.major} (to MDM: ${seenAs}), extension ${session.extension}${asks}`, Date.now() - started]);
+        results.push([name, "browser", "ok", `${kind} ${session.major} (to AIO: ${seenAs}), extension ${session.extension}${asks}`, Date.now() - started]);
         for (const [label, fn] of Object.entries(CASES)) {
           if (only.length && !only.includes(label)) continue;
           const at = Date.now();

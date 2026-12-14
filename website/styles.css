@@ -1,4 +1,4 @@
-/* Mister Download Manager — site styles. The world is a courier's waybill: the logo's blue as the
+/* AIO Download Manager — site styles. The world is a courier's waybill: the logo's blue as the
    board the parcel sits on, thermal-label sheets for what is read, black ink in hairline fields, a real barcode.
    The logo's green is reserved for the one action (Download) and for delivered; blue is for
    links. One self-hosted face, Archivo, condensed for headings and field names. No build step. */
@@ -61,7 +61,7 @@
   /* bench.js reads these. */
   --surface: var(--paper);
   --bench-idm: #6b7280;
-  --bench-mdm: #2f9a33;
+  --bench-aio: #2f9a33;
   --bench-startup: #b7791f;
   --bench-transfer: #2563c9;
   --bench-finish: #7d4fc0;
@@ -75,7 +75,7 @@
     --shadow-sheet: 0 1px 0 rgba(0, 0, 0, .5), 0 18px 36px -16px rgba(0, 0, 0, .8);
     --shadow-lift: 0 2px 0 rgba(0, 0, 0, .5), 0 30px 50px -18px rgba(0, 0, 0, .9);
     --shadow-card: 0 1px 1px rgba(0, 0, 0, .5), 0 6px 10px -4px rgba(0, 0, 0, .55), 18px 34px 50px -16px rgba(0, 0, 0, .75), 40px 70px 90px -40px rgba(0, 0, 0, .7);
-    --bench-idm: #98a1b1; --bench-mdm: #57cc5a; --bench-startup: #e0a53a; --bench-transfer: #7aa9f5; --bench-finish: #b48cf2;
+    --bench-idm: #98a1b1; --bench-aio: #57cc5a; --bench-startup: #e0a53a; --bench-transfer: #7aa9f5; --bench-finish: #b48cf2;
   }
 }
 :root[data-theme="dark"] {
@@ -86,7 +86,7 @@
   --shadow-sheet: 0 1px 0 rgba(0, 0, 0, .5), 0 18px 36px -16px rgba(0, 0, 0, .8);
   --shadow-lift: 0 2px 0 rgba(0, 0, 0, .5), 0 30px 50px -18px rgba(0, 0, 0, .9);
   --shadow-card: 0 1px 1px rgba(0, 0, 0, .5), 0 6px 10px -4px rgba(0, 0, 0, .55), 18px 34px 50px -16px rgba(0, 0, 0, .75), 40px 70px 90px -40px rgba(0, 0, 0, .7);
-  --bench-idm: #98a1b1; --bench-mdm: #57cc5a; --bench-startup: #e0a53a; --bench-transfer: #7aa9f5; --bench-finish: #b48cf2;
+  --bench-idm: #98a1b1; --bench-aio: #57cc5a; --bench-startup: #e0a53a; --bench-transfer: #7aa9f5; --bench-finish: #b48cf2;
 }
 
 /* Screenshots and icons come in a day and a night version. */
@@ -925,7 +925,7 @@ html.lb-on { overflow: hidden; }
   .race-tabs { display: grid; }
   .race-tabs button + button { box-shadow: inset 0 1.5px 0 var(--ink); }
   .lane-events { gap: 2px 16px; font-size: 13px; }
-  /* The comparison on a phone: each row stacks, MDM's value and IDM's side by side under it,
+  /* The comparison on a phone: each row stacks, AIO's value and IDM's side by side under it,
      each named (brand names, the same in every language). */
   .compare { min-width: 0; }
   .compare thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -933,7 +933,7 @@ html.lb-on { overflow: hidden; }
   .compare th, .compare td { display: block; padding: 2px 0; border: 0; }
   .compare tbody th { grid-column: 1 / -1; padding-bottom: 4px; }
   .compare td::before { display: block; font-size: 11px; font-weight: 750; font-stretch: 74%; letter-spacing: .045em; color: var(--ink-3); }
-  .compare td:nth-child(2)::before { content: "MDM"; }
+  .compare td:nth-child(2)::before { content: "AIO"; }
   .compare td:nth-child(3)::before { content: "IDM"; }
   .compare td.yes { padding-inline-start: 24px; }
   .compare td.yes::after { inset-inline-start: 0; top: 22px; }
@@ -977,12 +977,12 @@ html.lb-on { overflow: hidden; }
 [dir="rtl"] .alt-list .alt-ours { rotate: .35deg; }
 .alt-list .alt-ours + .service { border-top: 1.5px solid var(--ink); }
 .alt-list .alt-ours ~ .service { background: var(--paper); }
-/* MDM's line is live (the maintainer's call: the one place green and motion go past their law).
+/* AIO's line is live (the maintainer's call: the one place green and motion go past their law).
    Behind the row its eight connections fill as a download does, each at its own pace, green as it
    delivers; the stamp lands; it starts again. Reduced motion shows it delivered, at rest. */
 .alt-list .alt-ours { position: relative; isolation: isolate; overflow: hidden; }
 @property --p { syntax: "<percentage>"; inherits: true; initial-value: 100%; }
-/* The row's foot: its connections, as MDM's progress window draws them. */
+/* The row's foot: its connections, as AIO's progress window draws them. */
 .alt-list .alt-ours { padding-bottom: calc(22px + 38px); }
 .live { position: absolute; inset: auto clamp(18px, 3vw, 32px) 16px; z-index: -1; display: grid; grid-template-rows: repeat(8, 1fr); height: 30px; pointer-events: none; }
 /* One connection: a thin solid line drawn to --p, with its head where the bytes are arriving. */
@@ -1011,7 +1011,7 @@ html.lb-on { overflow: hidden; }
 .live-stamp { rotate: -4deg; padding: 3px 8px; font-size: 11px; }
 .live-stamp span { text-transform: none; letter-spacing: .01em; }
 [dir="rtl"] .live-stamp { rotate: 4deg; }
-/* In the declaration, MDM's ticks are delivered green. */
+/* In the declaration, AIO's ticks are delivered green. */
 .decl-ours .box.on { color: var(--go); }
 .decl-ours .box.on::after { background: var(--go-ink); }
 .alt-list .fields dd small { display: block; margin: 2px 0 0; white-space: nowrap; }
@@ -1063,7 +1063,7 @@ html.lb-on { overflow: hidden; }
 .decl-key > span { display: inline-flex; align-items: center; gap: 8px; }
 .decl-sheet .sources { margin: 0; padding: 14px clamp(18px, 3vw, 28px) 18px; padding-inline-start: calc(clamp(18px, 3vw, 28px) + 18px); border-top: 1px solid var(--line); }
 
-/* MDM and IDM: a split label. The field names run down the spine; each side's value faces it. */
+/* AIO and IDM: a split label. The field names run down the spine; each side's value faces it. */
 .vs-sheet { margin-top: 1.1em; }
 .prose table.vs { font-size: 15.5px; line-height: 1.45; }
 .vs { table-layout: fixed; }

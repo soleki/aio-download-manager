@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use mdm_engine::Download;
-use mdm_engine::download::State;
+use aio_engine::Download;
+use aio_engine::download::State;
 use serde::{Deserialize, Serialize};
 use url::Url;
 
@@ -295,7 +295,7 @@ impl Category {
         match self {
             Category::General => downloads.to_owned(),
             Category::Custom(id) => match custom(id) {
-                Some(c) => downloads.join(mdm_engine::naming::sanitize(&c.name)),
+                Some(c) => downloads.join(aio_engine::naming::sanitize(&c.name)),
                 None => downloads.to_owned(),
             },
             // The shipped name, whatever it is called now: renaming doesn't move a folder.
@@ -354,7 +354,7 @@ pub struct Item {
     pub resumable: Option<bool>,
     /// The hash the finished file must have (Verify checksum…; beyond IDM, D-015).
     #[serde(default)]
-    pub checksum: Option<mdm_engine::verify::Hash>,
+    pub checksum: Option<aio_engine::verify::Hash>,
     /// When the download was added ("Added" column), as `Last Try Date` is written. Downloads
     /// added before the column existed have none.
     #[serde(default)]
@@ -404,13 +404,13 @@ pub struct Item {
     pub torrent_check: Option<(u64, u64)>,
     /// The engine's last view of this download (segments, connections).
     #[serde(skip)]
-    pub snap: Option<mdm_engine::Snapshot>,
+    pub snap: Option<aio_engine::Snapshot>,
     /// "Use authorization" login; kept in memory only, never written to disk.
     #[serde(skip)]
     pub login: Option<(String, String)>,
     /// Request context from the browser (Referer, Cookie, User-Agent); memory only.
     #[serde(skip)]
-    pub context: mdm_ipc::Command,
+    pub context: aio_ipc::Command,
     /// What the Download complete window says besides (a video's subtitles the site refused,
     /// #68), in the interface language; memory only.
     #[serde(skip)]
@@ -437,16 +437,16 @@ pub struct PackageTag {
 pub enum Job {
     File(Download),
     Video {
-        job: mdm_tools::video::VideoJob,
+        job: aio_tools::video::VideoJob,
         url: Url,
     },
     Gallery {
-        job: mdm_tools::gallery::GalleryJob,
+        job: aio_tools::gallery::GalleryJob,
         url: Url,
     },
     Torrent(crate::torrents::Run),
     /// A torrent through a debrid account, then its files over HTTP (#44).
-    Remote(mdm_debrid::torrents::RemoteTorrent),
+    Remote(aio_debrid::torrents::RemoteTorrent),
 }
 
 /// A torrent sent to a debrid account (#44).
@@ -471,8 +471,8 @@ pub struct GallerySpec {
 
 /// A helper's progress (yt-dlp's, gallery-dl's) as the engine's view: one segment when its size
 /// is known, no connections, its notes as events.
-fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapshot {
-    use mdm_tools::video::State as V;
+fn tool_snapshot(p: aio_tools::video::Progress, url: &Url) -> aio_engine::Snapshot {
+    use aio_tools::video::State as V;
     let (state, file, error) = match p.state {
         V::Running => (State::Downloading, None, None),
         V::Done(f) => (State::Done, Some(f), None),
@@ -480,7 +480,7 @@ fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapsh
         V::Stopped => (State::Cancelled, None, None),
     };
     let size = p.total;
-    mdm_engine::Snapshot {
+    aio_engine::Snapshot {
         state,
         url: url.clone(),
         file,
@@ -489,7 +489,7 @@ fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapsh
         resumable: Some(true),
         segments: size
             .map(|t| {
-                vec![mdm_engine::download::SegmentView {
+                vec![aio_engine::download::SegmentView {
                     start: 0,
                     cursor: p.downloaded.min(t),
                     end: t,
@@ -503,7 +503,7 @@ fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapsh
             .events
             .iter()
             .enumerate()
-            .map(|(i, (at, text))| mdm_engine::download::Event {
+            .map(|(i, (at, text))| aio_engine::download::Event {
                 seq: i as u64 + 1,
                 at: *at,
                 text: text.clone(),
@@ -516,7 +516,7 @@ fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapsh
 
 impl Job {
     /// The engine's view, or one made from yt-dlp's progress (one segment, no connections).
-    pub fn snapshot(&self) -> mdm_engine::Snapshot {
+    pub fn snapshot(&self) -> aio_engine::Snapshot {
         match self {
             Job::File(d) => d.snapshot(),
             Job::Torrent(t) => t.snapshot(),
@@ -557,8 +557,8 @@ impl Job {
 }
 
 /// A subtitle language a video came without, in the interface language (#68).
-pub fn sub_notice(p: &mdm_tools::video::SubProblem, site: &str) -> String {
-    use mdm_tools::video::SubReason;
+pub fn sub_notice(p: &aio_tools::video::SubProblem, site: &str) -> String {
+    use aio_tools::video::SubReason;
     let language = p.name.as_str();
     if p.beside {
         return crate::i18n::fmt(
@@ -592,7 +592,7 @@ pub struct VideoSpec {
     pub selector: String,
     /// The subtitles saved with it (#68; none in a list saved before them).
     #[serde(default)]
-    pub subs: mdm_tools::video::Subs,
+    pub subs: aio_tools::video::Subs,
 }
 
 /// A running download and its speed measurement.
@@ -711,8 +711,8 @@ impl Item {
     /// This row's resume state is at its place. `downloaded` can't say: after a crash the list
     /// holds what it held at its last save, often nothing.
     pub fn owns_resume_state(&self) -> bool {
-        let state = mdm_engine::state::state_path(&self.dest);
-        mdm_engine::state::ResumeState::load(&state).is_ok_and(|s| s.url == self.url)
+        let state = aio_engine::state::state_path(&self.dest);
+        aio_engine::state::ResumeState::load(&state).is_ok_and(|s| s.url == self.url)
     }
 
     /// Whether this row has its place on the disk: running, part-way (its pieces and resume
@@ -885,7 +885,7 @@ impl Item {
         };
         let (service, progress) = r.at_service()?;
         Some(crate::i18n::fmt(
-            // i18n: a torrent's status while the user's debrid service downloads it, before MDM gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
+            // i18n: a torrent's status while the user's debrid service downloads it, before AIO gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
             crate::i18n::t("{percent} at {service}"),
             &[
                 ("service", service),
@@ -1263,7 +1263,7 @@ mod finished_file_gone_tests {
 
     #[test]
     fn only_a_finished_file_gone_from_a_folder_that_is_there() {
-        let dir = std::env::temp_dir().join(format!("mdm-342-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("aio-342-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let there = dir.join("there.bin");
         std::fs::write(&there, b"x").unwrap();

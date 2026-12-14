@@ -1,7 +1,7 @@
 ---
 title: Terms of use
-description: The terms for using Mister Download Manager and misterdownloadmanager.com: free software under the GNU GPL 3.0, used at your own risk, for downloads you have the right to make.
-lede: Mister Download Manager is free software. These terms are short because the GNU General Public License already says most of it.
+description: The terms for using AIO Download Manager and aio-download-manager.com: free software under the GNU GPL 3.0, used at your own risk, for downloads you have the right to make.
+lede: AIO Download Manager is free software. These terms are short because the GNU General Public License already says most of it.
 fine: Last updated {{TODAY}}
 priority: 0.3
 ---
@@ -10,16 +10,16 @@ priority: 0.3
 
 ## In short
 
-- You may use, copy, change and share Mister Download Manager under the **GNU GPL, version 3**.
+- You may use, copy, change and share AIO Download Manager under the **GNU GPL, version 3**.
 - It comes **without any warranty**: use it at your own risk.
 - **Download only what you have the right to.** You are responsible for what you download and share.
-- MDM is **not affiliated** with Tonec Inc. or Internet Download Manager.
+- AIO is **not affiliated** with Tonec Inc. or Internet Download Manager.
 
 </div>
 
 ## 1. Who we are
 
-Mister Download Manager ("MDM", "the software") and the website misterdownloadmanager.com ("the site") are made by Ahmed Nefzaoui and contributors ("we"). By using the software or the site you accept these terms. If you don't, please don't use them.
+AIO Download Manager ("AIO", "the software") and the website aio-download-manager.com ("the site") are made by Ahmed Nefzaoui and contributors ("we"). By using the software or the site you accept these terms. If you don't, please don't use them.
 
 ## 2. The software's licence
 
@@ -29,10 +29,10 @@ The software is free of charge. Anyone selling it to you, or asking you to pay t
 
 ## 3. Using it responsibly
 
-MDM is a tool, like a web browser. You agree to use it lawfully, and in particular:
+AIO is a tool, like a web browser. You agree to use it lawfully, and in particular:
 
 - to download only files you have the right to download, and to respect copyright and the terms of the sites you download from;
-- not to use it to break copy protection (DRM): MDM doesn't do this and isn't meant to;
+- not to use it to break copy protection (DRM): AIO doesn't do this and isn't meant to;
 - when downloading torrents, to respect the rights of others in what you download and share, since torrent clients upload pieces to other people while they download;
 - not to use it to overload, attack or get around the limits of servers you don't own.
 
@@ -40,7 +40,7 @@ You alone are responsible for the files you download and for how you use the sof
 
 ## 4. Third-party components
 
-MDM can download and run third-party tools at your request: **yt-dlp** for video pages and **ffmpeg** for merging video and sound. They come from their developers' official releases, are checked before they run, and are governed by their own licences (yt-dlp: Unlicense; ffmpeg: LGPL or GPL, depending on the build). The libraries built into MDM and their licences are listed on the [License](/license.html) page. Websites and services you download from are governed by their own terms.
+AIO can download and run third-party tools at your request: **yt-dlp** for video pages and **ffmpeg** for merging video and sound. They come from their developers' official releases, are checked before they run, and are governed by their own licences (yt-dlp: Unlicense; ffmpeg: LGPL or GPL, depending on the build). The libraries built into AIO and their licences are listed on the [License](/license.html) page. Websites and services you download from are governed by their own terms.
 
 ## 5. No warranty
 
@@ -52,9 +52,9 @@ To the extent allowed by law, we will not be liable for any damages arising from
 
 ## 7. Names and logos
 
-"Mister Download Manager", "MDM" and the MDM logo identify this project. You may use them to refer to the project, and to name unmodified copies you distribute. If you distribute a changed version, please give it a different name and logo so people aren't confused about who made it; the GPL still applies to the code.
+"AIO Download Manager", "AIO" and the AIO logo identify this project. You may use them to refer to the project, and to name unmodified copies you distribute. If you distribute a changed version, please give it a different name and logo so people aren't confused about who made it; the GPL still applies to the code.
 
-Internet Download Manager and IDM are trademarks of their owner. We name them only to describe and compare, as allowed by law. MDM is **not affiliated with, endorsed by or connected to Tonec Inc.** and contains none of Internet Download Manager's code, artwork or text.
+Internet Download Manager and IDM are trademarks of their owner. We name them only to describe and compare, as allowed by law. AIO is **not affiliated with, endorsed by or connected to Tonec Inc.** and contains none of Internet Download Manager's code, artwork or text.
 
 ## 8. The site
 

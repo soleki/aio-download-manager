@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "AIO Download Manager"
   },
   "description": {
-    "message": "Transfère les téléchargements du navigateur vers Mister Download Manager."
+    "message": "Transfère les téléchargements du navigateur vers AIO Download Manager."
   },
   "menu": {
-    "message": "Télécharger avec Mister Download Manager"
+    "message": "Télécharger avec AIO Download Manager"
   },
   "video_download": {
     "message": "Télécharger la vidéo"
@@ -30,25 +30,25 @@
     "message": "Paramètres du bouton..."
   },
   "video_sent": {
-    "message": "Envoyé à Mister Download Manager"
+    "message": "Envoyé à AIO Download Manager"
   },
   "video_failed": {
-    "message": "Mister Download Manager n’est pas installé ou n’a pas démarré"
+    "message": "AIO Download Manager n’est pas installé ou n’a pas démarré"
   },
   "video_drag": {
     "message": "Faites glisser pour le déplacer le long du bord de la vidéo"
   },
   "menu_selected": {
-    "message": "Télécharger les liens sélectionnés avec Mister Download Manager"
+    "message": "Télécharger les liens sélectionnés avec AIO Download Manager"
   },
   "menu_all": {
-    "message": "Télécharger tous les liens avec Mister Download Manager"
+    "message": "Télécharger tous les liens avec AIO Download Manager"
   },
   "status_connected": {
-    "message": "Connecté à Mister Download Manager"
+    "message": "Connecté à AIO Download Manager"
   },
   "status_connected_version": {
-    "message": "Connecté à Mister Download Manager $version$",
+    "message": "Connecté à AIO Download Manager $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "En pause : les téléchargements restent dans le navigateur"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager n’est pas installé, ou son intégration au navigateur n’est pas configurée"
+    "message": "AIO Download Manager n’est pas installé, ou son intégration au navigateur n’est pas configurée"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager n’accepte pas cette copie de l’extension"
+    "message": "AIO Download Manager n’accepte pas cette copie de l’extension"
   },
   "status_not_running": {
-    "message": "Mister Download Manager n’a pas démarré à temps"
+    "message": "AIO Download Manager n’a pas démarré à temps"
   },
   "status_host_failed": {
-    "message": "La connexion à Mister Download Manager a échoué"
+    "message": "La connexion à AIO Download Manager a échoué"
   },
   "status_too_large": {
     "message": "Les détails de ce téléchargement étaient trop volumineux pour être transférés"
   },
   "status_update_app": {
-    "message": "Mettez à jour Mister Download Manager pour utiliser toutes les fonctionnalités de cette extension"
+    "message": "Mettez à jour AIO Download Manager pour utiliser toutes les fonctionnalités de cette extension"
   },
   "popup_take": {
     "message": "Prendre les téléchargements de ce navigateur"
@@ -84,10 +84,10 @@
     "message": "Envoyer les téléchargements via le proxy ou l’extension VPN de ce navigateur"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager télécharge alors via le même proxy que ce navigateur. Le navigateur vous demande une fois de l’autoriser ; la désactivation de cette option annule cette autorisation."
+    "message": "AIO Download Manager télécharge alors via le même proxy que ce navigateur. Le navigateur vous demande une fois de l’autoriser ; la désactivation de cette option annule cette autorisation."
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager télécharge alors via le même proxy que ce navigateur. Lorsque cette option est désactivée, l’extension ne lit pas le proxy du navigateur."
+    "message": "AIO Download Manager télécharge alors via le même proxy que ce navigateur. Lorsque cette option est désactivée, l’extension ne lit pas le proxy du navigateur."
   },
   "popup_exclude_site": {
     "message": "Ne plus prendre les téléchargements de $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Ouvrir Mister Download Manager"
+    "message": "Ouvrir AIO Download Manager"
   },
   "popup_options": {
     "message": "Options..."
@@ -117,7 +117,7 @@
     "message": "Aide"
   },
   "popup_support": {
-    "message": "Soutenir MDM"
+    "message": "Soutenir AIO"
   },
   "popup_fix": {
     "message": "Comment le résoudre"
@@ -195,7 +195,7 @@
     "message": "Cet ordinateur"
   },
   "popup_send_remote": {
-    "message": "Un autre Mister Download Manager (un serveur)"
+    "message": "Un autre AIO Download Manager (un serveur)"
   },
   "popup_remote_code": {
     "message": "Code de jumelage"
@@ -207,7 +207,7 @@
     "message": "Jumeler"
   },
   "popup_remote_help": {
-    "message": "Ouvrez son adresse une fois et acceptez son certificat, puis entrez un code depuis ses Options, Distant, Jumeler un appareil (ou misterdownloadmanager-cli pair)."
+    "message": "Ouvrez son adresse une fois et acceptez son certificat, puis entrez un code depuis ses Options, Distant, Jumeler un appareil (ou aio-download-manager-cli pair)."
   },
   "status_remote": {
     "message": "Les téléchargements vont vers $address$",

@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "AIO Download Manager"
   },
   "description": {
-    "message": "Överför nedladdningar från webbläsaren till Mister Download Manager."
+    "message": "Överför nedladdningar från webbläsaren till AIO Download Manager."
   },
   "menu": {
-    "message": "Ladda ned med Mister Download Manager"
+    "message": "Ladda ned med AIO Download Manager"
   },
   "video_download": {
     "message": "Hämta video"
@@ -30,25 +30,25 @@
     "message": "Knappinställningar..."
   },
   "video_sent": {
-    "message": "Skickades till Mister Download Manager"
+    "message": "Skickades till AIO Download Manager"
   },
   "video_failed": {
-    "message": "Mister Download Manager är inte installerad eller startade inte"
+    "message": "AIO Download Manager är inte installerad eller startade inte"
   },
   "video_drag": {
     "message": "Dra för att flytta den längs videons kant"
   },
   "menu_selected": {
-    "message": "Ladda ner valda länkar med Mister Download Manager"
+    "message": "Ladda ner valda länkar med AIO Download Manager"
   },
   "menu_all": {
-    "message": "Ladda ner alla länkar med Mister Download Manager"
+    "message": "Ladda ner alla länkar med AIO Download Manager"
   },
   "status_connected": {
-    "message": "Ansluten till Mister Download Manager"
+    "message": "Ansluten till AIO Download Manager"
   },
   "status_connected_version": {
-    "message": "Ansluten till Mister Download Manager $version$",
+    "message": "Ansluten till AIO Download Manager $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Pausad: nedladdningar stannar i webbläsaren"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager är inte installerad, eller dess webbläsarintegrering är inte inställd"
+    "message": "AIO Download Manager är inte installerad, eller dess webbläsarintegrering är inte inställd"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager accepterar inte den här kopian av tillägget"
+    "message": "AIO Download Manager accepterar inte den här kopian av tillägget"
   },
   "status_not_running": {
-    "message": "Mister Download Manager startade inte i tid"
+    "message": "AIO Download Manager startade inte i tid"
   },
   "status_host_failed": {
-    "message": "Anslutningen till Mister Download Manager misslyckades"
+    "message": "Anslutningen till AIO Download Manager misslyckades"
   },
   "status_too_large": {
     "message": "Informationen om den här nedladdningen var för stor för att överlämnas"
   },
   "status_update_app": {
-    "message": "Uppdatera Mister Download Manager för att använda allt som det här tillägget erbjuder"
+    "message": "Uppdatera AIO Download Manager för att använda allt som det här tillägget erbjuder"
   },
   "popup_take": {
     "message": "Ta nedladdningar från den här webbläsaren"
@@ -84,10 +84,10 @@
     "message": "Skicka nedladdningar via den här webbläsarens proxy- eller VPN-tillägg"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager laddar sedan ned via samma proxy som den här webbläsaren. Webbläsaren frågar dig en gång om du vill tillåta det. Om du inaktiverar detta tas det tillbaka."
+    "message": "AIO Download Manager laddar sedan ned via samma proxy som den här webbläsaren. Webbläsaren frågar dig en gång om du vill tillåta det. Om du inaktiverar detta tas det tillbaka."
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager hämtar sedan via samma proxy som den här webbläsaren. När detta är inaktiverat läser tillägget inte webbläsarens proxy."
+    "message": "AIO Download Manager hämtar sedan via samma proxy som den här webbläsaren. När detta är inaktiverat läser tillägget inte webbläsarens proxy."
   },
   "popup_exclude_site": {
     "message": "Ta aldrig nedladdningar från $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Öppna Mister Download Manager"
+    "message": "Öppna AIO Download Manager"
   },
   "popup_options": {
     "message": "Alternativ..."
@@ -117,7 +117,7 @@
     "message": "Hjälp"
   },
   "popup_support": {
-    "message": "Stöd MDM"
+    "message": "Stöd AIO"
   },
   "popup_fix": {
     "message": "Så här åtgärdar du det"
@@ -195,7 +195,7 @@
     "message": "Den här datorn"
   },
   "popup_send_remote": {
-    "message": "En annan Mister Download Manager (en server)"
+    "message": "En annan AIO Download Manager (en server)"
   },
   "popup_remote_code": {
     "message": "Kopplingskod"
@@ -207,7 +207,7 @@
     "message": "Koppla"
   },
   "popup_remote_help": {
-    "message": "Öppna dess adress en gång och acceptera dess certifikat, ange sedan en kod från dess Alternativ, Fjärr, Koppla en enhet (eller misterdownloadmanager-cli pair)."
+    "message": "Öppna dess adress en gång och acceptera dess certifikat, ange sedan en kod från dess Alternativ, Fjärr, Koppla en enhet (eller aio-download-manager-cli pair)."
   },
   "status_remote": {
     "message": "Nedladdningar går till $address$",

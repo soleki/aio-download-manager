@@ -1,11 +1,11 @@
 //! Debrid services (#44): the user's own account at a service such as Real-Debrid turns a file
-//! host's link into a direct link, which MDM's engine then downloads as any file (every
+//! host's link into a direct link, which AIO's engine then downloads as any file (every
 //! connection, resume). Only the services' official, documented APIs, with the user's own
-//! account; MDM ships no host lists or link sources, and never shows or copies the direct links
+//! account; AIO ships no host lists or link sources, and never shows or copies the direct links
 //! (the services forbid sharing them).
 //!
 //! The engine knows nothing of accounts: the app asks [`Debrid::unlocker_for`] for each download
-//! (`mdm_engine::Options::unlocker`). Secrets (tokens) are kept by the app, in the system's
+//! (`aio_engine::Options::unlocker`). Secrets (tokens) are kept by the app, in the system's
 //! keychain; here they are only in memory, and never written to a log.
 //!
 //! The services: Real-Debrid (`realdebrid`), AllDebrid (`alldebrid`) and Premiumize
@@ -20,13 +20,13 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
+use aio_engine::{ServiceFault, Unlocked};
 use futures::future::BoxFuture;
-use mdm_engine::{ServiceFault, Unlocked};
 use serde::{Deserialize, Serialize};
 use tokio_util::sync::CancellationToken;
 use url::Url;
 
-/// The services MDM knows.
+/// The services AIO knows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ServiceKind {
     #[default]
@@ -62,12 +62,12 @@ impl ServiceKind {
     }
 
     /// Whether it signs in by code in the browser (Real-Debrid's device flow, AllDebrid's PIN).
-    /// Premiumize's needs a client registered by MDM's maintainer: its API key is pasted.
+    /// Premiumize's needs a client registered by AIO's maintainer: its API key is pasted.
     pub fn signs_in_by_code(self) -> bool {
         !matches!(self, ServiceKind::Premiumize)
     }
 
-    /// The requests a minute MDM allows itself (each service's published limit, halved or more:
+    /// The requests a minute AIO allows itself (each service's published limit, halved or more:
     /// Real-Debrid 250 a minute, AllDebrid 600; Premiumize publishes none).
     fn per_minute(self) -> usize {
         match self {
@@ -188,8 +188,8 @@ struct Budget {
 
 impl Http {
     /// `net`: the downloads' options (proxy, DNS, adapter); `services`: where they answer.
-    pub fn new(net: &mdm_engine::Options, services: Services) -> Result<Self, String> {
-        let client = mdm_engine::http_client(net, &services.rd.rest).map_err(|e| e.to_string())?;
+    pub fn new(net: &aio_engine::Options, services: Services) -> Result<Self, String> {
+        let client = aio_engine::http_client(net, &services.rd.rest).map_err(|e| e.to_string())?;
         Ok(Http {
             client,
             services,
@@ -321,7 +321,7 @@ impl Http {
         let (status, body, retry_after) = self.send(ServiceKind::RealDebrid, req).await?;
         if (200..300).contains(&status) {
             return serde_json::from_slice(&body).map_err(|_| {
-                Fault::Service(ServiceFault::Other("an answer MDM can't read".into()))
+                Fault::Service(ServiceFault::Other("an answer AIO can't read".into()))
             });
         }
         let f = fault(status, &body, retry_after);
@@ -330,7 +330,7 @@ impl Http {
     }
 }
 
-const USER_AGENT: &str = concat!("MisterDownloadManager/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("AIODownloadManager/", env!("CARGO_PKG_VERSION"));
 
 /// One account, signed in: its access token in memory (Real-Debrid's device flow gives tokens
 /// that expire; a pasted token doesn't).
@@ -501,7 +501,7 @@ pub(crate) fn plain_id(id: &str) -> Result<&str, Fault> {
         Ok(id)
     } else {
         Err(Fault::Service(ServiceFault::Other(
-            "the service gave an id MDM can't use".into(),
+            "the service gave an id AIO can't use".into(),
         )))
     }
 }
@@ -619,8 +619,8 @@ impl Debrid {
         })
     }
 
-    /// The unlocker for `url` (`mdm_engine::Options::unlocker`), when an account takes its host.
-    pub fn unlocker_for(&self, url: &Url) -> Option<Arc<dyn mdm_engine::Unlocker>> {
+    /// The unlocker for `url` (`aio_engine::Options::unlocker`), when an account takes its host.
+    pub fn unlocker_for(&self, url: &Url) -> Option<Arc<dyn aio_engine::Unlocker>> {
         let (id, _) = self.account_for(url)?;
         let session = self
             .sessions
@@ -728,7 +728,7 @@ impl std::fmt::Debug for AccountUnlocker {
     }
 }
 
-impl mdm_engine::Unlocker for AccountUnlocker {
+impl aio_engine::Unlocker for AccountUnlocker {
     fn name(&self) -> &str {
         self.session.account.service.name()
     }
@@ -749,7 +749,7 @@ impl mdm_engine::Unlocker for AccountUnlocker {
 }
 
 /// Sign-in by code: Real-Debrid's device flow, AllDebrid's PIN. The code to show and the page to
-/// type it at, then a poll until the user allowed MDM there.
+/// type it at, then a poll until the user allowed AIO there.
 pub mod signin {
     use super::*;
 

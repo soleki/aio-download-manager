@@ -1,5 +1,5 @@
-# Website screenshots: runs a separate Mister Download Manager instance (its own data folder via
-# MDM_DATA_DIR, so the real download list is untouched), fills it from labserver with realistic
+# Website screenshots: runs a separate AIO Download Manager instance (its own data folder via
+# AIO_DATA_DIR, so the real download list is untouched), fills it from labserver with realistic
 # file names (some complete, one still downloading), and captures the main window in dark and
 # light mode plus the progress dialog. The user's own instance is stopped for the run (same
 # window title) and restarted afterwards.
@@ -9,7 +9,7 @@ Set-Location $root
 $work = Join-Path $root ".study\showcase"
 Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force "$work\data", "$work\dl" | Out-Null
-$exe = Join-Path $root "target\release\misterdownloadmanager.exe"
+$exe = Join-Path $root "target\release\aio-download-manager.exe"
 Add-Type @"
 using System; using System.Text; using System.Runtime.InteropServices;
 public static class SC {
@@ -27,16 +27,16 @@ function Close-Titled([string]$like) {
     return $true }, [IntPtr]::Zero) | Out-Null
 }
 
-$hadUserInstance = [bool](Get-Process misterdownloadmanager -ErrorAction SilentlyContinue)
-Get-Process misterdownloadmanager -ErrorAction SilentlyContinue | Stop-Process
+$hadUserInstance = [bool](Get-Process aio-download-manager -ErrorAction SilentlyContinue)
+Get-Process aio-download-manager -ErrorAction SilentlyContinue | Stop-Process
 Get-Process labserver -ErrorAction SilentlyContinue | Stop-Process
 $srv = Start-Process -PassThru -WindowStyle Hidden "$root\target\release\labserver.exe" -ArgumentList "--bind 127.0.0.1:$Port"
-$env:MDM_DATA_DIR = "$work\data"
+$env:AIO_DATA_DIR = "$work\data"
 try {
   Start-Sleep -Milliseconds 800
   $app = Start-Process -PassThru $exe
   Start-Sleep 3
-  & "$PSScriptRoot\to-vscode-monitor.ps1" -Title "Mister Download Manager" -DX 185 -DY 570 -Width 929 -Height 465 | Out-Null
+  & "$PSScriptRoot\to-vscode-monitor.ps1" -Title "AIO Download Manager" -DX 185 -DY 570 -Width 929 -Height 465 | Out-Null
   $files = @(
     @("big-buck-bunny-1080p.mp4", "180M", ""), @("project-report-2026.pdf", "4M", ""),
     @("holiday-photos.zip", "64M", ""), @("podcast-episode-42.mp3", "38M", ""),
@@ -65,8 +65,8 @@ try {
   Start-Sleep 2
   & "$PSScriptRoot\capwin.ps1" -Pid $app.Id -Title "*ubuntu-26.04*" -Out "$root\$OutDir\progress-light.png"
 } finally {
-  Get-Process misterdownloadmanager -ErrorAction SilentlyContinue | Stop-Process
+  Get-Process aio-download-manager -ErrorAction SilentlyContinue | Stop-Process
   Stop-Process $srv.Id -ErrorAction SilentlyContinue
-  Remove-Item Env:MDM_DATA_DIR
-  if ($hadUserInstance) { Start-Process $exe; Start-Sleep 2; & "$PSScriptRoot\to-vscode-monitor.ps1" -Title "Mister Download Manager" -DX 185 -DY 570 -Width 929 -Height 465 | Out-Null }
+  Remove-Item Env:AIO_DATA_DIR
+  if ($hadUserInstance) { Start-Process $exe; Start-Sleep 2; & "$PSScriptRoot\to-vscode-monitor.ps1" -Title "AIO Download Manager" -DX 185 -DY 570 -Width 929 -Height 465 | Out-Null }
 }

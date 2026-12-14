@@ -1,10 +1,10 @@
-# Mister Download Manager on a server, without a window (#157): docs/server.md.
+# AIO Download Manager on a server, without a window (#157): docs/server.md.
 #
-#   docker build -t misterdownloadmanager .
-#   docker run -d --name mdm -p 8463:8463 -v mdm-config:/config -v /srv/downloads:/downloads \
-#     misterdownloadmanager
-#   docker logs mdm                                  # the address and a pairing code
-#   docker exec mdm misterdownloadmanager-cli pair   # another code
+#   docker build -t aio-download-manager .
+#   docker run -d --name aio -p 8463:8463 -v aio-config:/config -v /srv/downloads:/downloads \
+#     aio-download-manager
+#   docker logs aio                                  # the address and a pairing code
+#   docker exec aio aio-download-manager-cli pair   # another code
 #
 # PROFILE=release (the default) is what ships: slow to build (whole-program optimisation);
 # `--build-arg PROFILE=dev` builds quicker, for a try.
@@ -25,9 +25,9 @@ COPY . .
 # mounts either, so the classic builder (Ubuntu's docker.io, some NAS systems) builds it too.
 ENV CARGO_PROFILE_RELEASE_DEBUG=false
 RUN set -e; \
-    cargo build --locked --profile "$PROFILE" -p mdm-app -p mdm-cli; \
+    cargo build --locked --profile "$PROFILE" -p aio-app -p aio-cli; \
     out="target/$PROFILE"; if [ "$PROFILE" = dev ]; then out=target/debug; fi; \
-    mkdir -p /out; cp "$out/misterdownloadmanager" "$out/misterdownloadmanager-cli" /out/; \
+    mkdir -p /out; cp "$out/aio-download-manager" "$out/aio-download-manager-cli" /out/; \
     strip /out/*; \
     rm -rf target /usr/local/cargo/registry /usr/local/cargo/git
 
@@ -39,11 +39,11 @@ RUN apt-get update \
  && mkdir -p /config /downloads && chown 1000:1000 /config /downloads
 COPY --from=build /out/ /usr/local/bin/
 # The list, settings, certificate and paired devices in /config; the files in /downloads.
-ENV MDM_DATA_DIR=/config MDM_DOWNLOADS=/downloads
+ENV AIO_DATA_DIR=/config AIO_DOWNLOADS=/downloads
 VOLUME ["/config", "/downloads"]
 # The remote control (HTTPS); torrents use a port of their own (Torrent settings).
 EXPOSE 8463
 # Any user works (`--user 99:100` on Unraid): it needs only to write /config and /downloads.
 USER 1000:1000
-# MDM handles docker stop's SIGTERM itself (it saves the list), so it runs as PID 1.
-ENTRYPOINT ["misterdownloadmanager", "--headless"]
+# AIO handles docker stop's SIGTERM itself (it saves the list), so it runs as PID 1.
+ENTRYPOINT ["aio-download-manager", "--headless"]

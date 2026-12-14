@@ -1,7 +1,7 @@
 //! The first start's offer of the video helpers (user request 2026-11-01): yt-dlp finds a page's
 //! video, ffmpeg joins its picture and sound. Both are asked for once, explained, and downloaded
-//! on Yes (through MDM's own engine, checked against their publishers' signed checksums: see
-//! mdm_tools); Not now leaves them to Tasks → Download video from a page, which offers them again.
+//! on Yes (through AIO's own engine, checked against their publishers' signed checksums: see
+//! aio_tools); Not now leaves them to Tasks → Download video from a page, which offers them again.
 
 use std::sync::Arc;
 use std::sync::Mutex;
@@ -27,7 +27,7 @@ struct State {
 
 struct Job {
     /// The current helper's bytes.
-    progress: Arc<mdm_tools::update::Progress>,
+    progress: Arc<aio_tools::update::Progress>,
     state: Arc<Mutex<State>>,
 }
 
@@ -38,19 +38,19 @@ pub struct Helpers {
 }
 
 /// Whether to offer the helpers at this start: never asked, and one of them is missing (ffmpeg
-/// counts only where MDM installs it; elsewhere the system's is used).
+/// counts only where AIO installs it; elsewhere the system's is used).
 pub fn worth_asking() -> bool {
-    let Some(dir) = mdm_tools::tools_dir() else {
+    let Some(dir) = aio_tools::tools_dir() else {
         return false;
     };
-    mdm_tools::installed(&dir).is_none()
-        || (cfg!(windows) && mdm_tools::ffmpeg::installed(&dir).is_none())
+    aio_tools::installed(&dir).is_none()
+        || (cfg!(windows) && aio_tools::ffmpeg::installed(&dir).is_none())
 }
 
 impl Helpers {
     pub fn new() -> Self {
         Helpers {
-            dir: mdm_tools::tools_dir(),
+            dir: aio_tools::tools_dir(),
             job: None,
         }
     }
@@ -62,11 +62,11 @@ impl Helpers {
             return;
         };
         let mut list = Vec::new();
-        if mdm_tools::installed(&dir).is_none() {
+        if aio_tools::installed(&dir).is_none() {
             list.push("yt-dlp");
         }
-        // ffmpeg: MDM's own on Windows; elsewhere the system's.
-        if cfg!(windows) && mdm_tools::ffmpeg::installed(&dir).is_none() {
+        // ffmpeg: AIO's own on Windows; elsewhere the system's.
+        if cfg!(windows) && aio_tools::ffmpeg::installed(&dir).is_none() {
             list.push("ffmpeg");
         }
         let job = Job {
@@ -85,9 +85,9 @@ impl Helpers {
                 }
                 state.lock().unwrap().current = Some((name, k + 1, total));
                 let res = if name == "ffmpeg" {
-                    mdm_tools::ffmpeg::install_latest(&dir, &net, Some(&progress)).await
+                    aio_tools::ffmpeg::install_latest(&dir, &net, Some(&progress)).await
                 } else {
-                    mdm_tools::install_latest(&dir, &net, Some(&progress)).await
+                    aio_tools::install_latest(&dir, &net, Some(&progress)).await
                 };
                 let mut s = state.lock().unwrap();
                 match res {
@@ -162,7 +162,7 @@ impl Helpers {
         let p = ui.painter().clone();
         let (ink, muted) = (winui::TEXT(), winui::MUTED());
         let w = 520.0;
-        // The banner: MDM's own logo, what this is for, in one line, and why now.
+        // The banner: AIO's own logo, what this is for, in one line, and why now.
         let extra = winui::banner(
             ui,
             &p,
@@ -182,7 +182,7 @@ impl Helpers {
             && self
                 .dir
                 .as_deref()
-                .and_then(mdm_tools::ffmpeg::installed)
+                .and_then(aio_tools::ffmpeg::installed)
                 .is_some();
         let rows: [(Icon, &str, String); 3] = [
             (
@@ -205,7 +205,7 @@ impl Helpers {
                     .to_owned()
                 } else {
                     crate::i18n::t(
-                        "Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system MDM uses yours: install ffmpeg with your package manager.",
+                        "Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system AIO uses yours: install ffmpeg with your package manager.",
                     )
                     .to_owned()
                 },
@@ -215,7 +215,7 @@ impl Helpers {
                 // i18n: a promise in the helpers window: the helpers are free, official and checked
                 "Free, official and checked",
                 crate::i18n::t(
-                    "Both are open source. MDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.",
+                    "Both are open source. AIO gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.",
                 )
                 .to_owned(),
             ),
@@ -421,17 +421,17 @@ impl Helpers {
     }
 }
 
-// ---- Video helpers: MDM's own copies or the person's (#51) ------------------------------------
+// ---- Video helpers: AIO's own copies or the person's (#51) ------------------------------------
 
-use mdm_tools::chosen::Helper;
+use aio_tools::chosen::Helper;
 
 /// Helpers (Download video from a page or a gallery → Helpers...): for yt-dlp, ffmpeg and
-/// gallery-dl (#58), where MDM takes it from (its own copy, or a program of the person's), and the
+/// gallery-dl (#58), where AIO takes it from (its own copy, or a program of the person's), and the
 /// way to choose another: one copy of each for every program that uses them (#51).
 pub struct Programs {
     dir: Option<std::path::PathBuf>,
     /// The helpers as found (read again after each change, not every frame: it reads files).
-    found: [Option<mdm_tools::Installed>; 3],
+    found: [Option<aio_tools::Installed>; 3],
     /// A chosen program being checked (`--version`), and what it answered.
     checking: Option<(Helper, Answer)>,
     error: Option<String>,
@@ -445,7 +445,7 @@ type Answer = Arc<Mutex<Option<Result<(), String>>>>;
 impl Programs {
     pub fn new() -> Self {
         let mut p = Programs {
-            dir: mdm_tools::tools_dir(),
+            dir: aio_tools::tools_dir(),
             found: [None, None, None],
             checking: None,
             error: None,
@@ -459,9 +459,9 @@ impl Programs {
             return;
         };
         self.found = [
-            mdm_tools::installed(dir),
-            mdm_tools::ffmpeg::installed(dir),
-            mdm_tools::gallery::installed(dir),
+            aio_tools::installed(dir),
+            aio_tools::ffmpeg::installed(dir),
+            aio_tools::gallery::installed(dir),
         ];
     }
 
@@ -483,7 +483,7 @@ impl Programs {
                 let slot = Arc::new(Mutex::new(None));
                 let (out, wake) = (slot.clone(), ctx.clone());
                 std::thread::spawn(move || {
-                    let res = mdm_tools::chosen::choose(&dir, h, &path)
+                    let res = aio_tools::chosen::choose(&dir, h, &path)
                         .map(|_| ())
                         .map_err(|e| crate::errors::tools(&e));
                     *out.lock().unwrap() = Some(res);
@@ -496,7 +496,7 @@ impl Programs {
         window(
             ctx,
             "video-helpers",
-            // i18n: window title: where MDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+            // i18n: window title: where AIO takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
             "Helpers",
             [500.0, 292.0],
             false,
@@ -521,12 +521,12 @@ impl Programs {
             let chosen = self
                 .dir
                 .as_deref()
-                .and_then(|d| mdm_tools::chosen::chosen(d, h));
+                .and_then(|d| aio_tools::chosen::chosen(d, h));
             // One of the person's, maybe passed over (a gallery-dl too old, #236).
             let mine = chosen.is_some();
             let too_old = chosen
                 .as_ref()
-                .filter(|c| h == Helper::GalleryDl && mdm_tools::gallery::too_old(&c.version));
+                .filter(|c| h == Helper::GalleryDl && aio_tools::gallery::too_old(&c.version));
             let checking = self.checking.as_ref().is_some_and(|(c, _)| *c == h);
             let status = match (too_old, found) {
                 _ if checking => {
@@ -534,13 +534,13 @@ impl Programs {
                     crate::i18n::t("Checking the program...").to_owned()
                 }
                 (Some(old), _) => crate::i18n::fmt(
-                    // i18n: Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest MDM can use
+                    // i18n: Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest AIO can use
                     crate::i18n::t(
-                        "Your own program ({version}) is too old: MDM needs {oldest} or newer",
+                        "Your own program ({version}) is too old: AIO needs {oldest} or newer",
                     ),
                     &[
                         ("version", &old.version),
-                        ("oldest", mdm_tools::gallery::OLDEST),
+                        ("oldest", aio_tools::gallery::OLDEST),
                     ],
                 ),
                 (None, Some(i)) if mine => crate::i18n::fmt(
@@ -557,8 +557,8 @@ impl Programs {
                     &[("path", &crate::i18n::ltr(&i.exe.display().to_string()))],
                 ),
                 (None, Some(i)) => crate::i18n::fmt(
-                    // i18n: Video helpers: {version} = the version of MDM's own copy
-                    crate::i18n::t("Mister Download Manager's own copy, version {version}"),
+                    // i18n: Video helpers: {version} = the version of AIO's own copy
+                    crate::i18n::t("AIO Download Manager's own copy, version {version}"),
                     &[("version", &i.version)],
                 ),
                 // i18n: Video helpers: no copy of this helper yet
@@ -580,7 +580,7 @@ impl Programs {
                 &p,
                 &[
                     ("Use another program...", 14.0, 180.0),
-                    ("Use MDM's own copy", 202.0, 180.0),
+                    ("Use AIO's own copy", 202.0, 180.0),
                 ],
                 8.0,
                 486.0,
@@ -613,8 +613,8 @@ impl Programs {
             if winui::button(
                 ui,
                 r(o, own_at.0, y - o.y + 46.0, own_at.1, 21.0),
-                // i18n: Video helpers: button: go back to the copy MDM downloads and checks itself
-                "Use MDM's own copy",
+                // i18n: Video helpers: button: go back to the copy AIO downloads and checks itself
+                "Use AIO's own copy",
                 if mine && !busy {
                     ButtonKind::Normal
                 } else {
@@ -626,7 +626,7 @@ impl Programs {
             .clicked()
                 && let Some(dir) = self.dir.as_deref()
             {
-                self.error = mdm_tools::chosen::forget(dir, h)
+                self.error = aio_tools::chosen::forget(dir, h)
                     .err()
                     .map(|e| crate::errors::tools(&e));
                 self.look();

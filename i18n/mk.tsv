@@ -1,4 +1,4 @@
-# Mister Download Manager in Macedonian (Македонски): tools/i18n/translate.py
+# AIO Download Manager in Macedonian (Македонски): tools/i18n/translate.py
 # writes the rows marked '#, machine'; a native speaker deletes that line after checking.
 # context	source	translation (craft-i18n format, rows as in en.tsv)
 @id	language.name	Македонски
@@ -11,7 +11,7 @@
 #. never shown for a single download
 #. {n} = a number (keep the braces as they are)
 #, machine
-@plural	Are you sure you want to delete {n} download from Mister Download Manager list of downloads?|Are you sure you want to delete these {n} downloads from Mister Download Manager list of downloads?	Дали сте сигурни дека сакате да го избришете {n} преземање од листата за преземања на Mister Download Manager?|Дали сте сигурни дека сакате да ги избришете овие {n} преземања од листата за преземања на Mister Download Manager?
+@plural	Are you sure you want to delete {n} download from AIO Download Manager list of downloads?|Are you sure you want to delete these {n} downloads from AIO Download Manager list of downloads?	Дали сте сигурни дека сакате да го избришете {n} преземање од листата за преземања на AIO Download Manager?|Дали сте сигурни дека сакате да ги избришете овие {n} преземања од листата за преземања на AIO Download Manager?
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
 #. {n} = a number (keep the braces as they are)
@@ -186,7 +186,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives MDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Услугата за дебридирање ја презема врската на домаќинот на датотеки со вашата платена сметка и му дава директна врска на MDM. Користете само своја сметка: споделувањето сметка или нејзините врски ги прекршува условите на услугите и може да доведе до нејзино суспендирање. Преземањата што прелистувачот веќе ги започнал остануваат такви какви што се.
+	A debrid service downloads a file host's link with your own paid account and gives AIO a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Услугата за дебридирање ја презема врската на домаќинот на датотеки со вашата платена сметка и му дава директна врска на AIO. Користете само своја сметка: споделувањето сметка или нејзините врски ги прекршува условите на услугите и може да доведе до нејзино суспендирање. Преземањата што прелистувачот веќе ги започнал остануваат такви какви што се.
 #. text in errors.rs
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
@@ -217,7 +217,7 @@
 #, machine
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	сервер на овој компјутер го пренасочи преземањето на друго место, кое нема да помине низ {adapter}
 #. text in the Add torrent window
-#. Add trackers: MDM never contacts a tracker on this computer or the local network
+#. Add trackers: AIO never contacts a tracker on this computer or the local network
 #, machine
 	A tracker on this computer or the local network is never contacted: {line}	Тракер на овој компјутер или локална мрежа никогаш не се контактира: {line}
 #. text in extracting archives (a download's log, the Archive password window)
@@ -226,7 +226,7 @@
 	a volume of it is missing	недостасува еден негов том
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	About Mister Download Manager	За Mister Download Manager
+	About AIO Download Manager	За AIO Download Manager
 #. text in whereis.rs
 #. a download's server's round trip: {ms} a number of milliseconds, {reach} near, medium or far
 #, machine
@@ -280,7 +280,7 @@
 #. window title in extension.rs
 #. title of the window that offers the browser extension
 #, machine
-	Add Mister Download Manager to your browser	Додајте го Mister Download Manager во вашиот прелистувач
+	Add AIO Download Manager to your browser	Додајте го AIO Download Manager во вашиот прелистувач
 #. message or event log entry in the main window; text in the tray icon's menu
 #. link in the empty download list: opens Add URL
 #, machine
@@ -342,9 +342,9 @@
 #, machine
 	Added.	Додадено.
 #. text in remote.rs
-#. remote control page (on a phone): a magnet link or .torrent file was added; MDM reads the torrent's files first
+#. remote control page (on a phone): a magnet link or .torrent file was added; AIO reads the torrent's files first
 #, machine
-	Added. MDM is reading the torrent: it joins the list in a moment.	Додадено. MDM го чита торентот: ќе се приклучи на листата за момент.
+	Added. AIO is reading the torrent: it joins the list in a moment.	Додадено. AIO го чита торентот: ќе се приклучи на листата за момент.
 #. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window
 #. noun: the web address (URL)
 #. column title: the web address (URL)
@@ -428,7 +428,7 @@
 #, machine
 	Already reported as issue #{number}: {title}	Веќе е пријавено како проблем #{number}: {title}
 #. checkbox in crashui.rs
-#. crash report window: checkbox; the .dmp file holds what MDM had in memory
+#. crash report window: checkbox; the .dmp file holds what AIO had in memory
 #, machine
 	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords	Прикачете ги и податоците за падот (.dmp): може да содржат адреси, колачиња и лозинки
 #. text in a dialog box
@@ -447,7 +447,7 @@
 	Always into a folder named after it	Секогаш во папка именувана по неа
 #. checkbox in a dialog box
 #, machine
-	Always turn on Speed Limiter on Mister Download Manager startup	Секогаш вклучувајте го Ограничувачот на брзина при стартување на Mister Download Manager
+	Always turn on Speed Limiter on AIO Download Manager startup	Секогаш вклучувајте го Ограничувачот на брзина при стартување на AIO Download Manager
 #. text in regional.rs; text in the Scheduler window
 #. before noon, after a time of day (12-hour clock). Its pair is "PM": write both the same way (this language's own short marks, or both kept as AM and PM)
 #, machine
@@ -513,7 +513,7 @@
 #. text in a dialog box
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	Are you sure you want to delete "{name}" from Mister Download Manager list of downloads?	Дали сте сигурни дека сакате да ја избришете „{name}“ од списокот со преземања на Mister Download Manager?
+	Are you sure you want to delete "{name}" from AIO Download Manager list of downloads?	Дали сте сигурни дека сакате да ја избришете „{name}“ од списокот со преземања на AIO Download Manager?
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -652,7 +652,7 @@
 	Bosnia and Herzegovina	Босна и Херцеговина
 #. text in helpers.rs
 #, machine
-	Both are open source. MDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	И двете се со отворен код. MDM ги добива од нивните официјални изданија со сопствен преземач и го проверува потписот на секоја датотека пред да ја изврши. Околу 100 MB, еднаш.
+	Both are open source. AIO gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	И двете се со отворен код. AIO ги добива од нивните официјални изданија со сопствен преземач и го проверува потписот на секоја датотека пред да ја изврши. Околу 100 MB, еднаш.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -682,7 +682,7 @@
 	Browse...	Прелистај...
 #. text in extension.rs
 #, machine
-	Browser integration isn't set up on this computer, so no browser can reach Mister Download Manager yet.	Интеграцијата со прелистувачот не е поставена на овој компјутер, така што ниту еден прелистувач сè уште не може да допре до Mister Download Manager.
+	Browser integration isn't set up on this computer, so no browser can reach AIO Download Manager yet.	Интеграцијата со прелистувачот не е поставена на овој компјутер, така што ниту еден прелистувач сè уште не може да допре до AIO Download Manager.
 #. page title in the Options window
 #, machine
 	Browser/System Integration	Интеграција на прелистувач/систем
@@ -814,16 +814,16 @@
 #, machine
 	Check for updates	Проверете за ажурирања
 #. checkbox in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. check box in the update window: look for a new version every time MDM starts
+#. check box in the update window: look for a new version every time AIO starts
 #, machine
 	Check for updates at every start	Провери за ажурирања при секое стартување
 #. text in helpers.rs
 #, machine
 	Check your connection, then try again, or get them later from the video window.	Проверете ја вашата врска, па обидете се повторно, или преземете ги подоцна од прозорецот за видео.
 #. text in the Options window
-#. tooltip of the close-setting: checked keeps MDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
+#. tooltip of the close-setting: checked keeps AIO running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
-	Checked, closing the window keeps MDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits MDM	Ако е штиклирано, затворањето на прозорецот го задржува MDM да работи: се крие во областа за известувања кога е достапно, или се минимизира во лентата со задачи, а преземањата продолжуваат; ако не е штиклирано, затворањето го исклучува MDM.
+	Checked, closing the window keeps AIO running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits AIO	Ако е штиклирано, затворањето на прозорецот го задржува AIO да работи: се крие во областа за известувања кога е достапно, или се минимизира во лентата со задачи, а преземањата продолжуваат; ако не е штиклирано, затворањето го исклучува AIO.
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -882,7 +882,7 @@
 	Choose a language	Изберете јазик
 #. text in langpick.rs
 #, machine
-	Choose the language Mister Download Manager shows its windows in:	Изберете го јазикот на кој Mister Download Manager ќе ги прикажува своите прозорци:
+	Choose the language AIO Download Manager shows its windows in:	Изберете го јазикот на кој AIO Download Manager ќе ги прикажува своите прозорци:
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the title of the window, and the tooltip of the button, that pick a browser profile's folder
 #, machine
@@ -962,7 +962,7 @@
 #, machine
 	Congo	Конго
 #. text in extension.rs
-#. in the browser extension's window, beside a browser whose extension reached MDM
+#. in the browser extension's window, beside a browser whose extension reached AIO
 #, machine
 	Connected	Поврзано
 #. text in extension.rs
@@ -1038,13 +1038,13 @@
 	Customize "Download progress" dialog	Прилагодете го дијалогот „Напредок на преземање“
 #. text in the Options window
 #, machine
-	Customize keys to prevent or force downloading with MDM	Прилагодете ги копчињата за да спречите или принудите преземање со MDM
+	Customize keys to prevent or force downloading with AIO	Прилагодете ги копчињата за да спречите или принудите преземање со AIO
 #. text in the Options window
 #, machine
-	Customize MDM Download panels in browsers	Прилагодете ги панелите за преземање на MDM во прелистувачите
+	Customize AIO Download panels in browsers	Прилагодете ги панелите за преземање на AIO во прелистувачите
 #. text in the Options window
 #, machine
-	Customize MDM menu items in context menu of browsers	Прилагодете ги ставките од менито на MDM во контекстните менија на прелистувачите
+	Customize AIO menu items in context menu of browsers	Прилагодете ги ставките од менито на AIO во контекстните менија на прелистувачите
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1417,9 +1417,9 @@
 #, machine
 	Empty: all of them. On most sites the newest come first.	Празно: сите. На повеќето сајтови најновите доаѓаат први.
 #. text in crashui.rs
-#. crash report window button: end the frozen MDM and start it again
+#. crash report window button: end the frozen AIO and start it again
 #, machine
-	End and restart MDM	Заврши и рестартирај го MDM
+	End and restart AIO	Заврши и рестартирај го AIO
 #. text in the Add torrent window
 #, machine
 	Enter a magnet link or choose a .torrent file	Внесете магнетна врска или изберете .torrent датотека
@@ -1502,7 +1502,7 @@
 	Exit	Излез
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 #, machine
-	Exit Mister Download Manager when done	Излези од Mister Download Manager кога ќе заврши
+	Exit AIO Download Manager when done	Излези од AIO Download Manager кога ќе заврши
 #. text in the Checksum window
 #, machine
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	Очекуван збир за проверка (MD5, SHA-1, SHA-256, SHA-512 или CRC32):
@@ -1688,7 +1688,7 @@
 #, machine
 	For example:  {address}	На пример: {address}
 #. text in the Add torrent window
-#. Torrent settings, under the switch that makes MDM open magnet links and .torrent files (macOS, Linux)
+#. Torrent settings, under the switch that makes AIO open magnet links and .torrent files (macOS, Linux)
 #, machine
 	For your account only. Another app set as the default stays first.	Само за вашата сметка. Друга апликација поставена како стандардна останува прва.
 #. text in the Add torrent window
@@ -1698,7 +1698,7 @@
 #, machine
 	Force processes to terminate	Присили ги процесите да завршат
 #. text in remote.rs
-#. remote control page (on a phone): menu command: unpair this phone or computer from MDM
+#. remote control page (on a phone): menu command: unpair this phone or computer from AIO
 #, machine
 	Forget this device	Заборави го овој уред
 #. text in remote.rs
@@ -1909,11 +1909,11 @@
 #, machine
 	Help	Помош
 #. window title in helpers.rs
-#. window title: where MDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where AIO takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
 #, machine
 	Helpers	Помошни програми
 #. button in gallerydlg.rs; button in the Download video window
-#. button in Download video: where MDM takes yt-dlp and ffmpeg from
+#. button in Download video: where AIO takes yt-dlp and ffmpeg from
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Helpers...	Помошници...
@@ -1938,7 +1938,7 @@
 	Hide web pages	Сокриј веб-страници
 #. text in the Options window
 #, machine
-	Hold Alt while clicking a link to let the browser download it instead of Mister Download Manager.	Држете го Alt додека кликате на врска за да му дозволите на прелистувачот да ја преземе наместо Mister Download Manager.
+	Hold Alt while clicking a link to let the browser download it instead of AIO Download Manager.	Држете го Alt додека кликате на врска за да му дозволите на прелистувачот да ја преземе наместо AIO Download Manager.
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Home page	Почетна страница
@@ -1974,7 +1974,7 @@
 	Hungary	Унгарија
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	I download with Mister Download Manager: fast, free, and it looks like the download manager you already know. {link}	Преземам со Mister Download Manager: брзо, бесплатно и изгледа како менаџерот за преземање што веќе го знаете. {link}
+	I download with AIO Download Manager: fast, free, and it looks like the download manager you already know. {link}	Преземам со AIO Download Manager: брзо, бесплатно и изгледа како менаџерот за преземање што веќе го знаете. {link}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2002,7 +2002,7 @@
 #, machine
 	In the categories: the selected category's menu	Во категориите: менито на избраната категорија
 #. text in the Options window
-#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; MDM never unlocks it
+#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; AIO never unlocks it
 #, machine
 	in the locked keyring	во заклучениот приврзок за клучеви
 #. text in standard windows
@@ -2042,7 +2042,7 @@
 #, machine
 	Install it by hand	Инсталирајте го рачно
 #. text in unix.rs
-#. Linux, after a missing library's name, on a distribution MDM doesn't know
+#. Linux, after a missing library's name, on a distribution AIO doesn't know
 #, machine
 	Install what's missing from your distribution's packages.	Инсталирајте го она што недостасува од пакетите на вашата дистрибуција.
 #. text in the Download video window
@@ -2101,7 +2101,7 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
-	it is not an archive MDM extracts	не е архива што MDM може да ја извлече
+	it is not an archive AIO extracts	не е архива што AIO може да ја извлече
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -2122,7 +2122,7 @@
 #. text in the Batch download window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to MDM download queue. Use the asterisk wildcard for the file name pattern.	Можно е да додадете група секвенцијални имиња на датотеки како img001.jpg, img002.jpg, итн.,\nimg100.jpg во редот за преземање на MDM. Користете го џокер знакот ѕвездичка за шаблонот на името на датотеката.
+	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to AIO download queue. Use the asterisk wildcard for the file name pattern.	Можно е да додадете група секвенцијални имиња на датотеки како img001.jpg, img002.jpg, итн.,\nimg100.jpg во редот за преземање на AIO. Користете го џокер знакот ѕвездичка за шаблонот на името на датотеката.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2170,7 +2170,7 @@
 #, machine
 	KBytes/sec	КБ/сек
 #. text in the Options window
-#. checkbox: closing keeps MDM running, in the notification area when available or else the taskbar, instead of quitting
+#. checkbox: closing keeps AIO running, in the notification area when available or else the taskbar, instead of quitting
 #, machine
 	Keep running when closing the window	Продолжи со работа при затворање на прозорецот
 #. checkbox in the Add torrent window
@@ -2188,7 +2188,7 @@
 #, machine
 	Keyboard shortcuts	Кратенки на тастатура
 #. window title in the Options window
-#. window title: the keys that force or prevent downloading with MDM
+#. window title: the keys that force or prevent downloading with AIO
 #, machine
 	Keys	Копчиња
 #. button in the Options window
@@ -2224,14 +2224,14 @@
 #, machine
 	Laos	Лаос
 #. message or event log entry in the main window
-#. RSS: a feed bigger than MDM reads (5 MB)
+#. RSS: a feed bigger than AIO reads (5 MB)
 #, machine
 	larger than a feed can be	поголемо отколку што може да биде довод
 #. text in the Batch download window
 #, machine
 	Last file:	Последна датотека:
 #. text in the Options window
-#. column title: when the device last reached MDM
+#. column title: when the device last reached AIO
 #, machine
 	Last seen	Последно видено
 #. text in a download's Properties window
@@ -2249,7 +2249,7 @@
 	Latvia	Латвија
 #. text in the Options window
 #, machine
-	Launch Mister Download Manager on startup	Стартувај го Mister Download Manager при стартување
+	Launch AIO Download Manager on startup	Стартувај го AIO Download Manager при стартување
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2261,7 +2261,7 @@
 #. checkbox in the Options window
 #. Options → Remote check box (off by default)
 #, machine
-	Let phones and computers on the local network control MDM	Дозволи им на телефоните и компјутерите на локалната мрежа да го контролираат MDM
+	Let phones and computers on the local network control AIO	Дозволи им на телефоните и компјутерите на локалната мрежа да го контролираат AIO
 #. option (radio button) in the Batch download window
 #. the * in the address runs through letters
 #, machine
@@ -2310,7 +2310,7 @@
 #, machine
 	List the rest	Наведи го остатокот
 #. text in the Options window
-#. Options → Remote: label before the choice of the address MDM listens on
+#. Options → Remote: label before the choice of the address AIO listens on
 #, machine
 	Listen on:	Слушај на:
 #. text in playlistdlg.rs
@@ -2479,32 +2479,32 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: the remote control isn't listening (no network, port taken): the Remote page says why
 #, machine
-	MDM can't be reached on the network now: Options → Remote says why.	MDM не може да се достигне на мрежата сега: Опции → Далечински управувач кажува зошто.
+	AIO can't be reached on the network now: Options → Remote says why.	AIO не може да се достигне на мрежата сега: Опции → Далечински управувач кажува зошто.
 #. text in remote.rs
-#. remote control page (on a phone): the address typed isn't one MDM downloads (not http, https, ftp or magnet)
+#. remote control page (on a phone): the address typed isn't one AIO downloads (not http, https, ftp or magnet)
 #, machine
-	MDM cannot download this address.	MDM не може да ја преземе оваа адреса.
+	AIO cannot download this address.	AIO не може да ја преземе оваа адреса.
 #. text in remote.rs
 #. remote control page (on a phone): adding a download failed
 #, machine
-	MDM could not add it.	MDM не можеше да го додаде.
+	AIO could not add it.	AIO не можеше да го додаде.
 #. text in remote.rs
 #. remote control page (on a phone): an action failed
 #, machine
-	MDM could not do it.	MDM не можеше да го направи тоа.
+	AIO could not do it.	AIO не можеше да го направи тоа.
 #. text in remote.rs
-#. remote control page (on a phone): MDM can't be reached while pairing
+#. remote control page (on a phone): AIO can't be reached while pairing
 #, machine
-	MDM does not answer. Check that it is running and on the same network.	MDM не одговара. Проверете дали работи и дали е на истата мрежа.
+	AIO does not answer. Check that it is running and on the same network.	AIO не одговара. Проверете дали работи и дали е на истата мрежа.
 #. text in remote.rs
-#. remote control page (on a phone): MDM can't be reached now; the page keeps trying by itself
+#. remote control page (on a phone): AIO can't be reached now; the page keeps trying by itself
 #. the trailing ... means it is still going on: keep it
 #, machine
-	MDM does not answer. Trying again...	MDM не одговара. Се обидувам повторно...
+	AIO does not answer. Trying again...	AIO не одговара. Се обидувам повторно...
 #. text in remote.rs
-#. remote control page (on a phone): no pairing code is shown in MDM; "Pair a device" is MDM's button
+#. remote control page (on a phone): no pairing code is shown in AIO; "Pair a device" is AIO's button
 #, machine
-	MDM shows no code now. Click Pair a device there first.	MDM не прикажува код сега. Прво кликнете Спари уред таму.
+	AIO shows no code now. Click Pair a device there first.	AIO не прикажува код сега. Прво кликнете Спари уред таму.
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 #, machine
@@ -2522,7 +2522,7 @@
 #, machine
 	Minimize	Минимизирај
 #. text in the Options window
-#. checkbox: the Minimize button hides MDM's windows to the notification area (system tray) instead of the taskbar
+#. checkbox: the Minimize button hides AIO's windows to the notification area (system tray) instead of the taskbar
 #, machine
 	Minimize to the notification area	Минимизирај во областа за известувања
 #. text in rssdlg.rs; text in the Add torrent window
@@ -2536,54 +2536,54 @@
 	Missing	Недостасуваат
 #. message or event log entry in the main window; window title in a dialog box; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Mister Download Manager	Mister Download Manager
+	AIO Download Manager	AIO Download Manager
 #. text in unix.rs
 #. Linux, at start, on the terminal and in a message box: a library the window needs isn't installed; {libraries} = its file names (libxkbcommon-x11.so.0…), left as they are
 #, machine
-	Mister Download Manager can't open its window: this system lacks {libraries}.	Mister Download Manager не може да го отвори својот прозорец: на овој систем му недостасуваат {libraries}.
+	AIO Download Manager can't open its window: this system lacks {libraries}.	AIO Download Manager не може да го отвори својот прозорец: на овој систем му недостасуваат {libraries}.
 #. text in crashui.rs
-#. crash report window heading: MDM crashed and is gone
+#. crash report window heading: AIO crashed and is gone
 #, machine
-	Mister Download Manager closed unexpectedly	Mister Download Manager неочекувано се затвори
+	AIO Download Manager closed unexpectedly	AIO Download Manager неочекувано се затвори
 #. window title in the Options window
 #, machine
-	Mister Download Manager Configuration	Конфигурација на Mister Download Manager
+	AIO Download Manager Configuration	Конфигурација на AIO Download Manager
 #. text in crashui.rs
 #, machine
-	Mister Download Manager crash report	Извештај за пад на Mister Download Manager
+	AIO Download Manager crash report	Извештај за пад на AIO Download Manager
 #. text in crashui.rs
-#. crash report window heading: an internal error, MDM still running
+#. crash report window heading: an internal error, AIO still running
 #, machine
-	Mister Download Manager hit an internal error	Mister Download Manager наиде на внатрешна грешка
+	AIO Download Manager hit an internal error	AIO Download Manager наиде на внатрешна грешка
 #. text in wake.rs
 #. why the computer isn't going to sleep, in the system's list of programs that keep it awake; {queue} = the queue's name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
-	Mister Download Manager is running the queue "{queue}"	Mister Download Manager ја извршува редицата „{queue}“
+	AIO Download Manager is running the queue "{queue}"	AIO Download Manager ја извршува редицата „{queue}“
 #. text in crashui.rs
-#. crash report window heading: MDM's window doesn't answer (frozen)
+#. crash report window heading: AIO's window doesn't answer (frozen)
 #, machine
-	Mister Download Manager stopped responding	Mister Download Manager престана да одговара
+	AIO Download Manager stopped responding	AIO Download Manager престана да одговара
 #. text in crashui.rs
 #, machine
-	Mister Download Manager stopped responding for a while	Mister Download Manager не одговараше некое време
+	AIO Download Manager stopped responding for a while	AIO Download Manager не одговараше некое време
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	Mister Download Manager writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	Mister Download Manager ја запишува секоја врска директно во финалната\nдатотека (ретка датотека со делови до неа), така што не е потребен привремен директориум и чекор на составување.
+	AIO Download Manager writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	AIO Download Manager ја запишува секоја врска директно во финалната\nдатотека (ретка датотека со делови до неа), така што не е потребен привремен директориум и чекор на составување.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Mister Download Manager {version} is available (released {date}).	Mister Download Manager {version} е достапна (објавена на {date}).
+	AIO Download Manager {version} is available (released {date}).	AIO Download Manager {version} е достапна (објавена на {date}).
 #. text in helpers.rs
-#. Video helpers: {version} = the version of MDM's own copy
+#. Video helpers: {version} = the version of AIO's own copy
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Mister Download Manager's own copy, version {version}	Сопствена копија на Mister Download Manager, верзија {version}
+	AIO Download Manager's own copy, version {version}	Сопствена копија на AIO Download Manager, верзија {version}
 #. text in unix.rs
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
-	Mister Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	На X11 прозорецот на Mister Download Manager му требаат {libraries}, кои му недостасуваат на овој систем: наместо тоа, се отвора на Wayland, каде што неговите менија може да се отворат подалеку од нивните наслови.
+	AIO Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	На X11 прозорецот на AIO Download Manager му требаат {libraries}, кои му недостасуваат на овој систем: наместо тоа, се отвора на Wayland, каде што неговите менија може да се отворат подалеку од нивните наслови.
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -2788,11 +2788,11 @@
 #, machine
 	No addresses yet	Сè уште нема адреси
 #. text in extension.rs
-#. a check of Test browser integration (Linux, macOS): MDM found no browser it can connect to (one installed as a Flatpak isn't found)
+#. a check of Test browser integration (Linux, macOS): AIO found no browser it can connect to (one installed as a Flatpak isn't found)
 #, machine
-	No browser MDM can connect to was found	Не е пронајден прелистувач на кој MDM може да се поврзе
+	No browser AIO can connect to was found	Не е пронајден прелистувач на кој AIO може да се поврзе
 #. text in extension.rs
-#. a check of Test browser integration: no browser's extension has reached MDM
+#. a check of Test browser integration: no browser's extension has reached AIO
 #, machine
 	No browser's extension has connected yet	Сè уште не е поврзана екстензија на прелистувач
 #. text in torrent downloads
@@ -2858,9 +2858,9 @@
 #, machine
 	No proxy/socks	Без прокси/SOCKS
 #. text in the Options window
-#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in MDM's settings folder, which only the user's account may read
+#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in AIO's settings folder, which only the user's account may read
 #, machine
-	No system keyring answered, so sign-ins and passwords are kept in MDM's settings, which only you can read.	Нема одговор од системскиот приврзок за клучеви, па најавите и лозинките се чуваат во поставките на MDM, кои само Вие можете да ги прочитате.
+	No system keyring answered, so sign-ins and passwords are kept in AIO's settings, which only you can read.	Нема одговор од системскиот приврзок за клучеви, па најавите и лозинките се чуваат во поставките на AIO, кои само Вие можете да ги прочитате.
 #. message or event log entry in the main window
 #. event log entry: Add trackers changed nothing, the torrent had them all
 #, machine
@@ -2991,7 +2991,7 @@
 #. text in the Options window
 #. Options → Remote → Status: the remote control is off
 #, machine
-	Off: nothing on the network can reach MDM.	Исклучено: ништо на мрежата не може да го достигне MDM.
+	Off: nothing on the network can reach AIO.	Исклучено: ништо на мрежата не може да го достигне AIO.
 #. text in the Options window
 #, machine
 	Offer to download links copied to the clipboard	Понуди преземање врски копирани во таблата со исечоци
@@ -3018,7 +3018,7 @@
 #, machine
 	On macOS, only an administrator can schedule a wake	На macOS, само администратор може да закаже будење
 #. text in remote.rs
-#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are MDM's dialog, tab and button
+#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are AIO's dialog, tab and button
 #, machine
 	On the computer, open Options, then Remote, and click Pair a device. Enter the code it shows.	На компјутерот, отворете Опции, потоа Далечински управувач и кликнете Спари уред. Внесете го кодот што го прикажува.
 #. text in the Options window
@@ -3067,9 +3067,9 @@
 #. text in the Options window
 #. Options → Remote, at the bottom of the page
 #, machine
-	Only paired devices see or change anything. The first time, the phone's browser warns about MDM's own certificate: its fingerprint is the one above.	Само спарените уреди гледаат или менуваат нешто. Првиот пат, прелистувачот на телефонот предупредува за сопствениот сертификат на MDM: неговиот отпечаток е оној погоре.
+	Only paired devices see or change anything. The first time, the phone's browser warns about AIO's own certificate: its fingerprint is the one above.	Само спарените уреди гледаат или менуваат нешто. Првиот пат, прелистувачот на телефонот предупредува за сопствениот сертификат на AIO: неговиот отпечаток е оној погоре.
 #. text in playlistdlg.rs
-#. in Download video, a list longer than MDM lists: only its first {n} videos are shown
+#. in Download video, a list longer than AIO lists: only its first {n} videos are shown
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Only the first {n} videos are listed.	Наведени се само првите {n} видеа.
@@ -3089,10 +3089,10 @@
 	Open folder	Отвори папка
 #. checkbox in the Add torrent window
 #, machine
-	Open magnet links and .torrent files with Mister Download Manager	Отвори магнетни врски и .torrent датотеки со Mister Download Manager
+	Open magnet links and .torrent files with AIO Download Manager	Отвори магнетни врски и .torrent датотеки со AIO Download Manager
 #. text in the tray icon's menu
 #, machine
-	Open Mister Download Manager	Отвори Mister Download Manager
+	Open AIO Download Manager	Отвори AIO Download Manager
 #. text in extension.rs
 #. step 2 of turning on the Safari extension; Cmd is the Command key
 #, machine
@@ -3148,7 +3148,7 @@
 #, machine
 	Page address	Адреса на страницата
 #. text in remote.rs
-#. remote control page (on a phone): button: pair this phone with MDM
+#. remote control page (on a phone): button: pair this phone with AIO
 #, machine
 	Pair	Спари
 #. window title in the Options window
@@ -3163,7 +3163,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): title of the pairing screen
 #, machine
-	Pair with Mister Download Manager	Спари со Mister Download Manager
+	Pair with AIO Download Manager	Спари со AIO Download Manager
 #. text in the Options window
 #. column title: when the device was paired
 #, machine
@@ -3446,11 +3446,11 @@
 #, machine
 	Remember this path for "{category}" category	Запомни ја оваа патека за категоријата „{category}“
 #. text in the Options window
-#. tab title: control MDM from a phone or another computer on the local network
+#. tab title: control AIO from a phone or another computer on the local network
 #, machine
 	Remote	Далечински
 #. text in the Options window
-#. Options page title: control MDM from a phone or another computer on the local network
+#. Options page title: control AIO from a phone or another computer on the local network
 #, machine
 	Remote control	Далечинско управување
 #. button in the Options window; text in remote.rs; button in rssdlg.rs
@@ -3476,9 +3476,9 @@
 #, machine
 	Replace asterisk to	Замени ѕвездичка со
 #. text in crashui.rs
-#. crash report window button: start MDM again
+#. crash report window button: start AIO again
 #, machine
-	Restart MDM	Рестартирај го MDM
+	Restart AIO	Рестартирај го AIO
 #. button in the Options window; text in the Options window
 #, machine
 	Restore the built-in categories	Врати ги вградените категории
@@ -3649,7 +3649,7 @@
 	Select or unselect the download with the dotted outline	Избери или одбери го преземањето со испрекината рамка
 #. group box title in the Options window
 #, machine
-	Select sounds for Mister Download Manager events	Избор на звуци за настани на Mister Download Manager
+	Select sounds for AIO Download Manager events	Избор на звуци за настани на AIO Download Manager
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Select the downloads in the box	Избери ги преземањата во полето
@@ -3672,7 +3672,7 @@
 #, machine
 	Send this to a friend:	Испрати го ова на пријател:
 #. text in the Options window
-#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; MDM then downloads the files from it (no connections to peers)
+#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; AIO then downloads the files from it (no connections to peers)
 #, machine
 	Send torrents and magnet links to the first account instead of to peers	Испрати торенти и магнетни врски до првата сметка наместо до врсници
 #. text in countries.rs
@@ -3717,8 +3717,8 @@
 #, machine
 	Set file creation date as provided by the server	Поставување на датумот на создавање на датотеката според податокот од серверот
 #. button in extension.rs; button in the Options window
-#. button in the browser extension's window: register MDM's helper with the browsers
-#. button in Test browser integration: register MDM's helper with the browsers
+#. button in the browser extension's window: register AIO's helper with the browsers
+#. button in Test browser integration: register AIO's helper with the browsers
 #, machine
 	Set it up	Постави
 #. message or event log entry in the main window
@@ -3865,7 +3865,7 @@
 	Sites Logins	Најави на страници
 #. text in helpers.rs
 #, machine
-	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system MDM uses yours: install ffmpeg with your package manager.	Страниците го испраќаат својот најдобар квалитет како посебно видео и аудио, а ffmpeg ги спојува. На овој систем MDM го користи вашиот: инсталирајте ffmpeg со вашиот менаџер на пакети.
+	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system AIO uses yours: install ffmpeg with your package manager.	Страниците го испраќаат својот најдобар квалитет како посебно видео и аудио, а ffmpeg ги спојува. На овој систем AIO го користи вашиот: инсталирајте ffmpeg со вашиот менаџер на пакети.
 #. text in helpers.rs
 #, machine
 	Sites send their best quality as separate video and audio. ffmpeg puts them together into one file that plays anywhere.	Страниците го испраќаат својот најдобар квалитет како посебно видео и аудио. ffmpeg ги спојува во една датотека што може да се репродуцира насекаде.
@@ -3975,7 +3975,7 @@
 	Start download at	Започни преземање во
 #. checkbox in the Scheduler window
 #, machine
-	Start download on Mister Download Manager startup	Започни преземање при стартување на Mister Download Manager
+	Start download on AIO Download Manager startup	Започни преземање при стартување на AIO Download Manager
 #. checkbox in the Options window
 #, machine
 	Start downloading immediately while displaying "Download File Info" dialog	Започни со преземање веднаш додека се прикажува дијалогот „Информации за датотека за преземање“
@@ -4006,11 +4006,11 @@
 #, machine
 	Started with gallery-dl {version}	Преземањето започна со gallery-dl {version}
 #. text in the Options window
-#. the same tooltip where no notification area (system tray) shows MDM's icon (some Linux desktops): its window starts minimized instead
+#. the same tooltip where no notification area (system tray) shows AIO's icon (some Linux desktops): its window starts minimized instead
 #, machine
 	Started with the computer, it starts minimized: no notification area shows its icon here	Стартуван со компјутерот, се стартува минимизиран: нема област за известувања што ја прикажува неговата икона овде
 #. text in the Options window
-#. tooltip of "Launch Mister Download Manager on startup": started with the computer, MDM's window stays hidden, its icon in the notification area (system tray)
+#. tooltip of "Launch AIO Download Manager on startup": started with the computer, AIO's window stays hidden, its icon in the notification area (system tray)
 #, machine
 	Started with the computer, it waits in the notification area	Стартуван со компјутерот, чека во областа за известувања
 #. message or event log entry in the main window
@@ -4114,7 +4114,7 @@
 	Sunday	Недела
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Support MDM on GitHub Sponsors	Поддржете го MDM на GitHub Sponsors
+	Support AIO on GitHub Sponsors	Поддржете го AIO на GitHub Sponsors
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4225,13 +4225,13 @@
 #, machine
 	The best qualities, MP3, Opus and FLAC need ffmpeg: install it with your system's package manager (or Homebrew).	Најдобрите квалитети, MP3, Opus и FLAC, бараат ffmpeg: инсталирајте го со менаџерот на пакети на вашиот систем (или Homebrew).
 #. text in the settings
-#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and MDM can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
+#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and AIO can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
 #, machine
 	the browser's proxy (a VPN or proxy extension) asks for a login only that extension has: use the VPN's own app, or choose its network adapter in Options → Proxy / Socks	проксито на прелистувачот (VPN или прокси екстензија) бара најава што ја има само таа екстензија: користете ја сопствената апликација на VPN или изберете го нејзиниот мрежен адаптер во Опции → Прокси / SOCKS
 #. text in extension.rs
-#. a check of Test browser integration: the browsers find MDM's helper program
+#. a check of Test browser integration: the browsers find AIO's helper program
 #, machine
-	The browsers can find Mister Download Manager	Прелистувачите можат да го најдат Mister Download Manager
+	The browsers can find AIO Download Manager	Прелистувачите можат да го најдат AIO Download Manager
 #. text in the Options window
 #. Options → Remote → Status: the settings were changed; they apply on OK
 #, machine
@@ -4255,7 +4255,7 @@
 #. text in the Scheduler window
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 #, machine
-	The computer is woken a minute before the start time and kept awake while the queue runs. Mister Download Manager has to be running (it can wait in the notification area).	Компјутерот се буди една минута пред времето на почеток и останува буден додека работи редицата. Mister Download Manager мора да работи (може да чека во областа за известувања).
+	The computer is woken a minute before the start time and kept awake while the queue runs. AIO Download Manager has to be running (it can wait in the notification area).	Компјутерот се буди една минута пред времето на почеток и останува буден додека работи редицата. AIO Download Manager мора да работи (може да чека во областа за известувања).
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -4300,7 +4300,7 @@
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
-	The download list could not be saved: {error}. Changes are kept while MDM runs.	Списокот за преземање не можеше да се зачува: {error}. Промените се зачувуваат додека MDM работи.
+	The download list could not be saved: {error}. Changes are kept while AIO runs.	Списокот за преземање не можеше да се зачува: {error}. Промените се зачувуваат додека AIO работи.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit.	Менаџерот за преземања што веќе го знаете, повторно изграден за да биде побрз. Бесплатен и со отворен код под GNU GPL, верзија 3 или понова. Видеата се наоѓаат со yt-dlp; торентите работат на librqbit.
@@ -4376,7 +4376,7 @@
 #, machine
 	the FTP server answered {code} {reply}	FTP-серверот одговори {code} {reply}
 #. text in extension.rs
-#. a check of Test browser integration: the browsers are set up, but the small helper program they start (misterdownloadmanager-nmhost) is gone
+#. a check of Test browser integration: the browsers are set up, but the small helper program they start (aio-download-manager-nmhost) is gone
 #, machine
 	The helper program the browsers start is missing	Недостасува помошната програма што ја стартуваат прелистувачите
 #. message or event log entry in the main window
@@ -4426,7 +4426,7 @@
 #. text in a dialog box
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	The selected download is not complete. Are you sure you want to delete\nit from Mister Download Manager list of downloads?	Избраното преземање не е завршено. Дали сте сигурни дека сакате да го избришете\nод списокот за преземања на Mister Download Manager?
+	The selected download is not complete. Are you sure you want to delete\nit from AIO Download Manager list of downloads?	Избраното преземање не е завршено. Дали сте сигурни дека сакате да го избришете\nод списокот за преземања на AIO Download Manager?
 #. text in errors.rs
 #, machine
 	the server answered {status}	серверот одговори {status}
@@ -4461,9 +4461,9 @@
 #, machine
 	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).	Симболите не можеа да се преземат: некои редови од извештајот покажуваат адреси наместо имиња (програмерите сè уште можат да ги прочитаат).
 #. text in the Options window
-#. Options → Accounts (Linux): the system keyring is locked (MDM never unlocks it: that would ask for its password), so the sign-ins stay in MDM's settings folder, which only the user's account may read
+#. Options → Accounts (Linux): the system keyring is locked (AIO never unlocks it: that would ask for its password), so the sign-ins stay in AIO's settings folder, which only the user's account may read
 #, machine
-	The system keyring is locked and MDM doesn't unlock it, so sign-ins and passwords are kept in MDM's settings, which only you can read.	Системскиот приврзок за клучеви е заклучен и MDM не го отклучува, па најавите и лозинките се чуваат во поставките на MDM, кои само вие можете да ги прочитате.
+	The system keyring is locked and AIO doesn't unlock it, so sign-ins and passwords are kept in AIO's settings, which only you can read.	Системскиот приврзок за клучеви е заклучен и AIO не го отклучува, па најавите и лозинките се чуваат во поставките на AIO, кои само вие можете да ги прочитате.
 #. text in the Options window
 #. Options → Connection → DNS: the operating system's own DNS (the default)
 #, machine
@@ -4495,7 +4495,7 @@
 #, machine
 	The web page from which this file was obtained:	Веб-страницата од која е добиена оваа датотека:
 #. message or event log entry in the main window
-#. the kind of file View → Theme → Add a theme file lists: MDM's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
+#. the kind of file View → Theme → Add a theme file lists: AIO's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
 #, machine
 	Themes and colour schemes	Теми и шеми на бои
 #. text in the Options window
@@ -4554,7 +4554,7 @@
 #, machine
 	This date has passed: the queue will not start	Овој датум помина: редот нема да започне
 #. text in remote.rs
-#. remote control page (on a phone): label of the box naming this phone (shown in MDM's list of paired devices)
+#. remote control page (on a phone): label of the box naming this phone (shown in AIO's list of paired devices)
 #, machine
 	This device's name	Име на овој уред
 #. message or event log entry in the main window
@@ -4653,7 +4653,7 @@
 #. message or event log entry in the main window
 #. event log: a torrent goes through the user's debrid account, not to peers; {service} its name ("Real-Debrid")
 #, machine
-	Through {service}: the service downloads the torrent, then MDM its files	Преку {service}: услугата го презема торентот, а потоа MDM ги презема неговите датотеки
+	Through {service}: the service downloads the torrent, then AIO its files	Преку {service}: услугата го презема торентот, а потоа AIO ги презема неговите датотеки
 #. text in the Scheduler window
 #, machine
 	Thursday	Четврток
@@ -4790,7 +4790,7 @@
 #. text in extension.rs
 #. step 8 of turning on the Safari extension
 #, machine
-	Turn on "Mister Download Manager" and allow it on all websites.	Вклучете го „Mister Download Manager“ и дозволете го на сите веб-сајтови.
+	Turn on "AIO Download Manager" and allow it on all websites.	Вклучете го „AIO Download Manager“ и дозволете го на сите веб-сајтови.
 #. text in extension.rs
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 #, machine
@@ -4846,7 +4846,7 @@
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
 #, machine
-	Type this code at {page} and allow MDM; waiting for you (the code expires in {time}).	Внесете го овој код на {page} и дозволете му на MDM; ве чекаме (кодот истекува за {time}).
+	Type this code at {page} and allow AIO; waiting for you (the code expires in {time}).	Внесете го овој код на {page} и дозволете му на AIO; ве чекаме (кодот истекува за {time}).
 #. tooltip (why a control is greyed) in the Find window
 #. tooltip of the greyed Find button
 #, machine
@@ -4941,9 +4941,9 @@
 #, machine
 	Use FTP in PASV mode	Користи FTP во PASV режим
 #. button in helpers.rs
-#. Video helpers: button: go back to the copy MDM downloads and checks itself
+#. Video helpers: button: go back to the copy AIO downloads and checks itself
 #, machine
-	Use MDM's own copy	Користи сопствена копија на MDM
+	Use AIO's own copy	Користи сопствена копија на AIO
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
@@ -5137,9 +5137,9 @@
 #, machine
 	Windows allows wake timers only while plugged in	Windows дозволува тајмери за будење само додека е приклучен
 #. text in the Options window
-#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in MDM's settings, encrypted so that only this Windows account can read them
+#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in AIO's settings, encrypted so that only this Windows account can read them
 #, machine
-	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in MDM's settings, encrypted for your Windows account.	Управувачот со акредитиви на Windows не одговори, па најавите и лозинките се чуваат во поставките на MDM, шифрирани за вашата сметка на Windows.
+	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in AIO's settings, encrypted for your Windows account.	Управувачот со акредитиви на Windows не одговори, па најавите и лозинките се чуваат во поставките на AIO, шифрирани за вашата сметка на Windows.
 #. text in a dialog box
 #. why the computer could not be put to sleep (fills {error})
 #, machine
@@ -5171,7 +5171,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed and the code is void now
 #, machine
-	Wrong code. Show a new code in MDM and try again.	Погрешен код. Прикажете нов код во MDM и обидете се повторно.
+	Wrong code. Show a new code in AIO and try again.	Погрешен код. Прикажете нов код во AIO и обидете се повторно.
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed; {n} = how many more codes may be tried
 #. {n} = a number (keep the braces as they are)
@@ -5203,9 +5203,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	You have the latest version of Mister Download Manager ({version}).	Ја имате најновата верзија на Mister Download Manager ({version}).
+	You have the latest version of AIO Download Manager ({version}).	Ја имате најновата верзија на AIO Download Manager ({version}).
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. Check for updates, under the new version's line, when MDM was installed by the Linux system's package manager (pacman, ...), which MDM can't update itself
+#. Check for updates, under the new version's line, when AIO was installed by the Linux system's package manager (pacman, ...), which AIO can't update itself
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	You have version {version}, from your system's package manager: update it there.	Ја имате верзијата {version}, инсталирана преку менаџерот за пакети на системот: ажурирајте ја таму.
@@ -5226,10 +5226,10 @@
 #, machine
 	your Google account has no access to this file, or its owner turned off downloading	вашата сметка на Google нема пристап до оваа датотека или нејзиниот сопственик го исклучил преземањето
 #. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest MDM can use
+#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest AIO can use
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Your own program ({version}) is too old: MDM needs {oldest} or newer	Вашата програма ({version}) е премногу стара: MDM бара {oldest} или понова
+	Your own program ({version}) is too old: AIO needs {oldest} or newer	Вашата програма ({version}) е премногу стара: AIO бара {oldest} или понова
 #. text in helpers.rs
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
@@ -5324,7 +5324,7 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: done; {device} = the name it was given
 #, machine
-	{device} is paired. It can control MDM now.	{device} е спарен. Сега може да го контролира MDM.
+	{device} is paired. It can control AIO now.	{device} е спарен. Сега може да го контролира AIO.
 #. text in remote.rs
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -5404,7 +5404,7 @@
 #. in the "7-Zip needed" window: {name} is the archive's file name; 7-Zip is a program's name
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	{name} is a 7z or RAR archive. MDM extracts those with 7-Zip, which isn't installed.	{name} е 7z или RAR архива. MDM ги распакува овие архиви со 7-Zip, кој не е инсталиран.
+	{name} is a 7z or RAR archive. AIO extracts those with 7-Zip, which isn't installed.	{name} е 7z или RAR архива. AIO ги распакува овие архиви со 7-Zip, кој не е инсталиран.
 #. text in extracting archives (a download's log, the Archive password window)
 #. in Archive password: {name} is the archive's file name
 #. {name} = a file name (keep the braces as they are)
@@ -5416,10 +5416,10 @@
 #, machine
 	{name} isn't offered as {how}.	{name} не се нуди како {how}.
 #. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one MDM can use
+#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one AIO can use
 #. {name} = a file name; {version} = a version number (keep the braces as they are)
 #, machine
-	{name} {version} is too old: MDM needs {oldest} or newer	{name} {version} е премногу стара: MDM бара {oldest} или понова
+	{name} {version} is too old: AIO needs {oldest} or newer	{name} {version} е премногу стара: AIO бара {oldest} или понова
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -5435,16 +5435,16 @@
 #, machine
 	{n} of {total} selected	{n} од {total} избрани
 #. text in the download list (sizes, speeds, status)
-#. a torrent's status while the user's debrid service downloads it, before MDM gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
+#. a torrent's status while the user's debrid service downloads it, before AIO gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
 #, machine
 	{percent} at {service}	{percent} на {service}
 #. text in errors.rs
 #, machine
 	{problem} ({cause})	{problem} ({cause})
 #. text in errors.rs
-#. a debrid service's error: too many requests; MDM waits and retries
+#. a debrid service's error: too many requests; AIO waits and retries
 #, machine
-	{service} asks to slow down; MDM will try again in a minute	{service} бара да се намали брзината на барањата; MDM ќе се обиде повторно за една минута
+	{service} asks to slow down; AIO will try again in a minute	{service} бара да се намали брзината на барањата; AIO ќе се обиде повторно за една минута
 #. text in errors.rs
 #. a debrid service's error: it wants the user to allow this computer (it sent an email)
 #, machine
@@ -5454,7 +5454,7 @@
 	{service} can't get this torrent: nobody shares it, or its link can't be read	{service} не може да го преземе овој торент: никој не го споделува или врската не може да се прочита
 #. text in errors.rs
 #, machine
-	{service} can't reach this file host right now; MDM will try again later	{service} не може да пристапи до овој хост за датотеки во моментов; MDM ќе се обиде повторно подоцна
+	{service} can't reach this file host right now; AIO will try again later	{service} не може да пристапи до овој хост за датотеки во моментов; AIO ќе се обиде повторно подоцна
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 #, machine
@@ -5489,7 +5489,7 @@
 	{service}: this needs a premium account	{service}: ова бара премиум сметка
 #. text in errors.rs
 #, machine
-	{service}: too many downloads at once through your account; MDM will try again	{service}: премногу преземања одеднаш преку вашата сметка; MDM ќе се обиде повторно
+	{service}: too many downloads at once through your account; AIO will try again	{service}: премногу преземања одеднаш преку вашата сметка; AIO ќе се обиде повторно
 #. text in errors.rs
 #. a debrid service's error: the account's limit (traffic) for this host is used up
 #, machine
@@ -5524,7 +5524,7 @@
 #, machine
 	{title}: already in the list	{title}: веќе е на списокот
 #. message or event log entry in the main window
-#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (MDM never writes into them unasked)
+#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (AIO never writes into them unasked)
 #, machine
 	{title}: not added: files of its names are already in {folder}	{title}: не е додадено: датотеки со неговите имиња веќе се во {folder}
 #. message or event log entry in the main window
@@ -5590,15 +5590,15 @@ column	Time left	Преостанато време
 #, machine
 column	Transfer rate	Брзина на пренос
 #. text in the browser extension
-#. choice under Send downloads to: an MDM running on another computer of the network, such as a home server; keep the name Mister Download Manager as it is
+#. choice under Send downloads to: an AIO running on another computer of the network, such as a home server; keep the name AIO Download Manager as it is
 #, machine
-extension	Another Mister Download Manager (a server)	Друг Mister Download Manager (сервер)
+extension	Another AIO Download Manager (a server)	Друг AIO Download Manager (сервер)
 #. text in the browser extension
-#. the name this browser gets in the other MDM's list of paired devices
+#. the name this browser gets in the other AIO's list of paired devices
 #, machine
 extension	Browser extension	Екстензија на прелистувач
 #. text in the browser extension
-#. menu command of the download button over a video: opens its settings in Mister Download Manager
+#. menu command of the download button over a video: opens its settings in AIO Download Manager
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Button settings...	Поставки за копчето...
@@ -5607,41 +5607,41 @@ extension	Button settings...	Поставки за копчето...
 #, machine
 extension	Can't tell which video this is: open its own page and try there	Не може да се утврди кое видео е ова: отворете ја неговата страница и обидете се таму
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app; keep the name Mister Download Manager as it is
+#. the toolbar button's status when the browser reaches the app; keep the name AIO Download Manager as it is
 #, machine
-extension	Connected to Mister Download Manager	Поврзано со Mister Download Manager
+extension	Connected to AIO Download Manager	Поврзано со AIO Download Manager
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name Mister Download Manager as it is
+#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name AIO Download Manager as it is
 #. {version} = a version number (keep the braces as they are)
 #, machine
-extension	Connected to Mister Download Manager {version}	Поврзано со Mister Download Manager {version}
+extension	Connected to AIO Download Manager {version}	Поврзано со AIO Download Manager {version}
 #. text in the browser extension
 #. button beside a video, sound or stream in the toolbar button's popup: download it with the app; verb; short
 #, machine
 extension	Download	Преземете
 #. text in the browser extension
-#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name Mister Download Manager as it is
+#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name AIO Download Manager as it is
 #, machine
-extension	Download all links with Mister Download Manager	Преземете ги сите врски со Mister Download Manager
+extension	Download all links with AIO Download Manager	Преземете ги сите врски со AIO Download Manager
 #. text in the browser extension
-#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name Mister Download Manager as it is
+#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name AIO Download Manager as it is
 #, machine
-extension	Download selected links with Mister Download Manager	Преземете ги избраните врски со Mister Download Manager
+extension	Download selected links with AIO Download Manager	Преземете ги избраните врски со AIO Download Manager
 #. text in the browser extension
 #. the button over a video on a web page that downloads it; verb; short (it sits on the video)
 #, machine
 extension	Download video	Преземете видео
 #. text in the browser extension
-#. command in the browser's right-click menu on a link, picture, video or sound; keep the name Mister Download Manager as it is
+#. command in the browser's right-click menu on a link, picture, video or sound; keep the name AIO Download Manager as it is
 #, machine
-extension	Download with Mister Download Manager	Преземете со Mister Download Manager
+extension	Download with AIO Download Manager	Преземете со AIO Download Manager
 #. text in the browser extension
 #. shown in the toolbar button's popup after the site was excluded
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 extension	Downloads from {site} stay with the browser	Преземањата од {site} остануваат во прелистувачот
 #. text in the browser extension
-#. the toolbar button's status while downloads go to another MDM
+#. the toolbar button's status while downloads go to another AIO
 #, machine
 extension	Downloads go to {address}	Преземањата одат на {address}
 #. text in the browser extension
@@ -5653,9 +5653,9 @@ extension	Drag to move it along the video's edge	Повлечете за да г
 #, machine
 extension	Enter its https:// address.	Внесете ја неговата https:// адреса.
 #. text in the browser extension
-#. the extension's description in the browser's list of extensions; keep the name Mister Download Manager as it is
+#. the extension's description in the browser's list of extensions; keep the name AIO Download Manager as it is
 #, machine
-extension	Hands downloads from the browser to Mister Download Manager.	Ги предава преземањата од прелистувачот на Mister Download Manager.
+extension	Hands downloads from the browser to AIO Download Manager.	Ги предава преземањата од прелистувачот на AIO Download Manager.
 #. text in the browser extension
 #. link in the toolbar button's popup to the help page
 #, machine
@@ -5677,7 +5677,7 @@ extension	How to fix it	Како да го поправите
 #, machine
 extension	It didn't work. Try again.	Не успеа. Обидете се повторно.
 #. text in the browser extension
-#. pairing failed: the other MDM shows no pairing code; Pair a device is its button
+#. pairing failed: the other AIO shows no pairing code; Pair a device is its button
 #, machine
 extension	It shows no code now: click Pair a device there first.	Сега не прикажува код: прво кликнете Спари уред таму.
 #. text in the browser extension
@@ -5710,33 +5710,33 @@ extension	Live	Во живо
 #, machine
 extension	Media on this page	Медиуми на оваа страница
 #. text in the browser extension
-#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name Mister Download Manager as it is
+#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager	Mister Download Manager
+extension	AIO Download Manager	AIO Download Manager
 #. text in the browser extension
-#. status when the app was started for a download but didn't answer in time; keep the name Mister Download Manager as it is
+#. status when the app was started for a download but didn't answer in time; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager didn't start in time	Mister Download Manager не стартуваше навреме
+extension	AIO Download Manager didn't start in time	AIO Download Manager не стартуваше навреме
 #. text in the browser extension
-#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name Mister Download Manager as it is
+#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager doesn't accept this copy of the extension	Mister Download Manager не ја прифаќа оваа копија од екстензијата
+extension	AIO Download Manager doesn't accept this copy of the extension	AIO Download Manager не ја прифаќа оваа копија од екстензијата
 #. text in the browser extension
-#. shown briefly on the download button when the app could not be reached; keep the name Mister Download Manager as it is
+#. shown briefly on the download button when the app could not be reached; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager isn't installed or didn't start	Mister Download Manager не е инсталиран или не стартуваше
+extension	AIO Download Manager isn't installed or didn't start	AIO Download Manager не е инсталиран или не стартуваше
 #. text in the browser extension
-#. status when the browser can't find the app's connection; keep the name Mister Download Manager as it is
+#. status when the browser can't find the app's connection; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager isn't installed, or its browser integration isn't set up	Mister Download Manager не е инсталиран или не е поставена неговата интеграција со прелистувачот
+extension	AIO Download Manager isn't installed, or its browser integration isn't set up	AIO Download Manager не е инсталиран или не е поставена неговата интеграција со прелистувачот
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name Mister Download Manager as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	Mister Download Manager потоа презема преку истиот прокси како овој прелистувач. Прелистувачот еднаш ќе ве праша дали да го дозволите тоа; ако го исклучите ова, дозволата ќе биде повлечена.
+extension	AIO Download Manager then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	AIO Download Manager потоа презема преку истиот прокси како овој прелистувач. Прелистувачот еднаш ќе ве праша дали да го дозволите тоа; ако го исклучите ова, дозволата ќе биде повлечена.
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name Mister Download Manager as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	Mister Download Manager потоа презема преку истиот прокси како овој прелистувач. Додека ова е исклучено, екстензијата не го чита проксито на прелистувачот.
+extension	AIO Download Manager then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	AIO Download Manager потоа презема преку истиот прокси како овој прелистувач. Додека ова е исклучено, екстензијата не го чита проксито на прелистувачот.
 #. text in the browser extension
 #. the small arrow next to the Download video button that opens its menu (read aloud by screen readers)
 #, machine
@@ -5756,32 +5756,32 @@ extension	Never take downloads from {site}	Никогаш не преземај�
 #, machine
 extension	No video or sound found on this page yet. Play it, then open this again.	Сè уште не е пронајдено видео или звук на оваа страница. Пуштете го, па отворете го ова повторно.
 #. text in the browser extension
-#. pairing failed: the other MDM didn't answer
+#. pairing failed: the other AIO didn't answer
 #, machine
 extension	Not reached. Open its address once in this browser and accept its certificate, then try again.	Не е достапно. Отворете ја неговата адреса еднаш во овој прелистувач и прифатете го неговиот сертификат, па обидете се повторно.
 #. text in the browser extension
-#. button: open the other MDM's address in a tab (to accept its certificate once)
+#. button: open the other AIO's address in a tab (to accept its certificate once)
 #, machine
 extension	Open it	Отвори го
 #. text in the browser extension
-#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep misterdownloadmanager-cli pair as it is
+#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep aio-download-manager-cli pair as it is
 #, machine
-extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or misterdownloadmanager-cli pair).	Отворете ја неговата адреса еднаш и прифатете го неговиот сертификат, па внесете код од неговите Опции, Далечински, Спари уред (или misterdownloadmanager-cli pair).
+extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or aio-download-manager-cli pair).	Отворете ја неговата адреса еднаш и прифатете го неговиот сертификат, па внесете код од неговите Опции, Далечински, Спари уред (или aio-download-manager-cli pair).
 #. text in the browser extension
-#. button in the toolbar button's popup; keep the name Mister Download Manager as it is
+#. button in the toolbar button's popup; keep the name AIO Download Manager as it is
 #, machine
-extension	Open Mister Download Manager	Отворете Mister Download Manager
+extension	Open AIO Download Manager	Отворете AIO Download Manager
 #. text in the browser extension
 #. button in the toolbar button's popup: open the app's Options
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Options...	Опции...
 #. text in the browser extension
-#. button: pair this browser with the other MDM using the code
+#. button: pair this browser with the other AIO using the code
 #, machine
 extension	Pair	Спари
 #. text in the browser extension
-#. placeholder of the box for the 8-digit code the other MDM shows
+#. placeholder of the box for the 8-digit code the other AIO shows
 #, machine
 extension	Pairing code	Код за спарување
 #. text in the browser extension
@@ -5809,13 +5809,13 @@ extension	Send downloads through this browser's proxy or VPN extension	Испр�
 #, machine
 extension	Send downloads to	Испрати преземања на
 #. text in the browser extension
-#. shown briefly on the download button after it was clicked; keep the name Mister Download Manager as it is
+#. shown briefly on the download button after it was clicked; keep the name AIO Download Manager as it is
 #, machine
-extension	Sent to Mister Download Manager	Испратено до Mister Download Manager
+extension	Sent to AIO Download Manager	Испратено до AIO Download Manager
 #. text in the browser extension
-#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (MDM is free; this is an optional donation)
+#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (AIO is free; this is an optional donation)
 #, machine
-extension	Support MDM	Поддржете го MDM
+extension	Support AIO	Поддржете го AIO
 #. text in the browser extension
 #. check box in the toolbar button's popup: on, downloads go to the app; off, the browser keeps them
 #, machine
@@ -5825,9 +5825,9 @@ extension	Take downloads from this browser	Преземање од овој пр
 #, machine
 extension	The Chrome Web Store's rules keep this copy of the add-on away from this site's videos. Help says what you can do.	Правилата на Chrome Web Store ја држат оваа копија на екстензијата настрана од видеата на овој сајт. Помошта кажува што можете да сторите.
 #. text in the browser extension
-#. status when the connection to the app broke off (often security software blocking it); keep the name Mister Download Manager as it is
+#. status when the connection to the app broke off (often security software blocking it); keep the name AIO Download Manager as it is
 #, machine
-extension	The connection to Mister Download Manager failed	Поврзувањето со Mister Download Manager не успеа
+extension	The connection to AIO Download Manager failed	Поврзувањето со AIO Download Manager не успеа
 #. text in the browser extension
 #. shown briefly on the download button over a video when the app's settings keep the button off on this web site
 #, machine
@@ -5845,7 +5845,7 @@ extension	The last download was left to the browser.	Последното пре
 #, machine
 extension	This browser isn't ticked in Options → General.	Овој прелистувач не е штиклиран во Опции → Општо.
 #. text in the browser extension
-#. choice under Send downloads to: the Mister Download Manager on this computer
+#. choice under Send downloads to: the AIO Download Manager on this computer
 #, machine
 extension	This computer	Овој компјутер
 #. text in the browser extension
@@ -5857,9 +5857,9 @@ extension	This download's details were too large to hand over	Деталите �
 #, machine
 extension	This page's player streams its video in pieces, so there's no file to list. Point at the video and use its Download video button.	Плеерот на оваа страница го пренесува видеото во делови, па нема датотека за прикажување во список. Покажете на видеото и користете го неговото копче „Преземи видео“.
 #. text in the browser extension
-#. status when the app is older than the extension; keep the name Mister Download Manager as it is
+#. status when the app is older than the extension; keep the name AIO Download Manager as it is
 #, machine
-extension	Update Mister Download Manager to use everything this extension offers	Ажурирајте го Mister Download Manager за да ги користите сите можности што ги нуди оваа екстензија
+extension	Update AIO Download Manager to use everything this extension offers	Ажурирајте го AIO Download Manager за да ги користите сите можности што ги нуди оваа екстензија
 #. text in the browser extension
 #. why a download stayed with the browser: the app's setting 'Use advanced browser integration' is off; keep the setting's name as the app shows it
 #, machine
@@ -5975,7 +5975,7 @@ key	Up / Down	Горе / Долу
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	&About Mister Download Manager	З&а Mister Download Manager
+menu	&About AIO Download Manager	З&а AIO Download Manager
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6011,7 +6011,7 @@ menu	&Exit	&Излез
 #, machine
 menu	&Import	&Увези
 #. menu command in the main window
-#. View menu: submenu choosing how large MDM draws its windows and text (100 % to 200 %), as a browser's zoom
+#. View menu: submenu choosing how large AIO draws its windows and text (100 % to 200 %), as a browser's zoom
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Interface size	Големина на &интерфејс
@@ -6128,9 +6128,9 @@ menu	Adwaita	Adwaita
 #, machine
 menu	Aero	Aero
 #. menu command in the main window
-#. View → Draw with: a greyed note under the choices; the choice takes effect when MDM is started again
+#. View → Draw with: a greyed note under the choices; the choice takes effect when AIO is started again
 #, machine
-menu	Applies the next time MDM starts	Се применува при следното стартување на MDM
+menu	Applies the next time AIO starts	Се применува при следното стартување на AIO
 #. menu command in the main window
 #. View → Theme: a style theme's name (Mac OS X's look), a name: keep "Aqua" as written
 #, machine
@@ -6205,7 +6205,7 @@ menu	C&ustomize URL List...	&Приспособете ја листата на U
 #, machine
 menu	Check for &updates...	Проверете за &ажурирања...
 #. menu command in the main window
-#. View → Theme: MDM's own look, the default (IDM's layout, Windows 11's controls)
+#. View → Theme: AIO's own look, the default (IDM's layout, Windows 11's controls)
 #, machine
 menu	Classic	Класична
 #. menu command in the main window
@@ -6251,7 +6251,7 @@ menu	Download &video from a page...	Преземете &видео од стра
 #, machine
 menu	Download in order	Преземете по редослед
 #. menu command in the main window
-#. View menu: submenu choosing what draws MDM's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
+#. View menu: submenu choosing what draws AIO's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
 #, machine
 menu	Draw with	Цртајте со
 #. menu command in the main window
@@ -6307,15 +6307,15 @@ menu	Hide drop target	Сокријте ја целта за влечење
 #, machine
 menu	High contrast	Висок контраст
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in MDM's log
+#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in AIO's log
 #, machine
 menu	It couldn't start: the log says why	Не успеа да се стартува: во дневникот пишува зошто
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so MDM started again with OpenGL
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so AIO started again with OpenGL
 #, machine
 menu	Its first frame didn't show within 10 seconds	Нејзината прва рамка не се појави во рок од 10 секунди
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: MDM crashed or was closed while starting with it
+#. View → Draw with: a greyed note under "… didn't start here"; why: AIO crashed or was closed while starting with it
 #, machine
 menu	Its last start ended before its first frame	Нејзиното последно стартување заврши пред да се појави првата рамка
 #. menu command in the main window
@@ -6337,7 +6337,7 @@ menu	Metro	Метро
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Mister Download Manager &Home Page	&Почетна страница на Mister Download Manager
+menu	AIO Download Manager &Home Page	&Почетна страница на AIO Download Manager
 #. menu command in the main window
 #, machine
 menu	Move/Rename (Ctrl-M)	Преместете/преименувајте (Ctrl-M)
@@ -6450,7 +6450,7 @@ menu	Select &all	Изберете &сè
 menu	Show &drop target	Прикажете &цел за влечење
 #. menu command in the main window
 #, machine
-menu	Show Mister Download Manager	Прикажете Mister Download Manager
+menu	Show AIO Download Manager	Прикажете AIO Download Manager
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6472,7 +6472,7 @@ menu	Stop Download	Запрете го преземањето
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Support &MDM	Поддржете го &MDM
+menu	Support &AIO	Поддржете го &AIO
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6482,7 +6482,7 @@ menu	Tell a &friend	Кажи на &пријател
 #, machine
 menu	The graphics card was lost twice in 10 minutes	Графичката картичка беше изгубена двапати за 10 минути
 #. menu command in the main window
-#. View menu: submenu choosing MDM's look (colours, sizes, icons): Classic, Native…
+#. View menu: submenu choosing AIO's look (colours, sizes, icons): Classic, Native…
 #, machine
 menu	Theme	Тема
 #. menu command in the main window

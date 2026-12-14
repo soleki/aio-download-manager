@@ -25,7 +25,7 @@ pub fn platform() -> &'static str {
 
 /// The release asset holding `version`'s symbols for this system.
 pub fn asset_name(version: &str) -> String {
-    format!("MisterDownloadManager-{version}-symbols-{}.zip", platform())
+    format!("AIODownloadManager-{version}-symbols-{}.zip", platform())
 }
 
 pub fn asset_url(version: &str) -> String {
@@ -59,20 +59,20 @@ pub fn have(data: &Path, version: &str) -> bool {
     any_sym(&store(data, version), 3)
 }
 
-/// Fetch `version`'s symbols into the store with MDM's own engine (`net`); `progress(done,
+/// Fetch `version`'s symbols into the store with AIO's own engine (`net`); `progress(done,
 /// total)` as it downloads. A download cut off resumes next time. Earlier versions' symbols are
 /// removed (only the running version's are useful).
 pub async fn fetch(
     data: &Path,
     version: &str,
-    net: mdm_engine::Options,
+    net: aio_engine::Options,
     progress: &(dyn Fn(u64, Option<u64>) + Send + Sync),
 ) -> Result<(), String> {
     let url = url::Url::parse(&asset_url(version)).map_err(|e| e.to_string())?;
     let parent = data.join("symbols");
     std::fs::create_dir_all(&parent).map_err(|e| e.to_string())?;
     let zip = parent.join(asset_name(version));
-    mdm_engine::fetch(url, &zip, net, progress)
+    aio_engine::fetch(url, &zip, net, progress)
         .await
         .map_err(|e| e.to_string())?;
     let bytes = std::fs::read(&zip).map_err(|e| e.to_string())?;
@@ -117,7 +117,7 @@ mod tests {
 
     #[test]
     fn names_follow_the_release() {
-        assert!(asset_name("0.2.3").starts_with("MisterDownloadManager-0.2.3-symbols-"));
+        assert!(asset_name("0.2.3").starts_with("AIODownloadManager-0.2.3-symbols-"));
         assert!(asset_url("0.2.3").contains("/releases/download/v0.2.3/"));
     }
 

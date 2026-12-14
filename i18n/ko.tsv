@@ -1,4 +1,4 @@
-# Mister Download Manager in Korean (한국어): tools/i18n/translate.py
+# AIO Download Manager in Korean (한국어): tools/i18n/translate.py
 # writes the rows marked '#, machine'; a native speaker deletes that line after checking.
 # context	source	translation (craft-i18n format, rows as in en.tsv)
 @id	language.name	한국어
@@ -11,7 +11,7 @@
 #. never shown for a single download
 #. {n} = a number (keep the braces as they are)
 #, machine
-@plural	Are you sure you want to delete {n} download from Mister Download Manager list of downloads?|Are you sure you want to delete these {n} downloads from Mister Download Manager list of downloads?	Mister Download Manager 다운로드 목록에서 {n}개 다운로드를 삭제하시겠습니까?
+@plural	Are you sure you want to delete {n} download from AIO Download Manager list of downloads?|Are you sure you want to delete these {n} downloads from AIO Download Manager list of downloads?	AIO Download Manager 다운로드 목록에서 {n}개 다운로드를 삭제하시겠습니까?
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
 #. {n} = a number (keep the braces as they are)
@@ -186,7 +186,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives MDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	디브리드 서비스는 사용자의 유료 계정으로 파일 호스트의 링크를 다운로드하고 MDM에 직접 링크를 제공합니다. 본인 계정만 사용하세요. 계정이나 링크를 공유하면 서비스 약관을 위반하게 되며 계정이 정지될 수 있습니다. 브라우저에서 이미 시작된 다운로드는 그대로 유지됩니다.
+	A debrid service downloads a file host's link with your own paid account and gives AIO a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	디브리드 서비스는 사용자의 유료 계정으로 파일 호스트의 링크를 다운로드하고 AIO에 직접 링크를 제공합니다. 본인 계정만 사용하세요. 계정이나 링크를 공유하면 서비스 약관을 위반하게 되며 계정이 정지될 수 있습니다. 브라우저에서 이미 시작된 다운로드는 그대로 유지됩니다.
 #. text in errors.rs
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
@@ -217,7 +217,7 @@
 #, machine
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	이 컴퓨터의 서버가 다운로드를 다른 곳으로 보냈습니다. {adapter}를 통해 전송되지 않습니다.
 #. text in the Add torrent window
-#. Add trackers: MDM never contacts a tracker on this computer or the local network
+#. Add trackers: AIO never contacts a tracker on this computer or the local network
 #, machine
 	A tracker on this computer or the local network is never contacted: {line}	이 컴퓨터 또는 로컬 네트워크의 트래커에는 절대 연결하지 않습니다: {line}
 #. text in extracting archives (a download's log, the Archive password window)
@@ -226,7 +226,7 @@
 	a volume of it is missing	볼륨이 없습니다.
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	About Mister Download Manager	Mister Download Manager 정보
+	About AIO Download Manager	AIO Download Manager 정보
 #. text in whereis.rs
 #. a download's server's round trip: {ms} a number of milliseconds, {reach} near, medium or far
 #, machine
@@ -280,7 +280,7 @@
 #. window title in extension.rs
 #. title of the window that offers the browser extension
 #, machine
-	Add Mister Download Manager to your browser	브라우저에 Mister Download Manager 추가
+	Add AIO Download Manager to your browser	브라우저에 AIO Download Manager 추가
 #. message or event log entry in the main window; text in the tray icon's menu
 #. link in the empty download list: opens Add URL
 #, machine
@@ -342,9 +342,9 @@
 #, machine
 	Added.	추가됨.
 #. text in remote.rs
-#. remote control page (on a phone): a magnet link or .torrent file was added; MDM reads the torrent's files first
+#. remote control page (on a phone): a magnet link or .torrent file was added; AIO reads the torrent's files first
 #, machine
-	Added. MDM is reading the torrent: it joins the list in a moment.	추가됨. MDM이 토렌트를 읽는 중입니다. 잠시 후 목록에 추가됩니다.
+	Added. AIO is reading the torrent: it joins the list in a moment.	추가됨. AIO이 토렌트를 읽는 중입니다. 잠시 후 목록에 추가됩니다.
 #. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window
 #. noun: the web address (URL)
 #. column title: the web address (URL)
@@ -428,7 +428,7 @@
 #, machine
 	Already reported as issue #{number}: {title}	문제 #{number}으로 이미 보고됨: {title}
 #. checkbox in crashui.rs
-#. crash report window: checkbox; the .dmp file holds what MDM had in memory
+#. crash report window: checkbox; the .dmp file holds what AIO had in memory
 #, machine
 	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords	크래시 데이터(.dmp)도 첨부: 주소, 쿠키, 암호가 포함될 수 있습니다.
 #. text in a dialog box
@@ -447,7 +447,7 @@
 	Always into a folder named after it	항상 이름과 같은 폴더에
 #. checkbox in a dialog box
 #, machine
-	Always turn on Speed Limiter on Mister Download Manager startup	Mister Download Manager 시작 시 항상 속도 제한기 켜기
+	Always turn on Speed Limiter on AIO Download Manager startup	AIO Download Manager 시작 시 항상 속도 제한기 켜기
 #. text in regional.rs; text in the Scheduler window
 #. before noon, after a time of day (12-hour clock). Its pair is "PM": write both the same way (this language's own short marks, or both kept as AM and PM)
 #, machine
@@ -513,7 +513,7 @@
 #. text in a dialog box
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	Are you sure you want to delete "{name}" from Mister Download Manager list of downloads?	Mister Download Manager 다운로드 목록에서 "{name}"을(를) 삭제하시겠습니까?
+	Are you sure you want to delete "{name}" from AIO Download Manager list of downloads?	AIO Download Manager 다운로드 목록에서 "{name}"을(를) 삭제하시겠습니까?
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -652,7 +652,7 @@
 	Bosnia and Herzegovina	보스니아 헤르체고비나
 #. text in helpers.rs
 #, machine
-	Both are open source. MDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	둘 다 오픈 소스입니다. MDM은 자체 다운로더로 공식 릴리스에서 가져오며 실행하기 전에 각 파일의 서명을 확인합니다. 약 100MB, 한 번.
+	Both are open source. AIO gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	둘 다 오픈 소스입니다. AIO은 자체 다운로더로 공식 릴리스에서 가져오며 실행하기 전에 각 파일의 서명을 확인합니다. 약 100MB, 한 번.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -682,7 +682,7 @@
 	Browse...	찾아보기...
 #. text in extension.rs
 #, machine
-	Browser integration isn't set up on this computer, so no browser can reach Mister Download Manager yet.	이 컴퓨터에 브라우저 통합이 설정되지 않아 브라우저가 아직 Mister Download Manager에 연결할 수 없습니다.
+	Browser integration isn't set up on this computer, so no browser can reach AIO Download Manager yet.	이 컴퓨터에 브라우저 통합이 설정되지 않아 브라우저가 아직 AIO Download Manager에 연결할 수 없습니다.
 #. page title in the Options window
 #, machine
 	Browser/System Integration	브라우저/시스템 통합
@@ -814,16 +814,16 @@
 #, machine
 	Check for updates	업데이트 확인
 #. checkbox in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. check box in the update window: look for a new version every time MDM starts
+#. check box in the update window: look for a new version every time AIO starts
 #, machine
 	Check for updates at every start	시작할 때마다 업데이트 확인
 #. text in helpers.rs
 #, machine
 	Check your connection, then try again, or get them later from the video window.	연결을 확인한 다음 다시 시도하거나 나중에 비디오 창에서 가져오세요.
 #. text in the Options window
-#. tooltip of the close-setting: checked keeps MDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
+#. tooltip of the close-setting: checked keeps AIO running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
-	Checked, closing the window keeps MDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits MDM	이 옵션을 선택하면 창을 닫아도 MDM이 계속 실행됩니다. 사용 가능한 경우 알림 영역으로 숨겨지거나, 그렇지 않으면 작업 표시줄로 최소화되고 다운로드는 계속됩니다. 선택하지 않으면 창을 닫을 때 MDM이 종료됩니다.
+	Checked, closing the window keeps AIO running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits AIO	이 옵션을 선택하면 창을 닫아도 AIO이 계속 실행됩니다. 사용 가능한 경우 알림 영역으로 숨겨지거나, 그렇지 않으면 작업 표시줄로 최소화되고 다운로드는 계속됩니다. 선택하지 않으면 창을 닫을 때 AIO이 종료됩니다.
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -882,7 +882,7 @@
 	Choose a language	언어 선택
 #. text in langpick.rs
 #, machine
-	Choose the language Mister Download Manager shows its windows in:	표시할 Mister Download Manager 창의 언어를 선택하세요:
+	Choose the language AIO Download Manager shows its windows in:	표시할 AIO Download Manager 창의 언어를 선택하세요:
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the title of the window, and the tooltip of the button, that pick a browser profile's folder
 #, machine
@@ -962,7 +962,7 @@
 #, machine
 	Congo	콩고
 #. text in extension.rs
-#. in the browser extension's window, beside a browser whose extension reached MDM
+#. in the browser extension's window, beside a browser whose extension reached AIO
 #, machine
 	Connected	연결됨
 #. text in extension.rs
@@ -1038,13 +1038,13 @@
 	Customize "Download progress" dialog	"다운로드 진행률" 대화 상자 사용자 지정
 #. text in the Options window
 #, machine
-	Customize keys to prevent or force downloading with MDM	MDM으로 다운로드를 차단하거나 강제하는 키 사용자 지정
+	Customize keys to prevent or force downloading with AIO	AIO으로 다운로드를 차단하거나 강제하는 키 사용자 지정
 #. text in the Options window
 #, machine
-	Customize MDM Download panels in browsers	브라우저의 MDM 다운로드 패널 사용자 지정
+	Customize AIO Download panels in browsers	브라우저의 AIO 다운로드 패널 사용자 지정
 #. text in the Options window
 #, machine
-	Customize MDM menu items in context menu of browsers	브라우저의 상황에 맞는 메뉴에서 MDM 메뉴 항목 사용자 지정
+	Customize AIO menu items in context menu of browsers	브라우저의 상황에 맞는 메뉴에서 AIO 메뉴 항목 사용자 지정
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1417,9 +1417,9 @@
 #, machine
 	Empty: all of them. On most sites the newest come first.	비어 있으면 모두 다운로드합니다. 대부분의 사이트에서는 최신 파일이 먼저 표시됩니다.
 #. text in crashui.rs
-#. crash report window button: end the frozen MDM and start it again
+#. crash report window button: end the frozen AIO and start it again
 #, machine
-	End and restart MDM	MDM 종료 및 다시 시작
+	End and restart AIO	AIO 종료 및 다시 시작
 #. text in the Add torrent window
 #, machine
 	Enter a magnet link or choose a .torrent file	마그넷 링크를 입력하거나 .torrent 파일을 선택하세요.
@@ -1502,7 +1502,7 @@
 	Exit	끝내기
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 #, machine
-	Exit Mister Download Manager when done	완료 시 Mister Download Manager 종료
+	Exit AIO Download Manager when done	완료 시 AIO Download Manager 종료
 #. text in the Checksum window
 #, machine
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	예상 체크섬(MD5, SHA-1, SHA-256, SHA-512 또는 CRC32):
@@ -1688,7 +1688,7 @@
 #, machine
 	For example:  {address}	예: {address}
 #. text in the Add torrent window
-#. Torrent settings, under the switch that makes MDM open magnet links and .torrent files (macOS, Linux)
+#. Torrent settings, under the switch that makes AIO open magnet links and .torrent files (macOS, Linux)
 #, machine
 	For your account only. Another app set as the default stays first.	계정에만 적용됩니다. 다른 앱이 기본 앱으로 설정되어 있으면 해당 앱이 우선됩니다.
 #. text in the Add torrent window
@@ -1698,7 +1698,7 @@
 #, machine
 	Force processes to terminate	프로세스 강제 종료
 #. text in remote.rs
-#. remote control page (on a phone): menu command: unpair this phone or computer from MDM
+#. remote control page (on a phone): menu command: unpair this phone or computer from AIO
 #, machine
 	Forget this device	이 장치 지우기
 #. text in remote.rs
@@ -1909,11 +1909,11 @@
 #, machine
 	Help	도움말
 #. window title in helpers.rs
-#. window title: where MDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where AIO takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
 #, machine
 	Helpers	도우미
 #. button in gallerydlg.rs; button in the Download video window
-#. button in Download video: where MDM takes yt-dlp and ffmpeg from
+#. button in Download video: where AIO takes yt-dlp and ffmpeg from
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Helpers...	도우미...
@@ -1938,7 +1938,7 @@
 	Hide web pages	웹 페이지 숨기기
 #. text in the Options window
 #, machine
-	Hold Alt while clicking a link to let the browser download it instead of Mister Download Manager.	Alt 키를 누른 채 링크를 클릭하면 Mister Download Manager 대신 브라우저가 다운로드합니다.
+	Hold Alt while clicking a link to let the browser download it instead of AIO Download Manager.	Alt 키를 누른 채 링크를 클릭하면 AIO Download Manager 대신 브라우저가 다운로드합니다.
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Home page	홈 페이지
@@ -1974,7 +1974,7 @@
 	Hungary	헝가리
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	I download with Mister Download Manager: fast, free, and it looks like the download manager you already know. {link}	저는 Mister Download Manager로 다운로드합니다. 빠르고 무료이며 이미 알고 있는 다운로드 관리자와 비슷합니다. {link}
+	I download with AIO Download Manager: fast, free, and it looks like the download manager you already know. {link}	저는 AIO Download Manager로 다운로드합니다. 빠르고 무료이며 이미 알고 있는 다운로드 관리자와 비슷합니다. {link}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2002,7 +2002,7 @@
 #, machine
 	In the categories: the selected category's menu	범주에서: 선택한 범주의 메뉴
 #. text in the Options window
-#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; MDM never unlocks it
+#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; AIO never unlocks it
 #, machine
 	in the locked keyring	잠긴 키링에 있음
 #. text in standard windows
@@ -2042,7 +2042,7 @@
 #, machine
 	Install it by hand	수동으로 설치
 #. text in unix.rs
-#. Linux, after a missing library's name, on a distribution MDM doesn't know
+#. Linux, after a missing library's name, on a distribution AIO doesn't know
 #, machine
 	Install what's missing from your distribution's packages.	배포판 패키지에서 누락된 항목을 설치하세요.
 #. text in the Download video window
@@ -2101,7 +2101,7 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
-	it is not an archive MDM extracts	MDM이 추출할 수 있는 압축 파일이 아닙니다.
+	it is not an archive AIO extracts	AIO이 추출할 수 있는 압축 파일이 아닙니다.
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -2122,7 +2122,7 @@
 #. text in the Batch download window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to MDM download queue. Use the asterisk wildcard for the file name pattern.	img001.jpg, img002.jpg 등 img100.jpg와 같은 순차적인 파일 이름 그룹을 MDM 다운로드 대기열에 추가할 수 있습니다. 파일 이름 패턴에 별표 와일드카드를 사용하세요.
+	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to AIO download queue. Use the asterisk wildcard for the file name pattern.	img001.jpg, img002.jpg 등 img100.jpg와 같은 순차적인 파일 이름 그룹을 AIO 다운로드 대기열에 추가할 수 있습니다. 파일 이름 패턴에 별표 와일드카드를 사용하세요.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2170,7 +2170,7 @@
 #, machine
 	KBytes/sec	KB/초
 #. text in the Options window
-#. checkbox: closing keeps MDM running, in the notification area when available or else the taskbar, instead of quitting
+#. checkbox: closing keeps AIO running, in the notification area when available or else the taskbar, instead of quitting
 #, machine
 	Keep running when closing the window	창을 닫을 때 계속 실행
 #. checkbox in the Add torrent window
@@ -2188,7 +2188,7 @@
 #, machine
 	Keyboard shortcuts	바로 가기 키
 #. window title in the Options window
-#. window title: the keys that force or prevent downloading with MDM
+#. window title: the keys that force or prevent downloading with AIO
 #, machine
 	Keys	키
 #. button in the Options window
@@ -2224,14 +2224,14 @@
 #, machine
 	Laos	라오스
 #. message or event log entry in the main window
-#. RSS: a feed bigger than MDM reads (5 MB)
+#. RSS: a feed bigger than AIO reads (5 MB)
 #, machine
 	larger than a feed can be	피드가 될 수 있는 크기보다 큼
 #. text in the Batch download window
 #, machine
 	Last file:	마지막 파일:
 #. text in the Options window
-#. column title: when the device last reached MDM
+#. column title: when the device last reached AIO
 #, machine
 	Last seen	마지막으로 본 시간
 #. text in a download's Properties window
@@ -2249,7 +2249,7 @@
 	Latvia	라트비아
 #. text in the Options window
 #, machine
-	Launch Mister Download Manager on startup	시작 시 Mister Download Manager 실행
+	Launch AIO Download Manager on startup	시작 시 AIO Download Manager 실행
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2261,7 +2261,7 @@
 #. checkbox in the Options window
 #. Options → Remote check box (off by default)
 #, machine
-	Let phones and computers on the local network control MDM	로컬 네트워크의 휴대폰 및 컴퓨터가 MDM을 제어하도록 허용
+	Let phones and computers on the local network control AIO	로컬 네트워크의 휴대폰 및 컴퓨터가 AIO을 제어하도록 허용
 #. option (radio button) in the Batch download window
 #. the * in the address runs through letters
 #, machine
@@ -2310,7 +2310,7 @@
 #, machine
 	List the rest	나머지 나열
 #. text in the Options window
-#. Options → Remote: label before the choice of the address MDM listens on
+#. Options → Remote: label before the choice of the address AIO listens on
 #, machine
 	Listen on:	다음에서 수신:
 #. text in playlistdlg.rs
@@ -2479,32 +2479,32 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: the remote control isn't listening (no network, port taken): the Remote page says why
 #, machine
-	MDM can't be reached on the network now: Options → Remote says why.	MDM에 네트워크에서 연결할 수 없습니다. 옵션 → 원격에서 이유를 확인하세요.
+	AIO can't be reached on the network now: Options → Remote says why.	AIO에 네트워크에서 연결할 수 없습니다. 옵션 → 원격에서 이유를 확인하세요.
 #. text in remote.rs
-#. remote control page (on a phone): the address typed isn't one MDM downloads (not http, https, ftp or magnet)
+#. remote control page (on a phone): the address typed isn't one AIO downloads (not http, https, ftp or magnet)
 #, machine
-	MDM cannot download this address.	MDM이 이 주소를 다운로드할 수 없습니다.
+	AIO cannot download this address.	AIO이 이 주소를 다운로드할 수 없습니다.
 #. text in remote.rs
 #. remote control page (on a phone): adding a download failed
 #, machine
-	MDM could not add it.	MDM이 추가할 수 없습니다.
+	AIO could not add it.	AIO이 추가할 수 없습니다.
 #. text in remote.rs
 #. remote control page (on a phone): an action failed
 #, machine
-	MDM could not do it.	MDM이 수행할 수 없습니다.
+	AIO could not do it.	AIO이 수행할 수 없습니다.
 #. text in remote.rs
-#. remote control page (on a phone): MDM can't be reached while pairing
+#. remote control page (on a phone): AIO can't be reached while pairing
 #, machine
-	MDM does not answer. Check that it is running and on the same network.	MDM이 응답하지 않습니다. 실행 중이고 동일한 네트워크에 있는지 확인하세요.
+	AIO does not answer. Check that it is running and on the same network.	AIO이 응답하지 않습니다. 실행 중이고 동일한 네트워크에 있는지 확인하세요.
 #. text in remote.rs
-#. remote control page (on a phone): MDM can't be reached now; the page keeps trying by itself
+#. remote control page (on a phone): AIO can't be reached now; the page keeps trying by itself
 #. the trailing ... means it is still going on: keep it
 #, machine
-	MDM does not answer. Trying again...	MDM이 응답하지 않습니다. 다시 시도 중...
+	AIO does not answer. Trying again...	AIO이 응답하지 않습니다. 다시 시도 중...
 #. text in remote.rs
-#. remote control page (on a phone): no pairing code is shown in MDM; "Pair a device" is MDM's button
+#. remote control page (on a phone): no pairing code is shown in AIO; "Pair a device" is AIO's button
 #, machine
-	MDM shows no code now. Click Pair a device there first.	MDM에 코드가 표시되지 않습니다. 먼저 '장치 페어링'을 클릭하세요.
+	AIO shows no code now. Click Pair a device there first.	AIO에 코드가 표시되지 않습니다. 먼저 '장치 페어링'을 클릭하세요.
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 #, machine
@@ -2522,7 +2522,7 @@
 #, machine
 	Minimize	최소화
 #. text in the Options window
-#. checkbox: the Minimize button hides MDM's windows to the notification area (system tray) instead of the taskbar
+#. checkbox: the Minimize button hides AIO's windows to the notification area (system tray) instead of the taskbar
 #, machine
 	Minimize to the notification area	알림 영역으로 최소화
 #. text in rssdlg.rs; text in the Add torrent window
@@ -2536,54 +2536,54 @@
 	Missing	누락
 #. message or event log entry in the main window; window title in a dialog box; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Mister Download Manager	Mister Download Manager
+	AIO Download Manager	AIO Download Manager
 #. text in unix.rs
 #. Linux, at start, on the terminal and in a message box: a library the window needs isn't installed; {libraries} = its file names (libxkbcommon-x11.so.0…), left as they are
 #, machine
-	Mister Download Manager can't open its window: this system lacks {libraries}.	Mister Download Manager에서 창을 열 수 없습니다. 이 시스템에 {libraries} 라이브러리가 없습니다.
+	AIO Download Manager can't open its window: this system lacks {libraries}.	AIO Download Manager에서 창을 열 수 없습니다. 이 시스템에 {libraries} 라이브러리가 없습니다.
 #. text in crashui.rs
-#. crash report window heading: MDM crashed and is gone
+#. crash report window heading: AIO crashed and is gone
 #, machine
-	Mister Download Manager closed unexpectedly	Mister Download Manager이(가) 예기치 않게 종료되었습니다.
+	AIO Download Manager closed unexpectedly	AIO Download Manager이(가) 예기치 않게 종료되었습니다.
 #. window title in the Options window
 #, machine
-	Mister Download Manager Configuration	Mister Download Manager 구성
+	AIO Download Manager Configuration	AIO Download Manager 구성
 #. text in crashui.rs
 #, machine
-	Mister Download Manager crash report	Mister Download Manager 크래시 보고서
+	AIO Download Manager crash report	AIO Download Manager 크래시 보고서
 #. text in crashui.rs
-#. crash report window heading: an internal error, MDM still running
+#. crash report window heading: an internal error, AIO still running
 #, machine
-	Mister Download Manager hit an internal error	Mister Download Manager에 내부 오류가 발생했습니다.
+	AIO Download Manager hit an internal error	AIO Download Manager에 내부 오류가 발생했습니다.
 #. text in wake.rs
 #. why the computer isn't going to sleep, in the system's list of programs that keep it awake; {queue} = the queue's name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
-	Mister Download Manager is running the queue "{queue}"	Mister Download Manager에서 "{queue}" 큐를 실행 중입니다.
+	AIO Download Manager is running the queue "{queue}"	AIO Download Manager에서 "{queue}" 큐를 실행 중입니다.
 #. text in crashui.rs
-#. crash report window heading: MDM's window doesn't answer (frozen)
+#. crash report window heading: AIO's window doesn't answer (frozen)
 #, machine
-	Mister Download Manager stopped responding	Mister Download Manager이(가) 응답을 중지했습니다.
+	AIO Download Manager stopped responding	AIO Download Manager이(가) 응답을 중지했습니다.
 #. text in crashui.rs
 #, machine
-	Mister Download Manager stopped responding for a while	Mister Download Manager이(가) 잠시 응답을 중지했습니다.
+	AIO Download Manager stopped responding for a while	AIO Download Manager이(가) 잠시 응답을 중지했습니다.
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	Mister Download Manager writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	Mister Download Manager는 모든 연결을 최종 파일(그 옆의 스파스 부분 파일)에 직접 기록하므로 임시 디렉터리 및 조립 단계가 필요하지 않습니다.
+	AIO Download Manager writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	AIO Download Manager는 모든 연결을 최종 파일(그 옆의 스파스 부분 파일)에 직접 기록하므로 임시 디렉터리 및 조립 단계가 필요하지 않습니다.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Mister Download Manager {version} is available (released {date}).	Mister Download Manager {version}을 사용할 수 있습니다({date}에 릴리스됨).
+	AIO Download Manager {version} is available (released {date}).	AIO Download Manager {version}을 사용할 수 있습니다({date}에 릴리스됨).
 #. text in helpers.rs
-#. Video helpers: {version} = the version of MDM's own copy
+#. Video helpers: {version} = the version of AIO's own copy
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Mister Download Manager's own copy, version {version}	Mister Download Manager 자체 복사본, 버전 {version}
+	AIO Download Manager's own copy, version {version}	AIO Download Manager 자체 복사본, 버전 {version}
 #. text in unix.rs
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
-	Mister Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	Mister Download Manager의 X11 창에는 {libraries} 라이브러리가 필요하지만 이 시스템에 없습니다. 대신 Wayland에서 열리므로 메뉴가 제목과 다른 위치에 열릴 수 있습니다.
+	AIO Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	AIO Download Manager의 X11 창에는 {libraries} 라이브러리가 필요하지만 이 시스템에 없습니다. 대신 Wayland에서 열리므로 메뉴가 제목과 다른 위치에 열릴 수 있습니다.
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -2788,11 +2788,11 @@
 #, machine
 	No addresses yet	아직 주소가 없습니다.
 #. text in extension.rs
-#. a check of Test browser integration (Linux, macOS): MDM found no browser it can connect to (one installed as a Flatpak isn't found)
+#. a check of Test browser integration (Linux, macOS): AIO found no browser it can connect to (one installed as a Flatpak isn't found)
 #, machine
-	No browser MDM can connect to was found	MDM이 연결할 수 있는 브라우저를 찾을 수 없습니다.
+	No browser AIO can connect to was found	AIO이 연결할 수 있는 브라우저를 찾을 수 없습니다.
 #. text in extension.rs
-#. a check of Test browser integration: no browser's extension has reached MDM
+#. a check of Test browser integration: no browser's extension has reached AIO
 #, machine
 	No browser's extension has connected yet	아직 연결된 브라우저 확장 프로그램이 없습니다.
 #. text in torrent downloads
@@ -2858,9 +2858,9 @@
 #, machine
 	No proxy/socks	프록시/SOCKS 없음
 #. text in the Options window
-#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in MDM's settings folder, which only the user's account may read
+#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in AIO's settings folder, which only the user's account may read
 #, machine
-	No system keyring answered, so sign-ins and passwords are kept in MDM's settings, which only you can read.	시스템 키링이 응답하지 않아 로그인 및 암호는 사용자만 읽을 수 있는 MDM 설정에 보관됩니다.
+	No system keyring answered, so sign-ins and passwords are kept in AIO's settings, which only you can read.	시스템 키링이 응답하지 않아 로그인 및 암호는 사용자만 읽을 수 있는 AIO 설정에 보관됩니다.
 #. message or event log entry in the main window
 #. event log entry: Add trackers changed nothing, the torrent had them all
 #, machine
@@ -2991,7 +2991,7 @@
 #. text in the Options window
 #. Options → Remote → Status: the remote control is off
 #, machine
-	Off: nothing on the network can reach MDM.	끔: 네트워크의 어떤 것도 MDM에 연결할 수 없습니다.
+	Off: nothing on the network can reach AIO.	끔: 네트워크의 어떤 것도 AIO에 연결할 수 없습니다.
 #. text in the Options window
 #, machine
 	Offer to download links copied to the clipboard	클립보드에 복사된 링크 다운로드 제안
@@ -3018,7 +3018,7 @@
 #, machine
 	On macOS, only an administrator can schedule a wake	macOS에서는 관리자만 절전 모드 해제를 예약할 수 있습니다.
 #. text in remote.rs
-#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are MDM's dialog, tab and button
+#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are AIO's dialog, tab and button
 #, machine
 	On the computer, open Options, then Remote, and click Pair a device. Enter the code it shows.	컴퓨터에서 옵션, 원격으로 이동하여 '장치 페어링'을 클릭합니다. 표시되는 코드를 입력합니다.
 #. text in the Options window
@@ -3067,9 +3067,9 @@
 #. text in the Options window
 #. Options → Remote, at the bottom of the page
 #, machine
-	Only paired devices see or change anything. The first time, the phone's browser warns about MDM's own certificate: its fingerprint is the one above.	페어링된 장치만 모든 것을 보거나 변경할 수 있습니다. 처음에는 휴대폰 브라우저가 MDM 자체 인증서에 대해 경고합니다. 지문은 위에 있는 것입니다.
+	Only paired devices see or change anything. The first time, the phone's browser warns about AIO's own certificate: its fingerprint is the one above.	페어링된 장치만 모든 것을 보거나 변경할 수 있습니다. 처음에는 휴대폰 브라우저가 AIO 자체 인증서에 대해 경고합니다. 지문은 위에 있는 것입니다.
 #. text in playlistdlg.rs
-#. in Download video, a list longer than MDM lists: only its first {n} videos are shown
+#. in Download video, a list longer than AIO lists: only its first {n} videos are shown
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Only the first {n} videos are listed.	처음 {n}개의 동영상만 나열됩니다.
@@ -3089,10 +3089,10 @@
 	Open folder	폴더 열기
 #. checkbox in the Add torrent window
 #, machine
-	Open magnet links and .torrent files with Mister Download Manager	Mister Download Manager에서 마그넷 링크 및 .torrent 파일 열기
+	Open magnet links and .torrent files with AIO Download Manager	AIO Download Manager에서 마그넷 링크 및 .torrent 파일 열기
 #. text in the tray icon's menu
 #, machine
-	Open Mister Download Manager	Mister Download Manager 열기
+	Open AIO Download Manager	AIO Download Manager 열기
 #. text in extension.rs
 #. step 2 of turning on the Safari extension; Cmd is the Command key
 #, machine
@@ -3148,7 +3148,7 @@
 #, machine
 	Page address	페이지 주소
 #. text in remote.rs
-#. remote control page (on a phone): button: pair this phone with MDM
+#. remote control page (on a phone): button: pair this phone with AIO
 #, machine
 	Pair	페어링
 #. window title in the Options window
@@ -3163,7 +3163,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): title of the pairing screen
 #, machine
-	Pair with Mister Download Manager	Mister Download Manager과(와) 페어링
+	Pair with AIO Download Manager	AIO Download Manager과(와) 페어링
 #. text in the Options window
 #. column title: when the device was paired
 #, machine
@@ -3446,11 +3446,11 @@
 #, machine
 	Remember this path for "{category}" category	"{category}" 범주의 경로 기억
 #. text in the Options window
-#. tab title: control MDM from a phone or another computer on the local network
+#. tab title: control AIO from a phone or another computer on the local network
 #, machine
 	Remote	원격
 #. text in the Options window
-#. Options page title: control MDM from a phone or another computer on the local network
+#. Options page title: control AIO from a phone or another computer on the local network
 #, machine
 	Remote control	원격 제어
 #. button in the Options window; text in remote.rs; button in rssdlg.rs
@@ -3476,9 +3476,9 @@
 #, machine
 	Replace asterisk to	별표 바꾸기
 #. text in crashui.rs
-#. crash report window button: start MDM again
+#. crash report window button: start AIO again
 #, machine
-	Restart MDM	MDM 다시 시작
+	Restart AIO	AIO 다시 시작
 #. button in the Options window; text in the Options window
 #, machine
 	Restore the built-in categories	기본 제공 범주 복원
@@ -3649,7 +3649,7 @@
 	Select or unselect the download with the dotted outline	점선 윤곽선이 있는 다운로드 선택 또는 선택 취소
 #. group box title in the Options window
 #, machine
-	Select sounds for Mister Download Manager events	Mister Download Manager 이벤트에 대한 소리 선택
+	Select sounds for AIO Download Manager events	AIO Download Manager 이벤트에 대한 소리 선택
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Select the downloads in the box	상자에 있는 다운로드 선택
@@ -3672,7 +3672,7 @@
 #, machine
 	Send this to a friend:	친구에게 보내기:
 #. text in the Options window
-#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; MDM then downloads the files from it (no connections to peers)
+#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; AIO then downloads the files from it (no connections to peers)
 #, machine
 	Send torrents and magnet links to the first account instead of to peers	토렌트 및 마그넷 링크를 피어 대신 첫 번째 계정으로 보내기
 #. text in countries.rs
@@ -3717,8 +3717,8 @@
 #, machine
 	Set file creation date as provided by the server	서버에서 제공하는 파일 생성 날짜 설정
 #. button in extension.rs; button in the Options window
-#. button in the browser extension's window: register MDM's helper with the browsers
-#. button in Test browser integration: register MDM's helper with the browsers
+#. button in the browser extension's window: register AIO's helper with the browsers
+#. button in Test browser integration: register AIO's helper with the browsers
 #, machine
 	Set it up	설정
 #. message or event log entry in the main window
@@ -3865,7 +3865,7 @@
 	Sites Logins	사이트 로그인
 #. text in helpers.rs
 #, machine
-	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system MDM uses yours: install ffmpeg with your package manager.	사이트는 최고의 품질을 별도의 비디오 및 오디오로 보내고, ffmpeg가 이를 결합합니다. 이 시스템에서 MDM은 사용자의 것을 사용합니다. 패키지 관리자로 ffmpeg를 설치하세요.
+	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system AIO uses yours: install ffmpeg with your package manager.	사이트는 최고의 품질을 별도의 비디오 및 오디오로 보내고, ffmpeg가 이를 결합합니다. 이 시스템에서 AIO은 사용자의 것을 사용합니다. 패키지 관리자로 ffmpeg를 설치하세요.
 #. text in helpers.rs
 #, machine
 	Sites send their best quality as separate video and audio. ffmpeg puts them together into one file that plays anywhere.	사이트는 최고의 품질을 별도의 비디오 및 오디오로 보냅니다. ffmpeg는 이를 어디서든 재생할 수 있는 하나의 파일로 결합합니다.
@@ -3975,7 +3975,7 @@
 	Start download at	다운로드 시작 시각
 #. checkbox in the Scheduler window
 #, machine
-	Start download on Mister Download Manager startup	Mister Download Manager 시작 시 다운로드 시작
+	Start download on AIO Download Manager startup	AIO Download Manager 시작 시 다운로드 시작
 #. checkbox in the Options window
 #, machine
 	Start downloading immediately while displaying "Download File Info" dialog	"파일 정보 다운로드" 대화 상자를 표시하는 동안 즉시 다운로드 시작
@@ -4006,11 +4006,11 @@
 #, machine
 	Started with gallery-dl {version}	gallery-dl {version}으로 시작됨
 #. text in the Options window
-#. the same tooltip where no notification area (system tray) shows MDM's icon (some Linux desktops): its window starts minimized instead
+#. the same tooltip where no notification area (system tray) shows AIO's icon (some Linux desktops): its window starts minimized instead
 #, machine
 	Started with the computer, it starts minimized: no notification area shows its icon here	컴퓨터와 함께 시작하면 최소화된 상태로 시작됩니다. 여기에는 알림 영역에 아이콘이 표시되지 않습니다.
 #. text in the Options window
-#. tooltip of "Launch Mister Download Manager on startup": started with the computer, MDM's window stays hidden, its icon in the notification area (system tray)
+#. tooltip of "Launch AIO Download Manager on startup": started with the computer, AIO's window stays hidden, its icon in the notification area (system tray)
 #, machine
 	Started with the computer, it waits in the notification area	컴퓨터와 함께 시작하면 알림 영역에서 대기합니다.
 #. message or event log entry in the main window
@@ -4114,7 +4114,7 @@
 	Sunday	일요일
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Support MDM on GitHub Sponsors	GitHub Sponsors에서 MDM 지원
+	Support AIO on GitHub Sponsors	GitHub Sponsors에서 AIO 지원
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4225,13 +4225,13 @@
 #, machine
 	The best qualities, MP3, Opus and FLAC need ffmpeg: install it with your system's package manager (or Homebrew).	최고 품질인 MP3, Opus, FLAC을 사용하려면 ffmpeg가 필요합니다. 시스템의 패키지 관리자(또는 Homebrew)로 설치하세요.
 #. text in the settings
-#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and MDM can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
+#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and AIO can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
 #, machine
 	the browser's proxy (a VPN or proxy extension) asks for a login only that extension has: use the VPN's own app, or choose its network adapter in Options → Proxy / Socks	브라우저 프록시(VPN 또는 프록시 확장)가 해당 확장만 가지고 있는 로그인을 요청합니다. VPN 자체 앱을 사용하거나 옵션 → 프록시/SOCKS에서 네트워크 어댑터를 선택하세요.
 #. text in extension.rs
-#. a check of Test browser integration: the browsers find MDM's helper program
+#. a check of Test browser integration: the browsers find AIO's helper program
 #, machine
-	The browsers can find Mister Download Manager	브라우저가 Mister Download Manager을(를) 찾을 수 있습니다.
+	The browsers can find AIO Download Manager	브라우저가 AIO Download Manager을(를) 찾을 수 있습니다.
 #. text in the Options window
 #. Options → Remote → Status: the settings were changed; they apply on OK
 #, machine
@@ -4255,7 +4255,7 @@
 #. text in the Scheduler window
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 #, machine
-	The computer is woken a minute before the start time and kept awake while the queue runs. Mister Download Manager has to be running (it can wait in the notification area).	컴퓨터는 시작 시간 1분 전에 절전 모드에서 해제되고 큐가 실행되는 동안 절전 모드가 해제된 상태로 유지됩니다. Mister Download Manager이(가) 실행 중이어야 합니다(알림 영역에서 대기할 수 있음).
+	The computer is woken a minute before the start time and kept awake while the queue runs. AIO Download Manager has to be running (it can wait in the notification area).	컴퓨터는 시작 시간 1분 전에 절전 모드에서 해제되고 큐가 실행되는 동안 절전 모드가 해제된 상태로 유지됩니다. AIO Download Manager이(가) 실행 중이어야 합니다(알림 영역에서 대기할 수 있음).
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -4300,7 +4300,7 @@
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
-	The download list could not be saved: {error}. Changes are kept while MDM runs.	다운로드 목록을 저장할 수 없습니다. {error}. MDM이 실행되는 동안 변경 사항이 유지됩니다.
+	The download list could not be saved: {error}. Changes are kept while AIO runs.	다운로드 목록을 저장할 수 없습니다. {error}. AIO이 실행되는 동안 변경 사항이 유지됩니다.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit.	이미 알고 있는 다운로드 관리자를 더 빠르게 재구축했습니다. GNU GPL 버전 3 이상에 따라 무료 오픈 소스입니다. 비디오는 yt-dlp로 찾고, 토렌트는 librqbit에서 실행됩니다.
@@ -4376,7 +4376,7 @@
 #, machine
 	the FTP server answered {code} {reply}	FTP 서버가 {code} {reply}로 응답했습니다.
 #. text in extension.rs
-#. a check of Test browser integration: the browsers are set up, but the small helper program they start (misterdownloadmanager-nmhost) is gone
+#. a check of Test browser integration: the browsers are set up, but the small helper program they start (aio-download-manager-nmhost) is gone
 #, machine
 	The helper program the browsers start is missing	브라우저가 시작하는 도우미 프로그램이 없습니다.
 #. message or event log entry in the main window
@@ -4426,7 +4426,7 @@
 #. text in a dialog box
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	The selected download is not complete. Are you sure you want to delete\nit from Mister Download Manager list of downloads?	선택한 다운로드가 완료되지 않았습니다. Mister Download Manager 다운로드 목록에서 삭제하시겠습니까?
+	The selected download is not complete. Are you sure you want to delete\nit from AIO Download Manager list of downloads?	선택한 다운로드가 완료되지 않았습니다. AIO Download Manager 다운로드 목록에서 삭제하시겠습니까?
 #. text in errors.rs
 #, machine
 	the server answered {status}	서버 응답: {status}
@@ -4461,9 +4461,9 @@
 #, machine
 	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).	기호를 가져올 수 없습니다. 보고서의 일부 줄에 이름 대신 주소가 표시됩니다(개발자는 여전히 읽을 수 있습니다).
 #. text in the Options window
-#. Options → Accounts (Linux): the system keyring is locked (MDM never unlocks it: that would ask for its password), so the sign-ins stay in MDM's settings folder, which only the user's account may read
+#. Options → Accounts (Linux): the system keyring is locked (AIO never unlocks it: that would ask for its password), so the sign-ins stay in AIO's settings folder, which only the user's account may read
 #, machine
-	The system keyring is locked and MDM doesn't unlock it, so sign-ins and passwords are kept in MDM's settings, which only you can read.	시스템 키링이 잠겨 있고 MDM이 잠금을 해제하지 않으므로 로그인 및 암호는 사용자만 읽을 수 있는 MDM 설정에 보관됩니다.
+	The system keyring is locked and AIO doesn't unlock it, so sign-ins and passwords are kept in AIO's settings, which only you can read.	시스템 키링이 잠겨 있고 AIO이 잠금을 해제하지 않으므로 로그인 및 암호는 사용자만 읽을 수 있는 AIO 설정에 보관됩니다.
 #. text in the Options window
 #. Options → Connection → DNS: the operating system's own DNS (the default)
 #, machine
@@ -4495,7 +4495,7 @@
 #, machine
 	The web page from which this file was obtained:	이 파일을 얻은 웹 페이지:
 #. message or event log entry in the main window
-#. the kind of file View → Theme → Add a theme file lists: MDM's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
+#. the kind of file View → Theme → Add a theme file lists: AIO's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
 #, machine
 	Themes and colour schemes	테마 및 색 구성표
 #. text in the Options window
@@ -4554,7 +4554,7 @@
 #, machine
 	This date has passed: the queue will not start	이 날짜는 지났습니다. 큐가 시작되지 않습니다.
 #. text in remote.rs
-#. remote control page (on a phone): label of the box naming this phone (shown in MDM's list of paired devices)
+#. remote control page (on a phone): label of the box naming this phone (shown in AIO's list of paired devices)
 #, machine
 	This device's name	이 장치의 이름
 #. message or event log entry in the main window
@@ -4653,7 +4653,7 @@
 #. message or event log entry in the main window
 #. event log: a torrent goes through the user's debrid account, not to peers; {service} its name ("Real-Debrid")
 #, machine
-	Through {service}: the service downloads the torrent, then MDM its files	{service}를 통해: 서비스가 토렌트를 다운로드한 다음 MDM이 해당 파일을 다운로드했습니다.
+	Through {service}: the service downloads the torrent, then AIO its files	{service}를 통해: 서비스가 토렌트를 다운로드한 다음 AIO이 해당 파일을 다운로드했습니다.
 #. text in the Scheduler window
 #, machine
 	Thursday	목요일
@@ -4790,7 +4790,7 @@
 #. text in extension.rs
 #. step 8 of turning on the Safari extension
 #, machine
-	Turn on "Mister Download Manager" and allow it on all websites.	“Mister Download Manager”을 켜고 모든 웹 사이트에서 허용합니다.
+	Turn on "AIO Download Manager" and allow it on all websites.	“AIO Download Manager”을 켜고 모든 웹 사이트에서 허용합니다.
 #. text in extension.rs
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 #, machine
@@ -4846,7 +4846,7 @@
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
 #, machine
-	Type this code at {page} and allow MDM; waiting for you (the code expires in {time}).	{page}에 이 코드를 입력하고 MDM을 허용하세요. 기다리는 중입니다(코드는 {time}에 만료됩니다).
+	Type this code at {page} and allow AIO; waiting for you (the code expires in {time}).	{page}에 이 코드를 입력하고 AIO을 허용하세요. 기다리는 중입니다(코드는 {time}에 만료됩니다).
 #. tooltip (why a control is greyed) in the Find window
 #. tooltip of the greyed Find button
 #, machine
@@ -4941,9 +4941,9 @@
 #, machine
 	Use FTP in PASV mode	PASV 모드에서 FTP 사용
 #. button in helpers.rs
-#. Video helpers: button: go back to the copy MDM downloads and checks itself
+#. Video helpers: button: go back to the copy AIO downloads and checks itself
 #, machine
-	Use MDM's own copy	MDM 자체 복사본 사용
+	Use AIO's own copy	AIO 자체 복사본 사용
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
@@ -5137,9 +5137,9 @@
 #, machine
 	Windows allows wake timers only while plugged in	Windows는 전원 연결 시에만 절전 모드 해제 타이머를 허용합니다.
 #. text in the Options window
-#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in MDM's settings, encrypted so that only this Windows account can read them
+#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in AIO's settings, encrypted so that only this Windows account can read them
 #, machine
-	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in MDM's settings, encrypted for your Windows account.	Windows 자격 증명 관리자가 응답하지 않아 로그인 및 암호는 사용자 Windows 계정용으로 암호화된 MDM 설정에 보관됩니다.
+	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in AIO's settings, encrypted for your Windows account.	Windows 자격 증명 관리자가 응답하지 않아 로그인 및 암호는 사용자 Windows 계정용으로 암호화된 AIO 설정에 보관됩니다.
 #. text in a dialog box
 #. why the computer could not be put to sleep (fills {error})
 #, machine
@@ -5171,7 +5171,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed and the code is void now
 #, machine
-	Wrong code. Show a new code in MDM and try again.	잘못된 코드입니다. MDM에서 새 코드를 표시하고 다시 시도하세요.
+	Wrong code. Show a new code in AIO and try again.	잘못된 코드입니다. AIO에서 새 코드를 표시하고 다시 시도하세요.
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed; {n} = how many more codes may be tried
 #. {n} = a number (keep the braces as they are)
@@ -5203,9 +5203,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	You have the latest version of Mister Download Manager ({version}).	Mister Download Manager({version})의 최신 버전을 사용 중입니다.
+	You have the latest version of AIO Download Manager ({version}).	AIO Download Manager({version})의 최신 버전을 사용 중입니다.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. Check for updates, under the new version's line, when MDM was installed by the Linux system's package manager (pacman, ...), which MDM can't update itself
+#. Check for updates, under the new version's line, when AIO was installed by the Linux system's package manager (pacman, ...), which AIO can't update itself
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	You have version {version}, from your system's package manager: update it there.	시스템 패키지 관리자에서 설치한 버전 {version}입니다. 시스템에서 업데이트하세요.
@@ -5226,10 +5226,10 @@
 #, machine
 	your Google account has no access to this file, or its owner turned off downloading	Google 계정에 이 파일에 대한 액세스 권한이 없거나 소유자가 다운로드를 해제했습니다.
 #. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest MDM can use
+#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest AIO can use
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Your own program ({version}) is too old: MDM needs {oldest} or newer	사용자 프로그램({version})이 너무 오래되었습니다. MDM에는 {oldest} 이상이 필요합니다.
+	Your own program ({version}) is too old: AIO needs {oldest} or newer	사용자 프로그램({version})이 너무 오래되었습니다. AIO에는 {oldest} 이상이 필요합니다.
 #. text in helpers.rs
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
@@ -5324,7 +5324,7 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: done; {device} = the name it was given
 #, machine
-	{device} is paired. It can control MDM now.	{device}이(가) 페어링되었습니다. 이제 MDM을 제어할 수 있습니다.
+	{device} is paired. It can control AIO now.	{device}이(가) 페어링되었습니다. 이제 AIO을 제어할 수 있습니다.
 #. text in remote.rs
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -5404,7 +5404,7 @@
 #. in the "7-Zip needed" window: {name} is the archive's file name; 7-Zip is a program's name
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	{name} is a 7z or RAR archive. MDM extracts those with 7-Zip, which isn't installed.	{name}은 7z 또는 RAR 압축 파일입니다. MDM은 7-Zip으로 압축을 해제하지만, 7-Zip이 설치되어 있지 않습니다.
+	{name} is a 7z or RAR archive. AIO extracts those with 7-Zip, which isn't installed.	{name}은 7z 또는 RAR 압축 파일입니다. AIO은 7-Zip으로 압축을 해제하지만, 7-Zip이 설치되어 있지 않습니다.
 #. text in extracting archives (a download's log, the Archive password window)
 #. in Archive password: {name} is the archive's file name
 #. {name} = a file name (keep the braces as they are)
@@ -5416,10 +5416,10 @@
 #, machine
 	{name} isn't offered as {how}.	{name}은 {how}로 제공되지 않습니다.
 #. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one MDM can use
+#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one AIO can use
 #. {name} = a file name; {version} = a version number (keep the braces as they are)
 #, machine
-	{name} {version} is too old: MDM needs {oldest} or newer	{name} {version}이(가) 너무 오래되었습니다. MDM에는 {oldest} 이상이 필요합니다.
+	{name} {version} is too old: AIO needs {oldest} or newer	{name} {version}이(가) 너무 오래되었습니다. AIO에는 {oldest} 이상이 필요합니다.
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -5435,16 +5435,16 @@
 #, machine
 	{n} of {total} selected	{total}개 중 {n}개 선택됨
 #. text in the download list (sizes, speeds, status)
-#. a torrent's status while the user's debrid service downloads it, before MDM gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
+#. a torrent's status while the user's debrid service downloads it, before AIO gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
 #, machine
 	{percent} at {service}	{service}에서 {percent} 진행 중
 #. text in errors.rs
 #, machine
 	{problem} ({cause})	{problem} ({cause})
 #. text in errors.rs
-#. a debrid service's error: too many requests; MDM waits and retries
+#. a debrid service's error: too many requests; AIO waits and retries
 #, machine
-	{service} asks to slow down; MDM will try again in a minute	{service}에서 요청을 너무 많이 받아 속도를 늦춰 달라고 요청했습니다. MDM이 1분 후에 다시 시도합니다.
+	{service} asks to slow down; AIO will try again in a minute	{service}에서 요청을 너무 많이 받아 속도를 늦춰 달라고 요청했습니다. AIO이 1분 후에 다시 시도합니다.
 #. text in errors.rs
 #. a debrid service's error: it wants the user to allow this computer (it sent an email)
 #, machine
@@ -5454,7 +5454,7 @@
 	{service} can't get this torrent: nobody shares it, or its link can't be read	{service}에서 이 토렌트를 가져올 수 없습니다. 공유하는 사람이 없거나 링크를 읽을 수 없습니다.
 #. text in errors.rs
 #, machine
-	{service} can't reach this file host right now; MDM will try again later	{service}에서 현재 이 파일 호스트에 연결할 수 없습니다. MDM이 나중에 다시 시도합니다.
+	{service} can't reach this file host right now; AIO will try again later	{service}에서 현재 이 파일 호스트에 연결할 수 없습니다. AIO이 나중에 다시 시도합니다.
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 #, machine
@@ -5489,7 +5489,7 @@
 	{service}: this needs a premium account	{service}: 프리미엄 계정이 필요합니다.
 #. text in errors.rs
 #, machine
-	{service}: too many downloads at once through your account; MDM will try again	{service}: 계정을 통해 동시에 너무 많은 다운로드가 진행 중입니다. MDM이 다시 시도합니다.
+	{service}: too many downloads at once through your account; AIO will try again	{service}: 계정을 통해 동시에 너무 많은 다운로드가 진행 중입니다. AIO이 다시 시도합니다.
 #. text in errors.rs
 #. a debrid service's error: the account's limit (traffic) for this host is used up
 #, machine
@@ -5524,7 +5524,7 @@
 #, machine
 	{title}: already in the list	{title}: 이미 목록에 있습니다.
 #. message or event log entry in the main window
-#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (MDM never writes into them unasked)
+#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (AIO never writes into them unasked)
 #, machine
 	{title}: not added: files of its names are already in {folder}	{title}: 추가하지 않았습니다: 이름이 같은 파일이 이미 {folder}에 있습니다.
 #. message or event log entry in the main window
@@ -5590,15 +5590,15 @@ column	Time left	남은 시간
 #, machine
 column	Transfer rate	전송 속도
 #. text in the browser extension
-#. choice under Send downloads to: an MDM running on another computer of the network, such as a home server; keep the name Mister Download Manager as it is
+#. choice under Send downloads to: an AIO running on another computer of the network, such as a home server; keep the name AIO Download Manager as it is
 #, machine
-extension	Another Mister Download Manager (a server)	다른 Mister Download Manager (서버)
+extension	Another AIO Download Manager (a server)	다른 AIO Download Manager (서버)
 #. text in the browser extension
-#. the name this browser gets in the other MDM's list of paired devices
+#. the name this browser gets in the other AIO's list of paired devices
 #, machine
 extension	Browser extension	브라우저 확장
 #. text in the browser extension
-#. menu command of the download button over a video: opens its settings in Mister Download Manager
+#. menu command of the download button over a video: opens its settings in AIO Download Manager
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Button settings...	단추 설정...
@@ -5607,41 +5607,41 @@ extension	Button settings...	단추 설정...
 #, machine
 extension	Can't tell which video this is: open its own page and try there	어떤 비디오인지 알 수 없습니다. 비디오 자체 페이지를 열어 다시 시도하세요
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app; keep the name Mister Download Manager as it is
+#. the toolbar button's status when the browser reaches the app; keep the name AIO Download Manager as it is
 #, machine
-extension	Connected to Mister Download Manager	Mister Download Manager에 연결됨
+extension	Connected to AIO Download Manager	AIO Download Manager에 연결됨
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name Mister Download Manager as it is
+#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name AIO Download Manager as it is
 #. {version} = a version number (keep the braces as they are)
 #, machine
-extension	Connected to Mister Download Manager {version}	Mister Download Manager {version}에 연결됨
+extension	Connected to AIO Download Manager {version}	AIO Download Manager {version}에 연결됨
 #. text in the browser extension
 #. button beside a video, sound or stream in the toolbar button's popup: download it with the app; verb; short
 #, machine
 extension	Download	다운로드
 #. text in the browser extension
-#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name Mister Download Manager as it is
+#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name AIO Download Manager as it is
 #, machine
-extension	Download all links with Mister Download Manager	Mister Download Manager으로 모든 링크 다운로드
+extension	Download all links with AIO Download Manager	AIO Download Manager으로 모든 링크 다운로드
 #. text in the browser extension
-#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name Mister Download Manager as it is
+#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name AIO Download Manager as it is
 #, machine
-extension	Download selected links with Mister Download Manager	Mister Download Manager으로 선택한 링크 다운로드
+extension	Download selected links with AIO Download Manager	AIO Download Manager으로 선택한 링크 다운로드
 #. text in the browser extension
 #. the button over a video on a web page that downloads it; verb; short (it sits on the video)
 #, machine
 extension	Download video	비디오 다운로드
 #. text in the browser extension
-#. command in the browser's right-click menu on a link, picture, video or sound; keep the name Mister Download Manager as it is
+#. command in the browser's right-click menu on a link, picture, video or sound; keep the name AIO Download Manager as it is
 #, machine
-extension	Download with Mister Download Manager	Mister Download Manager으로 다운로드
+extension	Download with AIO Download Manager	AIO Download Manager으로 다운로드
 #. text in the browser extension
 #. shown in the toolbar button's popup after the site was excluded
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 extension	Downloads from {site} stay with the browser	{site}에서 다운로드한 파일은 브라우저에 남아 있습니다.
 #. text in the browser extension
-#. the toolbar button's status while downloads go to another MDM
+#. the toolbar button's status while downloads go to another AIO
 #, machine
 extension	Downloads go to {address}	{address}으로 다운로드
 #. text in the browser extension
@@ -5653,9 +5653,9 @@ extension	Drag to move it along the video's edge	비디오 가장자리를 따�
 #, machine
 extension	Enter its https:// address.	https:// 주소를 입력하세요.
 #. text in the browser extension
-#. the extension's description in the browser's list of extensions; keep the name Mister Download Manager as it is
+#. the extension's description in the browser's list of extensions; keep the name AIO Download Manager as it is
 #, machine
-extension	Hands downloads from the browser to Mister Download Manager.	브라우저에서 Mister Download Manager으로 다운로드를 전달합니다.
+extension	Hands downloads from the browser to AIO Download Manager.	브라우저에서 AIO Download Manager으로 다운로드를 전달합니다.
 #. text in the browser extension
 #. link in the toolbar button's popup to the help page
 #, machine
@@ -5677,7 +5677,7 @@ extension	How to fix it	해결 방법
 #, machine
 extension	It didn't work. Try again.	작동하지 않았습니다. 다시 시도하세요.
 #. text in the browser extension
-#. pairing failed: the other MDM shows no pairing code; Pair a device is its button
+#. pairing failed: the other AIO shows no pairing code; Pair a device is its button
 #, machine
 extension	It shows no code now: click Pair a device there first.	지금 코드가 표시되지 않습니다. 먼저 거기에서 장치 페어링을 클릭하세요.
 #. text in the browser extension
@@ -5710,33 +5710,33 @@ extension	Live	라이브
 #, machine
 extension	Media on this page	이 페이지의 미디어
 #. text in the browser extension
-#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name Mister Download Manager as it is
+#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager	Mister Download Manager
+extension	AIO Download Manager	AIO Download Manager
 #. text in the browser extension
-#. status when the app was started for a download but didn't answer in time; keep the name Mister Download Manager as it is
+#. status when the app was started for a download but didn't answer in time; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager didn't start in time	Mister Download Manager이(가) 제시간에 시작되지 않았습니다.
+extension	AIO Download Manager didn't start in time	AIO Download Manager이(가) 제시간에 시작되지 않았습니다.
 #. text in the browser extension
-#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name Mister Download Manager as it is
+#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager doesn't accept this copy of the extension	Mister Download Manager이(가) 이 확장 프로그램 복사본을 허용하지 않습니다.
+extension	AIO Download Manager doesn't accept this copy of the extension	AIO Download Manager이(가) 이 확장 프로그램 복사본을 허용하지 않습니다.
 #. text in the browser extension
-#. shown briefly on the download button when the app could not be reached; keep the name Mister Download Manager as it is
+#. shown briefly on the download button when the app could not be reached; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager isn't installed or didn't start	Mister Download Manager이(가) 설치되지 않았거나 시작되지 않았습니다.
+extension	AIO Download Manager isn't installed or didn't start	AIO Download Manager이(가) 설치되지 않았거나 시작되지 않았습니다.
 #. text in the browser extension
-#. status when the browser can't find the app's connection; keep the name Mister Download Manager as it is
+#. status when the browser can't find the app's connection; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager isn't installed, or its browser integration isn't set up	Mister Download Manager이(가) 설치되지 않았거나 브라우저 통합이 설정되지 않았습니다.
+extension	AIO Download Manager isn't installed, or its browser integration isn't set up	AIO Download Manager이(가) 설치되지 않았거나 브라우저 통합이 설정되지 않았습니다.
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name Mister Download Manager as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	Mister Download Manager이 이 브라우저와 동일한 프록시를 통해 다운로드합니다. 브라우저에서 한 번 허용할지 묻습니다. 이 기능을 끄면 해당 권한이 취소됩니다.
+extension	AIO Download Manager then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	AIO Download Manager이 이 브라우저와 동일한 프록시를 통해 다운로드합니다. 브라우저에서 한 번 허용할지 묻습니다. 이 기능을 끄면 해당 권한이 취소됩니다.
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name Mister Download Manager as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	Mister Download Manager이(가) 이 브라우저와 동일한 프록시를 통해 다운로드합니다. 이 옵션이 꺼져 있으면 확장 프로그램이 브라우저의 프록시를 읽지 않습니다.
+extension	AIO Download Manager then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	AIO Download Manager이(가) 이 브라우저와 동일한 프록시를 통해 다운로드합니다. 이 옵션이 꺼져 있으면 확장 프로그램이 브라우저의 프록시를 읽지 않습니다.
 #. text in the browser extension
 #. the small arrow next to the Download video button that opens its menu (read aloud by screen readers)
 #, machine
@@ -5756,32 +5756,32 @@ extension	Never take downloads from {site}	{site}에서 다운로드하지 않�
 #, machine
 extension	No video or sound found on this page yet. Play it, then open this again.	이 페이지에서 아직 비디오나 오디오를 찾을 수 없습니다. 재생한 다음 다시 여세요.
 #. text in the browser extension
-#. pairing failed: the other MDM didn't answer
+#. pairing failed: the other AIO didn't answer
 #, machine
 extension	Not reached. Open its address once in this browser and accept its certificate, then try again.	연결할 수 없습니다. 이 브라우저에서 해당 주소를 한 번 열고 인증서를 수락한 다음 다시 시도하세요.
 #. text in the browser extension
-#. button: open the other MDM's address in a tab (to accept its certificate once)
+#. button: open the other AIO's address in a tab (to accept its certificate once)
 #, machine
 extension	Open it	열기
 #. text in the browser extension
-#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep misterdownloadmanager-cli pair as it is
+#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep aio-download-manager-cli pair as it is
 #, machine
-extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or misterdownloadmanager-cli pair).	해당 주소를 한 번 열고 인증서를 수락한 다음, 옵션, 원격, 장치 페어링(또는 misterdownloadmanager-cli pair)에서 코드를 입력하세요.
+extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or aio-download-manager-cli pair).	해당 주소를 한 번 열고 인증서를 수락한 다음, 옵션, 원격, 장치 페어링(또는 aio-download-manager-cli pair)에서 코드를 입력하세요.
 #. text in the browser extension
-#. button in the toolbar button's popup; keep the name Mister Download Manager as it is
+#. button in the toolbar button's popup; keep the name AIO Download Manager as it is
 #, machine
-extension	Open Mister Download Manager	Mister Download Manager 열기
+extension	Open AIO Download Manager	AIO Download Manager 열기
 #. text in the browser extension
 #. button in the toolbar button's popup: open the app's Options
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Options...	옵션...
 #. text in the browser extension
-#. button: pair this browser with the other MDM using the code
+#. button: pair this browser with the other AIO using the code
 #, machine
 extension	Pair	페어링
 #. text in the browser extension
-#. placeholder of the box for the 8-digit code the other MDM shows
+#. placeholder of the box for the 8-digit code the other AIO shows
 #, machine
 extension	Pairing code	페어링 코드
 #. text in the browser extension
@@ -5809,13 +5809,13 @@ extension	Send downloads through this browser's proxy or VPN extension	이 브�
 #, machine
 extension	Send downloads to	다운로드 보낼 위치
 #. text in the browser extension
-#. shown briefly on the download button after it was clicked; keep the name Mister Download Manager as it is
+#. shown briefly on the download button after it was clicked; keep the name AIO Download Manager as it is
 #, machine
-extension	Sent to Mister Download Manager	Mister Download Manager으로 보냄
+extension	Sent to AIO Download Manager	AIO Download Manager으로 보냄
 #. text in the browser extension
-#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (MDM is free; this is an optional donation)
+#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (AIO is free; this is an optional donation)
 #, machine
-extension	Support MDM	MDM 지원
+extension	Support AIO	AIO 지원
 #. text in the browser extension
 #. check box in the toolbar button's popup: on, downloads go to the app; off, the browser keeps them
 #, machine
@@ -5825,9 +5825,9 @@ extension	Take downloads from this browser	이 브라우저에서 다운로드 �
 #, machine
 extension	The Chrome Web Store's rules keep this copy of the add-on away from this site's videos. Help says what you can do.	Chrome 웹 스토어 규칙에 따라 이 부가 기능 사본은 이 사이트의 비디오에서 작동하지 않습니다. 할 수 있는 방법은 도움말을 참조하세요.
 #. text in the browser extension
-#. status when the connection to the app broke off (often security software blocking it); keep the name Mister Download Manager as it is
+#. status when the connection to the app broke off (often security software blocking it); keep the name AIO Download Manager as it is
 #, machine
-extension	The connection to Mister Download Manager failed	Mister Download Manager에 대한 연결에 실패했습니다.
+extension	The connection to AIO Download Manager failed	AIO Download Manager에 대한 연결에 실패했습니다.
 #. text in the browser extension
 #. shown briefly on the download button over a video when the app's settings keep the button off on this web site
 #, machine
@@ -5845,7 +5845,7 @@ extension	The last download was left to the browser.	마지막 다운로드는 �
 #, machine
 extension	This browser isn't ticked in Options → General.	옵션 → 일반에서 이 브라우저가 선택되지 않았습니다.
 #. text in the browser extension
-#. choice under Send downloads to: the Mister Download Manager on this computer
+#. choice under Send downloads to: the AIO Download Manager on this computer
 #, machine
 extension	This computer	이 컴퓨터
 #. text in the browser extension
@@ -5857,9 +5857,9 @@ extension	This download's details were too large to hand over	이 다운로드�
 #, machine
 extension	This page's player streams its video in pieces, so there's no file to list. Point at the video and use its Download video button.	이 페이지의 플레이어는 비디오를 조각으로 스트리밍하므로 목록에 표시할 파일이 없습니다. 비디오를 가리킨 다음 '비디오 다운로드' 버튼을 사용하세요.
 #. text in the browser extension
-#. status when the app is older than the extension; keep the name Mister Download Manager as it is
+#. status when the app is older than the extension; keep the name AIO Download Manager as it is
 #, machine
-extension	Update Mister Download Manager to use everything this extension offers	이 확장에서 제공하는 모든 기능을 사용하려면 Mister Download Manager을(를) 업데이트하세요.
+extension	Update AIO Download Manager to use everything this extension offers	이 확장에서 제공하는 모든 기능을 사용하려면 AIO Download Manager을(를) 업데이트하세요.
 #. text in the browser extension
 #. why a download stayed with the browser: the app's setting 'Use advanced browser integration' is off; keep the setting's name as the app shows it
 #, machine
@@ -5975,7 +5975,7 @@ key	Up / Down	위쪽 / 아래쪽
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	&About Mister Download Manager	Mister Download Manager 정보(&A)
+menu	&About AIO Download Manager	AIO Download Manager 정보(&A)
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6011,7 +6011,7 @@ menu	&Exit	끝내기(&E)
 #, machine
 menu	&Import	가져오기(&I)
 #. menu command in the main window
-#. View menu: submenu choosing how large MDM draws its windows and text (100 % to 200 %), as a browser's zoom
+#. View menu: submenu choosing how large AIO draws its windows and text (100 % to 200 %), as a browser's zoom
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Interface size	인터페이스 &크기
@@ -6128,9 +6128,9 @@ menu	Adwaita	Adwaita
 #, machine
 menu	Aero	Aero
 #. menu command in the main window
-#. View → Draw with: a greyed note under the choices; the choice takes effect when MDM is started again
+#. View → Draw with: a greyed note under the choices; the choice takes effect when AIO is started again
 #, machine
-menu	Applies the next time MDM starts	MDM을 다음에 시작할 때 적용됩니다.
+menu	Applies the next time AIO starts	AIO을 다음에 시작할 때 적용됩니다.
 #. menu command in the main window
 #. View → Theme: a style theme's name (Mac OS X's look), a name: keep "Aqua" as written
 #, machine
@@ -6205,7 +6205,7 @@ menu	C&ustomize URL List...	URL 목록 &사용자 지정...
 #, machine
 menu	Check for &updates...	&업데이트 확인...
 #. menu command in the main window
-#. View → Theme: MDM's own look, the default (IDM's layout, Windows 11's controls)
+#. View → Theme: AIO's own look, the default (IDM's layout, Windows 11's controls)
 #, machine
 menu	Classic	클래식
 #. menu command in the main window
@@ -6251,7 +6251,7 @@ menu	Download &video from a page...	페이지에서 &비디오 다운로드...
 #, machine
 menu	Download in order	순서대로 다운로드
 #. menu command in the main window
-#. View menu: submenu choosing what draws MDM's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
+#. View menu: submenu choosing what draws AIO's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
 #, machine
 menu	Draw with	다음으로 그리기
 #. menu command in the main window
@@ -6307,15 +6307,15 @@ menu	Hide drop target	드롭 대상 숨기기
 #, machine
 menu	High contrast	고대비
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in MDM's log
+#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in AIO's log
 #, machine
 menu	It couldn't start: the log says why	시작할 수 없음: 로그에 이유가 기록되어 있습니다.
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so MDM started again with OpenGL
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so AIO started again with OpenGL
 #, machine
 menu	Its first frame didn't show within 10 seconds	첫 프레임이 10초 이내에 표시되지 않았습니다.
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: MDM crashed or was closed while starting with it
+#. View → Draw with: a greyed note under "… didn't start here"; why: AIO crashed or was closed while starting with it
 #, machine
 menu	Its last start ended before its first frame	첫 프레임이 표시되기 전에 마지막 시작이 종료됨
 #. menu command in the main window
@@ -6337,7 +6337,7 @@ menu	Metro	메트로
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Mister Download Manager &Home Page	Mister Download Manager &홈 페이지
+menu	AIO Download Manager &Home Page	AIO Download Manager &홈 페이지
 #. menu command in the main window
 #, machine
 menu	Move/Rename (Ctrl-M)	이동/이름 바꾸기(Ctrl+M)
@@ -6450,7 +6450,7 @@ menu	Select &all	모두 선택(&A)
 menu	Show &drop target	끌어 놓기 대상 표시(&D)
 #. menu command in the main window
 #, machine
-menu	Show Mister Download Manager	Mister Download Manager 표시
+menu	Show AIO Download Manager	AIO Download Manager 표시
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6472,7 +6472,7 @@ menu	Stop Download	다운로드 중지
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Support &MDM	MDM &지원
+menu	Support &AIO	AIO &지원
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6482,7 +6482,7 @@ menu	Tell a &friend	친구에게 알리기(&F)
 #, machine
 menu	The graphics card was lost twice in 10 minutes	그래픽 카드가 10분 안에 두 번 손실되었습니다.
 #. menu command in the main window
-#. View menu: submenu choosing MDM's look (colours, sizes, icons): Classic, Native…
+#. View menu: submenu choosing AIO's look (colours, sizes, icons): Classic, Native…
 #, machine
 menu	Theme	테마
 #. menu command in the main window

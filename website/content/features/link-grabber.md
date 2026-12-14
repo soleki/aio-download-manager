@@ -3,8 +3,8 @@ name: Link grabber
 title: Link grabber and archive extraction
 headline: Every link on a page. Only the ones you tick.
 line: A page's links gathered, sorted into packages and checked online, then the archives unpacked when they arrive.
-lede: Link grabber collects many links at once, from the browser, a text file or the clipboard. It sorts them into packages, shows which ones are really there, and MDM can unpack the archives once they are downloaded.
-description: Mister Download Manager's link grabber collects a page's links, sorts them into packages, checks which are online and extracts the archives they bring.
+lede: Link grabber collects many links at once, from the browser, a text file or the clipboard. It sorts them into packages, shows which ones are really there, and AIO can unpack the archives once they are downloaded.
+description: AIO Download Manager's link grabber collects a page's links, sorts them into packages, checks which are online and extracts the archives they bring.
 group: downloading
 order: 70
 since: 0.5
@@ -16,8 +16,8 @@ help: link-grabber.md
 
 ## Links from anywhere
 
-Right-click a page in the browser for **Download all links with Mister Download Manager**, or
-select part of it for **Download selected links with Mister Download Manager**. The page's referrer and cookies go with each
+Right-click a page in the browser for **Download all links with AIO Download Manager**, or
+select part of it for **Download selected links with AIO Download Manager**. The page's referrer and cookies go with each
 link. You can also import a text file or an `.ef2` export with **Tasks → Import**, drop a list on
 the download list, or open **Tasks → Link grabber...** and paste any text with **Ctrl+V**: every
 web address in it is added.
@@ -36,7 +36,7 @@ adds them without starting.
 
 ## Checked before you download
 
-As links arrive, MDM asks each server about its file, a few at a time. Each link then shows its
+As links arrive, AIO asks each server about its file, a few at a time. Each link then shows its
 real name and size, and whether it is **Online**, **Offline (404)**, **Needs a login** or
 **Busy, try later**. Offline links come unticked, so you don't queue what isn't there. Links to
 web pages are hidden by default.
@@ -48,8 +48,8 @@ Some file hosts count a look-up as a download: turn the look-ups off in **Option
 ![Options on its Archives page: extracting archives when they are downloaded, and Link grabber's look-ups](images/help/options-archives.webp)
 *Options → Archives: extract every archive, or only the packages that ask.*
 
-MDM extracts ZIP (encrypted ones too), TAR, TAR.GZ, TAR.XZ, GZ and XZ itself. 7z and RAR need
-7-Zip, a free program: RAR's own extraction code can't be part of a free program like MDM. When
+AIO extracts ZIP (encrypted ones too), TAR, TAR.GZ, TAR.XZ, GZ and XZ itself. 7z and RAR need
+7-Zip, a free program: RAR's own extraction code can't be part of a free program like AIO. When
 7-Zip isn't installed, a window says so, with a button to get it.
 
 A split archive is extracted once its last volume is in. Extraction is careful: a name that

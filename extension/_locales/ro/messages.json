@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "AIO Download Manager"
   },
   "description": {
-    "message": "Transferă descărcările din browser către Mister Download Manager."
+    "message": "Transferă descărcările din browser către AIO Download Manager."
   },
   "menu": {
-    "message": "Descărcați cu Mister Download Manager"
+    "message": "Descărcați cu AIO Download Manager"
   },
   "video_download": {
     "message": "Descărcați videoclipul"
@@ -30,25 +30,25 @@
     "message": "Setări buton..."
   },
   "video_sent": {
-    "message": "Trimis la Mister Download Manager"
+    "message": "Trimis la AIO Download Manager"
   },
   "video_failed": {
-    "message": "Mister Download Manager nu este instalat sau nu a pornit"
+    "message": "AIO Download Manager nu este instalat sau nu a pornit"
   },
   "video_drag": {
     "message": "Trageți pentru a-l muta de-a lungul marginii videoclipului"
   },
   "menu_selected": {
-    "message": "Descărcați linkurile selectate cu Mister Download Manager"
+    "message": "Descărcați linkurile selectate cu AIO Download Manager"
   },
   "menu_all": {
-    "message": "Descărcați toate linkurile cu Mister Download Manager"
+    "message": "Descărcați toate linkurile cu AIO Download Manager"
   },
   "status_connected": {
-    "message": "Conectat la Mister Download Manager"
+    "message": "Conectat la AIO Download Manager"
   },
   "status_connected_version": {
-    "message": "Conectat la Mister Download Manager $version$",
+    "message": "Conectat la AIO Download Manager $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Întrerupt: descărcările rămân în browser"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager nu este instalat sau integrarea browserului nu este configurată"
+    "message": "AIO Download Manager nu este instalat sau integrarea browserului nu este configurată"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager nu acceptă această copie a extensiei"
+    "message": "AIO Download Manager nu acceptă această copie a extensiei"
   },
   "status_not_running": {
-    "message": "Mister Download Manager nu a pornit la timp"
+    "message": "AIO Download Manager nu a pornit la timp"
   },
   "status_host_failed": {
-    "message": "Conexiunea la Mister Download Manager a eșuat"
+    "message": "Conexiunea la AIO Download Manager a eșuat"
   },
   "status_too_large": {
     "message": "Detaliile acestei descărcări au fost prea mari pentru a fi transferate"
   },
   "status_update_app": {
-    "message": "Actualizați Mister Download Manager pentru a utiliza tot ce oferă această extensie"
+    "message": "Actualizați AIO Download Manager pentru a utiliza tot ce oferă această extensie"
   },
   "popup_take": {
     "message": "Preluare descărcări din acest browser"
@@ -84,10 +84,10 @@
     "message": "Trimiteți descărcările prin proxy-ul sau extensia VPN a acestui browser"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager descarcă apoi prin același proxy ca și acest browser. Browserul vă va cere o singură dată să permiteți acest lucru; dezactivarea acestei opțiuni anulează permisiunea."
+    "message": "AIO Download Manager descarcă apoi prin același proxy ca și acest browser. Browserul vă va cere o singură dată să permiteți acest lucru; dezactivarea acestei opțiuni anulează permisiunea."
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager descarcă apoi prin același proxy ca acest browser. Cât timp această opțiune este dezactivată, extensia nu citește setările proxy ale browserului."
+    "message": "AIO Download Manager descarcă apoi prin același proxy ca acest browser. Cât timp această opțiune este dezactivată, extensia nu citește setările proxy ale browserului."
   },
   "popup_exclude_site": {
     "message": "Nu preluați niciodată descărcări de pe $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Deschideți Mister Download Manager"
+    "message": "Deschideți AIO Download Manager"
   },
   "popup_options": {
     "message": "Opțiuni..."
@@ -117,7 +117,7 @@
     "message": "Ajutor"
   },
   "popup_support": {
-    "message": "Susține MDM"
+    "message": "Susține AIO"
   },
   "popup_fix": {
     "message": "Cum se remediază"
@@ -195,7 +195,7 @@
     "message": "Acest computer"
   },
   "popup_send_remote": {
-    "message": "Alt Mister Download Manager (un server)"
+    "message": "Alt AIO Download Manager (un server)"
   },
   "popup_remote_code": {
     "message": "Cod de asociere"
@@ -207,7 +207,7 @@
     "message": "Asociați"
   },
   "popup_remote_help": {
-    "message": "Deschideți adresa o dată și acceptați certificatul, apoi introduceți un cod din Opțiuni, la distanță, Asociați un dispozitiv (sau misterdownloadmanager-cli pair)."
+    "message": "Deschideți adresa o dată și acceptați certificatul, apoi introduceți un cod din Opțiuni, la distanță, Asociați un dispozitiv (sau aio-download-manager-cli pair)."
   },
   "status_remote": {
     "message": "Descărcările merg la $address$",

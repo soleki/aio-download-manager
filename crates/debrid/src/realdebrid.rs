@@ -1,11 +1,11 @@
 //! Real-Debrid's REST API 1.0 and its OAuth v2 device flow, as documented at
-//! <https://api.real-debrid.com/> (read 2026-11-04). Only what MDM uses: the account, the
+//! <https://api.real-debrid.com/> (read 2026-11-04). Only what AIO uses: the account, the
 //! supported hosts, unrestricting a link, and signing in.
 //!
 //! - Every call carries `Authorization: Bearer <token>` (never `?auth_token=`, which ends up in
 //!   logs).
 //! - Errors are HTTP 4xx/5xx with `{"error": "...", "error_code": N}` (`fault`).
-//! - `remote` is always 0: MDM is a desktop program, and remote traffic is for servers.
+//! - `remote` is always 0: AIO is a desktop program, and remote traffic is for servers.
 
 use serde::Deserialize;
 use url::Url;
@@ -79,7 +79,7 @@ pub struct DeviceCode {
     pub verification_url: String,
 }
 
-/// `GET oauth/v2/device/credentials`: the user-bound credentials, once the user allowed MDM.
+/// `GET oauth/v2/device/credentials`: the user-bound credentials, once the user allowed AIO.
 #[derive(Clone, Debug, Deserialize)]
 pub(crate) struct DeviceCredentials {
     pub client_id: String,
@@ -102,9 +102,9 @@ struct ErrorBody {
     error_code: Option<i64>,
 }
 
-/// What an error answer means for MDM (the API documentation's list of codes).
+/// What an error answer means for AIO (the API documentation's list of codes).
 pub(crate) fn fault(status: u16, body: &[u8], retry_after: Option<u64>) -> Fault {
-    use mdm_engine::ServiceFault as F;
+    use aio_engine::ServiceFault as F;
     let e: ErrorBody = serde_json::from_slice(body).unwrap_or(ErrorBody {
         error: String::new(),
         error_code: None,
@@ -181,7 +181,7 @@ pub async fn device_code(http: &Http) -> Result<DeviceCode, Fault> {
 }
 
 /// Step 2, asked every `interval` seconds: the user-bound credentials once the user allowed
-/// MDM, None while waiting.
+/// AIO, None while waiting.
 pub(crate) async fn device_credentials(
     http: &Http,
     device_code: &str,
@@ -200,8 +200,8 @@ pub(crate) async fn device_credentials(
         // Not allowed yet: Real-Debrid answers with an error until then (its wording isn't
         // documented); a service that is down or asks to slow down is said as such.
         Err(Fault::Service(
-            mdm_engine::ServiceFault::ServiceDown | mdm_engine::ServiceFault::TooManyRequests(_),
-        )) => Err(Fault::Service(mdm_engine::ServiceFault::ServiceDown)),
+            aio_engine::ServiceFault::ServiceDown | aio_engine::ServiceFault::TooManyRequests(_),
+        )) => Err(Fault::Service(aio_engine::ServiceFault::ServiceDown)),
         Err(Fault::Service(_)) => Ok(None),
         Err(e) => Err(e),
     }
@@ -291,7 +291,7 @@ pub(crate) async fn torrent_delete(http: &Http, token: &str, id: &str) -> Result
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mdm_engine::ServiceFault as F;
+    use aio_engine::ServiceFault as F;
 
     #[test]
     fn documented_errors_mean_what_they_say() {

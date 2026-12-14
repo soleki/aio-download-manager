@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds misterdownloadmanager.com into target/site (GitHub Pages publishes it, .github/workflows/
+"""Builds aio-download-manager.com into target/site (GitHub Pages publishes it, .github/workflows/
 pages.yml). No framework: website/ holds the hand-written home page, styles, scripts and assets;
 website/content/ the pages written as Markdown (FAQ, legal); the rest comes from the repository
 itself so the site never drifts from it: docs/*.md become the help pages, CHANGELOG.md the news
@@ -12,7 +12,7 @@ sitemap.xml.
 
 The repository's stars, forks and open issues are read from GitHub's API while building (with
 GITHUB_TOKEN when set), so visitors' browsers never call GitHub; offline, the numbers are left
-out. Every page carries the Statcounter visit counter; MDM_SITE_NO_STATS=1 leaves it out of a
+out. Every page carries the Statcounter visit counter; AIO_SITE_NO_STATS=1 leaves it out of a
 local build so previews aren't counted.
 
 Needs: pip install markdown
@@ -42,18 +42,18 @@ ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "website"
 CONTENT = WEB / "content"
 OUT = ROOT / "target" / "site"
-SITE = "https://misterdownloadmanager.com"
-REPO = "https://github.com/anefzaoui/misterdownloadmanager"
+SITE = "https://aio-download-manager.com"
+REPO = "https://github.com/aio-download-manager/aio-download-manager"
 # The Firefox add-on's listing (crates/ipc/src/extension.rs FIREFOX_PAGE): {{AMO}} in pages, and
 # <!--@amo--> for its Add to Firefox button.
-AMO = "https://addons.mozilla.org/firefox/addon/mister-download-manager/"
+AMO = "https://addons.mozilla.org/firefox/addon/aio-download-manager/"
 # The extension's listing in the Chrome Web Store (crates/ipc/src/extension.rs STORE_ID), for
 # Chrome, Edge, Brave, Opera and Vivaldi: {{CWS}} in pages; <!--@stores--> is both buttons.
-CWS = "https://chromewebstore.google.com/detail/mister-download-manager/ejoleppdfgjdndddcjoehopknmlglojp"
-# The creator's GitHub Sponsors page: the header, the footer and the home page's Support MDM
+CWS = "https://chromewebstore.google.com/detail/aio-download-manager/ejoleppdfgjdndddcjoehopknmlglojp"
+# The creator's GitHub Sponsors page: the header, the footer and the home page's Support AIO
 # (the app's Help menu and About, the extension's popup and .github/FUNDING.yml point there too).
 SPONSORS = "https://github.com/sponsors/anefzaoui"
-NAME = "Mister Download Manager"
+NAME = "AIO Download Manager"
 # The next release, as the site announces it. What is in the source but not in a download yet
 # says "Coming with version <this>" (coming_banner(): the feature pages, the Themes page, the
 # features' tiles), shown for a feature whose `since` is this version or later. At that release
@@ -65,7 +65,7 @@ CARGO_VERSION = re.search(r'(?m)^version\s*=\s*"([^"]+)"', (ROOT / "Cargo.toml")
 def github(path: str):
     """GET api.github.com/<path> as JSON, or None (offline, rate-limited)."""
     req = urllib.request.Request(f"https://api.github.com/{path}", headers={
-        "Accept": "application/vnd.github+json", "User-Agent": "misterdownloadmanager-site"})
+        "Accept": "application/vnd.github+json", "User-Agent": "aio-download-manager-site"})
     if os.environ.get("GITHUB_TOKEN"):
         req.add_header("Authorization", f"Bearer {os.environ['GITHUB_TOKEN']}")
     try:
@@ -113,7 +113,7 @@ def setup_size() -> str:
 def mac_file(arch: str) -> str:
     """The .dmg for a Mac with `arch` (arm64, x86_64): one per processor (#25), or the one
     universal .dmg of a release from before."""
-    universal = f"MisterDownloadManager-{VERSION}-macos-universal-experimental.dmg"
+    universal = f"AIODownloadManager-{VERSION}-macos-universal-experimental.dmg"
     if any(a.get("name") == universal for a in LATEST.get("assets", [])):
         return f"{RELEASE}-macos-universal-experimental.dmg"
     return f"{RELEASE}-macos-{arch}-experimental.dmg"
@@ -123,7 +123,7 @@ def linux_file(ext: str) -> str:
     """The Linux file ending in `ext` (.AppImage, .deb, .rpm, .tar.gz): named without
     "-experimental" from the release after 0.2.4 (tools/installer/build-linux.sh), with it in a
     release from before."""
-    old = f"MisterDownloadManager-{VERSION}-linux-x86_64-experimental{ext}"
+    old = f"AIODownloadManager-{VERSION}-linux-x86_64-experimental{ext}"
     if any(a.get("name") == old for a in LATEST.get("assets", [])):
         return f"{RELEASE}-linux-x86_64-experimental{ext}"
     return f"{RELEASE}-linux-x86_64{ext}"
@@ -132,7 +132,7 @@ def linux_file(ext: str) -> str:
 VERSION = published_version()
 SETUP_SIZE = setup_size()
 TODAY = datetime.date.today().isoformat()
-RELEASE = f"{REPO}/releases/download/v{VERSION}/MisterDownloadManager-{VERSION}"
+RELEASE = f"{REPO}/releases/download/v{VERSION}/AIODownloadManager-{VERSION}"
 FILES = {
     "setup": f"{RELEASE}-setup.exe",
     "portable": f"{RELEASE}-portable.zip",
@@ -156,8 +156,8 @@ DOCS_MD: list[tuple[str, str, str, str]] = []
 FAQ_MD: list[tuple[str, str, str]] = []
 
 # The visit counter (privacy.md says what it records). Statcounter's own code, as given.
-STATCOUNTER = """<!-- Default Statcounter code for Mister Download Manager
-https://misterdownloadmanager.com/ -->
+STATCOUNTER = """<!-- Default Statcounter code for AIO Download Manager
+https://aio-download-manager.com/ -->
 <script type="text/javascript">
 var sc_project=13364153;
 var sc_invisible=1;
@@ -176,7 +176,7 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
 
 
 def stats_code() -> str:
-    return "" if os.environ.get("MDM_SITE_NO_STATS") == "1" else STATCOUNTER
+    return "" if os.environ.get("AIO_SITE_NO_STATS") == "1" else STATCOUNTER
 
 
 def short_num(n: int) -> str:
@@ -202,7 +202,7 @@ def repo_stats() -> dict[str, str]:
 
 STATS: dict[str, str] = {}
 
-# The people who made MDM possible (tools/contributors.py), read once per build: everyone, and the
+# The people who made AIO possible (tools/contributors.py), read once per build: everyone, and the
 # releases for each one's own. None when GitHub can't be read: the home page then leaves its
 # section out, /contributors.html says so, and the News page thanks nobody (with a warning).
 CREW: list[dict] | None = None
@@ -364,7 +364,7 @@ def gh_pill(cls: str = "gh-pill") -> str:
     """The GitHub link with its star count (when known): header, hero, open-source card."""
     stars = STATS.get("stars")
     count = f'<span class="gh-count">{stars}</span>' if stars else ""
-    return (f'<a class="{cls}" href="{REPO}" aria-label="Mister Download Manager on GitHub'
+    return (f'<a class="{cls}" href="{REPO}" aria-label="AIO Download Manager on GitHub'
             f'{f", {stars} stars" if stars else ""}">'
             f'<svg aria-hidden="true"><use href="#i-github"/></svg><span class="gh-label">GitHub</span>{count}</a>')
 
@@ -441,7 +441,7 @@ def header(section: str = "") -> str:
         <button class="icon-btn theme" type="button" aria-label="Switch between light and dark" title="Light / dark">
           <svg class="for-light-i" aria-hidden="true"><use href="#i-moon"/></svg><svg class="for-dark-i" aria-hidden="true"><use href="#i-sun"/></svg>
         </button>
-        <a class="icon-btn top-gh" href="{REPO}" aria-label="Mister Download Manager on GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="icon-btn top-gh" href="{REPO}" aria-label="AIO Download Manager on GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg></a>
         <a class="icon-btn top-sponsor" href="{SPONSORS}" aria-label="Sponsor the creator on GitHub" title="Sponsor"><svg aria-hidden="true"><use href="#i-heart"/></svg></a>
         <a class="btn btn-go top-dl" href="/download.html">Download</a>
         <details class="menu">
@@ -567,7 +567,7 @@ THEME_SCRIPT = """<link rel="preload" href="/vendor/archivo/archivo-latin.woff2"
       d.classList.remove('js-off');
       var q = /[?&]theme=(light|dark)/.exec(location.search);
       try {
-        var t = q ? q[1] : localStorage.getItem('mdm-theme');
+        var t = q ? q[1] : localStorage.getItem('aio-theme');
         if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t);
       } catch (e) { if (q) d.setAttribute('data-theme', q[1]); }
     })();
@@ -695,7 +695,7 @@ SOFTWARE_LD = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": NAME,
-    "alternateName": "MDM",
+    "alternateName": "AIO",
     "applicationCategory": "UtilitiesApplication",
     "applicationSubCategory": "Download manager",
     "operatingSystem": "Windows 10, Windows 11, macOS (experimental), Linux (experimental)",
@@ -1163,7 +1163,7 @@ def build_languages() -> None:
       <h2>Every language</h2>
       <ul class="lang-grid" translate="no">{"".join(items)}</ul>
       <h2>Help translate</h2>
-      <p>Most translations were made by machine and are waiting for a native speaker. If MDM speaks your language a little oddly, you can fix it in a few minutes, no programming needed:</p>
+      <p>Most translations were made by machine and are waiting for a native speaker. If AIO speaks your language a little oddly, you can fix it in a few minutes, no programming needed:</p>
       <ol>
         <li>Click your language above: it opens its file on GitHub, one text per row.</li>
         <li>Correct the translation in the third column and delete the row's <code>#, machine</code> line.</li>
@@ -1191,7 +1191,7 @@ def build_repo_pages() -> None:
     trail = [("Home", "/"), ("Contributing", path)]
     lede = ("Bug reports, ideas, translation fixes and pull requests are all welcome. "
             f'Everything happens in the open on <a href="{REPO}">GitHub</a>.')
-    body = f"""{page_head("Contribute to Mister Download Manager", lede, trail)}
+    body = f"""{page_head("Contribute to AIO Download Manager", lede, trail)}
     <div class="wrap narrow prose page-body">
       <div class="contrib-ways">
         <a href="{REPO}/issues/new?template=bug.yml"><b>Report a bug</b><span>Something broken or odd? Tell us what you saw.</span></a>
@@ -1203,7 +1203,7 @@ def build_repo_pages() -> None:
       {page_tools("CONTRIBUTING.md", path, "Contributing")}
     </div>"""
     write(path, f"Contribute — {NAME}",
-          "How to help Mister Download Manager: report bugs, fix translations, build it from source and send pull requests. The checks CI runs and the project's rules.",
+          "How to help AIO Download Manager: report bugs, fix translations, build it from source and send pull requests. The checks CI runs and the project's rules.",
           body, jsonld=[crumbs_ld(trail)], priority="0.5")
 
 
@@ -1272,7 +1272,7 @@ def fill(text: str) -> str:
         text = text.replace("<!--@features-->", manifest(feature_list()))
     text = coming_marks(text.replace("<!--@coming-->", coming_banner()))
     text = text.replace("<!--@crew-->", crew_pile())
-    text = text.replace("<!--@fields-->", waybill_fields()).replace("<!--@barcode-->", barcode.svg(f"MDM {VERSION}"))
+    text = text.replace("<!--@fields-->", waybill_fields()).replace("<!--@barcode-->", barcode.svg(f"AIO {VERSION}"))
     return (text.replace("{{VERSION}}", VERSION).replace("{{REPO}}", REPO).replace("{{SITE}}", SITE)
             .replace("{{SPONSORS}}", SPONSORS).replace("{{SOFTWARE_LD}}", json.dumps(SOFTWARE_LD, ensure_ascii=False, separators=(",", ":"))))
 
@@ -1430,7 +1430,7 @@ def feature_label(m: dict) -> str:
         rows.append(f'<div class="wide"><dt>Full guide</dt><dd><a href="{help_href(m["help"])}">Step by step in the help</a></dd></div>')
     return (f'<aside class="waybill feature-label" aria-label="At a glance"><div class="wb-band">'
             f'<img src="/assets/logo-64.png" width="32" height="32" alt=""><span class="wb-from"><b>{esc(m["name"])}</b>'
-            f'<small>Mister Download Manager</small></span></div><dl class="fields">{"".join(rows)}</dl></aside>')
+            f'<small>AIO Download Manager</small></span></div><dl class="fields">{"".join(rows)}</dl></aside>')
 
 
 def build_features() -> None:
@@ -1541,7 +1541,7 @@ def build_themes() -> None:
                         and (ROOT / "crates" / "app" / "assets" / "themes" / f"{t['id']}.toml").is_file())
     trail = [("Home", "/"), ("Themes", "/themes.html")]
     themes_dir = f"{REPO}/tree/main/crates/app/assets/themes"
-    body = f"""{page_head("The same window, your way", "View → Theme changes how MDM looks at once and keeps everything where it was. Pick one of the built-in looks, each with a light and a dark side, or make your own in a text file.", trail)}
+    body = f"""{page_head("The same window, your way", "View → Theme changes how AIO looks at once and keeps everything where it was. Pick one of the built-in looks, each with a light and a dark side, or make your own in a text file.", trail)}
     <div class="wrap themes">
       {coming_banner()}
       <div class="themes-bar">
@@ -1556,20 +1556,20 @@ def build_themes() -> None:
     </div>
     <div class="wrap narrow page-body prose make-own" id="make-your-own">
       <h2>Make your own theme</h2>
-      <p>A theme is one small text file, in <a href="https://toml.io/">TOML</a> (or JSON). It names only what it changes; everything else comes from the theme it builds on. You don't need to build MDM or know how to program.</p>
+      <p>A theme is one small text file, in <a href="https://toml.io/">TOML</a> (or JSON). It names only what it changes; everything else comes from the theme it builds on. You don't need to build AIO or know how to program.</p>
       <ol class="make-steps">
         <li id="make-it"><h3>Make it</h3>
           <p>Start with a few colours, then add more as you go:</p>
           <pre><code translate="no">{esc(THEME_SAMPLE)}</code></pre>
           <ul>
             <li><code>inherits</code> is the theme yours starts from: <code>classic</code> (the default), {builtin}, or another theme file in the same folder.</li>
-            <li><code>[seeds]</code> are a handful of colours (<code>background</code>, <code>surface</code>, <code>header</code>, <code>text</code>, <code>accent</code>, <code>selection</code>, <code>error</code>, <code>warning</code>, <code>success</code>) that MDM spreads over every control. <code>[seeds.light]</code> and <code>[seeds.dark]</code> give each side its own.</li>
+            <li><code>[seeds]</code> are a handful of colours (<code>background</code>, <code>surface</code>, <code>header</code>, <code>text</code>, <code>accent</code>, <code>selection</code>, <code>error</code>, <code>warning</code>, <code>success</code>) that AIO spreads over every control. <code>[seeds.light]</code> and <code>[seeds.dark]</code> give each side its own.</li>
             <li><code>[colors]</code> sets single colour roles on both sides, <code>[light]</code> and <code>[dark]</code> on one side only: <code>#rrggbb</code>, or <code>#rrggbbaa</code> with transparency.</li>
             <li><code>[sizes]</code> are corner radii, border widths, font sizes and row heights, in pixels. <code>[controls]</code> chooses the shape of text boxes, check boxes, buttons, progress bars, scroll bars, the focus mark and the title bar.</li>
             <li><code>icons</code> is <code>color</code>, <code>mono</code> or <code>accent</code>. A theme in a folder of its own (<code>my-theme/theme.toml</code>) can bring its icons in <code>icons/16</code> and <code>icons/24</code>, each named for what it shows (<code>tb-add-url.svg</code>, <code>cat-music.png</code>); <code>-symbolic</code> ones take the theme's text colour.</li>
             <li><code>contrast = "high"</code> strengthens every edge and text colour on top.</li>
           </ul>
-          <p>A key MDM doesn't know, or a value it can't read, is skipped and written to MDM's log (the <code>logs</code> folder beside the themes folder), so a file made for a newer MDM still loads. The built-in themes are written the same way: <a href="{themes_dir}">read them on GitHub</a>.</p>
+          <p>A key AIO doesn't know, or a value it can't read, is skipped and written to AIO's log (the <code>logs</code> folder beside the themes folder), so a file made for a newer AIO still loads. The built-in themes are written the same way: <a href="{themes_dir}">read them on GitHub</a>.</p>
           <details class="keys-ref"><summary>Every colour role ({len(keys["colors"])})</summary>{keys_table(keys["colors"], "What it colours")}</details>
           <details class="keys-ref"><summary>Every size ({len(keys["sizes"])})</summary>{keys_table(keys["sizes"], "What it sets")}</details>
           <details class="keys-ref"><summary>Every control style ({len(keys["controls"])})</summary>{keys_table(keys["controls"], "Its styles")}</details>
@@ -1580,25 +1580,25 @@ def build_themes() -> None:
             <pre id="theme-prompt"><code translate="no">{esc(prompt)}</code></pre>
           </div>
         </li>
-        <li id="try-it"><h3>Try it, without building MDM</h3>
-          <p>Put the file in MDM's themes folder. <b>View → Theme → Open themes folder</b> opens it, and makes it the first time. It is in MDM's data folder:</p>
+        <li id="try-it"><h3>Try it, without building AIO</h3>
+          <p>Put the file in AIO's themes folder. <b>View → Theme → Open themes folder</b> opens it, and makes it the first time. It is in AIO's data folder:</p>
           <dl class="fields os-paths">
-            <div><dt>Windows</dt><dd><code translate="no">%APPDATA%\\misterdownloadmanager\\themes</code></dd></div>
-            <div><dt>Linux</dt><dd><code translate="no">~/.local/share/misterdownloadmanager/themes</code></dd></div>
-            <div><dt>macOS</dt><dd><code translate="no">~/Library/Application Support/misterdownloadmanager/themes</code></dd></div>
+            <div><dt>Windows</dt><dd><code translate="no">%APPDATA%\\aio-download-manager\\themes</code></dd></div>
+            <div><dt>Linux</dt><dd><code translate="no">~/.local/share/aio-download-manager/themes</code></dd></div>
+            <div><dt>macOS</dt><dd><code translate="no">~/Library/Application Support/aio-download-manager/themes</code></dd></div>
             <div><dt>Portable copy</dt><dd><code translate="no">data\\themes</code> beside the program</dd></div>
           </dl>
           <p>Within two seconds it shows in <b>View → Theme</b>, under the built-in themes, by the <code>name</code> it gives itself. Pick it and the whole window changes at once. After you edit the file, pick it again in <b>View → Theme</b> to see the change. <b>View → Dark Mode support</b> and <b>Always dark</b> switch between its light and dark side.</p>
-          <p><b>View → Theme → Add a theme file…</b> does it for you: pick the file anywhere, and MDM copies it into the themes folder and uses it at once.</p>
+          <p><b>View → Theme → Add a theme file…</b> does it for you: pick the file anywhere, and AIO copies it into the themes folder and uses it at once.</p>
           <h4 id="schemes">Already have a Base16 or pywal scheme?</h4>
-          <p>It's a theme already. A <a href="https://github.com/tinted-theming/schemes">Base16 or Base24 scheme</a> (<code>.yaml</code>) or pywal's <code>colors.json</code>, added the same way, changes MDM's colours and nothing else: the scheme's backgrounds behind the list and the windows, its text kept readable (4.5:1 or more), its blue on the focus, the selection and the progress bar. Once <code>wal</code> has run, <b>View → Theme</b> lists <b>pywal</b>, read from <code>~/.cache/wal/colors.json</code> (<code translate="no">%USERPROFILE%\\.cache\\wal\\colors.json</code> on Windows), and MDM follows each new wallpaper's colours within two seconds. <a href="{REPO}/blob/main/docs/themes.md#base16-and-pywal-colour-schemes">The guide</a> shows which colour goes where.</p>
+          <p>It's a theme already. A <a href="https://github.com/tinted-theming/schemes">Base16 or Base24 scheme</a> (<code>.yaml</code>) or pywal's <code>colors.json</code>, added the same way, changes AIO's colours and nothing else: the scheme's backgrounds behind the list and the windows, its text kept readable (4.5:1 or more), its blue on the focus, the selection and the progress bar. Once <code>wal</code> has run, <b>View → Theme</b> lists <b>pywal</b>, read from <code>~/.cache/wal/colors.json</code> (<code translate="no">%USERPROFILE%\\.cache\\wal\\colors.json</code> on Windows), and AIO follows each new wallpaper's colours within two seconds. <a href="{REPO}/blob/main/docs/themes.md#base16-and-pywal-colour-schemes">The guide</a> shows which colour goes where.</p>
         </li>
         <li id="share-it"><h3>Share it</h3>
           <p>Made something others would like? Open a <a href="{REPO}/pulls">pull request on GitHub</a> that adds it to <a href="{themes_dir}"><code>crates/app/assets/themes</code></a>, with:</p>
           <ul>
             <li>the <code>.toml</code> file, and its folder of icons if it has one;</li>
             <li>screenshots of the main window in its light and its dark side;</li>
-            <li>a <code>SOURCES.txt</code> beside any icons, saying who drew them and under which licence. Icons must be your own or under a licence that lets MDM share them (GPL-3.0), never copied from another program.</li>
+            <li>a <code>SOURCES.txt</code> beside any icons, saying who drew them and under which licence. Icons must be your own or under a licence that lets AIO share them (GPL-3.0), never copied from another program.</li>
           </ul>
           <p>Not sure yet? <a href="{REPO}/discussions">Show it in the discussions</a> first. The <a href="/contributing.html">contributing guide</a> explains how pull requests work here.</p>
         </li>
@@ -1624,7 +1624,7 @@ def copy_feature_images() -> None:
 # ---- For AI assistants and search: llms.txt, llms-full.txt (llmstxt.org) ----------------------
 
 def build_llms() -> None:
-    """llms.txt: website/llms.txt (what MDM is, the main pages) and, made here, every help page
+    """llms.txt: website/llms.txt (what AIO is, the main pages) and, made here, every help page
     (as Markdown) and question. llms-full.txt: all of it in one file. Built from the same
     sources as the pages, so it never drifts from them."""
     head_md = (WEB / "llms.txt").read_text("utf-8").strip()
@@ -1670,10 +1670,10 @@ def copy_static() -> None:
     schema = ROOT / "docs" / "automation-api.schema.json"
     if schema.is_file():
         shutil.copy2(schema, OUT / "automation-api.schema.json")
-    (OUT / "CNAME").write_text("misterdownloadmanager.com\n", "utf-8")
+    (OUT / "CNAME").write_text("aio-download-manager.com\n", "utf-8")
     (OUT / ".nojekyll").write_text("", "utf-8")
     (OUT / "site.webmanifest").write_text(json.dumps({
-        "name": NAME, "short_name": "MDM", "start_url": "/", "display": "browser",
+        "name": NAME, "short_name": "AIO", "start_url": "/", "display": "browser",
         "background_color": "#ffffff", "theme_color": "#0f7b0f",
         "icons": [{"src": "/assets/logo-640.png", "sizes": "640x640", "type": "image/png"},
                   {"src": "/assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png"}],
@@ -1724,10 +1724,10 @@ def main() -> None:
     copy_feature_images()
     build_llms()
     # The same pages in every language with a catalog (i18n/site/<lang>.json), under /<lang>/.
-    # MDM_SITE_ENGLISH_ONLY=1 (translate_site.py's own build): English pages only.
-    only = ["none"] if os.environ.get("MDM_SITE_ENGLISH_ONLY") == "1" else None
-    # MDM_SITE_PREVIEW=1: the English pages with their language picker, nothing translated (fast).
-    available = sitei18n.localize(OUT, SITE, only, translated=os.environ.get("MDM_SITE_PREVIEW") != "1")
+    # AIO_SITE_ENGLISH_ONLY=1 (translate_site.py's own build): English pages only.
+    only = ["none"] if os.environ.get("AIO_SITE_ENGLISH_ONLY") == "1" else None
+    # AIO_SITE_PREVIEW=1: the English pages with their language picker, nothing translated (fast).
+    available = sitei18n.localize(OUT, SITE, only, translated=os.environ.get("AIO_SITE_PREVIEW") != "1")
     finish(available)
     langs = len({c for v in available.values() for c in v})
     print(f"{len(PAGES)} pages in {langs} language(s) -> {OUT}")

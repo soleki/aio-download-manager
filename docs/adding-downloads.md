@@ -2,7 +2,7 @@
 
 [← Back to docs index](README.md)
 
-There are several ways to give MDM something to download. Most of them end in the same window, **Download File Info**, where you choose where the file goes.
+There are several ways to give AIO something to download. Most of them end in the same window, **Download File Info**, where you choose where the file goes.
 
 ## Add URL
 
@@ -12,7 +12,7 @@ There are several ways to give MDM something to download. Most of them end in th
 4. If the server needs a user name and password, tick **Use authorization** and type them.
 5. Click **OK**.
 
-MDM takes `http://`, `https://`, `ftp://`, `ftps://`, `ftpes://` and `magnet:` addresses. Anything else gets **Invalid address**.
+AIO takes `http://`, `https://`, `ftp://`, `ftps://`, `ftpes://` and `magnet:` addresses. Anything else gets **Invalid address**.
 
 ![Enter new address to download, with the Address box, Use authorization and OK](images/help/add-url.webp)
 *The numbers are the steps above: 3 the address, 4 a login if the server needs one, 5 OK.*
@@ -34,14 +34,14 @@ package) still downloads over plain HTTP and FTP; each secure download then fail
 to install that package.
 
 **Logging in.** Write the login in the address (`ftp://user:password@server/folder/file.iso`),
-tick **Use authorization**, or save it in **Options → Sites Logins**. Without one, MDM logs in as
+tick **Use authorization**, or save it in **Options → Sites Logins**. Without one, AIO logs in as
 `anonymous`. The path is relative to the folder the login starts in; to start from the server's
 root, write `%2F` after the server (`ftp://server/%2Fpub/file.iso`).
 
-**Resuming.** MDM keeps the file's size and modification time. If either has changed when you
+**Resuming.** AIO keeps the file's size and modification time. If either has changed when you
 resume, it says the file changed on the server instead of mixing two versions
 (**Options → Downloads → Ignore file modification time changes** skips the time check). The
-password is not written to the resume file next to the download: MDM gives it again when it
+password is not written to the resume file next to the download: AIO gives it again when it
 resumes.
 
 **Connections.** Passive mode is used by default. **Options → Proxy / Socks → Use FTP in PASV
@@ -49,7 +49,7 @@ mode** switches it off for servers that only take active connections. FTP connec
 server directly, not through the HTTP proxy.
 
 Browsers no longer download `ftp://` links themselves. Right-click one and choose **Download with
-Mister Download Manager**, or copy it and use **Add URL**.
+AIO Download Manager**, or copy it and use **Add URL**.
 
 ## Google Drive links
 
@@ -59,9 +59,9 @@ Paste a Google Drive link as it is, the one **Share → Copy link** gives:
 - `https://drive.google.com/uc?id=…&export=download` and `https://drive.google.com/open?id=…`;
 - `https://docs.google.com/document/d/…/edit` (and Sheets, Slides, Drawings).
 
-MDM downloads the file itself, as it was uploaded (a video comes in its own format, not the
+AIO downloads the file itself, as it was uploaded (a video comes in its own format, not the
 player's copy), with its real name and size, over several connections, and it can resume. For a
-large file, Drive shows a page that says it **can't scan this file for viruses**; MDM goes past
+large file, Drive shows a page that says it **can't scan this file for viruses**; AIO goes past
 it as **Download anyway** does.
 
 **Google Docs, Sheets and Slides** come as Word (`.docx`), Excel (`.xlsx`) and PowerPoint
@@ -69,14 +69,14 @@ it as **Download anyway** does.
 size is unknown until they arrive and they can't be resumed: a cut-off download starts again.
 
 **Files that aren't shared with everyone.** Right-click the link in the browser and choose
-**Download with Mister Download Manager**, or use Drive's own **Download** button: the extension
-passes your browser's Google sign-in with the download. MDM never asks for or keeps your
-password. Without a sign-in, MDM says the file **needs you to sign in**.
+**Download with AIO Download Manager**, or use Drive's own **Download** button: the extension
+passes your browser's Google sign-in with the download. AIO never asks for or keeps your
+password. Without a sign-in, AIO says the file **needs you to sign in**.
 
 **When Drive won't give a file.** Drive limits how often a file can be downloaded: after many
 downloads in a day it answers "too many users have viewed or downloaded this file recently".
-MDM shows Drive's own words and writes nothing. Try again later (it can take up to a day), or
-sign in to Google in your browser and download from there, which often gets past the limit. MDM
+AIO shows Drive's own words and writes nothing. Try again later (it can take up to a day), or
+sign in to Google in your browser and download from there, which often gets past the limit. AIO
 doesn't try to get around it. A file whose owner turned off downloading, or that your account
 can't open, gets **no access**.
 
@@ -88,14 +88,14 @@ file**. Open the folder in the browser and download its files from there.
 
 ## Download File Info
 
-MDM asks the server for the file's name and size, and shows them in **Download File Info**:
+AIO asks the server for the file's name and size, and shows them in **Download File Info**:
 
 - **URL** — the address.
 - **Category** — chosen from the file's type (Compressed, Documents, Music, Programs, Video or General). Each category has its own folder. **+** beside it makes a new category.
 - **Save As** — the folder and file name. You can type another, pick one of the last 20 folders you saved to from the arrow at its end, or choose a folder with **...**.
 - **Remember this path for "…" category** — tick it to make the folder you typed the category's folder from now on.
 - **Description** — a note of your own. It shows in the list's **Description** column and Find can search it.
-- **Server** — where the server is: its country's flag and name, and how long a round trip to it takes. See [Where the server is](connections-and-speed.md#where-the-server-is). It stays blank when the browser handed the download over with its name and size, since MDM didn't need to ask the server.
+- **Server** — where the server is: its country's flag and name, and how long a round trip to it takes. See [Where the server is](connections-and-speed.md#where-the-server-is). It stays blank when the browser handed the download over with its name and size, since AIO didn't need to ask the server.
 
 ![Download File Info for a ZIP file: its address, the Compressed category, the folder it goes to, its size, and the Download Later, Start Download and Cancel buttons](images/help/download-file-info.webp)
 *1 the category, 2 where the file goes, 3 start now, 4 or put it in a queue.*
@@ -106,13 +106,13 @@ Then choose:
 - **Download Later** — add it to a queue without starting. See below.
 - **Cancel** (or **Esc**) — add nothing.
 
-By default MDM starts downloading while this window is open, so no time is lost while you decide. **Cancel** drops what it fetched. You can turn this off in **Options → Downloads → Start downloading immediately while displaying "Download File Info" dialog**.
+By default AIO starts downloading while this window is open, so no time is lost while you decide. **Cancel** drops what it fetched. You can turn this off in **Options → Downloads → Start downloading immediately while displaying "Download File Info" dialog**.
 
-If the folder doesn't exist yet, MDM asks **Do you want to create it?** before it starts.
+If the folder doesn't exist yet, AIO asks **Do you want to create it?** before it starts.
 
 ## Download Later
 
-**Download Later** puts the download in a queue instead of starting it. By default MDM asks which one: pick the queue under **Add to queue**, and tick **Start the queue now** if you want it to run straight away. **Cancel** leaves the download in the list, in no queue.
+**Download Later** puts the download in a queue instead of starting it. By default AIO asks which one: pick the queue under **Add to queue**, and tick **Start the queue now** if you want it to run straight away. **Cancel** leaves the download in the list, in no queue.
 
 To skip that question and always use the **Main download queue**, turn off **Options → Downloads → Show queue selection panel on pressing "Download Later" button**.
 
@@ -120,14 +120,14 @@ More about queues in [Queues and the Scheduler](queues-and-scheduler.md).
 
 ## From the clipboard
 
-With **Options → General → Offer to download links copied to the clipboard** ticked (it is, unless you turned it off), when you copy a link to a file type in **Options → File types** (ZIP, EXE, MP4, PDF and many more), **Download File Info** opens with it filled in, ready for **Start Download**. Links to other pages are left alone. With **Options → Downloads → Show start download dialog** off, the download starts at once instead. Only links copied while MDM runs are taken, never one that was already there.
+With **Options → General → Offer to download links copied to the clipboard** ticked (it is, unless you turned it off), when you copy a link to a file type in **Options → File types** (ZIP, EXE, MP4, PDF and many more), **Download File Info** opens with it filled in, ready for **Start Download**. Links to other pages are left alone. With **Options → Downloads → Show start download dialog** off, the download starts at once instead. Only links copied while AIO runs are taken, never one that was already there.
 
 ## Drag and drop
 
-1. Choose **Tasks → Show drop target**. A small box with the MDM icon appears and stays on top of other windows.
-2. Drag a link from your browser onto it. MDM adds it as if you had used **Add URL**.
+1. Choose **Tasks → Show drop target**. A small box with the AIO icon appears and stays on top of other windows.
+2. Drag a link from your browser onto it. AIO adds it as if you had used **Add URL**.
 
-You can also drop magnet links and `.torrent` files on it. Drag the box to move it, and double-click it to bring the main window back. Right-click it for **Show Mister Download Manager**, **Add new download** and **Hide drop target**.
+You can also drop magnet links and `.torrent` files on it. Drag the box to move it, and double-click it to bring the main window back. Right-click it for **Show AIO Download Manager**, **Add new download** and **Hide drop target**.
 
 ## Batch download: many numbered files
 
@@ -140,7 +140,7 @@ For files whose names differ only by a number or a letter, such as `photo001.jpg
 5. If the server needs a login, tick **Use authorization**.
 6. Check **First file**, **Second file** and **Last file**, then click **OK**.
 
-The downloads go to a queue. As with Download Later, MDM asks which queue unless you turn off **Options → Downloads → Show queue selection panel on closing batch download dialogs**.
+The downloads go to a queue. As with Download Later, AIO asks which queue unless you turn off **Options → Downloads → Show queue selection panel on closing batch download dialogs**.
 
 ![Batch download: an address with an asterisk, what replaces it, and the first, second and last file](images/help/batch.webp)
 *One asterisk in the address, then numbers or letters from–to.*
@@ -150,7 +150,7 @@ The downloads go to a queue. As with Download Later, MDM asks which queue unless
 To add every link in a text file:
 
 1. Choose **Tasks → Import → From text file**.
-2. Pick the file. **Link grabber** lists every web address MDM found in it, in packages.
+2. Pick the file. **Link grabber** lists every web address AIO found in it, in packages.
 3. Untick the addresses you don't want (**Check all** and **Uncheck all** help), then click **Add to queue**.
 
 ![Link grabber listing the links of a page in packages, with their names, sizes and whether they are online](images/help/link-grabber.webp)
@@ -164,7 +164,7 @@ To save your own list, use **Tasks → Export → To text file** (one address pe
 
 ## When the address is already in the list
 
-By default MDM asks what to do when you add an address it already has. You can choose a fixed answer in **Options → Downloads → If a duplicate download link is added**:
+By default AIO asks what to do when you add an address it already has. You can choose a fixed answer in **Options → Downloads → If a duplicate download link is added**:
 
 - **Show a dialog and ask what to do.**
 - **Add the duplicate with a numbered file name**
@@ -173,6 +173,6 @@ By default MDM asks what to do when you add an address it already has. You can c
 
 ## Next steps
 
-- [Send browser downloads to MDM →](browser-integration.md)
+- [Send browser downloads to AIO →](browser-integration.md)
 - [Watch a download in the progress window →](connections-and-speed.md)
 - [Queue downloads for later →](queues-and-scheduler.md)

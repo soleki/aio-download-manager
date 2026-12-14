@@ -6,7 +6,7 @@
   "ram_gb": 63.8,
   "disk": "C: (both clients' destination and IDM's temp folder)",
   "idm_version": "6, 42, 25, 3",
-  "mdm_commit": "caa200c",
+  "aio_commit": "caa200c",
   "server": "labserver (this repo), 127.0.0.1:8097, generated content",
   "settings": "both at defaults: 8 connections"
  },
@@ -159,7 +159,7 @@
       5481.43
      ]
     },
-    "MDM": {
+    "AIO": {
      "runs": 7,
      "failed": 0,
      "stats": {
@@ -302,7 +302,7 @@
     }
    },
    "compare": {
-    "ratio_idm_over_mdm": 5.406,
+    "ratio_idm_over_aio": 5.406,
     "ratio_ci95": [
      5.205,
      5.895
@@ -457,7 +457,7 @@
       10290.94
      ]
     },
-    "MDM": {
+    "AIO": {
      "runs": 7,
      "failed": 0,
      "stats": {
@@ -600,7 +600,7 @@
     }
    },
    "compare": {
-    "ratio_idm_over_mdm": 1.619,
+    "ratio_idm_over_aio": 1.619,
     "ratio_ci95": [
      1.615,
      1.628
@@ -755,7 +755,7 @@
       7863.47
      ]
     },
-    "MDM": {
+    "AIO": {
      "runs": 7,
      "failed": 0,
      "stats": {
@@ -898,7 +898,7 @@
     }
    },
    "compare": {
-    "ratio_idm_over_mdm": 1.983,
+    "ratio_idm_over_aio": 1.983,
     "ratio_ci95": [
      1.921,
      2.047
@@ -1053,7 +1053,7 @@
       7212.96
      ]
     },
-    "MDM": {
+    "AIO": {
      "runs": 7,
      "failed": 0,
      "stats": {
@@ -1196,7 +1196,7 @@
     }
    },
    "compare": {
-    "ratio_idm_over_mdm": 2.102,
+    "ratio_idm_over_aio": 2.102,
     "ratio_ci95": [
      1.806,
      2.13
@@ -1351,7 +1351,7 @@
       16018.84
      ]
     },
-    "MDM": {
+    "AIO": {
      "runs": 7,
      "failed": 0,
      "stats": {
@@ -1494,7 +1494,7 @@
     }
    },
    "compare": {
-    "ratio_idm_over_mdm": 1.262,
+    "ratio_idm_over_aio": 1.262,
     "ratio_ci95": [
      1.255,
      1.273
@@ -1649,7 +1649,7 @@
       5434.35
      ]
     },
-    "MDM": {
+    "AIO": {
      "runs": 7,
      "failed": 0,
      "stats": {
@@ -1792,7 +1792,7 @@
     }
    },
    "compare": {
-    "ratio_idm_over_mdm": 3.296,
+    "ratio_idm_over_aio": 3.296,
     "ratio_ci95": [
      3.24,
      3.341
@@ -1955,7 +1955,7 @@
       3151.57
      ]
     },
-    "MDM": {
+    "AIO": {
      "runs": 15,
      "failed": 0,
      "stats": {
@@ -2106,7 +2106,7 @@
     }
    },
    "compare": {
-    "ratio_idm_over_mdm": 105.898,
+    "ratio_idm_over_aio": 105.898,
     "ratio_ci95": [
      99.96,
      112.746
@@ -2118,7 +2118,7 @@
  "runs": [
   {
    "scenario": "fast-1g",
-   "client": "MDM",
+   "client": "AIO",
    "run": -1,
    "warmup": true,
    "ok": true,
@@ -2178,7 +2178,7 @@
   },
   {
    "scenario": "fast-1g",
-   "client": "MDM",
+   "client": "AIO",
    "run": 0,
    "warmup": false,
    "ok": true,
@@ -2198,7 +2198,7 @@
   },
   {
    "scenario": "fast-1g",
-   "client": "MDM",
+   "client": "AIO",
    "run": 1,
    "warmup": false,
    "ok": true,
@@ -2258,7 +2258,7 @@
   },
   {
    "scenario": "fast-1g",
-   "client": "MDM",
+   "client": "AIO",
    "run": 2,
    "warmup": false,
    "ok": true,
@@ -2278,7 +2278,7 @@
   },
   {
    "scenario": "fast-1g",
-   "client": "MDM",
+   "client": "AIO",
    "run": 3,
    "warmup": false,
    "ok": true,
@@ -2338,7 +2338,7 @@
   },
   {
    "scenario": "fast-1g",
-   "client": "MDM",
+   "client": "AIO",
    "run": 4,
    "warmup": false,
    "ok": true,
@@ -2358,7 +2358,7 @@
   },
   {
    "scenario": "fast-1g",
-   "client": "MDM",
+   "client": "AIO",
    "run": 5,
    "warmup": false,
    "ok": true,
@@ -2418,7 +2418,7 @@
   },
   {
    "scenario": "fast-1g",
-   "client": "MDM",
+   "client": "AIO",
    "run": 6,
    "warmup": false,
    "ok": true,
@@ -2438,7 +2438,7 @@
   },
   {
    "scenario": "capped-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": -1,
    "warmup": true,
    "ok": true,
@@ -2498,7 +2498,7 @@
   },
   {
    "scenario": "capped-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 0,
    "warmup": false,
    "ok": true,
@@ -2518,7 +2518,7 @@
   },
   {
    "scenario": "capped-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 1,
    "warmup": false,
    "ok": true,
@@ -2578,7 +2578,7 @@
   },
   {
    "scenario": "capped-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 2,
    "warmup": false,
    "ok": true,
@@ -2598,7 +2598,7 @@
   },
   {
    "scenario": "capped-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 3,
    "warmup": false,
    "ok": true,
@@ -2658,7 +2658,7 @@
   },
   {
    "scenario": "capped-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 4,
    "warmup": false,
    "ok": true,
@@ -2678,7 +2678,7 @@
   },
   {
    "scenario": "capped-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 5,
    "warmup": false,
    "ok": true,
@@ -2738,7 +2738,7 @@
   },
   {
    "scenario": "capped-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 6,
    "warmup": false,
    "ok": true,
@@ -2758,7 +2758,7 @@
   },
   {
    "scenario": "latency-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": -1,
    "warmup": true,
    "ok": true,
@@ -2818,7 +2818,7 @@
   },
   {
    "scenario": "latency-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 0,
    "warmup": false,
    "ok": true,
@@ -2838,7 +2838,7 @@
   },
   {
    "scenario": "latency-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 1,
    "warmup": false,
    "ok": true,
@@ -2898,7 +2898,7 @@
   },
   {
    "scenario": "latency-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 2,
    "warmup": false,
    "ok": true,
@@ -2918,7 +2918,7 @@
   },
   {
    "scenario": "latency-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 3,
    "warmup": false,
    "ok": true,
@@ -2978,7 +2978,7 @@
   },
   {
    "scenario": "latency-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 4,
    "warmup": false,
    "ok": true,
@@ -2998,7 +2998,7 @@
   },
   {
    "scenario": "latency-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 5,
    "warmup": false,
    "ok": true,
@@ -3058,7 +3058,7 @@
   },
   {
    "scenario": "latency-100m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 6,
    "warmup": false,
    "ok": true,
@@ -3078,7 +3078,7 @@
   },
   {
    "scenario": "slowconn-32m",
-   "client": "MDM",
+   "client": "AIO",
    "run": -1,
    "warmup": true,
    "ok": true,
@@ -3138,7 +3138,7 @@
   },
   {
    "scenario": "slowconn-32m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 0,
    "warmup": false,
    "ok": true,
@@ -3158,7 +3158,7 @@
   },
   {
    "scenario": "slowconn-32m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 1,
    "warmup": false,
    "ok": true,
@@ -3218,7 +3218,7 @@
   },
   {
    "scenario": "slowconn-32m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 2,
    "warmup": false,
    "ok": true,
@@ -3238,7 +3238,7 @@
   },
   {
    "scenario": "slowconn-32m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 3,
    "warmup": false,
    "ok": true,
@@ -3298,7 +3298,7 @@
   },
   {
    "scenario": "slowconn-32m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 4,
    "warmup": false,
    "ok": true,
@@ -3318,7 +3318,7 @@
   },
   {
    "scenario": "slowconn-32m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 5,
    "warmup": false,
    "ok": true,
@@ -3378,7 +3378,7 @@
   },
   {
    "scenario": "slowconn-32m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 6,
    "warmup": false,
    "ok": true,
@@ -3398,7 +3398,7 @@
   },
   {
    "scenario": "maxconns-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": -1,
    "warmup": true,
    "ok": true,
@@ -3458,7 +3458,7 @@
   },
   {
    "scenario": "maxconns-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 0,
    "warmup": false,
    "ok": true,
@@ -3478,7 +3478,7 @@
   },
   {
    "scenario": "maxconns-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 1,
    "warmup": false,
    "ok": true,
@@ -3538,7 +3538,7 @@
   },
   {
    "scenario": "maxconns-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 2,
    "warmup": false,
    "ok": true,
@@ -3558,7 +3558,7 @@
   },
   {
    "scenario": "maxconns-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 3,
    "warmup": false,
    "ok": true,
@@ -3618,7 +3618,7 @@
   },
   {
    "scenario": "maxconns-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 4,
    "warmup": false,
    "ok": true,
@@ -3638,7 +3638,7 @@
   },
   {
    "scenario": "maxconns-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 5,
    "warmup": false,
    "ok": true,
@@ -3698,7 +3698,7 @@
   },
   {
    "scenario": "maxconns-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 6,
    "warmup": false,
    "ok": true,
@@ -3718,7 +3718,7 @@
   },
   {
    "scenario": "drops-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": -1,
    "warmup": true,
    "ok": true,
@@ -3778,7 +3778,7 @@
   },
   {
    "scenario": "drops-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 0,
    "warmup": false,
    "ok": true,
@@ -3798,7 +3798,7 @@
   },
   {
    "scenario": "drops-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 1,
    "warmup": false,
    "ok": true,
@@ -3858,7 +3858,7 @@
   },
   {
    "scenario": "drops-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 2,
    "warmup": false,
    "ok": true,
@@ -3878,7 +3878,7 @@
   },
   {
    "scenario": "drops-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 3,
    "warmup": false,
    "ok": true,
@@ -3938,7 +3938,7 @@
   },
   {
    "scenario": "drops-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 4,
    "warmup": false,
    "ok": true,
@@ -3958,7 +3958,7 @@
   },
   {
    "scenario": "drops-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 5,
    "warmup": false,
    "ok": true,
@@ -4018,7 +4018,7 @@
   },
   {
    "scenario": "drops-50m",
-   "client": "MDM",
+   "client": "AIO",
    "run": 6,
    "warmup": false,
    "ok": true,
@@ -4038,7 +4038,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": -1,
    "warmup": true,
    "ok": true,
@@ -4098,7 +4098,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": 0,
    "warmup": false,
    "ok": true,
@@ -4118,7 +4118,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": 1,
    "warmup": false,
    "ok": true,
@@ -4178,7 +4178,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": 2,
    "warmup": false,
    "ok": true,
@@ -4198,7 +4198,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": 3,
    "warmup": false,
    "ok": true,
@@ -4258,7 +4258,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": 4,
    "warmup": false,
    "ok": true,
@@ -4278,7 +4278,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": 5,
    "warmup": false,
    "ok": true,
@@ -4338,7 +4338,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": 6,
    "warmup": false,
    "ok": true,
@@ -4358,7 +4358,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": 7,
    "warmup": false,
    "ok": true,
@@ -4418,7 +4418,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": 8,
    "warmup": false,
    "ok": true,
@@ -4438,7 +4438,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": 9,
    "warmup": false,
    "ok": true,
@@ -4498,7 +4498,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": 10,
    "warmup": false,
    "ok": true,
@@ -4518,7 +4518,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": 11,
    "warmup": false,
    "ok": true,
@@ -4578,7 +4578,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": 12,
    "warmup": false,
    "ok": true,
@@ -4598,7 +4598,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": 13,
    "warmup": false,
    "ok": true,
@@ -4658,7 +4658,7 @@
   },
   {
    "scenario": "small-256k",
-   "client": "MDM",
+   "client": "AIO",
    "run": 14,
    "warmup": false,
    "ok": true,

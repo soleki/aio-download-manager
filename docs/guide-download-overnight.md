@@ -2,7 +2,7 @@
 
 [← Back to docs index](README.md)
 
-Queue big files during the day and let MDM download them at night, when nobody needs the connection. It can turn the computer off when it is done.
+Queue big files during the day and let AIO download them at night, when nobody needs the connection. It can turn the computer off when it is done.
 
 ## 1. Put the downloads in a queue
 
@@ -43,16 +43,16 @@ The **Q** column now shows a queue icon for each of them.
 
 Back on the **Schedule** tab:
 
-- Tick **Turn off computer when done** and choose **Shut down**, **Sleep** or **Hibernate**. MDM shows a 30-second countdown first, so you can still cancel if you're at the computer.
-- Or tick **Exit Mister Download Manager when done**.
+- Tick **Turn off computer when done** and choose **Shut down**, **Sleep** or **Hibernate**. AIO shows a 30-second countdown first, so you can still cancel if you're at the computer.
+- Or tick **Exit AIO Download Manager when done**.
 
 ![The Scheduler's choices for when the queue is done, Turn off computer when done among them](images/help/overnight-done.webp)
-*When the queue is done: open a file, quit MDM, or turn the computer off.*
+*When the queue is done: open a file, quit AIO, or turn the computer off.*
 
-## 5. Apply and leave MDM running
+## 5. Apply and leave AIO running
 
 1. Click **Apply**, then **Close**.
-2. Leave MDM running. Closing the main window is fine: MDM keeps going in the tray. Don't use **Tasks → Exit**.
+2. Leave AIO running. Closing the main window is fine: AIO keeps going in the tray. Don't use **Tasks → Exit**.
 3. Make sure the computer doesn't go to sleep before the start time.
 
 At the start time the queue starts on its own. In the morning, the finished files are under **Finished** in the categories.

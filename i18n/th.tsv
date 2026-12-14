@@ -1,4 +1,4 @@
-# Mister Download Manager in Thai (ไทย): tools/i18n/translate.py
+# AIO Download Manager in Thai (ไทย): tools/i18n/translate.py
 # writes the rows marked '#, machine'; a native speaker deletes that line after checking.
 # context	source	translation (craft-i18n format, rows as in en.tsv)
 @id	language.name	ไทย
@@ -11,7 +11,7 @@
 #. never shown for a single download
 #. {n} = a number (keep the braces as they are)
 #, machine
-@plural	Are you sure you want to delete {n} download from Mister Download Manager list of downloads?|Are you sure you want to delete these {n} downloads from Mister Download Manager list of downloads?	ต้องการลบรายการดาวน์โหลด {n} รายการนี้ออกจากรายการดาวน์โหลดของ Mister Download Manager หรือไม่
+@plural	Are you sure you want to delete {n} download from AIO Download Manager list of downloads?|Are you sure you want to delete these {n} downloads from AIO Download Manager list of downloads?	ต้องการลบรายการดาวน์โหลด {n} รายการนี้ออกจากรายการดาวน์โหลดของ AIO Download Manager หรือไม่
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
 #. {n} = a number (keep the braces as they are)
@@ -186,7 +186,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives MDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	บริการ debrid จะดาวน์โหลดลิงก์ของโฮสต์ไฟล์ด้วยบัญชีแบบชำระเงินของคุณเอง และให้ลิงก์โดยตรงแก่ MDM ใช้บัญชีของคุณเองเท่านั้น: การแชร์บัญชีหรือลิงก์ของบัญชีนั้นเป็นการละเมิดข้อกำหนดของบริการและอาจทำให้ถูกระงับได้ การดาวน์โหลดที่เบราว์เซอร์เริ่มไปแล้วจะยังคงอยู่เหมือนเดิม
+	A debrid service downloads a file host's link with your own paid account and gives AIO a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	บริการ debrid จะดาวน์โหลดลิงก์ของโฮสต์ไฟล์ด้วยบัญชีแบบชำระเงินของคุณเอง และให้ลิงก์โดยตรงแก่ AIO ใช้บัญชีของคุณเองเท่านั้น: การแชร์บัญชีหรือลิงก์ของบัญชีนั้นเป็นการละเมิดข้อกำหนดของบริการและอาจทำให้ถูกระงับได้ การดาวน์โหลดที่เบราว์เซอร์เริ่มไปแล้วจะยังคงอยู่เหมือนเดิม
 #. text in errors.rs
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
@@ -217,7 +217,7 @@
 #, machine
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	เซิร์ฟเวอร์ในคอมพิวเตอร์เครื่องนี้ส่งการดาวน์โหลดไปยังที่อื่น ซึ่งจะไม่ผ่าน {adapter}
 #. text in the Add torrent window
-#. Add trackers: MDM never contacts a tracker on this computer or the local network
+#. Add trackers: AIO never contacts a tracker on this computer or the local network
 #, machine
 	A tracker on this computer or the local network is never contacted: {line}	ตัวติดตามบนคอมพิวเตอร์เครื่องนี้หรือเครือข่ายภายในเครื่องจะไม่ถูกติดต่อ: {line}
 #. text in extracting archives (a download's log, the Archive password window)
@@ -226,7 +226,7 @@
 	a volume of it is missing	ขาดวอลุ่มหนึ่งของไฟล์เก็บถาวร
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	About Mister Download Manager	เกี่ยวกับ Mister Download Manager
+	About AIO Download Manager	เกี่ยวกับ AIO Download Manager
 #. text in whereis.rs
 #. a download's server's round trip: {ms} a number of milliseconds, {reach} near, medium or far
 #, machine
@@ -280,7 +280,7 @@
 #. window title in extension.rs
 #. title of the window that offers the browser extension
 #, machine
-	Add Mister Download Manager to your browser	เพิ่ม Mister Download Manager ไปยังเบราว์เซอร์ของคุณ
+	Add AIO Download Manager to your browser	เพิ่ม AIO Download Manager ไปยังเบราว์เซอร์ของคุณ
 #. message or event log entry in the main window; text in the tray icon's menu
 #. link in the empty download list: opens Add URL
 #, machine
@@ -342,9 +342,9 @@
 #, machine
 	Added.	เพิ่มแล้ว
 #. text in remote.rs
-#. remote control page (on a phone): a magnet link or .torrent file was added; MDM reads the torrent's files first
+#. remote control page (on a phone): a magnet link or .torrent file was added; AIO reads the torrent's files first
 #, machine
-	Added. MDM is reading the torrent: it joins the list in a moment.	เพิ่มแล้ว MDM กำลังอ่านทอร์เรนต์: จะเข้าร่วมรายการในไม่ช้า
+	Added. AIO is reading the torrent: it joins the list in a moment.	เพิ่มแล้ว AIO กำลังอ่านทอร์เรนต์: จะเข้าร่วมรายการในไม่ช้า
 #. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window
 #. noun: the web address (URL)
 #. column title: the web address (URL)
@@ -428,7 +428,7 @@
 #, machine
 	Already reported as issue #{number}: {title}	รายงานแล้วว่าเป็นปัญหา #{number}: {title}
 #. checkbox in crashui.rs
-#. crash report window: checkbox; the .dmp file holds what MDM had in memory
+#. crash report window: checkbox; the .dmp file holds what AIO had in memory
 #, machine
 	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords	แนบข้อมูลข้อขัดข้อง (.dmp) ด้วย: อาจมีที่อยู่ คุกกี้ และรหัสผ่าน
 #. text in a dialog box
@@ -447,7 +447,7 @@
 	Always into a folder named after it	ไปยังโฟลเดอร์ที่ตั้งชื่อตามไฟล์เสมอ
 #. checkbox in a dialog box
 #, machine
-	Always turn on Speed Limiter on Mister Download Manager startup	เปิดตัวจำกัดความเร็วเสมอเมื่อ Mister Download Manager เริ่มทำงาน
+	Always turn on Speed Limiter on AIO Download Manager startup	เปิดตัวจำกัดความเร็วเสมอเมื่อ AIO Download Manager เริ่มทำงาน
 #. text in regional.rs; text in the Scheduler window
 #. before noon, after a time of day (12-hour clock). Its pair is "PM": write both the same way (this language's own short marks, or both kept as AM and PM)
 #, machine
@@ -513,7 +513,7 @@
 #. text in a dialog box
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	Are you sure you want to delete "{name}" from Mister Download Manager list of downloads?	คุณแน่ใจหรือไม่ว่าต้องการลบ "{name}" ออกจากรายการดาวน์โหลดของ Mister Download Manager
+	Are you sure you want to delete "{name}" from AIO Download Manager list of downloads?	คุณแน่ใจหรือไม่ว่าต้องการลบ "{name}" ออกจากรายการดาวน์โหลดของ AIO Download Manager
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -652,7 +652,7 @@
 	Bosnia and Herzegovina	บอสเนียและเฮอร์เซโกวีนา
 #. text in helpers.rs
 #, machine
-	Both are open source. MDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	ทั้งคู่เป็นโอเพนซอร์ส MDM ได้มาจากรุ่นทางการด้วยตัวดาวน์โหลดของตัวเอง และตรวจสอบลายเซ็นของแต่ละไฟล์ก่อนที่จะรัน ประมาณ 100 MB ครั้งเดียว
+	Both are open source. AIO gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	ทั้งคู่เป็นโอเพนซอร์ส AIO ได้มาจากรุ่นทางการด้วยตัวดาวน์โหลดของตัวเอง และตรวจสอบลายเซ็นของแต่ละไฟล์ก่อนที่จะรัน ประมาณ 100 MB ครั้งเดียว
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -682,7 +682,7 @@
 	Browse...	เรียกดู...
 #. text in extension.rs
 #, machine
-	Browser integration isn't set up on this computer, so no browser can reach Mister Download Manager yet.	การรวมเบราว์เซอร์ไม่ได้ตั้งค่าบนคอมพิวเตอร์เครื่องนี้ ดังนั้นเบราว์เซอร์จึงยังไม่สามารถเข้าถึง Mister Download Manager ได้
+	Browser integration isn't set up on this computer, so no browser can reach AIO Download Manager yet.	การรวมเบราว์เซอร์ไม่ได้ตั้งค่าบนคอมพิวเตอร์เครื่องนี้ ดังนั้นเบราว์เซอร์จึงยังไม่สามารถเข้าถึง AIO Download Manager ได้
 #. page title in the Options window
 #, machine
 	Browser/System Integration	การรวมเบราว์เซอร์/ระบบ
@@ -814,16 +814,16 @@
 #, machine
 	Check for updates	ตรวจหาการอัปเดต
 #. checkbox in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. check box in the update window: look for a new version every time MDM starts
+#. check box in the update window: look for a new version every time AIO starts
 #, machine
 	Check for updates at every start	ตรวจสอบการอัปเดตทุกครั้งที่เริ่มต้น
 #. text in helpers.rs
 #, machine
 	Check your connection, then try again, or get them later from the video window.	ตรวจสอบการเชื่อมต่อของคุณ แล้วลองอีกครั้ง หรือรับในภายหลังจากหน้าต่างวิดีโอ
 #. text in the Options window
-#. tooltip of the close-setting: checked keeps MDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
+#. tooltip of the close-setting: checked keeps AIO running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
-	Checked, closing the window keeps MDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits MDM	เมื่อเลือกตัวเลือกนี้ การปิดหน้าต่างจะทำให้ MDM ยังคงทำงานอยู่ โดยซ่อนในพื้นที่แจ้งเตือนเมื่อทำได้ หรือย่อลงไปที่แถบงานหากทำไม่ได้ และดาวน์โหลดต่อไป; หากไม่เลือก การปิดหน้าต่างจะปิด MDM
+	Checked, closing the window keeps AIO running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits AIO	เมื่อเลือกตัวเลือกนี้ การปิดหน้าต่างจะทำให้ AIO ยังคงทำงานอยู่ โดยซ่อนในพื้นที่แจ้งเตือนเมื่อทำได้ หรือย่อลงไปที่แถบงานหากทำไม่ได้ และดาวน์โหลดต่อไป; หากไม่เลือก การปิดหน้าต่างจะปิด AIO
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -882,7 +882,7 @@
 	Choose a language	เลือกภาษา
 #. text in langpick.rs
 #, machine
-	Choose the language Mister Download Manager shows its windows in:	เลือกภาษาที่ Mister Download Manager จะแสดงหน้าต่าง:
+	Choose the language AIO Download Manager shows its windows in:	เลือกภาษาที่ AIO Download Manager จะแสดงหน้าต่าง:
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the title of the window, and the tooltip of the button, that pick a browser profile's folder
 #, machine
@@ -962,7 +962,7 @@
 #, machine
 	Congo	คองโก
 #. text in extension.rs
-#. in the browser extension's window, beside a browser whose extension reached MDM
+#. in the browser extension's window, beside a browser whose extension reached AIO
 #, machine
 	Connected	เชื่อมต่อแล้ว
 #. text in extension.rs
@@ -1038,13 +1038,13 @@
 	Customize "Download progress" dialog	กำหนดค่ากล่องโต้ตอบ "ความคืบหน้าการดาวน์โหลด"
 #. text in the Options window
 #, machine
-	Customize keys to prevent or force downloading with MDM	กำหนดค่าปุ่มเพื่อป้องกันหรือบังคับการดาวน์โหลดด้วย MDM
+	Customize keys to prevent or force downloading with AIO	กำหนดค่าปุ่มเพื่อป้องกันหรือบังคับการดาวน์โหลดด้วย AIO
 #. text in the Options window
 #, machine
-	Customize MDM Download panels in browsers	กำหนดค่าแผงดาวน์โหลด MDM ในเบราว์เซอร์
+	Customize AIO Download panels in browsers	กำหนดค่าแผงดาวน์โหลด AIO ในเบราว์เซอร์
 #. text in the Options window
 #, machine
-	Customize MDM menu items in context menu of browsers	กำหนดค่ารายการเมนู MDM ในเมนูบริบทของเบราว์เซอร์
+	Customize AIO menu items in context menu of browsers	กำหนดค่ารายการเมนู AIO ในเมนูบริบทของเบราว์เซอร์
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1417,9 +1417,9 @@
 #, machine
 	Empty: all of them. On most sites the newest come first.	ว่างเปล่า: ทั้งหมด ในเว็บไซต์ส่วนใหญ่ รายการใหม่ล่าสุดจะมาก่อน
 #. text in crashui.rs
-#. crash report window button: end the frozen MDM and start it again
+#. crash report window button: end the frozen AIO and start it again
 #, machine
-	End and restart MDM	สิ้นสุดและเริ่ม MDM ใหม่
+	End and restart AIO	สิ้นสุดและเริ่ม AIO ใหม่
 #. text in the Add torrent window
 #, machine
 	Enter a magnet link or choose a .torrent file	ป้อนลิงก์แม่เหล็กหรือเลือกไฟล์ .torrent
@@ -1502,7 +1502,7 @@
 	Exit	ออก
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 #, machine
-	Exit Mister Download Manager when done	ออกจาก Mister Download Manager เมื่อเสร็จสิ้น
+	Exit AIO Download Manager when done	ออกจาก AIO Download Manager เมื่อเสร็จสิ้น
 #. text in the Checksum window
 #, machine
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	ผลรวมตรวจสอบที่คาดไว้ (MD5, SHA-1, SHA-256, SHA-512 หรือ CRC32):
@@ -1688,7 +1688,7 @@
 #, machine
 	For example:  {address}	ตัวอย่าง: {address}
 #. text in the Add torrent window
-#. Torrent settings, under the switch that makes MDM open magnet links and .torrent files (macOS, Linux)
+#. Torrent settings, under the switch that makes AIO open magnet links and .torrent files (macOS, Linux)
 #, machine
 	For your account only. Another app set as the default stays first.	สำหรับบัญชีของคุณเท่านั้น แอปอื่นที่ตั้งเป็นค่าเริ่มต้นจะยังคงเป็นอันดับแรก
 #. text in the Add torrent window
@@ -1698,7 +1698,7 @@
 #, machine
 	Force processes to terminate	บังคับให้กระบวนการสิ้นสุด
 #. text in remote.rs
-#. remote control page (on a phone): menu command: unpair this phone or computer from MDM
+#. remote control page (on a phone): menu command: unpair this phone or computer from AIO
 #, machine
 	Forget this device	ลืมอุปกรณ์นี้
 #. text in remote.rs
@@ -1909,11 +1909,11 @@
 #, machine
 	Help	วิธีใช้
 #. window title in helpers.rs
-#. window title: where MDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where AIO takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
 #, machine
 	Helpers	ตัวช่วย
 #. button in gallerydlg.rs; button in the Download video window
-#. button in Download video: where MDM takes yt-dlp and ffmpeg from
+#. button in Download video: where AIO takes yt-dlp and ffmpeg from
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Helpers...	ตัวช่วย...
@@ -1938,7 +1938,7 @@
 	Hide web pages	ซ่อนหน้าเว็บ
 #. text in the Options window
 #, machine
-	Hold Alt while clicking a link to let the browser download it instead of Mister Download Manager.	กด Alt ค้างไว้ขณะคลิกลิงก์เพื่อให้เบราว์เซอร์ดาวน์โหลดแทน Mister Download Manager
+	Hold Alt while clicking a link to let the browser download it instead of AIO Download Manager.	กด Alt ค้างไว้ขณะคลิกลิงก์เพื่อให้เบราว์เซอร์ดาวน์โหลดแทน AIO Download Manager
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Home page	หน้าแรก
@@ -1974,7 +1974,7 @@
 	Hungary	ฮังการี
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	I download with Mister Download Manager: fast, free, and it looks like the download manager you already know. {link}	ดาวน์โหลดด้วย Mister Download Manager: รวดเร็ว ฟรี และหน้าตาเหมือนตัวจัดการดาวน์โหลดที่คุ้นเคยอยู่แล้ว {link}
+	I download with AIO Download Manager: fast, free, and it looks like the download manager you already know. {link}	ดาวน์โหลดด้วย AIO Download Manager: รวดเร็ว ฟรี และหน้าตาเหมือนตัวจัดการดาวน์โหลดที่คุ้นเคยอยู่แล้ว {link}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2002,7 +2002,7 @@
 #, machine
 	In the categories: the selected category's menu	ในหมวดหมู่: เมนูของหมวดหมู่ที่เลือก
 #. text in the Options window
-#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; MDM never unlocks it
+#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; AIO never unlocks it
 #, machine
 	in the locked keyring	ในพวงกุญแจที่ล็อกอยู่
 #. text in standard windows
@@ -2042,7 +2042,7 @@
 #, machine
 	Install it by hand	ติดตั้งด้วยตนเอง
 #. text in unix.rs
-#. Linux, after a missing library's name, on a distribution MDM doesn't know
+#. Linux, after a missing library's name, on a distribution AIO doesn't know
 #, machine
 	Install what's missing from your distribution's packages.	ติดตั้งส่วนที่ขาดหายไปจากแพ็กเกจของการแจกจ่ายของคุณ
 #. text in the Download video window
@@ -2101,7 +2101,7 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
-	it is not an archive MDM extracts	ไม่ใช่ไฟล์เก็บถาวรที่ MDM แตกไฟล์ได้
+	it is not an archive AIO extracts	ไม่ใช่ไฟล์เก็บถาวรที่ AIO แตกไฟล์ได้
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -2122,7 +2122,7 @@
 #. text in the Batch download window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to MDM download queue. Use the asterisk wildcard for the file name pattern.	คุณสามารถเพิ่มกลุ่มชื่อไฟล์ที่เรียงตามลำดับ เช่น img001.jpg, img002.jpg เป็นต้น,\nimg100.jpg ไปยังคิวการดาวน์โหลดของ MDM ใช้เครื่องหมายดอกจันสำหรับรูปแบบชื่อไฟล์
+	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to AIO download queue. Use the asterisk wildcard for the file name pattern.	คุณสามารถเพิ่มกลุ่มชื่อไฟล์ที่เรียงตามลำดับ เช่น img001.jpg, img002.jpg เป็นต้น,\nimg100.jpg ไปยังคิวการดาวน์โหลดของ AIO ใช้เครื่องหมายดอกจันสำหรับรูปแบบชื่อไฟล์
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2170,7 +2170,7 @@
 #, machine
 	KBytes/sec	กิโลไบต์/วินาที
 #. text in the Options window
-#. checkbox: closing keeps MDM running, in the notification area when available or else the taskbar, instead of quitting
+#. checkbox: closing keeps AIO running, in the notification area when available or else the taskbar, instead of quitting
 #, machine
 	Keep running when closing the window	เปิดโปรแกรมทิ้งไว้เมื่อปิดหน้าต่าง
 #. checkbox in the Add torrent window
@@ -2188,7 +2188,7 @@
 #, machine
 	Keyboard shortcuts	แป้นพิมพ์ลัด
 #. window title in the Options window
-#. window title: the keys that force or prevent downloading with MDM
+#. window title: the keys that force or prevent downloading with AIO
 #, machine
 	Keys	ปุ่ม
 #. button in the Options window
@@ -2224,14 +2224,14 @@
 #, machine
 	Laos	ลาว
 #. message or event log entry in the main window
-#. RSS: a feed bigger than MDM reads (5 MB)
+#. RSS: a feed bigger than AIO reads (5 MB)
 #, machine
 	larger than a feed can be	ใหญ่กว่าที่ฟีดจะเป็นได้
 #. text in the Batch download window
 #, machine
 	Last file:	ไฟล์สุดท้าย:
 #. text in the Options window
-#. column title: when the device last reached MDM
+#. column title: when the device last reached AIO
 #, machine
 	Last seen	เห็นล่าสุด
 #. text in a download's Properties window
@@ -2249,7 +2249,7 @@
 	Latvia	ลัตเวีย
 #. text in the Options window
 #, machine
-	Launch Mister Download Manager on startup	เปิด Mister Download Manager เมื่อเริ่มต้นระบบ
+	Launch AIO Download Manager on startup	เปิด AIO Download Manager เมื่อเริ่มต้นระบบ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2261,7 +2261,7 @@
 #. checkbox in the Options window
 #. Options → Remote check box (off by default)
 #, machine
-	Let phones and computers on the local network control MDM	อนุญาตให้อุปกรณ์เคลื่อนที่และคอมพิวเตอร์บนเครือข่ายภายในควบคุม MDM
+	Let phones and computers on the local network control AIO	อนุญาตให้อุปกรณ์เคลื่อนที่และคอมพิวเตอร์บนเครือข่ายภายในควบคุม AIO
 #. option (radio button) in the Batch download window
 #. the * in the address runs through letters
 #, machine
@@ -2310,7 +2310,7 @@
 #, machine
 	List the rest	แสดงวิดีโอที่เหลือ
 #. text in the Options window
-#. Options → Remote: label before the choice of the address MDM listens on
+#. Options → Remote: label before the choice of the address AIO listens on
 #, machine
 	Listen on:	ฟังบน:
 #. text in playlistdlg.rs
@@ -2479,32 +2479,32 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: the remote control isn't listening (no network, port taken): the Remote page says why
 #, machine
-	MDM can't be reached on the network now: Options → Remote says why.	ไม่สามารถเข้าถึง MDM บนเครือข่ายได้ในขณะนี้: ตัวเลือก → ระยะไกล บอกเหตุผล
+	AIO can't be reached on the network now: Options → Remote says why.	ไม่สามารถเข้าถึง AIO บนเครือข่ายได้ในขณะนี้: ตัวเลือก → ระยะไกล บอกเหตุผล
 #. text in remote.rs
-#. remote control page (on a phone): the address typed isn't one MDM downloads (not http, https, ftp or magnet)
+#. remote control page (on a phone): the address typed isn't one AIO downloads (not http, https, ftp or magnet)
 #, machine
-	MDM cannot download this address.	MDM ไม่สามารถดาวน์โหลดที่อยู่นี้ได้
+	AIO cannot download this address.	AIO ไม่สามารถดาวน์โหลดที่อยู่นี้ได้
 #. text in remote.rs
 #. remote control page (on a phone): adding a download failed
 #, machine
-	MDM could not add it.	MDM ไม่สามารถเพิ่มได้
+	AIO could not add it.	AIO ไม่สามารถเพิ่มได้
 #. text in remote.rs
 #. remote control page (on a phone): an action failed
 #, machine
-	MDM could not do it.	MDM ไม่สามารถทำได้
+	AIO could not do it.	AIO ไม่สามารถทำได้
 #. text in remote.rs
-#. remote control page (on a phone): MDM can't be reached while pairing
+#. remote control page (on a phone): AIO can't be reached while pairing
 #, machine
-	MDM does not answer. Check that it is running and on the same network.	MDM ไม่ตอบสนอง ตรวจสอบว่ากำลังทำงานอยู่และอยู่ในเครือข่ายเดียวกัน
+	AIO does not answer. Check that it is running and on the same network.	AIO ไม่ตอบสนอง ตรวจสอบว่ากำลังทำงานอยู่และอยู่ในเครือข่ายเดียวกัน
 #. text in remote.rs
-#. remote control page (on a phone): MDM can't be reached now; the page keeps trying by itself
+#. remote control page (on a phone): AIO can't be reached now; the page keeps trying by itself
 #. the trailing ... means it is still going on: keep it
 #, machine
-	MDM does not answer. Trying again...	MDM ไม่ตอบสนอง กำลังลองอีกครั้ง...
+	AIO does not answer. Trying again...	AIO ไม่ตอบสนอง กำลังลองอีกครั้ง...
 #. text in remote.rs
-#. remote control page (on a phone): no pairing code is shown in MDM; "Pair a device" is MDM's button
+#. remote control page (on a phone): no pairing code is shown in AIO; "Pair a device" is AIO's button
 #, machine
-	MDM shows no code now. Click Pair a device there first.	MDM ไม่แสดงรหัสในขณะนี้ คลิก จับคู่อุปกรณ์ ที่นั่นก่อน
+	AIO shows no code now. Click Pair a device there first.	AIO ไม่แสดงรหัสในขณะนี้ คลิก จับคู่อุปกรณ์ ที่นั่นก่อน
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 #, machine
@@ -2522,7 +2522,7 @@
 #, machine
 	Minimize	ย่อเล็กสุด
 #. text in the Options window
-#. checkbox: the Minimize button hides MDM's windows to the notification area (system tray) instead of the taskbar
+#. checkbox: the Minimize button hides AIO's windows to the notification area (system tray) instead of the taskbar
 #, machine
 	Minimize to the notification area	ย่อเล็กสุดไปยังพื้นที่แจ้งเตือน
 #. text in rssdlg.rs; text in the Add torrent window
@@ -2536,54 +2536,54 @@
 	Missing	ที่ขาดหายไป
 #. message or event log entry in the main window; window title in a dialog box; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Mister Download Manager	Mister Download Manager
+	AIO Download Manager	AIO Download Manager
 #. text in unix.rs
 #. Linux, at start, on the terminal and in a message box: a library the window needs isn't installed; {libraries} = its file names (libxkbcommon-x11.so.0…), left as they are
 #, machine
-	Mister Download Manager can't open its window: this system lacks {libraries}.	Mister Download Manager ไม่สามารถเปิดหน้าต่างได้: ระบบนี้ไม่มี {libraries}
+	AIO Download Manager can't open its window: this system lacks {libraries}.	AIO Download Manager ไม่สามารถเปิดหน้าต่างได้: ระบบนี้ไม่มี {libraries}
 #. text in crashui.rs
-#. crash report window heading: MDM crashed and is gone
+#. crash report window heading: AIO crashed and is gone
 #, machine
-	Mister Download Manager closed unexpectedly	Mister Download Manager ปิดโดยไม่คาดคิด
+	AIO Download Manager closed unexpectedly	AIO Download Manager ปิดโดยไม่คาดคิด
 #. window title in the Options window
 #, machine
-	Mister Download Manager Configuration	การกำหนดค่า Mister Download Manager
+	AIO Download Manager Configuration	การกำหนดค่า AIO Download Manager
 #. text in crashui.rs
 #, machine
-	Mister Download Manager crash report	รายงานข้อขัดข้องของ Mister Download Manager
+	AIO Download Manager crash report	รายงานข้อขัดข้องของ AIO Download Manager
 #. text in crashui.rs
-#. crash report window heading: an internal error, MDM still running
+#. crash report window heading: an internal error, AIO still running
 #, machine
-	Mister Download Manager hit an internal error	Mister Download Manager พบข้อผิดพลาดภายใน
+	AIO Download Manager hit an internal error	AIO Download Manager พบข้อผิดพลาดภายใน
 #. text in wake.rs
 #. why the computer isn't going to sleep, in the system's list of programs that keep it awake; {queue} = the queue's name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
-	Mister Download Manager is running the queue "{queue}"	Mister Download Manager กำลังเรียกใช้คิว “{queue}”
+	AIO Download Manager is running the queue "{queue}"	AIO Download Manager กำลังเรียกใช้คิว “{queue}”
 #. text in crashui.rs
-#. crash report window heading: MDM's window doesn't answer (frozen)
+#. crash report window heading: AIO's window doesn't answer (frozen)
 #, machine
-	Mister Download Manager stopped responding	Mister Download Manager หยุดตอบสนอง
+	AIO Download Manager stopped responding	AIO Download Manager หยุดตอบสนอง
 #. text in crashui.rs
 #, machine
-	Mister Download Manager stopped responding for a while	Mister Download Manager หยุดตอบสนองชั่วขณะ
+	AIO Download Manager stopped responding for a while	AIO Download Manager หยุดตอบสนองชั่วขณะ
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	Mister Download Manager writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	Mister Download Manager เขียนการเชื่อมต่อทุกครั้งลงในไฟล์สุดท้าย\nโดยตรง (ไฟล์ส่วนที่กระจัดกระจายอยู่ข้างๆ) ดังนั้นจึงไม่จำเป็นต้องมีไดเรกทอรีชั่วคราวและ\nขั้นตอนการประกอบ
+	AIO Download Manager writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	AIO Download Manager เขียนการเชื่อมต่อทุกครั้งลงในไฟล์สุดท้าย\nโดยตรง (ไฟล์ส่วนที่กระจัดกระจายอยู่ข้างๆ) ดังนั้นจึงไม่จำเป็นต้องมีไดเรกทอรีชั่วคราวและ\nขั้นตอนการประกอบ
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Mister Download Manager {version} is available (released {date}).	Mister Download Manager {version} พร้อมใช้งานแล้ว (เผยแพร่เมื่อ {date})
+	AIO Download Manager {version} is available (released {date}).	AIO Download Manager {version} พร้อมใช้งานแล้ว (เผยแพร่เมื่อ {date})
 #. text in helpers.rs
-#. Video helpers: {version} = the version of MDM's own copy
+#. Video helpers: {version} = the version of AIO's own copy
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Mister Download Manager's own copy, version {version}	สำเนาของ Mister Download Manager เอง เวอร์ชัน {version}
+	AIO Download Manager's own copy, version {version}	สำเนาของ AIO Download Manager เอง เวอร์ชัน {version}
 #. text in unix.rs
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
-	Mister Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	หน้าต่าง X11 ของ Mister Download Manager ต้องการ {libraries} ซึ่งระบบนี้ไม่มี: จึงเปิดบน Wayland แทน ซึ่งเมนูอาจเปิดห่างจากชื่อ
+	AIO Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	หน้าต่าง X11 ของ AIO Download Manager ต้องการ {libraries} ซึ่งระบบนี้ไม่มี: จึงเปิดบน Wayland แทน ซึ่งเมนูอาจเปิดห่างจากชื่อ
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -2788,11 +2788,11 @@
 #, machine
 	No addresses yet	ยังไม่มีที่อยู่
 #. text in extension.rs
-#. a check of Test browser integration (Linux, macOS): MDM found no browser it can connect to (one installed as a Flatpak isn't found)
+#. a check of Test browser integration (Linux, macOS): AIO found no browser it can connect to (one installed as a Flatpak isn't found)
 #, machine
-	No browser MDM can connect to was found	ไม่พบเบราว์เซอร์ที่ MDM สามารถเชื่อมต่อได้
+	No browser AIO can connect to was found	ไม่พบเบราว์เซอร์ที่ AIO สามารถเชื่อมต่อได้
 #. text in extension.rs
-#. a check of Test browser integration: no browser's extension has reached MDM
+#. a check of Test browser integration: no browser's extension has reached AIO
 #, machine
 	No browser's extension has connected yet	ส่วนขยายของเบราว์เซอร์ยังไม่ได้เชื่อมต่อ
 #. text in torrent downloads
@@ -2858,9 +2858,9 @@
 #, machine
 	No proxy/socks	ไม่มีพร็อกซี/SOCKS
 #. text in the Options window
-#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in MDM's settings folder, which only the user's account may read
+#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in AIO's settings folder, which only the user's account may read
 #, machine
-	No system keyring answered, so sign-ins and passwords are kept in MDM's settings, which only you can read.	ไม่มีการตอบกลับจากพวงกุญแจระบบ จึงเก็บข้อมูลการลงชื่อเข้าใช้และรหัสผ่านไว้ในการตั้งค่าของ MDM ซึ่งอ่านได้เฉพาะบัญชีผู้ใช้เท่านั้น
+	No system keyring answered, so sign-ins and passwords are kept in AIO's settings, which only you can read.	ไม่มีการตอบกลับจากพวงกุญแจระบบ จึงเก็บข้อมูลการลงชื่อเข้าใช้และรหัสผ่านไว้ในการตั้งค่าของ AIO ซึ่งอ่านได้เฉพาะบัญชีผู้ใช้เท่านั้น
 #. message or event log entry in the main window
 #. event log entry: Add trackers changed nothing, the torrent had them all
 #, machine
@@ -2991,7 +2991,7 @@
 #. text in the Options window
 #. Options → Remote → Status: the remote control is off
 #, machine
-	Off: nothing on the network can reach MDM.	ปิด: ไม่มีสิ่งใดบนเครือข่ายสามารถเข้าถึง MDM ได้
+	Off: nothing on the network can reach AIO.	ปิด: ไม่มีสิ่งใดบนเครือข่ายสามารถเข้าถึง AIO ได้
 #. text in the Options window
 #, machine
 	Offer to download links copied to the clipboard	เสนอให้ดาวน์โหลดลิงก์ที่คัดลอกไปยังคลิปบอร์ด
@@ -3018,7 +3018,7 @@
 #, machine
 	On macOS, only an administrator can schedule a wake	บน macOS เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถตั้งเวลาการปลุกได้
 #. text in remote.rs
-#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are MDM's dialog, tab and button
+#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are AIO's dialog, tab and button
 #, machine
 	On the computer, open Options, then Remote, and click Pair a device. Enter the code it shows.	บนคอมพิวเตอร์ ให้เปิด ตัวเลือก จากนั้น ระยะไกล แล้วคลิก จับคู่อุปกรณ์ ป้อนรหัสที่แสดง
 #. text in the Options window
@@ -3067,9 +3067,9 @@
 #. text in the Options window
 #. Options → Remote, at the bottom of the page
 #, machine
-	Only paired devices see or change anything. The first time, the phone's browser warns about MDM's own certificate: its fingerprint is the one above.	เฉพาะอุปกรณ์ที่จับคู่เท่านั้นที่สามารถดูหรือเปลี่ยนแปลงสิ่งใดได้ ในครั้งแรก เบราว์เซอร์ของโทรศัพท์จะเตือนเกี่ยวกับใบรับรองของ MDM: ลายนิ้วมือคืออันที่อยู่ด้านบน
+	Only paired devices see or change anything. The first time, the phone's browser warns about AIO's own certificate: its fingerprint is the one above.	เฉพาะอุปกรณ์ที่จับคู่เท่านั้นที่สามารถดูหรือเปลี่ยนแปลงสิ่งใดได้ ในครั้งแรก เบราว์เซอร์ของโทรศัพท์จะเตือนเกี่ยวกับใบรับรองของ AIO: ลายนิ้วมือคืออันที่อยู่ด้านบน
 #. text in playlistdlg.rs
-#. in Download video, a list longer than MDM lists: only its first {n} videos are shown
+#. in Download video, a list longer than AIO lists: only its first {n} videos are shown
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Only the first {n} videos are listed.	แสดงเฉพาะวิดีโอ {n} รายการแรกเท่านั้น
@@ -3089,10 +3089,10 @@
 	Open folder	เปิดโฟลเดอร์
 #. checkbox in the Add torrent window
 #, machine
-	Open magnet links and .torrent files with Mister Download Manager	เปิดลิงก์แม่เหล็กและไฟล์ .torrent ด้วย Mister Download Manager
+	Open magnet links and .torrent files with AIO Download Manager	เปิดลิงก์แม่เหล็กและไฟล์ .torrent ด้วย AIO Download Manager
 #. text in the tray icon's menu
 #, machine
-	Open Mister Download Manager	เปิด Mister Download Manager
+	Open AIO Download Manager	เปิด AIO Download Manager
 #. text in extension.rs
 #. step 2 of turning on the Safari extension; Cmd is the Command key
 #, machine
@@ -3148,7 +3148,7 @@
 #, machine
 	Page address	ที่อยู่หน้า
 #. text in remote.rs
-#. remote control page (on a phone): button: pair this phone with MDM
+#. remote control page (on a phone): button: pair this phone with AIO
 #, machine
 	Pair	จับคู่
 #. window title in the Options window
@@ -3163,7 +3163,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): title of the pairing screen
 #, machine
-	Pair with Mister Download Manager	จับคู่กับ Mister Download Manager
+	Pair with AIO Download Manager	จับคู่กับ AIO Download Manager
 #. text in the Options window
 #. column title: when the device was paired
 #, machine
@@ -3446,11 +3446,11 @@
 #, machine
 	Remember this path for "{category}" category	จดจำเส้นทางนี้สำหรับหมวดหมู่ “{category}”
 #. text in the Options window
-#. tab title: control MDM from a phone or another computer on the local network
+#. tab title: control AIO from a phone or another computer on the local network
 #, machine
 	Remote	ระยะไกล
 #. text in the Options window
-#. Options page title: control MDM from a phone or another computer on the local network
+#. Options page title: control AIO from a phone or another computer on the local network
 #, machine
 	Remote control	การควบคุมระยะไกล
 #. button in the Options window; text in remote.rs; button in rssdlg.rs
@@ -3476,9 +3476,9 @@
 #, machine
 	Replace asterisk to	แทนที่เครื่องหมายดอกจันด้วย
 #. text in crashui.rs
-#. crash report window button: start MDM again
+#. crash report window button: start AIO again
 #, machine
-	Restart MDM	เริ่ม MDM ใหม่
+	Restart AIO	เริ่ม AIO ใหม่
 #. button in the Options window; text in the Options window
 #, machine
 	Restore the built-in categories	คืนค่าหมวดหมู่ในตัว
@@ -3649,7 +3649,7 @@
 	Select or unselect the download with the dotted outline	เลือกหรือยกเลิกการเลือกการดาวน์โหลดที่มีเส้นประ
 #. group box title in the Options window
 #, machine
-	Select sounds for Mister Download Manager events	เลือกเสียงสำหรับเหตุการณ์ของ Mister Download Manager
+	Select sounds for AIO Download Manager events	เลือกเสียงสำหรับเหตุการณ์ของ AIO Download Manager
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Select the downloads in the box	เลือกการดาวน์โหลดในกล่อง
@@ -3672,7 +3672,7 @@
 #, machine
 	Send this to a friend:	ส่งสิ่งนี้ให้เพื่อน:
 #. text in the Options window
-#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; MDM then downloads the files from it (no connections to peers)
+#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; AIO then downloads the files from it (no connections to peers)
 #, machine
 	Send torrents and magnet links to the first account instead of to peers	ส่งทอร์เรนต์และลิงก์แม่เหล็กไปยังบัญชีแรกแทนที่จะส่งไปยังเพียร์
 #. text in countries.rs
@@ -3717,8 +3717,8 @@
 #, machine
 	Set file creation date as provided by the server	ตั้งค่าวันที่สร้างไฟล์ตามที่เซิร์ฟเวอร์ให้มา
 #. button in extension.rs; button in the Options window
-#. button in the browser extension's window: register MDM's helper with the browsers
-#. button in Test browser integration: register MDM's helper with the browsers
+#. button in the browser extension's window: register AIO's helper with the browsers
+#. button in Test browser integration: register AIO's helper with the browsers
 #, machine
 	Set it up	ตั้งค่า
 #. message or event log entry in the main window
@@ -3865,7 +3865,7 @@
 	Sites Logins	การเข้าสู่ระบบไซต์
 #. text in helpers.rs
 #, machine
-	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system MDM uses yours: install ffmpeg with your package manager.	เว็บไซต์ส่งคุณภาพที่ดีที่สุดเป็นวิดีโอและเสียงแยกกัน และ ffmpeg จะรวมเข้าด้วยกัน ในระบบนี้ MDM ใช้ของคุณ: ติดตั้ง ffmpeg ด้วยตัวจัดการแพ็คเกจของคุณ
+	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system AIO uses yours: install ffmpeg with your package manager.	เว็บไซต์ส่งคุณภาพที่ดีที่สุดเป็นวิดีโอและเสียงแยกกัน และ ffmpeg จะรวมเข้าด้วยกัน ในระบบนี้ AIO ใช้ของคุณ: ติดตั้ง ffmpeg ด้วยตัวจัดการแพ็คเกจของคุณ
 #. text in helpers.rs
 #, machine
 	Sites send their best quality as separate video and audio. ffmpeg puts them together into one file that plays anywhere.	เว็บไซต์ส่งคุณภาพที่ดีที่สุดเป็นวิดีโอและเสียงแยกกัน ffmpeg จะรวมเข้าด้วยกันเป็นไฟล์เดียวที่เล่นได้ทุกที่
@@ -3975,7 +3975,7 @@
 	Start download at	เริ่มดาวน์โหลดเมื่อ
 #. checkbox in the Scheduler window
 #, machine
-	Start download on Mister Download Manager startup	เริ่มดาวน์โหลดเมื่อ Mister Download Manager เริ่มทำงาน
+	Start download on AIO Download Manager startup	เริ่มดาวน์โหลดเมื่อ AIO Download Manager เริ่มทำงาน
 #. checkbox in the Options window
 #, machine
 	Start downloading immediately while displaying "Download File Info" dialog	เริ่มดาวน์โหลดทันทีในขณะที่แสดงกล่องโต้ตอบ "ข้อมูลไฟล์ดาวน์โหลด"
@@ -4006,11 +4006,11 @@
 #, machine
 	Started with gallery-dl {version}	เริ่มต้นด้วย gallery-dl {version}
 #. text in the Options window
-#. the same tooltip where no notification area (system tray) shows MDM's icon (some Linux desktops): its window starts minimized instead
+#. the same tooltip where no notification area (system tray) shows AIO's icon (some Linux desktops): its window starts minimized instead
 #, machine
 	Started with the computer, it starts minimized: no notification area shows its icon here	เมื่อเริ่มต้นพร้อมคอมพิวเตอร์ โปรแกรมจะเริ่มต้นแบบย่อขนาด: ไม่มีพื้นที่แจ้งเตือนแสดงไอคอนที่นี่
 #. text in the Options window
-#. tooltip of "Launch Mister Download Manager on startup": started with the computer, MDM's window stays hidden, its icon in the notification area (system tray)
+#. tooltip of "Launch AIO Download Manager on startup": started with the computer, AIO's window stays hidden, its icon in the notification area (system tray)
 #, machine
 	Started with the computer, it waits in the notification area	เมื่อเริ่มต้นพร้อมคอมพิวเตอร์ โปรแกรมจะรออยู่ในพื้นที่แจ้งเตือน
 #. message or event log entry in the main window
@@ -4114,7 +4114,7 @@
 	Sunday	วันอาทิตย์
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Support MDM on GitHub Sponsors	สนับสนุน MDM บน GitHub Sponsors
+	Support AIO on GitHub Sponsors	สนับสนุน AIO บน GitHub Sponsors
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4225,13 +4225,13 @@
 #, machine
 	The best qualities, MP3, Opus and FLAC need ffmpeg: install it with your system's package manager (or Homebrew).	คุณภาพที่ดีที่สุด, MP3, Opus และ FLAC ต้องใช้ ffmpeg: ติดตั้งผ่านตัวจัดการแพ็กเกจของระบบ (หรือ Homebrew)
 #. text in the settings
-#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and MDM can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
+#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and AIO can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
 #, machine
 	the browser's proxy (a VPN or proxy extension) asks for a login only that extension has: use the VPN's own app, or choose its network adapter in Options → Proxy / Socks	พร็อกซีของเบราว์เซอร์ (ส่วนขยาย VPN หรือพร็อกซี) ขอข้อมูลเข้าสู่ระบบที่มีเฉพาะส่วนขยายนั้น: ใช้แอป VPN เอง หรือเลือกอะแดปเตอร์เครือข่ายของ VPN ในตัวเลือก → พร็อกซี / SOCKS
 #. text in extension.rs
-#. a check of Test browser integration: the browsers find MDM's helper program
+#. a check of Test browser integration: the browsers find AIO's helper program
 #, machine
-	The browsers can find Mister Download Manager	เบราว์เซอร์ค้นหา Mister Download Manager ได้
+	The browsers can find AIO Download Manager	เบราว์เซอร์ค้นหา AIO Download Manager ได้
 #. text in the Options window
 #. Options → Remote → Status: the settings were changed; they apply on OK
 #, machine
@@ -4255,7 +4255,7 @@
 #. text in the Scheduler window
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 #, machine
-	The computer is woken a minute before the start time and kept awake while the queue runs. Mister Download Manager has to be running (it can wait in the notification area).	คอมพิวเตอร์จะถูกปลุกหนึ่งนาทีก่อนเวลาเริ่มต้นและจะไม่เข้าสู่โหมดพักระหว่างที่คิวทำงาน ต้องเปิด Mister Download Manager ไว้ (สามารถย่อไว้ในพื้นที่แจ้งเตือนได้)
+	The computer is woken a minute before the start time and kept awake while the queue runs. AIO Download Manager has to be running (it can wait in the notification area).	คอมพิวเตอร์จะถูกปลุกหนึ่งนาทีก่อนเวลาเริ่มต้นและจะไม่เข้าสู่โหมดพักระหว่างที่คิวทำงาน ต้องเปิด AIO Download Manager ไว้ (สามารถย่อไว้ในพื้นที่แจ้งเตือนได้)
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -4300,7 +4300,7 @@
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
-	The download list could not be saved: {error}. Changes are kept while MDM runs.	ไม่สามารถบันทึกรายการดาวน์โหลดได้: {error} การเปลี่ยนแปลงจะถูกเก็บไว้ในขณะที่ MDM ทำงาน
+	The download list could not be saved: {error}. Changes are kept while AIO runs.	ไม่สามารถบันทึกรายการดาวน์โหลดได้: {error} การเปลี่ยนแปลงจะถูกเก็บไว้ในขณะที่ AIO ทำงาน
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit.	ตัวจัดการการดาวน์โหลดที่คุณรู้จักอยู่แล้ว สร้างใหม่ให้เร็วขึ้น ฟรีและโอเพนซอร์สภายใต้ GNU GPL, เวอร์ชัน 3 หรือใหม่กว่า วิดีโอพบโดย yt-dlp; ทอร์เรนต์ทำงานบน librqbit
@@ -4376,7 +4376,7 @@
 #, machine
 	the FTP server answered {code} {reply}	เซิร์ฟเวอร์ FTP ตอบกลับ {code} {reply}
 #. text in extension.rs
-#. a check of Test browser integration: the browsers are set up, but the small helper program they start (misterdownloadmanager-nmhost) is gone
+#. a check of Test browser integration: the browsers are set up, but the small helper program they start (aio-download-manager-nmhost) is gone
 #, machine
 	The helper program the browsers start is missing	โปรแกรมตัวช่วยที่เบราว์เซอร์เริ่มต้นหายไป
 #. message or event log entry in the main window
@@ -4426,7 +4426,7 @@
 #. text in a dialog box
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	The selected download is not complete. Are you sure you want to delete\nit from Mister Download Manager list of downloads?	การดาวน์โหลดที่เลือกยังไม่เสร็จสมบูรณ์ ต้องการลบ\nออกจากรายการดาวน์โหลดของ Mister Download Manager หรือไม่
+	The selected download is not complete. Are you sure you want to delete\nit from AIO Download Manager list of downloads?	การดาวน์โหลดที่เลือกยังไม่เสร็จสมบูรณ์ ต้องการลบ\nออกจากรายการดาวน์โหลดของ AIO Download Manager หรือไม่
 #. text in errors.rs
 #, machine
 	the server answered {status}	เซิร์ฟเวอร์ตอบกลับ {status}
@@ -4461,9 +4461,9 @@
 #, machine
 	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).	ดึงสัญลักษณ์ไม่ได้: บางบรรทัดของรายงานแสดงที่อยู่แทนชื่อ (นักพัฒนายังคงอ่านที่อยู่เหล่านั้นได้)
 #. text in the Options window
-#. Options → Accounts (Linux): the system keyring is locked (MDM never unlocks it: that would ask for its password), so the sign-ins stay in MDM's settings folder, which only the user's account may read
+#. Options → Accounts (Linux): the system keyring is locked (AIO never unlocks it: that would ask for its password), so the sign-ins stay in AIO's settings folder, which only the user's account may read
 #, machine
-	The system keyring is locked and MDM doesn't unlock it, so sign-ins and passwords are kept in MDM's settings, which only you can read.	พวงกุญแจของระบบถูกล็อก และ MDM ไม่ได้ปลดล็อก ดังนั้นข้อมูลการลงชื่อเข้าใช้และรหัสผ่านจึงถูกเก็บไว้ในการตั้งค่าของ MDM ซึ่งมีเพียงบัญชีผู้ใช้เท่านั้นที่อ่านได้
+	The system keyring is locked and AIO doesn't unlock it, so sign-ins and passwords are kept in AIO's settings, which only you can read.	พวงกุญแจของระบบถูกล็อก และ AIO ไม่ได้ปลดล็อก ดังนั้นข้อมูลการลงชื่อเข้าใช้และรหัสผ่านจึงถูกเก็บไว้ในการตั้งค่าของ AIO ซึ่งมีเพียงบัญชีผู้ใช้เท่านั้นที่อ่านได้
 #. text in the Options window
 #. Options → Connection → DNS: the operating system's own DNS (the default)
 #, machine
@@ -4495,7 +4495,7 @@
 #, machine
 	The web page from which this file was obtained:	หน้าเว็บที่ได้รับไฟล์นี้มา:
 #. message or event log entry in the main window
-#. the kind of file View → Theme → Add a theme file lists: MDM's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
+#. the kind of file View → Theme → Add a theme file lists: AIO's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
 #, machine
 	Themes and colour schemes	ชุดรูปแบบและชุดสี
 #. text in the Options window
@@ -4554,7 +4554,7 @@
 #, machine
 	This date has passed: the queue will not start	วันที่นี้ผ่านไปแล้ว: คิวจะไม่เริ่มทำงาน
 #. text in remote.rs
-#. remote control page (on a phone): label of the box naming this phone (shown in MDM's list of paired devices)
+#. remote control page (on a phone): label of the box naming this phone (shown in AIO's list of paired devices)
 #, machine
 	This device's name	ชื่ออุปกรณ์นี้
 #. message or event log entry in the main window
@@ -4653,7 +4653,7 @@
 #. message or event log entry in the main window
 #. event log: a torrent goes through the user's debrid account, not to peers; {service} its name ("Real-Debrid")
 #, machine
-	Through {service}: the service downloads the torrent, then MDM its files	ผ่าน {service}: บริการดาวน์โหลดทอร์เรนต์ จากนั้น MDM จะดาวน์โหลดไฟล์
+	Through {service}: the service downloads the torrent, then AIO its files	ผ่าน {service}: บริการดาวน์โหลดทอร์เรนต์ จากนั้น AIO จะดาวน์โหลดไฟล์
 #. text in the Scheduler window
 #, machine
 	Thursday	วันพฤหัสบดี
@@ -4790,7 +4790,7 @@
 #. text in extension.rs
 #. step 8 of turning on the Safari extension
 #, machine
-	Turn on "Mister Download Manager" and allow it on all websites.	เปิด “Mister Download Manager” และอนุญาตให้ใช้ได้ในทุกเว็บไซต์
+	Turn on "AIO Download Manager" and allow it on all websites.	เปิด “AIO Download Manager” และอนุญาตให้ใช้ได้ในทุกเว็บไซต์
 #. text in extension.rs
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 #, machine
@@ -4846,7 +4846,7 @@
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
 #, machine
-	Type this code at {page} and allow MDM; waiting for you (the code expires in {time}).	พิมพ์รหัสนี้ที่ {page} และอนุญาต MDM; กำลังรอคุณ (รหัสจะหมดอายุใน {time})
+	Type this code at {page} and allow AIO; waiting for you (the code expires in {time}).	พิมพ์รหัสนี้ที่ {page} และอนุญาต AIO; กำลังรอคุณ (รหัสจะหมดอายุใน {time})
 #. tooltip (why a control is greyed) in the Find window
 #. tooltip of the greyed Find button
 #, machine
@@ -4941,9 +4941,9 @@
 #, machine
 	Use FTP in PASV mode	ใช้ FTP ในโหมด PASV
 #. button in helpers.rs
-#. Video helpers: button: go back to the copy MDM downloads and checks itself
+#. Video helpers: button: go back to the copy AIO downloads and checks itself
 #, machine
-	Use MDM's own copy	ใช้สำเนาของ MDM เอง
+	Use AIO's own copy	ใช้สำเนาของ AIO เอง
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
@@ -5137,9 +5137,9 @@
 #, machine
 	Windows allows wake timers only while plugged in	Windows อนุญาตให้ใช้ตัวจับเวลาการปลุกเมื่อเสียบปลั๊กเท่านั้น
 #. text in the Options window
-#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in MDM's settings, encrypted so that only this Windows account can read them
+#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in AIO's settings, encrypted so that only this Windows account can read them
 #, machine
-	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in MDM's settings, encrypted for your Windows account.	Windows Credential Manager ไม่ตอบสนอง ดังนั้นข้อมูลบัญชีและรหัสผ่านจึงถูกเก็บไว้ในการตั้งค่าของ MDM โดยเข้ารหัสไว้ให้บัญชี Windows นี้อ่านได้เท่านั้น
+	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in AIO's settings, encrypted for your Windows account.	Windows Credential Manager ไม่ตอบสนอง ดังนั้นข้อมูลบัญชีและรหัสผ่านจึงถูกเก็บไว้ในการตั้งค่าของ AIO โดยเข้ารหัสไว้ให้บัญชี Windows นี้อ่านได้เท่านั้น
 #. text in a dialog box
 #. why the computer could not be put to sleep (fills {error})
 #, machine
@@ -5171,7 +5171,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed and the code is void now
 #, machine
-	Wrong code. Show a new code in MDM and try again.	รหัสผิด แสดงรหัสใหม่ใน MDM แล้วลองอีกครั้ง
+	Wrong code. Show a new code in AIO and try again.	รหัสผิด แสดงรหัสใหม่ใน AIO แล้วลองอีกครั้ง
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed; {n} = how many more codes may be tried
 #. {n} = a number (keep the braces as they are)
@@ -5203,9 +5203,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	You have the latest version of Mister Download Manager ({version}).	มี Mister Download Manager เวอร์ชันล่าสุด ({version}) แล้ว
+	You have the latest version of AIO Download Manager ({version}).	มี AIO Download Manager เวอร์ชันล่าสุด ({version}) แล้ว
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. Check for updates, under the new version's line, when MDM was installed by the Linux system's package manager (pacman, ...), which MDM can't update itself
+#. Check for updates, under the new version's line, when AIO was installed by the Linux system's package manager (pacman, ...), which AIO can't update itself
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	You have version {version}, from your system's package manager: update it there.	คุณมีเวอร์ชัน {version} จากตัวจัดการแพ็กเกจของระบบ: โปรดอัปเดตจากที่นั่น
@@ -5226,10 +5226,10 @@
 #, machine
 	your Google account has no access to this file, or its owner turned off downloading	บัญชี Google ของคุณไม่มีสิทธิ์เข้าถึงไฟล์นี้ หรือเจ้าของปิดการดาวน์โหลด
 #. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest MDM can use
+#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest AIO can use
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Your own program ({version}) is too old: MDM needs {oldest} or newer	โปรแกรมของคุณ ({version}) เก่าเกินไป: MDM ต้องการ {oldest} หรือใหม่กว่า
+	Your own program ({version}) is too old: AIO needs {oldest} or newer	โปรแกรมของคุณ ({version}) เก่าเกินไป: AIO ต้องการ {oldest} หรือใหม่กว่า
 #. text in helpers.rs
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
@@ -5324,7 +5324,7 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: done; {device} = the name it was given
 #, machine
-	{device} is paired. It can control MDM now.	{device} จับคู่แล้ว สามารถควบคุม MDM ได้แล้ว
+	{device} is paired. It can control AIO now.	{device} จับคู่แล้ว สามารถควบคุม AIO ได้แล้ว
 #. text in remote.rs
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -5404,7 +5404,7 @@
 #. in the "7-Zip needed" window: {name} is the archive's file name; 7-Zip is a program's name
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	{name} is a 7z or RAR archive. MDM extracts those with 7-Zip, which isn't installed.	{name} เป็นไฟล์เก็บถาวร 7z หรือ RAR MDM แตกไฟล์เหล่านี้ด้วย 7-Zip ซึ่งยังไม่ได้ติดตั้ง
+	{name} is a 7z or RAR archive. AIO extracts those with 7-Zip, which isn't installed.	{name} เป็นไฟล์เก็บถาวร 7z หรือ RAR AIO แตกไฟล์เหล่านี้ด้วย 7-Zip ซึ่งยังไม่ได้ติดตั้ง
 #. text in extracting archives (a download's log, the Archive password window)
 #. in Archive password: {name} is the archive's file name
 #. {name} = a file name (keep the braces as they are)
@@ -5416,10 +5416,10 @@
 #, machine
 	{name} isn't offered as {how}.	{name} ไม่ได้ให้บริการเป็น {how}
 #. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one MDM can use
+#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one AIO can use
 #. {name} = a file name; {version} = a version number (keep the braces as they are)
 #, machine
-	{name} {version} is too old: MDM needs {oldest} or newer	{name} {version} เก่าเกินไป: MDM ต้องการ {oldest} หรือใหม่กว่า
+	{name} {version} is too old: AIO needs {oldest} or newer	{name} {version} เก่าเกินไป: AIO ต้องการ {oldest} หรือใหม่กว่า
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -5435,16 +5435,16 @@
 #, machine
 	{n} of {total} selected	{n} จาก {total} ที่เลือก
 #. text in the download list (sizes, speeds, status)
-#. a torrent's status while the user's debrid service downloads it, before MDM gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
+#. a torrent's status while the user's debrid service downloads it, before AIO gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
 #, machine
 	{percent} at {service}	{percent} ที่ {service}
 #. text in errors.rs
 #, machine
 	{problem} ({cause})	{problem} ({cause})
 #. text in errors.rs
-#. a debrid service's error: too many requests; MDM waits and retries
+#. a debrid service's error: too many requests; AIO waits and retries
 #, machine
-	{service} asks to slow down; MDM will try again in a minute	{service} ขอให้ชะลอความเร็วลง; MDM จะลองอีกครั้งในหนึ่งนาที
+	{service} asks to slow down; AIO will try again in a minute	{service} ขอให้ชะลอความเร็วลง; AIO จะลองอีกครั้งในหนึ่งนาที
 #. text in errors.rs
 #. a debrid service's error: it wants the user to allow this computer (it sent an email)
 #, machine
@@ -5454,7 +5454,7 @@
 	{service} can't get this torrent: nobody shares it, or its link can't be read	{service} ไม่สามารถรับทอร์เรนต์นี้ได้: ไม่มีใครแชร์ หรือไม่สามารถอ่านลิงก์ได้
 #. text in errors.rs
 #, machine
-	{service} can't reach this file host right now; MDM will try again later	{service} ไม่สามารถเข้าถึงโฮสต์ไฟล์นี้ได้ในขณะนี้; MDM จะลองอีกครั้งในภายหลัง
+	{service} can't reach this file host right now; AIO will try again later	{service} ไม่สามารถเข้าถึงโฮสต์ไฟล์นี้ได้ในขณะนี้; AIO จะลองอีกครั้งในภายหลัง
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 #, machine
@@ -5489,7 +5489,7 @@
 	{service}: this needs a premium account	{service}: ต้องใช้บัญชีพรีเมียม
 #. text in errors.rs
 #, machine
-	{service}: too many downloads at once through your account; MDM will try again	{service}: มีการดาวน์โหลดพร้อมกันมากเกินไปผ่านบัญชีของคุณ; MDM จะลองอีกครั้ง
+	{service}: too many downloads at once through your account; AIO will try again	{service}: มีการดาวน์โหลดพร้อมกันมากเกินไปผ่านบัญชีของคุณ; AIO จะลองอีกครั้ง
 #. text in errors.rs
 #. a debrid service's error: the account's limit (traffic) for this host is used up
 #, machine
@@ -5524,7 +5524,7 @@
 #, machine
 	{title}: already in the list	{title}: มีอยู่ในรายการแล้ว
 #. message or event log entry in the main window
-#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (MDM never writes into them unasked)
+#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (AIO never writes into them unasked)
 #, machine
 	{title}: not added: files of its names are already in {folder}	{title}: ไม่ได้เพิ่ม: ไฟล์ชื่อเดียวกันมีอยู่ใน {folder} แล้ว
 #. message or event log entry in the main window
@@ -5590,15 +5590,15 @@ column	Time left	เวลาที่เหลือ
 #, machine
 column	Transfer rate	อัตราการถ่ายโอน
 #. text in the browser extension
-#. choice under Send downloads to: an MDM running on another computer of the network, such as a home server; keep the name Mister Download Manager as it is
+#. choice under Send downloads to: an AIO running on another computer of the network, such as a home server; keep the name AIO Download Manager as it is
 #, machine
-extension	Another Mister Download Manager (a server)	Mister Download Manager อื่น (เซิร์ฟเวอร์)
+extension	Another AIO Download Manager (a server)	AIO Download Manager อื่น (เซิร์ฟเวอร์)
 #. text in the browser extension
-#. the name this browser gets in the other MDM's list of paired devices
+#. the name this browser gets in the other AIO's list of paired devices
 #, machine
 extension	Browser extension	ส่วนขยายเบราว์เซอร์
 #. text in the browser extension
-#. menu command of the download button over a video: opens its settings in Mister Download Manager
+#. menu command of the download button over a video: opens its settings in AIO Download Manager
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Button settings...	การตั้งค่าปุ่ม...
@@ -5607,41 +5607,41 @@ extension	Button settings...	การตั้งค่าปุ่ม...
 #, machine
 extension	Can't tell which video this is: open its own page and try there	ไม่สามารถระบุได้ว่าเป็นวิดีโอใด: เปิดหน้าของวิดีโอนั้นแล้วลองอีกครั้งที่นั่น
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app; keep the name Mister Download Manager as it is
+#. the toolbar button's status when the browser reaches the app; keep the name AIO Download Manager as it is
 #, machine
-extension	Connected to Mister Download Manager	เชื่อมต่อกับ Mister Download Manager แล้ว
+extension	Connected to AIO Download Manager	เชื่อมต่อกับ AIO Download Manager แล้ว
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name Mister Download Manager as it is
+#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name AIO Download Manager as it is
 #. {version} = a version number (keep the braces as they are)
 #, machine
-extension	Connected to Mister Download Manager {version}	เชื่อมต่อกับ Mister Download Manager {version} แล้ว
+extension	Connected to AIO Download Manager {version}	เชื่อมต่อกับ AIO Download Manager {version} แล้ว
 #. text in the browser extension
 #. button beside a video, sound or stream in the toolbar button's popup: download it with the app; verb; short
 #, machine
 extension	Download	ดาวน์โหลด
 #. text in the browser extension
-#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name Mister Download Manager as it is
+#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name AIO Download Manager as it is
 #, machine
-extension	Download all links with Mister Download Manager	ดาวน์โหลดลิงก์ทั้งหมดด้วย Mister Download Manager
+extension	Download all links with AIO Download Manager	ดาวน์โหลดลิงก์ทั้งหมดด้วย AIO Download Manager
 #. text in the browser extension
-#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name Mister Download Manager as it is
+#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name AIO Download Manager as it is
 #, machine
-extension	Download selected links with Mister Download Manager	ดาวน์โหลดลิงก์ที่เลือกด้วย Mister Download Manager
+extension	Download selected links with AIO Download Manager	ดาวน์โหลดลิงก์ที่เลือกด้วย AIO Download Manager
 #. text in the browser extension
 #. the button over a video on a web page that downloads it; verb; short (it sits on the video)
 #, machine
 extension	Download video	ดาวน์โหลดวิดีโอ
 #. text in the browser extension
-#. command in the browser's right-click menu on a link, picture, video or sound; keep the name Mister Download Manager as it is
+#. command in the browser's right-click menu on a link, picture, video or sound; keep the name AIO Download Manager as it is
 #, machine
-extension	Download with Mister Download Manager	ดาวน์โหลดด้วย Mister Download Manager
+extension	Download with AIO Download Manager	ดาวน์โหลดด้วย AIO Download Manager
 #. text in the browser extension
 #. shown in the toolbar button's popup after the site was excluded
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 extension	Downloads from {site} stay with the browser	การดาวน์โหลดจาก {site} จะยังคงอยู่ในเบราว์เซอร์
 #. text in the browser extension
-#. the toolbar button's status while downloads go to another MDM
+#. the toolbar button's status while downloads go to another AIO
 #, machine
 extension	Downloads go to {address}	กำลังส่งการดาวน์โหลดไปยัง {address}
 #. text in the browser extension
@@ -5653,9 +5653,9 @@ extension	Drag to move it along the video's edge	ลากเพื่อย้�
 #, machine
 extension	Enter its https:// address.	ป้อนที่อยู่ https:// ของเครื่อง
 #. text in the browser extension
-#. the extension's description in the browser's list of extensions; keep the name Mister Download Manager as it is
+#. the extension's description in the browser's list of extensions; keep the name AIO Download Manager as it is
 #, machine
-extension	Hands downloads from the browser to Mister Download Manager.	ส่งการดาวน์โหลดจากเบราว์เซอร์ไปยัง Mister Download Manager
+extension	Hands downloads from the browser to AIO Download Manager.	ส่งการดาวน์โหลดจากเบราว์เซอร์ไปยัง AIO Download Manager
 #. text in the browser extension
 #. link in the toolbar button's popup to the help page
 #, machine
@@ -5677,7 +5677,7 @@ extension	How to fix it	วิธีแก้ไข
 #, machine
 extension	It didn't work. Try again.	ไม่สำเร็จ ลองอีกครั้ง
 #. text in the browser extension
-#. pairing failed: the other MDM shows no pairing code; Pair a device is its button
+#. pairing failed: the other AIO shows no pairing code; Pair a device is its button
 #, machine
 extension	It shows no code now: click Pair a device there first.	ไม่แสดงรหัสในขณะนี้: คลิกจับคู่อุปกรณ์ที่นั่นก่อน
 #. text in the browser extension
@@ -5710,33 +5710,33 @@ extension	Live	สด
 #, machine
 extension	Media on this page	สื่อในหน้านี้
 #. text in the browser extension
-#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name Mister Download Manager as it is
+#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager	Mister Download Manager
+extension	AIO Download Manager	AIO Download Manager
 #. text in the browser extension
-#. status when the app was started for a download but didn't answer in time; keep the name Mister Download Manager as it is
+#. status when the app was started for a download but didn't answer in time; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager didn't start in time	Mister Download Manager ไม่เริ่มทำงานทันเวลา
+extension	AIO Download Manager didn't start in time	AIO Download Manager ไม่เริ่มทำงานทันเวลา
 #. text in the browser extension
-#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name Mister Download Manager as it is
+#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager doesn't accept this copy of the extension	Mister Download Manager ไม่ยอมรับส่วนขยายนี้
+extension	AIO Download Manager doesn't accept this copy of the extension	AIO Download Manager ไม่ยอมรับส่วนขยายนี้
 #. text in the browser extension
-#. shown briefly on the download button when the app could not be reached; keep the name Mister Download Manager as it is
+#. shown briefly on the download button when the app could not be reached; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager isn't installed or didn't start	Mister Download Manager ไม่ได้ติดตั้งหรือไม่ได้เริ่มทำงาน
+extension	AIO Download Manager isn't installed or didn't start	AIO Download Manager ไม่ได้ติดตั้งหรือไม่ได้เริ่มทำงาน
 #. text in the browser extension
-#. status when the browser can't find the app's connection; keep the name Mister Download Manager as it is
+#. status when the browser can't find the app's connection; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager isn't installed, or its browser integration isn't set up	Mister Download Manager ไม่ได้ติดตั้ง หรือไม่ได้ตั้งค่าการรวมเบราว์เซอร์
+extension	AIO Download Manager isn't installed, or its browser integration isn't set up	AIO Download Manager ไม่ได้ติดตั้ง หรือไม่ได้ตั้งค่าการรวมเบราว์เซอร์
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name Mister Download Manager as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	Mister Download Manager จะดาวน์โหลดผ่านพร็อกซีเดียวกับเบราว์เซอร์นี้ เบราว์เซอร์จะขออนุญาตคุณหนึ่งครั้ง การปิดตัวเลือกนี้จะยกเลิกการอนุญาตนั้น
+extension	AIO Download Manager then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	AIO Download Manager จะดาวน์โหลดผ่านพร็อกซีเดียวกับเบราว์เซอร์นี้ เบราว์เซอร์จะขออนุญาตคุณหนึ่งครั้ง การปิดตัวเลือกนี้จะยกเลิกการอนุญาตนั้น
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name Mister Download Manager as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name AIO Download Manager as it is
 #, machine
-extension	Mister Download Manager then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	Mister Download Manager จะดาวน์โหลดผ่านพร็อกซีเดียวกับเบราว์เซอร์นี้ ขณะที่ปิดอยู่ ส่วนขยายจะไม่สามารถอ่านพร็อกซีของเบราว์เซอร์ได้
+extension	AIO Download Manager then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	AIO Download Manager จะดาวน์โหลดผ่านพร็อกซีเดียวกับเบราว์เซอร์นี้ ขณะที่ปิดอยู่ ส่วนขยายจะไม่สามารถอ่านพร็อกซีของเบราว์เซอร์ได้
 #. text in the browser extension
 #. the small arrow next to the Download video button that opens its menu (read aloud by screen readers)
 #, machine
@@ -5756,32 +5756,32 @@ extension	Never take downloads from {site}	ห้ามดาวน์โหล�
 #, machine
 extension	No video or sound found on this page yet. Play it, then open this again.	ยังไม่พบวิดีโอหรือเสียงในหน้านี้ โปรดเล่นแล้วเปิดอีกครั้ง
 #. text in the browser extension
-#. pairing failed: the other MDM didn't answer
+#. pairing failed: the other AIO didn't answer
 #, machine
 extension	Not reached. Open its address once in this browser and accept its certificate, then try again.	ไม่สามารถเข้าถึงได้ เปิดที่อยู่ของเครื่องในเบราว์เซอร์นี้หนึ่งครั้งและยอมรับใบรับรอง จากนั้นลองอีกครั้ง
 #. text in the browser extension
-#. button: open the other MDM's address in a tab (to accept its certificate once)
+#. button: open the other AIO's address in a tab (to accept its certificate once)
 #, machine
 extension	Open it	เปิด
 #. text in the browser extension
-#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep misterdownloadmanager-cli pair as it is
+#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep aio-download-manager-cli pair as it is
 #, machine
-extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or misterdownloadmanager-cli pair).	เปิดที่อยู่ของเครื่องหนึ่งครั้งและยอมรับใบรับรอง จากนั้นป้อนรหัสจากตัวเลือก ระยะไกล จับคู่อุปกรณ์ (หรือ misterdownloadmanager-cli pair)
+extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or aio-download-manager-cli pair).	เปิดที่อยู่ของเครื่องหนึ่งครั้งและยอมรับใบรับรอง จากนั้นป้อนรหัสจากตัวเลือก ระยะไกล จับคู่อุปกรณ์ (หรือ aio-download-manager-cli pair)
 #. text in the browser extension
-#. button in the toolbar button's popup; keep the name Mister Download Manager as it is
+#. button in the toolbar button's popup; keep the name AIO Download Manager as it is
 #, machine
-extension	Open Mister Download Manager	เปิด Mister Download Manager
+extension	Open AIO Download Manager	เปิด AIO Download Manager
 #. text in the browser extension
 #. button in the toolbar button's popup: open the app's Options
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Options...	ตัวเลือก...
 #. text in the browser extension
-#. button: pair this browser with the other MDM using the code
+#. button: pair this browser with the other AIO using the code
 #, machine
 extension	Pair	จับคู่
 #. text in the browser extension
-#. placeholder of the box for the 8-digit code the other MDM shows
+#. placeholder of the box for the 8-digit code the other AIO shows
 #, machine
 extension	Pairing code	รหัสจับคู่
 #. text in the browser extension
@@ -5809,13 +5809,13 @@ extension	Send downloads through this browser's proxy or VPN extension	ส่ง
 #, machine
 extension	Send downloads to	ส่งการดาวน์โหลดไปยัง
 #. text in the browser extension
-#. shown briefly on the download button after it was clicked; keep the name Mister Download Manager as it is
+#. shown briefly on the download button after it was clicked; keep the name AIO Download Manager as it is
 #, machine
-extension	Sent to Mister Download Manager	ส่งไปยัง Mister Download Manager
+extension	Sent to AIO Download Manager	ส่งไปยัง AIO Download Manager
 #. text in the browser extension
-#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (MDM is free; this is an optional donation)
+#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (AIO is free; this is an optional donation)
 #, machine
-extension	Support MDM	สนับสนุน MDM
+extension	Support AIO	สนับสนุน AIO
 #. text in the browser extension
 #. check box in the toolbar button's popup: on, downloads go to the app; off, the browser keeps them
 #, machine
@@ -5825,9 +5825,9 @@ extension	Take downloads from this browser	รับการดาวน์โ�
 #, machine
 extension	The Chrome Web Store's rules keep this copy of the add-on away from this site's videos. Help says what you can do.	กฎของ Chrome เว็บสโตร์ทำให้สำเนาส่วนเสริมนี้ไม่ทำงานกับวิดีโอของไซต์นี้ ดูสิ่งที่คุณทำได้ในวิธีใช้
 #. text in the browser extension
-#. status when the connection to the app broke off (often security software blocking it); keep the name Mister Download Manager as it is
+#. status when the connection to the app broke off (often security software blocking it); keep the name AIO Download Manager as it is
 #, machine
-extension	The connection to Mister Download Manager failed	การเชื่อมต่อกับ Mister Download Manager ล้มเหลว
+extension	The connection to AIO Download Manager failed	การเชื่อมต่อกับ AIO Download Manager ล้มเหลว
 #. text in the browser extension
 #. shown briefly on the download button over a video when the app's settings keep the button off on this web site
 #, machine
@@ -5845,7 +5845,7 @@ extension	The last download was left to the browser.	การดาวน์โ
 #, machine
 extension	This browser isn't ticked in Options → General.	เบราว์เซอร์นี้ไม่ได้ถูกเลือกใน ตัวเลือก → ทั่วไป
 #. text in the browser extension
-#. choice under Send downloads to: the Mister Download Manager on this computer
+#. choice under Send downloads to: the AIO Download Manager on this computer
 #, machine
 extension	This computer	คอมพิวเตอร์เครื่องนี้
 #. text in the browser extension
@@ -5857,9 +5857,9 @@ extension	This download's details were too large to hand over	รายละเ
 #, machine
 extension	This page's player streams its video in pieces, so there's no file to list. Point at the video and use its Download video button.	เครื่องเล่นของหน้านี้สตรีมวิดีโอเป็นชิ้นส่วน จึงไม่มีไฟล์ให้แสดงในรายการ ชี้ไปที่วิดีโอแล้วใช้ปุ่ม "ดาวน์โหลดวิดีโอ" ของวิดีโอนั้น
 #. text in the browser extension
-#. status when the app is older than the extension; keep the name Mister Download Manager as it is
+#. status when the app is older than the extension; keep the name AIO Download Manager as it is
 #, machine
-extension	Update Mister Download Manager to use everything this extension offers	อัปเดต Mister Download Manager เพื่อใช้ทุกสิ่งที่ส่วนขยายนี้มีให้
+extension	Update AIO Download Manager to use everything this extension offers	อัปเดต AIO Download Manager เพื่อใช้ทุกสิ่งที่ส่วนขยายนี้มีให้
 #. text in the browser extension
 #. why a download stayed with the browser: the app's setting 'Use advanced browser integration' is off; keep the setting's name as the app shows it
 #, machine
@@ -5975,7 +5975,7 @@ key	Up / Down	ขึ้น / ลง
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	&About Mister Download Manager	&เกี่ยวกับ Mister Download Manager
+menu	&About AIO Download Manager	&เกี่ยวกับ AIO Download Manager
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6011,7 +6011,7 @@ menu	&Exit	&ออก
 #, machine
 menu	&Import	&นำเข้า
 #. menu command in the main window
-#. View menu: submenu choosing how large MDM draws its windows and text (100 % to 200 %), as a browser's zoom
+#. View menu: submenu choosing how large AIO draws its windows and text (100 % to 200 %), as a browser's zoom
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Interface size	ขนาด&ส่วนติดต่อ
@@ -6128,9 +6128,9 @@ menu	Adwaita	Adwaita
 #, machine
 menu	Aero	Aero
 #. menu command in the main window
-#. View → Draw with: a greyed note under the choices; the choice takes effect when MDM is started again
+#. View → Draw with: a greyed note under the choices; the choice takes effect when AIO is started again
 #, machine
-menu	Applies the next time MDM starts	มีผลเมื่อ MDM เริ่มทำงานครั้งถัดไป
+menu	Applies the next time AIO starts	มีผลเมื่อ AIO เริ่มทำงานครั้งถัดไป
 #. menu command in the main window
 #. View → Theme: a style theme's name (Mac OS X's look), a name: keep "Aqua" as written
 #, machine
@@ -6205,7 +6205,7 @@ menu	C&ustomize URL List...	กำหนดรายการ URL &เอง...
 #, machine
 menu	Check for &updates...	ตรวจหาการ&อัปเดต...
 #. menu command in the main window
-#. View → Theme: MDM's own look, the default (IDM's layout, Windows 11's controls)
+#. View → Theme: AIO's own look, the default (IDM's layout, Windows 11's controls)
 #, machine
 menu	Classic	คลาสสิก
 #. menu command in the main window
@@ -6251,7 +6251,7 @@ menu	Download &video from a page...	ดาวน์โหลด&วิดีโ�
 #, machine
 menu	Download in order	ดาวน์โหลดตามลำดับ
 #. menu command in the main window
-#. View menu: submenu choosing what draws MDM's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
+#. View menu: submenu choosing what draws AIO's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
 #, machine
 menu	Draw with	วาดด้วย
 #. menu command in the main window
@@ -6307,15 +6307,15 @@ menu	Hide drop target	ซ่อนเป้าหมายการวาง
 #, machine
 menu	High contrast	ความคมชัดสูง
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in MDM's log
+#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in AIO's log
 #, machine
 menu	It couldn't start: the log says why	ไม่สามารถเริ่มต้นได้: บันทึกระบุเหตุผล
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so MDM started again with OpenGL
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so AIO started again with OpenGL
 #, machine
 menu	Its first frame didn't show within 10 seconds	เฟรมแรกไม่แสดงภายใน 10 วินาที
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: MDM crashed or was closed while starting with it
+#. View → Draw with: a greyed note under "… didn't start here"; why: AIO crashed or was closed while starting with it
 #, machine
 menu	Its last start ended before its first frame	การเริ่มต้นครั้งล่าสุดสิ้นสุดลงก่อนเฟรมแรก
 #. menu command in the main window
@@ -6337,7 +6337,7 @@ menu	Metro	เมโทร
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Mister Download Manager &Home Page	หน้าแรกของ Mister Download Manager(&H)
+menu	AIO Download Manager &Home Page	หน้าแรกของ AIO Download Manager(&H)
 #. menu command in the main window
 #, machine
 menu	Move/Rename (Ctrl-M)	ย้าย/เปลี่ยนชื่อ (Ctrl-M)
@@ -6450,7 +6450,7 @@ menu	Select &all	เลือก&ทั้งหมด
 menu	Show &drop target	แสดงเป้าหมายการวาง(&D)
 #. menu command in the main window
 #, machine
-menu	Show Mister Download Manager	แสดง Mister Download Manager
+menu	Show AIO Download Manager	แสดง AIO Download Manager
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6472,7 +6472,7 @@ menu	Stop Download	หยุดดาวน์โหลด
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Support &MDM	สนับสนุน &MDM
+menu	Support &AIO	สนับสนุน &AIO
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6482,7 +6482,7 @@ menu	Tell a &friend	บอกเพื่อน(&F)
 #, machine
 menu	The graphics card was lost twice in 10 minutes	การ์ดจอหยุดทำงานสองครั้งใน 10 นาที
 #. menu command in the main window
-#. View menu: submenu choosing MDM's look (colours, sizes, icons): Classic, Native…
+#. View menu: submenu choosing AIO's look (colours, sizes, icons): Classic, Native…
 #, machine
 menu	Theme	ชุดรูปแบบ
 #. menu command in the main window

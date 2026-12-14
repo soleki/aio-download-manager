@@ -1,6 +1,6 @@
 [package]
-name = "mdm-debrid"
-description = "Debrid service accounts for Mister Download Manager (#44): file-host links unlocked through the user's own account"
+name = "aio-debrid"
+description = "Debrid service accounts for AIO Download Manager (#44): file-host links unlocked through the user's own account"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,7 +11,7 @@ publish.workspace = true
 [dependencies]
 bytes.workspace = true
 futures.workspace = true
-mdm-engine.workspace = true
+aio-engine.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -20,7 +20,7 @@ tokio-util.workspace = true
 url.workspace = true
 
 [dev-dependencies]
-mdm-labserver.workspace = true
+aio-labserver.workspace = true
 tempfile.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true

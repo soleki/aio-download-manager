@@ -1,16 +1,16 @@
 <#
 The README's, docs' and site's Linux screenshots, from the Windows host: docs-shots.sh runs in a
-lab VM (GNOME in mdm-ubuntu; KDE Plasma, Cinnamon and Xfce in its clones), its PNGs come back into
+lab VM (GNOME in aio-ubuntu; KDE Plasma, Cinnamon and Xfce in its clones), its PNGs come back into
 target\linux-shots\<vm>\, and -Publish writes them as lossless WebP where the docs and the site
 show them. The host's own screen, keyboard and mouse are never used.
 
-  tools\lab\wsl\deploy.ps1 main mdm-ubuntu                      # the build, from mdm-lab
+  tools\lab\wsl\deploy.ps1 main aio-ubuntu                      # the build, from aio-lab
   tools\lab\linux-vm\docs-shots-host.ps1 main                   # every shot, light and dark
   tools\lab\linux-vm\docs-shots-host.ps1 main -Only tray -TrayAt "1166 14"
   tools\lab\linux-vm\docs-shots-host.ps1 main -Publish          # into docs/images and the site
-  tools\lab\linux-vm\docs-shots-host.ps1 main -Vm mdm-kde -Desktop kde -Modes light -Only main -MainAt "40,30" -Publish
+  tools\lab\linux-vm\docs-shots-host.ps1 main -Vm aio-kde -Desktop kde -Modes light -Only main -MainAt "40,30" -Publish
 
-What was taken for #186: GNOME (mdm-ubuntu) the whole list with -TrayAt "1153 16"; KDE Plasma,
+What was taken for #186: GNOME (aio-ubuntu) the whole list with -TrayAt "1153 16"; KDE Plasma,
 Cinnamon and Xfce (the clones) their main window with -MainAt "40,30" (Plasma keeps a login
 notification at the bottom right). A shot taken while the VM is busy can show it (a far round
 trip, a window still opening): look at each one, and take that one again with -Only (the others
@@ -20,13 +20,13 @@ GNOME (-Desktop gnome, the default) publishes docs/images/<shot>-linux.webp (the
 as main-linux-dark.webp) and the site's pair website/assets/screens/main-linux-<light|dark>.webp;
 another desktop publishes its main window as docs/images/<desktop>-main-linux.webp.
 
-The tray's shot clicks MDM's icon in the top bar: -TrayAt "x y" is its place on the VM's screen
+The tray's shot clicks AIO's icon in the top bar: -TrayAt "x y" is its place on the VM's screen
 (a first run without it saves the top bar as topbar.png to find it). The VM's account comes from
-MDM_VM_USER / MDM_VM_PASSWORD or the local file deploy.ps1 reads, and is never printed.
+AIO_VM_USER / AIO_VM_PASSWORD or the local file deploy.ps1 reads, and is never printed.
 #>
 param(
     [Parameter(Position = 0, Mandatory)] [string] $Label,
-    [string] $Vm = 'mdm-ubuntu',
+    [string] $Vm = 'aio-ubuntu',
     [ValidateSet('gnome', 'kde', 'cinnamon', 'xfce')] [string] $Desktop = 'gnome',
     [string] $Modes = 'light,dark',
     [string] $Only = '',
@@ -40,15 +40,15 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $vbox = Join-Path $env:ProgramFiles 'Oracle\VirtualBox\VBoxManage.exe'
 if ($Label -notmatch '^[A-Za-z0-9._-]+$') { throw "label: letters, digits, '.', '_' and '-' only" }
-$user = $env:MDM_VM_USER; $pass = $env:MDM_VM_PASSWORD
-$keys = Join-Path $env:USERPROFILE '.mdm-dev\vm-account.txt'
+$user = $env:AIO_VM_USER; $pass = $env:AIO_VM_PASSWORD
+$keys = Join-Path $env:USERPROFILE '.aio-dev\vm-account.txt'
 if ((-not $user -or -not $pass) -and (Test-Path $keys)) {
     foreach ($line in Get-Content $keys) {
         if (-not $user -and $line -match '^\s*user:\s*(\S+)') { $user = $Matches[1] }
         if (-not $pass -and $line -match '^\s*password:\s*(\S+)') { $pass = $Matches[1] }
     }
 }
-if (-not $user -or -not $pass) { throw "no VM account: set MDM_VM_USER and MDM_VM_PASSWORD" }
+if (-not $user -or -not $pass) { throw "no VM account: set AIO_VM_USER and AIO_VM_PASSWORD" }
 $auth = @('--username', $user, '--password', $pass)
 $local = Join-Path $root "target\linux-shots\$Vm"
 
@@ -62,7 +62,7 @@ if (-not $NoShoot) {
     if ($LASTEXITCODE) { throw "copy to $Vm failed ($LASTEXITCODE)" }
     # The guest's errors on its standard output: Windows PowerShell stops at a native command's
     # stderr under ErrorActionPreference Stop.
-    $env_ = "exec 2>&1; export MDM_SUDO_PASSWORD='$pass' MDM_TRAY_AT='$TrayAt' MDM_MAIN_AT='$MainAt'; "
+    $env_ = "exec 2>&1; export AIO_SUDO_PASSWORD='$pass' AIO_TRAY_AT='$TrayAt' AIO_MAIN_AT='$MainAt'; "
     & $vbox guestcontrol $Vm run --exe /bin/bash @auth --timeout 1200000 --wait-stdout --wait-stderr -- -c `
         ($env_ + "rm -rf '$guestOut'; bash ~/lab/docs-shots.sh '$Label' '$guestOut' '$Modes' '$Only'")
     if ($LASTEXITCODE) { throw "docs-shots.sh failed ($LASTEXITCODE)" }

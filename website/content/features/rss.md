@@ -3,13 +3,13 @@ name: RSS feeds
 title: RSS feeds for torrents, with download rules
 headline: New episodes, downloaded as they appear.
 line: Follow torrent feeds, and let rules add the new episodes you want, each one only once.
-lede: Many sites publish their new torrents as an RSS or Atom feed. MDM watches the feeds you follow, lists what they hold, and its rules add the new torrents you want by themselves.
-description: Mister Download Manager follows RSS and Atom feeds of torrents and adds new episodes by rule: words to match, words to skip, each episode once.
+lede: Many sites publish their new torrents as an RSS or Atom feed. AIO watches the feeds you follow, lists what they hold, and its rules add the new torrents you want by themselves.
+description: AIO Download Manager follows RSS and Atom feeds of torrents and adds new episodes by rule: words to match, words to skip, each episode once.
 group: downloading
 order: 90
 since: 0.5
 shot: images/help/rss-feeds.webp
-shot_alt: RSS feeds: the feeds MDM follows and their items
+shot_alt: RSS feeds: the feeds AIO follows and their items
 where: Tasks → RSS feeds...
 help: torrents.md#rss-feeds
 ---
@@ -17,7 +17,7 @@ help: torrents.md#rss-feeds
 ## Your feeds, in one window
 
 Open **Tasks → RSS feeds...**, type a feed's address into **Feed address** and click **Add
-feed**. MDM fetches it at once, then every 30 minutes, or as often as you set, down to every 5.
+feed**. AIO fetches it at once, then every 30 minutes, or as often as you set, down to every 5.
 Pick a feed to see its articles: one with a torrent shows a torrent icon, and its size when the
 feed gives it. Double-click an article to open **Add torrent** with it, as for any
 [torrent](/features/torrents.html).
@@ -49,6 +49,6 @@ fetch only lists what is there. Adding a feed or a rule never downloads its whol
 **Matches ... articles now** shows which articles the rule would take, so you can check it and
 download those by hand.
 
-A torrent the list already has isn't added again, and MDM never writes into files it didn't
+A torrent the list already has isn't added again, and AIO never writes into files it didn't
 make without asking. The window is made for feeds of torrents: an article opens in **Add
 torrent**, and a rule adds torrents.

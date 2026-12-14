@@ -4,5 +4,5 @@ tools/installer/languages.iss text eol=crlf
 tools/installer/languages/*.isl text eol=crlf
 # Test fixtures are compared byte for byte (a signed checksum list): never converted.
 crates/*/tests/fixtures/** -text
-# Scripts that run inside Linux (mdm-lab copies them in from a Windows checkout).
+# Scripts that run inside Linux (aio-lab copies them in from a Windows checkout).
 tools/lab/wsl/*.sh text eol=lf

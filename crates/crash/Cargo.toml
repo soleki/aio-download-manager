@@ -1,5 +1,5 @@
 [package]
-name = "mdm-crash"
+name = "aio-crash"
 description = "Crash and freeze reports: the monitor process, minidumps, symbolicated stacks, logs"
 version.workspace = true
 edition.workspace = true
@@ -21,8 +21,8 @@ minidump-processor = "0.27"
 minidump-unwind = { version = "0.27", features = ["debuginfo-unwind"] }
 breakpad-symbols = "0.27"
 chrono.workspace = true
-# The release's symbols come down through MDM's own engine, as every MDM download.
-mdm-engine.workspace = true
+# The release's symbols come down through AIO's own engine, as every AIO download.
+aio-engine.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -34,8 +34,8 @@ zip = { version = "9.1.3", default-features = false, features = ["deflate"] }
 
 [features]
 # Function names from a program's own debug info (its .pdb, DWARF) when no .sym file covers it:
-# mdm-symbolicate, this crate's end-to-end test, and an app built with
-# `--features mdm-crash/native-symbols` (or as part of the whole workspace, which turns it on).
+# aio-symbolicate, this crate's end-to-end test, and an app built with
+# `--features aio-crash/native-symbols` (or as part of the whole workspace, which turns it on).
 # It brings a symbol reader and its own HTTP stack (wholesym), several MB, so the shipped app goes
 # without it (#25): release reports are named with the release's .sym files.
 default = ["native-symbols"]

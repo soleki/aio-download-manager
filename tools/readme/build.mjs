@@ -1,7 +1,7 @@
 // The README's figures, as SVG in a light and a dark version (GitHub picks one with <picture>),
 // and its row of language flags (from i18n/languages.tsv):
-//   docs/images/races-{light,dark}.svg       three everyday races, MDM vs IDM, in seconds
-//   docs/images/bench-time-{light,dark}.svg  time to finish, IDM vs MDM, every scenario
+//   docs/images/races-{light,dark}.svg       three everyday races, AIO vs IDM, in seconds
+//   docs/images/bench-time-{light,dark}.svg  time to finish, IDM vs AIO, every scenario
 // Every number comes from docs/bench/run5/results.json and i18n/languages.tsv; nothing is typed
 // in by hand. The races are sketched with rough.js (fixed seeds: the same drawing every build) and
 // their words are Patrick Hand (SIL OFL) turned into outlines by opentype.js, since GitHub's
@@ -27,13 +27,13 @@ const bench = JSON.parse(fs.readFileSync(path.join(root, "docs/bench/run5/result
 const languages = fs.readFileSync(path.join(root, "i18n/languages.tsv"), "utf8")
   .split("\n").filter((l) => l.trim() && !l.startsWith("#")).length;
 
-// GitHub's page surfaces and text, and the categorical slots 1 (blue, MDM) and 2 (orange, IDM),
+// GitHub's page surfaces and text, and the categorical slots 1 (blue, AIO) and 2 (orange, IDM),
 // validated on these surfaces (dataviz validate_palette.js: all checks pass in both modes).
 const THEMES = {
   light: { surface: "#ffffff", tile: "#f6f8fa", border: "#d1d9e0", text: "#1f2328", muted: "#59636e",
-           grid: "#d8dee4", mdm: "#2a78d6", idm: "#eb6834" },
+           grid: "#d8dee4", aio: "#2a78d6", idm: "#eb6834" },
   dark: { surface: "#0d1117", tile: "#151b23", border: "#3d444d", text: "#f0f6fc", muted: "#9198a1",
-          grid: "#2a313c", mdm: "#3987e5", idm: "#d95926" },
+          grid: "#2a313c", aio: "#3987e5", idm: "#d95926" },
 };
 const FONT = "-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif";
 
@@ -51,7 +51,7 @@ const scenarios = bench.scenarios.map((s) => ({
   id: s.id,
   label: SHORT[s.id] ?? s.title,
   idm: med(s, "IDM", "e2e_ms"),
-  mdm: med(s, "MDM", "e2e_ms"),
+  aio: med(s, "AIO", "e2e_ms"),
 }));
 const byId = Object.fromEntries(bench.scenarios.map((s) => [s.id, s]));
 
@@ -78,7 +78,7 @@ async function render(spec, file) {
 
 function timeChart(t) {
   const rows = scenarios.flatMap((s) => [
-    { scenario: s.label, client: "Mister Download Manager", seconds: s.mdm / 1000 },
+    { scenario: s.label, client: "AIO Download Manager", seconds: s.aio / 1000 },
     { scenario: s.label, client: "Internet Download Manager 6.42", seconds: s.idm / 1000 },
   ]);
   return {
@@ -92,7 +92,7 @@ function timeChart(t) {
       y: { field: "scenario", type: "nominal", sort: scenarios.map((s) => s.label), title: null,
            scale: { paddingInner: 0.35, paddingOuter: 0.2 },
            axis: { grid: false, labelFontSize: 13, labelColor: t.text, labelLimit: 400 } },
-      yOffset: { field: "client", sort: ["Mister Download Manager", "Internet Download Manager 6.42"],
+      yOffset: { field: "client", sort: ["AIO Download Manager", "Internet Download Manager 6.42"],
                  scale: { paddingInner: 0 } },
       x: { field: "seconds", type: "quantitative", title: null,
            axis: { tickCount: 5, format: "~s", labelExpr: "datum.label + ' s'" } },
@@ -102,8 +102,8 @@ function timeChart(t) {
     layer: [
       { mark: { type: "bar", height: 16, cornerRadiusEnd: 4 },
         encoding: { color: { field: "client", type: "nominal",
-                             sort: ["Mister Download Manager", "Internet Download Manager 6.42"],
-                             scale: { range: [t.mdm, t.idm] } } } },
+                             sort: ["AIO Download Manager", "Internet Download Manager 6.42"],
+                             scale: { range: [t.aio, t.idm] } } } },
       { mark: { type: "text", align: "left", dx: 6, fontSize: 12, color: t.muted },
         transform: [{ calculate: "format(datum.seconds, datum.seconds < 0.1 ? '.2f' : '.1f')", as: "value" }],
         encoding: { text: { field: "value" } } },
@@ -111,7 +111,7 @@ function timeChart(t) {
   };
 }
 
-// The races: three everyday cases, MDM's and IDM's times as bars in plain seconds, the verdict
+// The races: three everyday cases, AIO's and IDM's times as bars in plain seconds, the verdict
 // in words (rounded down: "5 times faster" for 5.4).
 function esc(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -144,15 +144,15 @@ function races(t) {
     ["fast-1g", "A big file (1 GB)"],
     ["small-256k", "A small file"],
     ["drops-50m", "A shaky connection"],
-  ].map(([id, title]) => ({ title, mdm: med(byId[id], "MDM", "e2e_ms"), idm: med(byId[id], "IDM", "e2e_ms") }));
+  ].map(([id, title]) => ({ title, aio: med(byId[id], "AIO", "e2e_ms"), idm: med(byId[id], "IDM", "e2e_ms") }));
   const gen = rough.generator();
   const W = 880, cols = 3, gap = 18, cw = (W - gap * (cols - 1)) / cols, H = 214;
   const barX = 22, barW = cw - 44, pad = 4;
   const parts = cases.map((c, i) => {
     const x = i * (cw + gap);
     const seed = 7 + i * 13;
-    const mdmW = Math.max(10, (barW * c.mdm) / c.idm);
-    const verdictText = verdict(c.idm / c.mdm);
+    const mdmW = Math.max(10, (barW * c.aio) / c.idm);
+    const verdictText = verdict(c.idm / c.aio);
     const vw = hand.getAdvanceWidth(verdictText, 30);
     // Two hatch directions as well as two colours: the bars stay apart in grey too.
     const bar = (y, w, color, angle, s) => sketch(gen.rectangle(barX, y, w, 16, {
@@ -162,17 +162,17 @@ function races(t) {
   <rect x="${pad}" y="${pad}" width="${cw - 2 * pad}" height="${H - 2 * pad}" rx="12" fill="${t.tile}"/>
   ${sketch(gen.rectangle(pad, pad, cw - 2 * pad, H - 2 * pad, { seed, roughness: 1.4, bowing: 1.2, stroke: t.border, strokeWidth: 1.8 }))}
   ${write(c.title, 22, 40, 22, t.text, "start", true)}
-  ${write("Mister Download Manager", 22, 72, 17, t.text)}
-  ${write(seconds(c.mdm), cw - 22, 72, 17, t.text, "end", true)}
-  ${bar(80, mdmW, t.mdm, -41, seed + 1)}
+  ${write("AIO Download Manager", 22, 72, 17, t.text)}
+  ${write(seconds(c.aio), cw - 22, 72, 17, t.text, "end", true)}
+  ${bar(80, mdmW, t.aio, -41, seed + 1)}
   ${write("IDM 6.42", 22, 122, 17, t.muted)}
   ${write(seconds(c.idm), cw - 22, 122, 17, t.muted, "end")}
   ${bar(130, barW, t.idm, 41, seed + 2)}
   ${write(verdictText, 22, 186, 30, t.text, "start", true)}
-  ${sketch(gen.line(22, 194, 22 + vw, 194, { seed: seed + 3, roughness: 1.6, bowing: 2, stroke: t.mdm, strokeWidth: 2.4 }))}
+  ${sketch(gen.line(22, 194, 22 + vw, 194, { seed: seed + 3, roughness: 1.6, bowing: 2, stroke: t.aio, strokeWidth: 2.4 }))}
 </g>`;
   });
-  const label = cases.map((c) => `${c.title}: Mister Download Manager ${seconds(c.mdm)}, IDM ${seconds(c.idm)}, ${verdict(c.idm / c.mdm).toLowerCase()}`).join("; ");
+  const label = cases.map((c) => `${c.title}: AIO Download Manager ${seconds(c.aio)}, IDM ${seconds(c.idm)}, ${verdict(c.idm / c.aio).toLowerCase()}`).join("; ");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
 <title>${esc(label)}</title>
 ${parts.join("\n")}
@@ -193,9 +193,9 @@ function fill(name, body) {
 // The README's comparison table: the measured times in plain words, then the facts.
 function compareTable() {
   const row = (label, id, key = "e2e_ms") =>
-    `| ${label} | **${seconds(med(byId[id], "MDM", key))}** | ${seconds(med(byId[id], "IDM", key))} |`;
+    `| ${label} | **${seconds(med(byId[id], "AIO", key))}** | ${seconds(med(byId[id], "IDM", key))} |`;
   return [
-    "| | Mister Download Manager | IDM 6.42 |",
+    "| | AIO Download Manager | IDM 6.42 |",
     "| --- | --- | --- |",
     row("Download a big file (1 GB)", "fast-1g"),
     row("Download a small file", "small-256k"),

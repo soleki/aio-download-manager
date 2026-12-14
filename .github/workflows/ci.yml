@@ -97,8 +97,8 @@ jobs:
       - name: Safari extension's relay and helper, sandboxed
         if: runner.os == 'macOS'
         run: |
-          cargo build --release -p mdm-nmhost
-          tools/safari/selftest.sh target/release/misterdownloadmanager-nmhost
+          cargo build --release -p aio-nmhost
+          tools/safari/selftest.sh target/release/aio-download-manager-nmhost
 
   # A translator's reviewed rows (no "#, machine" line) must survive every pull request: no
   # tool or merge may drop them or hand them back to machine translation.
@@ -124,8 +124,8 @@ jobs:
       - name: Logic against fake Firefox and Chrome APIs
         run: node tools/extension/test.mjs
 
-      # Chrome, Edge, Brave, Opera, Vivaldi (mdm-chromium.zip), Firefox (mdm-firefox.xpi) and
-      # the Chrome Web Store's copy (mdm-chrome-store.zip).
+      # Chrome, Edge, Brave, Opera, Vivaldi (aio-chromium.zip), Firefox (aio-firefox.xpi) and
+      # the Chrome Web Store's copy (aio-chrome-store.zip).
       - name: Pack for every browser
         shell: pwsh
         run: ./tools/extension/pack.ps1
@@ -137,6 +137,6 @@ jobs:
         with:
           name: extension
           path: |
-            target/extension/mdm-chromium.zip
-            target/extension/mdm-firefox.xpi
-            target/extension/mdm-chrome-store.zip
+            target/extension/aio-chromium.zip
+            target/extension/aio-firefox.xpi
+            target/extension/aio-chrome-store.zip

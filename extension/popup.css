@@ -71,7 +71,7 @@ button.row { width: 100%; text-align: start; margin-top: 6px; overflow: hidden; 
 #declined-what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #declined-why { color: var(--muted); }
 footer { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; border-top: 1px solid var(--edge); padding-top: 6px; color: var(--muted); font-size: 12px; }
-/* Help and Support MDM side by side on the footer's one line: the popup keeps its height. */
+/* Help and Support AIO side by side on the footer's one line: the popup keeps its height. */
 .footer-links { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
 /* The media the tab loaded (#38): one row each, its type, name, what is known, and Download. */
 .media { margin-top: 12px; border-top: 1px solid var(--edge); padding-top: 8px; }
@@ -88,7 +88,7 @@ footer { display: flex; justify-content: space-between; align-items: baseline; m
 .drm { flex: none; color: var(--bad); font-size: 11px; font-weight: 600; }
 .media .note { margin-top: 6px; }
 .media .note.bad { color: var(--bad); }
-/* Send downloads to (#157): this computer, or another MDM with its address and a pairing code. */
+/* Send downloads to (#157): this computer, or another AIO with its address and a pairing code. */
 .send { margin-top: 12px; border-top: 1px solid var(--edge); padding-top: 8px; }
 .send h2 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .choice { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
