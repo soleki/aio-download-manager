@@ -1063,8 +1063,8 @@
    "text": "<g1>Chrome</g1><g2>Google · <g3>Toevoegen aan Chrome</g3></g2>"
   },
   "1171655e77148bd2": {
-   "source": "Every release, with its notes and files, is on <g1>GitHub Releases</g1>. The source code is at <g2>github.com/aio-download-manager/aio-download-manager</g2> under the GNU GPL, version 3.",
-   "text": "Elke release, met de notities en bestanden, staat op <g1>GitHub Releases</g1>. De broncode is te vinden op <g2>github.com/aio-download-manager/aio-download-manager</g2> onder de GNU GPL, versie 3."
+   "source": "Every release, with its notes and files, is on <g1>GitHub Releases</g1>. The source code is at <g2>github.com/soleki/aio-download-manager</g2> under the GNU GPL, version 3.",
+   "text": "Elke release, met de notities en bestanden, staat op <g1>GitHub Releases</g1>. De broncode is te vinden op <g2>github.com/soleki/aio-download-manager</g2> onder de GNU GPL, versie 3."
   },
   "1173fd2e0a9c235b": {
    "source": "The app has no accounts, telemetry or tracking",
@@ -15275,8 +15275,8 @@
    "text": "AIO opent standaard 8 verbindingen, en u kunt in <g1>Opties → Verbinding</g1> elk aantal van 1 tot 32 instellen. Wanneer een verbinding zijn deel heeft voltooid, neemt hij de helft van het grootste resterende deel over, zodat het werk steeds opnieuw wordt verdeeld totdat het bestand klaar is. Een verbinding die ver achterblijft bij de andere wordt verbroken en opnieuw geopend."
   },
   "ef47e1ebbb6f563f": {
-   "source": "AIO Download Manager (\"AIO\") is free, open-source software made by Ahmed Nefzaoui and contributors. Because its whole source code is public at <g1>github.com/aio-download-manager/aio-download-manager</g1>, you don't have to take this page's word for it: every network connection described here can be checked in the code.",
-   "text": "AIO Download Manager (\"AIO\") is gratis, open-source software gemaakt door Ahmed Nefzaoui en bijdragers. Omdat de volledige broncode openbaar is op <g1>github.com/aio-download-manager/aio-download-manager</g1>, hoeft u deze pagina niet op zijn woord te geloven: elke netwerkverbinding die hier wordt beschreven, kan in de code worden gecontroleerd."
+   "source": "AIO Download Manager (\"AIO\") is free, open-source software made by Ahmed Nefzaoui and contributors. Because its whole source code is public at <g1>github.com/soleki/aio-download-manager</g1>, you don't have to take this page's word for it: every network connection described here can be checked in the code.",
+   "text": "AIO Download Manager (\"AIO\") is gratis, open-source software gemaakt door Ahmed Nefzaoui en bijdragers. Omdat de volledige broncode openbaar is op <g1>github.com/soleki/aio-download-manager</g1>, hoeft u deze pagina niet op zijn woord te geloven: elke netwerkverbinding die hier wordt beschreven, kan in de code worden gecontroleerd."
   },
   "ef4a27773ff3aeb9": {
    "source": "The download progress window: a file over eight connections, each one's share drawn as it fills.",

@@ -103,11 +103,11 @@ cat > "$deb/DEBIAN/control" <<EOF
 Package: aio-download-manager
 Version: $version
 Architecture: amd64
-Maintainer: AIO Download Manager <https://github.com/aio-download-manager/aio-download-manager>
+Maintainer: AIO Download Manager <https://github.com/soleki/aio-download-manager>
 Depends: libc6 (>= $glibc), libgtk-3-0, libgl1, libegl1, libxkbcommon0, libxkbcommon-x11-0, ca-certificates
 Section: net
 Priority: optional
-Homepage: https://github.com/aio-download-manager/aio-download-manager
+Homepage: https://github.com/soleki/aio-download-manager
 Description: Download manager
  Speeds up downloads with several connections at once, resumes them, catches them from the
  browser, and downloads videos and torrents.
@@ -123,7 +123,7 @@ Version: $version
 Release: 1
 Summary: Download manager
 License: GPL-3.0-or-later
-URL: https://github.com/aio-download-manager/aio-download-manager
+URL: https://github.com/soleki/aio-download-manager
 Requires: glibc >= $glibc, gtk3, mesa-libGL, mesa-libEGL, libxkbcommon, libxkbcommon-x11, ca-certificates
 AutoReqProv: no
 
@@ -162,7 +162,7 @@ chmod +x "$tool"
 # Update information (#24): AppImageLauncher, Gear Lever and AppImageUpdate read it from the
 # AppImage, find the latest release's .zsync and download only the parts that changed. AIO's own
 # Update now doesn't need it. The pattern also matches the names up to 0.2.4, with "-experimental".
-update="gh-releases-zsync|aio-download-manager|aio-download-manager|latest|AIODownloadManager-*-linux-x86_64*.AppImage.zsync"
+update="gh-releases-zsync|soleki|aio-download-manager|latest|AIODownloadManager-*-linux-x86_64*.AppImage.zsync"
 # No FUSE on CI runners: the tool runs from its own extracted copy.
 # zstd at its strongest level (#25; unpacking is as fast): the tool's 128K blocks stay, as 1M
 # blocks make the AppImage start slower (AppImage/appimagetool#64).

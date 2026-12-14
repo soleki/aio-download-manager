@@ -41,7 +41,7 @@ stick](guide-usb-stick.md) shows the set-up.
 Today's files marked `-experimental` are for macOS 11 and later, on Apple Silicon or Intel, and
 for Linux on x86-64: an AppImage for most distributions, a `.deb` for Ubuntu, Debian, Mint and
 Pop!_OS, an `.rpm` for Fedora, openSUSE and RHEL, and a `.tar.gz` of the plain programs. Please
-[tell us how it went](https://github.com/aio-download-manager/aio-download-manager/issues/new/choose), good
+[tell us how it went](https://github.com/soleki/aio-download-manager/issues/new/choose), good
 or bad.
 
 There, AIO connects itself to your browsers at each start, has its tray icon, follows the

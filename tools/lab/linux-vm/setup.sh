@@ -20,7 +20,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-repo_url=https://github.com/aio-download-manager/aio-download-manager.git
+repo_url=https://github.com/soleki/aio-download-manager.git
 checkout="$HOME/aio"
 # sudo_ takes the password from AIO_SUDO_PASSWORD when set (through stdin, so never pipe into it).
 sudo_() { if [ -n "${AIO_SUDO_PASSWORD:-}" ]; then echo "$AIO_SUDO_PASSWORD" | sudo -S -p '' "$@"; else sudo "$@"; fi; }

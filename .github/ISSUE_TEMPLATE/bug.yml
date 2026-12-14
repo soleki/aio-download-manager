@@ -103,5 +103,5 @@ body:
     attributes:
       label: Before you send it
       options:
-        - label: I looked through the [open issues](https://github.com/aio-download-manager/aio-download-manager/issues) and this one isn't there yet.
+        - label: I looked through the [open issues](https://github.com/soleki/aio-download-manager/issues) and this one isn't there yet.
           required: true

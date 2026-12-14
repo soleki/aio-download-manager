@@ -16,7 +16,7 @@ Delete the `data` folder (or make it read-only) and the same copy behaves like t
 
 ## Set it up
 
-1. Download `AIODownloadManager-<version>-portable.zip` from [Releases](https://github.com/aio-download-manager/aio-download-manager/releases).
+1. Download `AIODownloadManager-<version>-portable.zip` from [Releases](https://github.com/soleki/aio-download-manager/releases).
 2. Unzip it where you want AIO to live, for example `E:\AIO` on a USB stick.
 3. Run `aio-download-manager.exe` from there.
 

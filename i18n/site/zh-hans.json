@@ -1063,8 +1063,8 @@
    "text": "<g1>Chrome</g1><g2>Google · <g3>添加到 Chrome</g3></g2>"
   },
   "1171655e77148bd2": {
-   "source": "Every release, with its notes and files, is on <g1>GitHub Releases</g1>. The source code is at <g2>github.com/aio-download-manager/aio-download-manager</g2> under the GNU GPL, version 3.",
-   "text": "所有发布版本及其说明和文件都在<g1>GitHub Releases</g1>上。源代码位于<g2>github.com/aio-download-manager/aio-download-manager</g2>，遵循 GNU GPL v3 许可。"
+   "source": "Every release, with its notes and files, is on <g1>GitHub Releases</g1>. The source code is at <g2>github.com/soleki/aio-download-manager</g2> under the GNU GPL, version 3.",
+   "text": "所有发布版本及其说明和文件都在<g1>GitHub Releases</g1>上。源代码位于<g2>github.com/soleki/aio-download-manager</g2>，遵循 GNU GPL v3 许可。"
   },
   "1173fd2e0a9c235b": {
    "source": "The app has no accounts, telemetry or tracking",
@@ -15271,8 +15271,8 @@
    "text": "AIO 默认开启 8 个连接，您可以在<g1>选项 → 连接</g1>中设置 1 到 32 个。当一个连接完成其部分后，它会接管剩余最大部分的一半，因此工作会不断重新分配，直到文件下载完成。如果一个连接远远落后于其他连接，它将被断开并重新连接。"
   },
   "ef47e1ebbb6f563f": {
-   "source": "AIO Download Manager (\"AIO\") is free, open-source software made by Ahmed Nefzaoui and contributors. Because its whole source code is public at <g1>github.com/aio-download-manager/aio-download-manager</g1>, you don't have to take this page's word for it: every network connection described here can be checked in the code.",
-   "text": "AIO Download Manager（“AIO”）是由 Ahmed Nefzaoui 和贡献者开发的免费开源软件。由于其全部源代码在<g1>github.com/aio-download-manager/aio-download-manager</g1>上公开，您无需相信本页面的说法：此处描述的每个网络连接都可以在代码中进行检查。"
+   "source": "AIO Download Manager (\"AIO\") is free, open-source software made by Ahmed Nefzaoui and contributors. Because its whole source code is public at <g1>github.com/soleki/aio-download-manager</g1>, you don't have to take this page's word for it: every network connection described here can be checked in the code.",
+   "text": "AIO Download Manager（“AIO”）是由 Ahmed Nefzaoui 和贡献者开发的免费开源软件。由于其全部源代码在<g1>github.com/soleki/aio-download-manager</g1>上公开，您无需相信本页面的说法：此处描述的每个网络连接都可以在代码中进行检查。"
   },
   "ef4a27773ff3aeb9": {
    "source": "The download progress window: a file over eight connections, each one's share drawn as it fills.",

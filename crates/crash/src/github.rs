@@ -3,7 +3,7 @@
 
 use serde::Deserialize;
 
-pub const REPO: &str = "aio-download-manager/aio-download-manager";
+pub const REPO: &str = "soleki/aio-download-manager";
 
 /// GitHub turns away very long addresses: the form's address is kept under this, the report cut
 /// to fit (the full one goes in as the attached file).

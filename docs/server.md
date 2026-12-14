@@ -9,14 +9,14 @@ torrents. You control it with the [remote control's page](remote-control.md) (fr
 computer on your network), the browser extension pointed at it, or its command line.
 
 > **New:** the server mode is new in this version. Please
-> [tell us how it goes](https://github.com/aio-download-manager/aio-download-manager/issues).
+> [tell us how it goes](https://github.com/soleki/aio-download-manager/issues).
 
 ## With Docker
 
 Build the image from AIO's source (a published image comes later):
 
 ```sh
-git clone https://github.com/aio-download-manager/aio-download-manager
+git clone https://github.com/soleki/aio-download-manager
 cd aio-download-manager
 docker build -t aio-download-manager .
 ```

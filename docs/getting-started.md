@@ -7,7 +7,7 @@ Builds for macOS are new and still experimental: see [On a Mac](#on-a-mac).
 
 ## Choose a download
 
-Every version is on the [Releases](https://github.com/aio-download-manager/aio-download-manager/releases) page. For Windows there are three files:
+Every version is on the [Releases](https://github.com/soleki/aio-download-manager/releases) page. For Windows there are three files:
 
 | File | What it is |
 |---|---|
@@ -101,7 +101,7 @@ find ~/.mozilla ~/.librewolf ~/.config -name com.aio-download-manager.host.json 
 
 The macOS builds are fresh and still experimental: we haven't tried them on a Mac ourselves yet,
 so you'd be among the first. Please
-[tell us how it went](https://github.com/aio-download-manager/aio-download-manager/issues/new/choose), good or bad.
+[tell us how it went](https://github.com/soleki/aio-download-manager/issues/new/choose), good or bad.
 
 | File | What it is |
 |---|---|

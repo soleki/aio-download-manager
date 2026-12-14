@@ -20,59 +20,59 @@ A big fixes release: YouTube and video downloads, crashes and freezes, downloads
 ### Added
 
 - **Torrent → Files…**: the list of a torrent's files for any torrent, running, stopped or finished, with a box to choose each (also a Files… button in File Properties).
-- **Two columns for torrents in the download list** ([#357](https://github.com/aio-download-manager/aio-download-manager/issues/357)): **Peers** (those a torrent has connected while it runs, seeders and leechers alike) and **Share ratio** (what it has sent against what it took), after **Transfer rate**. A layout saved before them gets them there.
+- **Two columns for torrents in the download list** ([#357](https://github.com/soleki/aio-download-manager/issues/357)): **Peers** (those a torrent has connected while it runs, seeders and leechers alike) and **Share ratio** (what it has sent against what it took), after **Transfer rate**. A layout saved before them gets them there.
 - The extension's **Media on this page** can name a file after its page: **Prefix media file names with the page title** puts the page's title before the file's own name. Off as installed.
-- **Far more file types taken from the browser by default** ([#382](https://github.com/aio-download-manager/aio-download-manager/issues/382)): AI models and datasets (GGUF, SAFETENSORS, CKPT, PT, ONNX, PARQUET...), 3D and CAD (GLB, FBX, OBJ, STL, BLEND, STEP...), design and camera RAW files, ebooks, Office files, DAT, disk images and split archives. A list you never edited gains them; one you edited stays yours.
+- **Far more file types taken from the browser by default** ([#382](https://github.com/soleki/aio-download-manager/issues/382)): AI models and datasets (GGUF, SAFETENSORS, CKPT, PT, ONNX, PARQUET...), 3D and CAD (GLB, FBX, OBJ, STL, BLEND, STEP...), design and camera RAW files, ebooks, Office files, DAT, disk images and split archives. A list you never edited gains them; one you edited stays yours.
 - **A Safari extension, inside the Mac app:** a click on a link to a file type AIO takes goes to AIO, and so do the right-click items, the button over videos and **Media on this page**, as in the other browsers. Safari gives extensions no access to its downloads, so a download a page starts by itself stays with Safari, and the browser's proxy is not shared. See [Browser integration](docs/browser-integration.md#safari-macos).
 - Help: what to do when an antivirus or VirusTotal flags AIO, and how to check your copy is the real one.
 
 ### Changed
 
-- In English, the **Last Try Date** and **Added** columns follow the system's 12- or 24-hour clock: `Oct 28 9:44:12 PM 2026` when Windows uses a 12-hour clock, and **Added** starts wide enough for it ([#392](https://github.com/aio-download-manager/aio-download-manager/issues/392)).
+- In English, the **Last Try Date** and **Added** columns follow the system's 12- or 24-hour clock: `Oct 28 9:44:12 PM 2026` when Windows uses a 12-hour clock, and **Added** starts wide enough for it ([#392](https://github.com/soleki/aio-download-manager/issues/392)).
 
 ### Fixed
 
-- With no tray icon to come back from, closing or minimizing the main window now leaves it in the taskbar, with downloads still going, instead of hiding it with no way back. **Options → General → Keep running when closing the window** (on by default) makes closing quit AIO when unticked ([#457](https://github.com/aio-download-manager/aio-download-manager/pull/457)).
-- Crash reports: a crash monitor that can't open its connection no longer makes AIO wait five seconds at start or stays behind as a second process ([#458](https://github.com/aio-download-manager/aio-download-manager/pull/458)).
-- Download File Info no longer stays open but out of sight, with every later download waiting behind it ([#440](https://github.com/aio-download-manager/aio-download-manager/issues/440)). The next one after answering **Create folder** came up as an invisible window, and on Windows one hidden with a minimized main window is now shown again, as is the duplicate question
-- A file name sent by a site in plain UTF-8 now reaches AIO readable from Firefox and browsers built on it, such as Floorp, Waterfox and Zen: an Arabic name was saved as unreadable symbols ([#447](https://github.com/aio-download-manager/aio-download-manager/issues/447)). A name written with percent signs in the same header is decoded as well. The add-on carries the fix
-- A download saved under a numbered name because another file already had its name (`master (1).mp4`) now shows that name in the list and opens its own file, instead of keeping the old name and opening the other file ([#442](https://github.com/aio-download-manager/aio-download-manager/issues/442)). Two downloads waiting under one name no longer collide when they start: the later one takes the next free name, instead of failing with "already being downloaded" or continuing the other one's data.
-- A link sent from the browser no longer fails with 403 on sites that refuse a browser's User-Agent on a connection that isn't a browser's: AIO asks once more with its own, as Add URL does ([#372](https://github.com/aio-download-manager/aio-download-manager/issues/372)).
-- The video download button moves to a free corner instead of covering a control of the page, such as a thumbnail's watch-later button ([#421](https://github.com/aio-download-manager/aio-download-manager/issues/421)). Dragging it still puts it where you want it.
-- Crash reports: no report any more when one of the download engine's background tasks panics while AIO is already closing ([#422](https://github.com/aio-download-manager/aio-download-manager/issues/422)).
-- Crash reports: a freeze whose window had recovered by the time its dump was taken is reported as a freeze, not as a crash in AIO's own watchdog ([#420](https://github.com/aio-download-manager/aio-download-manager/issues/420)).
-- Text in a script outside the interface language (a video title in Bangla, a playlist in Japanese) now shows its letters, instead of boxes: the font for that script is loaded the first time it is needed ([#405](https://github.com/aio-download-manager/aio-download-manager/issues/405)).
-- Options → Proxy / Socks now applies to yt-dlp and gallery-dl too, so video look-ups and downloads no longer go straight out when a proxy is set ([#363](https://github.com/aio-download-manager/aio-download-manager/issues/363)).
-- The window no longer freezes while watching the clipboard when the program holding it hangs, or while a cancelled download's files are removed from a slow disk ([#418](https://github.com/aio-download-manager/aio-download-manager/issues/418), [#423](https://github.com/aio-download-manager/aio-download-manager/issues/423)).
-- Downloads at full speed no longer stop and go on a slow disk: writing the resume state flushed the file to the disk so often that every connection waited for it, and were then replaced as slow ([#361](https://github.com/aio-download-manager/aio-download-manager/issues/361)).
+- With no tray icon to come back from, closing or minimizing the main window now leaves it in the taskbar, with downloads still going, instead of hiding it with no way back. **Options → General → Keep running when closing the window** (on by default) makes closing quit AIO when unticked ([#457](https://github.com/soleki/aio-download-manager/pull/457)).
+- Crash reports: a crash monitor that can't open its connection no longer makes AIO wait five seconds at start or stays behind as a second process ([#458](https://github.com/soleki/aio-download-manager/pull/458)).
+- Download File Info no longer stays open but out of sight, with every later download waiting behind it ([#440](https://github.com/soleki/aio-download-manager/issues/440)). The next one after answering **Create folder** came up as an invisible window, and on Windows one hidden with a minimized main window is now shown again, as is the duplicate question
+- A file name sent by a site in plain UTF-8 now reaches AIO readable from Firefox and browsers built on it, such as Floorp, Waterfox and Zen: an Arabic name was saved as unreadable symbols ([#447](https://github.com/soleki/aio-download-manager/issues/447)). A name written with percent signs in the same header is decoded as well. The add-on carries the fix
+- A download saved under a numbered name because another file already had its name (`master (1).mp4`) now shows that name in the list and opens its own file, instead of keeping the old name and opening the other file ([#442](https://github.com/soleki/aio-download-manager/issues/442)). Two downloads waiting under one name no longer collide when they start: the later one takes the next free name, instead of failing with "already being downloaded" or continuing the other one's data.
+- A link sent from the browser no longer fails with 403 on sites that refuse a browser's User-Agent on a connection that isn't a browser's: AIO asks once more with its own, as Add URL does ([#372](https://github.com/soleki/aio-download-manager/issues/372)).
+- The video download button moves to a free corner instead of covering a control of the page, such as a thumbnail's watch-later button ([#421](https://github.com/soleki/aio-download-manager/issues/421)). Dragging it still puts it where you want it.
+- Crash reports: no report any more when one of the download engine's background tasks panics while AIO is already closing ([#422](https://github.com/soleki/aio-download-manager/issues/422)).
+- Crash reports: a freeze whose window had recovered by the time its dump was taken is reported as a freeze, not as a crash in AIO's own watchdog ([#420](https://github.com/soleki/aio-download-manager/issues/420)).
+- Text in a script outside the interface language (a video title in Bangla, a playlist in Japanese) now shows its letters, instead of boxes: the font for that script is loaded the first time it is needed ([#405](https://github.com/soleki/aio-download-manager/issues/405)).
+- Options → Proxy / Socks now applies to yt-dlp and gallery-dl too, so video look-ups and downloads no longer go straight out when a proxy is set ([#363](https://github.com/soleki/aio-download-manager/issues/363)).
+- The window no longer freezes while watching the clipboard when the program holding it hangs, or while a cancelled download's files are removed from a slow disk ([#418](https://github.com/soleki/aio-download-manager/issues/418), [#423](https://github.com/soleki/aio-download-manager/issues/423)).
+- Downloads at full speed no longer stop and go on a slow disk: writing the resume state flushed the file to the disk so often that every connection waited for it, and were then replaced as slow ([#361](https://github.com/soleki/aio-download-manager/issues/361)).
 - A save folder shown as `Downloads/Video` could be taken literally, asking to create it in the wrong place or failing with "Read-only file system" on macOS.
-- macOS: **Download video** no longer stops with a Python error and a "Python.framework is damaged" alert on a copy of AIO downloaded by a browser ([#330](https://github.com/aio-download-manager/aio-download-manager/issues/330), [#339](https://github.com/aio-download-manager/aio-download-manager/issues/339)). AIO now installs yt-dlp's folder build, which it unpacks once and checks against yt-dlp's signed list, instead of the single-program build that unpacks Python afresh at every start. The video window then offers to install it in place of a copy that came with an earlier version.
+- macOS: **Download video** no longer stops with a Python error and a "Python.framework is damaged" alert on a copy of AIO downloaded by a browser ([#330](https://github.com/soleki/aio-download-manager/issues/330), [#339](https://github.com/soleki/aio-download-manager/issues/339)). AIO now installs yt-dlp's folder build, which it unpacks once and checks against yt-dlp's signed list, instead of the single-program build that unpacks Python afresh at every start. The video window then offers to install it in place of a copy that came with an earlier version.
 - Browser link import: tighter handling of site data.
-- Crash reports: a freeze that was over before its snapshot was taken says so, instead of calling it a deadlock in code that was only waiting for events ([#355](https://github.com/aio-download-manager/aio-download-manager/issues/355)).
-- **Move/Rename** was greyed out with several downloads selected, for example a set just added to a queue. It now asks for a folder and moves them all there ([#333](https://github.com/aio-download-manager/aio-download-manager/issues/333)).
+- Crash reports: a freeze that was over before its snapshot was taken says so, instead of calling it a deadlock in code that was only waiting for events ([#355](https://github.com/soleki/aio-download-manager/issues/355)).
+- **Move/Rename** was greyed out with several downloads selected, for example a set just added to a queue. It now asks for a folder and moves them all there ([#333](https://github.com/soleki/aio-download-manager/issues/333)).
 - The extension no longer asks you to update AIO when only a bug-fix version separates them, which it did even when there was no update to get.
-- **Download video** shows a plain file's size, from its server, instead of "size unknown" ([#320](https://github.com/aio-download-manager/aio-download-manager/issues/320)).
-- **Download video** finds the video on pages whose player loads a `.mpd` or `.m3u8` address that answers something else first, as SVT Play does ([#377](https://github.com/aio-download-manager/aio-download-manager/issues/377)).
-- RSS feeds: the boxes on the **Download rules** tab (**Episodes**, **Must contain** and the others) keep the keyboard while you type, instead of losing it after each key ([#353](https://github.com/aio-download-manager/aio-download-manager/issues/353)).
-- A download refused by a site's bot check (Cloudflare's challenge) says so and how to get the file, instead of "the server answered 403 Forbidden" ([#376](https://github.com/aio-download-manager/aio-download-manager/issues/376)).
-- **Open folder** works on a torrent that is still downloading ([#354](https://github.com/aio-download-manager/aio-download-manager/issues/354)).
-- **Alt** and **F10** open the menu bar while a button or the list has the keyboard focus, not only when nothing does ([#328](https://github.com/aio-download-manager/aio-download-manager/issues/328)).
-- **Hide tab** in a download's window takes the Speed Limiter or Options on completion tab off its tab row, instead of only going back to Download status. Right-click the tab row and choose **Show hidden tabs** to bring them back ([#326](https://github.com/aio-download-manager/aio-download-manager/issues/326)).
-- Windows: no more crash on a computer where Direct3D can't start, when a window opened during the switch to OpenGL ([#337](https://github.com/aio-download-manager/aio-download-manager/issues/337)).
-- Windows: no more crash when a screen is unplugged, turned off or rearranged while AIO runs ([#335](https://github.com/aio-download-manager/aio-download-manager/issues/335)).
+- **Download video** shows a plain file's size, from its server, instead of "size unknown" ([#320](https://github.com/soleki/aio-download-manager/issues/320)).
+- **Download video** finds the video on pages whose player loads a `.mpd` or `.m3u8` address that answers something else first, as SVT Play does ([#377](https://github.com/soleki/aio-download-manager/issues/377)).
+- RSS feeds: the boxes on the **Download rules** tab (**Episodes**, **Must contain** and the others) keep the keyboard while you type, instead of losing it after each key ([#353](https://github.com/soleki/aio-download-manager/issues/353)).
+- A download refused by a site's bot check (Cloudflare's challenge) says so and how to get the file, instead of "the server answered 403 Forbidden" ([#376](https://github.com/soleki/aio-download-manager/issues/376)).
+- **Open folder** works on a torrent that is still downloading ([#354](https://github.com/soleki/aio-download-manager/issues/354)).
+- **Alt** and **F10** open the menu bar while a button or the list has the keyboard focus, not only when nothing does ([#328](https://github.com/soleki/aio-download-manager/issues/328)).
+- **Hide tab** in a download's window takes the Speed Limiter or Options on completion tab off its tab row, instead of only going back to Download status. Right-click the tab row and choose **Show hidden tabs** to bring them back ([#326](https://github.com/soleki/aio-download-manager/issues/326)).
+- Windows: no more crash on a computer where Direct3D can't start, when a window opened during the switch to OpenGL ([#337](https://github.com/soleki/aio-download-manager/issues/337)).
+- Windows: no more crash when a screen is unplugged, turned off or rearranged while AIO runs ([#335](https://github.com/soleki/aio-download-manager/issues/335)).
 - A finished torrent that isn't being shared lets go of its files, so they can be moved or deleted while AIO runs.
 - A torrent says **Checking 42%** while its files are read and checked, and a Recheck no longer stops partway and stays there.
-- Video downloads: the progress no longer says 100 % while a video is still coming, when the site gives no total size, or between a video and its separate sound ([#344](https://github.com/aio-download-manager/aio-download-manager/issues/344)). A video yt-dlp only knows by its address is named after the page, not a long hash ([#345](https://github.com/aio-download-manager/aio-download-manager/issues/345)).
-- **A YouTube playlist in Add URL** ([#338](https://github.com/aio-download-manager/aio-download-manager/issues/338)) opens the video window with its videos, instead of saving the page as a file named "playlist".
-- **Dailymotion's embedded player** ([#359](https://github.com/aio-download-manager/aio-download-manager/issues/359)): its address is looked up as the video's own page, so the download button works on sites that embed one.
-- A download that a page starts by script (a thank-you page going to the installer, as obsproject.com's does) gets the file's address, not the page's, so AIO no longer saves that page under the installer's name ([#374](https://github.com/aio-download-manager/aio-download-manager/issues/374)). A finished download also shows what really came down when the server gives no size.
-- **Stop** on a download in a running queue stays stopped, instead of the queue starting it again a moment later; **Stop All** too ([#341](https://github.com/aio-download-manager/aio-download-manager/issues/341)).
-- Removing the last feed in the RSS feeds window no longer crashes the app ([#321](https://github.com/aio-download-manager/aio-download-manager/issues/321)).
-- **YouTube formats with Node.js or Bun installed** ([#360](https://github.com/aio-download-manager/aio-download-manager/issues/360)): yt-dlp needs a JavaScript runtime for them and looks for Deno alone, so AIO now tells it about Node.js (nvm's too) or Bun when there is no Deno.
-- **YouTube's look-up failing with "Requested format is not available"** ([#352](https://github.com/aio-download-manager/aio-download-manager/issues/352)): signed-in cookies make yt-dlp use only YouTube's players that need a JavaScript runtime, and without one no video is left. The page is now looked up again without the cookies, and lists its qualities.
-- **Download video offering only the sound, with no reason given** ([#351](https://github.com/aio-download-manager/aio-download-manager/issues/351)): when a page's better videos need ffmpeg and it isn't installed, the window now says so.
-- Adding a link again after its finished file was moved or deleted starts a new download, instead of asking about a duplicate that isn't there ([#342](https://github.com/aio-download-manager/aio-download-manager/issues/342)).
-- **Sharp, evenly spaced text on Windows:** letters no longer run together or drift apart. English and other Latin, Greek and Cyrillic text is drawn the way Windows draws its own classic controls, with each letter's shape and width fitted together; every other script uses hinting suited to anti-aliased rendering ([#323](https://github.com/aio-download-manager/aio-download-manager/issues/323), [#334](https://github.com/aio-download-manager/aio-download-manager/issues/334)).
+- Video downloads: the progress no longer says 100 % while a video is still coming, when the site gives no total size, or between a video and its separate sound ([#344](https://github.com/soleki/aio-download-manager/issues/344)). A video yt-dlp only knows by its address is named after the page, not a long hash ([#345](https://github.com/soleki/aio-download-manager/issues/345)).
+- **A YouTube playlist in Add URL** ([#338](https://github.com/soleki/aio-download-manager/issues/338)) opens the video window with its videos, instead of saving the page as a file named "playlist".
+- **Dailymotion's embedded player** ([#359](https://github.com/soleki/aio-download-manager/issues/359)): its address is looked up as the video's own page, so the download button works on sites that embed one.
+- A download that a page starts by script (a thank-you page going to the installer, as obsproject.com's does) gets the file's address, not the page's, so AIO no longer saves that page under the installer's name ([#374](https://github.com/soleki/aio-download-manager/issues/374)). A finished download also shows what really came down when the server gives no size.
+- **Stop** on a download in a running queue stays stopped, instead of the queue starting it again a moment later; **Stop All** too ([#341](https://github.com/soleki/aio-download-manager/issues/341)).
+- Removing the last feed in the RSS feeds window no longer crashes the app ([#321](https://github.com/soleki/aio-download-manager/issues/321)).
+- **YouTube formats with Node.js or Bun installed** ([#360](https://github.com/soleki/aio-download-manager/issues/360)): yt-dlp needs a JavaScript runtime for them and looks for Deno alone, so AIO now tells it about Node.js (nvm's too) or Bun when there is no Deno.
+- **YouTube's look-up failing with "Requested format is not available"** ([#352](https://github.com/soleki/aio-download-manager/issues/352)): signed-in cookies make yt-dlp use only YouTube's players that need a JavaScript runtime, and without one no video is left. The page is now looked up again without the cookies, and lists its qualities.
+- **Download video offering only the sound, with no reason given** ([#351](https://github.com/soleki/aio-download-manager/issues/351)): when a page's better videos need ffmpeg and it isn't installed, the window now says so.
+- Adding a link again after its finished file was moved or deleted starts a new download, instead of asking about a duplicate that isn't there ([#342](https://github.com/soleki/aio-download-manager/issues/342)).
+- **Sharp, evenly spaced text on Windows:** letters no longer run together or drift apart. English and other Latin, Greek and Cyrillic text is drawn the way Windows draws its own classic controls, with each letter's shape and width fitted together; every other script uses hinting suited to anti-aliased rendering ([#323](https://github.com/soleki/aio-download-manager/issues/323), [#334](https://github.com/soleki/aio-download-manager/issues/334)).
 
 ## [0.5.1] - 2026-11-08
 
@@ -84,7 +84,7 @@ YouTube fixes for the Download video button, and the button in Chrome, Edge and 
 
 ### Fixed
 
-- **The Download video button took the wrong video on YouTube** ([#311](https://github.com/aio-download-manager/aio-download-manager/issues/311), thanks to [@mayankmohan1992](https://github.com/mayankmohan1992)): YouTube moves from one video to the next without loading a new page, and the browser kept naming the page it first loaded, so AIO got the video watched before. On the home page, a search or a channel it got that whole page instead, and offered about 50 videos. The button now sends the video playing in the player it's on, and a Short as the Short it is.
+- **The Download video button took the wrong video on YouTube** ([#311](https://github.com/soleki/aio-download-manager/issues/311), thanks to [@mayankmohan1992](https://github.com/mayankmohan1992)): YouTube moves from one video to the next without loading a new page, and the browser kept naming the page it first loaded, so AIO got the video watched before. On the home page, a search or a channel it got that whole page instead, and offered about 50 videos. The button now sends the video playing in the player it's on, and a Short as the Short it is.
 - **Media on this page says why it's empty**: on a player that streams in pieces there's no file to list, and it says to use the button over the video instead of asking you to play it again.
 - A page's own short sounds (a click, a voice-search chime) are no longer listed in **Media on this page**.
 
@@ -229,7 +229,7 @@ This release tightens what AIO accepts from torrents.
 
 ##### Themes and the look
 
-- **Themes: View → Theme** ([#45](https://github.com/aio-download-manager/aio-download-manager/issues/45)).
+- **Themes: View → Theme** ([#45](https://github.com/soleki/aio-download-manager/issues/45)).
   **Classic** is AIO's look, unchanged and still the default. **Native** takes your system's
   colours: Windows' accent colour and, when it is on, its contrast theme; the desktop's accent
   colour and higher-contrast setting on Linux (GNOME 47 and later, KDE Plasma); the accent colour
@@ -286,17 +286,17 @@ This release tightens what AIO accepts from torrents.
     (`~/.cache/wal/colors.json`, `%USERPROFILE%\.cache\wal\colors.json` on Windows), and AIO
     follows each new wallpaper's colours within two seconds. A theme file can `inherits` a scheme
     to change more than its colours.
-- **View → Interface size** ([#262](https://github.com/aio-download-manager/aio-download-manager/issues/262)):
+- **View → Interface size** ([#262](https://github.com/soleki/aio-download-manager/issues/262)):
   every window larger, 100 % to 200 %, on top of the system's display scale; **Ctrl +**,
   **Ctrl −** and **Ctrl 0** in any AIO window, as in a browser. Every open window follows at once
   (dialogs, menus, the drop target) and AIO starts at that size, the crash report window too. A
   window larger than the screen opens as large as the screen allows and scrolls the rest, its
   title bar on the screen.
-- **View → Always dark** ([#60](https://github.com/aio-download-manager/aio-download-manager/issues/60)):
+- **View → Always dark** ([#60](https://github.com/soleki/aio-download-manager/issues/60)):
   AIO stays dark whatever the system says, for a desktop that reports no light or dark
   preference (AIO also reads it on Linux now, see Fixed).
 - **A file-type icon before every file name or folder**
-  ([#122](https://github.com/aio-download-manager/aio-download-manager/issues/122)): the download list,
+  ([#122](https://github.com/soleki/aio-download-manager/issues/122)): the download list,
   Download File Info, Properties, Download complete (its open folder), Add torrent (the torrent and
   its tree), a torrent's Files tab, the progress window's Save To, the Scheduler's files, Batch
   download's preview, and Download video's qualities and a playlist's videos (the file each one
@@ -306,10 +306,10 @@ This release tightens what AIO accepts from torrents.
   the size the screen needs. Each type is looked up once, in the background, so a long list never
   waits for it. Where the system has no icon for a type (a Linux desktop without an icon theme),
   AIO draws one of its own, from the Tango icons (public domain).
-- **Windows: AIO draws with Direct3D 12** ([#89](https://github.com/aio-download-manager/aio-download-manager/issues/89)).
+- **Windows: AIO draws with Direct3D 12** ([#89](https://github.com/soleki/aio-download-manager/issues/89)).
   Its windows open faster (about a quarter of a second sooner on our test PC), and Direct3D may
   avoid the stalls some graphics drivers' OpenGL has
-  ([#82](https://github.com/aio-download-manager/aio-download-manager/issues/82)). **View → Draw with**
+  ([#82](https://github.com/soleki/aio-download-manager/issues/82)). **View → Draw with**
   goes back to OpenGL, as before, from the next start; a choice of OpenGL is kept. The window
   always opens: when Direct3D can't start, its first frame doesn't come within 10 seconds, or a
   start with it ends before its first frame, AIO draws with OpenGL until Direct3D is chosen
@@ -317,14 +317,14 @@ This release tightens what AIO accepts from torrents.
   software renderer (Remote Desktop, virtual machines without a graphics driver). When the
   graphics card is reset while AIO runs (a driver update), AIO starts again by itself. Freeze and
   crash reports say what was drawing. Linux and macOS keep OpenGL by default.
-- **Linux: Vulkan, and macOS: Metal, in View → Draw with** ([#206](https://github.com/aio-download-manager/aio-download-manager/issues/206)).
+- **Linux: Vulkan, and macOS: Metal, in View → Draw with** ([#206](https://github.com/soleki/aio-download-manager/issues/206)).
   Linux can draw its windows with Vulkan (on Wayland and X11), and macOS with Metal, the way
   Windows draws with Direct3D. OpenGL stays the default there until reports from real graphics
   cards are in: try it and tell us how it went. The same safety net as on Windows: when Vulkan
   or Metal can't start (no driver for it), its first frame doesn't come within 10 seconds, or a
   start with it ends before its first frame, AIO draws with OpenGL until it is chosen again, and
   the menu says why. A graphics card reset while AIO runs starts AIO again.
-- **Hide to the notification area** ([#63](https://github.com/aio-download-manager/aio-download-manager/issues/63)):
+- **Hide to the notification area** ([#63](https://github.com/soleki/aio-download-manager/issues/63)):
   a download's progress window has a button that hides it in the tray while the download goes
   on: on Windows in its title bar, left of Minimize (the progress window draws its own Windows 11
   title bar now, keeping the system's snapping, shaking, menu and shadow), and in its Alt+Space
@@ -334,7 +334,7 @@ This release tightens what AIO accepts from torrents.
   default), Minimize hides the main window and progress windows there as well. Only where a tray
   shows AIO's icon.
 - **Started with the computer, AIO waits in the notification area**
-  ([#226](https://github.com/aio-download-manager/aio-download-manager/issues/226)): with **Options →
+  ([#226](https://github.com/soleki/aio-download-manager/issues/226)): with **Options →
   General → Launch AIO Download Manager on startup**, AIO no longer opens its window in front
   at every sign-in. It starts hidden, its icon in the notification area, with its downloads,
   queues, Scheduler and browser hand-overs running; its icon, or starting AIO again, shows the
@@ -350,7 +350,7 @@ This release tightens what AIO accepts from torrents.
 ##### Downloads
 
 - **Downloads through one network adapter, with a kill switch**
-  ([#35](https://github.com/aio-download-manager/aio-download-manager/issues/35)): **Options → Proxy /
+  ([#35](https://github.com/soleki/aio-download-manager/issues/35)): **Options → Proxy /
   Socks → Network adapter**. Pick one, usually your VPN's, and every connection AIO opens goes out
   through it or not at all: downloads, FTP, the DNS you chose, AIO's own downloads and the update
   check. When the adapter disconnects, nothing goes out through your normal connection. Running
@@ -364,13 +364,13 @@ This release tightens what AIO accepts from torrents.
     it is back. Formats over RTMP, RTSP, MMS or FTP, which can't go through it, are refused. The
     command line's `video-get` and `gallery-get` take `--adapter`.
   - **Torrents** go through it on Windows too
-    ([#143](https://github.com/aio-download-manager/aio-download-manager/issues/143)): every torrent
+    ([#143](https://github.com/soleki/aio-download-manager/issues/143)): every torrent
     connection goes out from the adapter's address, with the same kill switch as downloads:
     peers, trackers, the DHT and the listening port. When the adapter disconnects, torrents stop,
     nothing goes out another way, and they start again when it is back.
   - Only `ftps://` (FTP with implicit TLS) can't be held to an adapter yet, so it doesn't start
     while one is chosen.
-- **Choose the DNS** ([#36](https://github.com/aio-download-manager/aio-download-manager/issues/36)):
+- **Choose the DNS** ([#36](https://github.com/soleki/aio-download-manager/issues/36)):
   **Options → Connection → DNS** picks who turns names into addresses for downloads, FTP, AIO's
   own downloads and the update check. The system's (the default), Cloudflare, Google, Quad9,
   AdGuard, NextDNS (with your configuration ID) or your own, asked over HTTPS (the default), TLS,
@@ -379,7 +379,7 @@ This release tightens what AIO accepts from torrents.
   your hosts file and local names stay with the system's. The command line's `get` takes
   `--dns`. Torrent trackers still use the system's DNS, and so do video pages and galleries
   unless a network adapter is chosen.
-- **Where a download's server is** ([#140](https://github.com/aio-download-manager/aio-download-manager/issues/140)):
+- **Where a download's server is** ([#140](https://github.com/soleki/aio-download-manager/issues/140)):
   **Download File Info**, the progress window and **Properties** show the server's country, with
   its flag, and its round trip, such as **about 24 ms (near)**, in green, amber or red. The country
   comes from a table that ships with AIO ([IP to Country Lite by DB-IP](https://db-ip.com),
@@ -388,11 +388,11 @@ This release tightens what AIO accepts from torrents.
   Through a proxy AIO says so instead of guessing, and a CDN's server (Cloudflare, CloudFront,
   Fastly, Akamai and others) is said to be the CDN's, not the site owner's. Properties keeps what
   the last run saw. AIO is about 770 KB larger (the table 674 KB, the flags 95 KB).
-- **More than 32 connections per download, if you want them** ([#12](https://github.com/aio-download-manager/aio-download-manager/issues/12)):
+- **More than 32 connections per download, if you want them** ([#12](https://github.com/soleki/aio-download-manager/issues/12)):
   **Options → Connection** now takes any number from 1 to 32, typed or set with the arrows,
   and **Allow more than 32 connections** raises that to 128, for server exceptions too. Servers
   that allow fewer are still noticed and asked for fewer. The command line's `-c` takes 1 to 128.
-- **Google Drive links** ([#34](https://github.com/aio-download-manager/aio-download-manager/issues/34)):
+- **Google Drive links** ([#34](https://github.com/soleki/aio-download-manager/issues/34)):
   paste a Drive file's link (`drive.google.com/file/d/…/view`, `…/uc?id=…`, `…/open?id=…`) and
   AIO downloads the file itself, as it was uploaded, over several connections and resumable,
   with its real name and size in Download File Info. Large files get past Drive's "can't scan
@@ -403,7 +403,7 @@ This release tightens what AIO accepts from torrents.
   button over a Drive video downloads the original file. Folders aren't downloaded yet: AIO
   says the link is a folder. See [Google Drive links](docs/adding-downloads.md#google-drive-links).
 - **Link grabber, and archives extracted when they are downloaded**
-  ([#37](https://github.com/aio-download-manager/aio-download-manager/issues/37)). The window that took
+  ([#37](https://github.com/soleki/aio-download-manager/issues/37)). The window that took
   the browser's "Download all links", Tasks → Import and dropped lists grew into Link grabber
   (also Tasks → Link grabber..., where pasted links go). Links come in packages: a split
   archive's volumes together, the other links of a page together, the rest in "Various files".
@@ -419,14 +419,14 @@ This release tightens what AIO accepts from torrents.
   archive is; names that would leave the folder, links, and archives that would fill the disk are
   refused; an existing file is never overwritten. The archive goes to the Recycle Bin (the Trash)
   only when you ask. Options has a new **Archives** page.
-- **Image galleries** ([#58](https://github.com/aio-download-manager/aio-download-manager/issues/58)): a
+- **Image galleries** ([#58](https://github.com/soleki/aio-download-manager/issues/58)): a
   gallery's address in Add URL (a Wikimedia Commons category, a Flickr album, a DeviantArt or
   Imgur gallery and more) opens **Download a gallery**, which downloads its pictures with
   gallery-dl into a folder of their own, all of them or the first N. Started again, a gallery
   fetches only its new pictures. gallery-dl is an optional helper like yt-dlp: installed from its
   releases only when signed by its author's key, or your own copy (Helpers). On the command line:
   `install-gallery-dl` and `gallery-get`.
-- **The built-in categories are yours to change** ([#93](https://github.com/aio-download-manager/aio-download-manager/issues/93)):
+- **The built-in categories are yours to change** ([#93](https://github.com/soleki/aio-download-manager/issues/93)):
   Compressed, Documents, Music, Programs and Video can be renamed, given other file types and
   deleted, like your own categories (right-click → Properties or Delete). A renamed category keeps
   its folder. Deleting one asks what happens to its downloads: move them to General, or take them
@@ -435,7 +435,7 @@ This release tightens what AIO accepts from torrents.
 
 ##### Videos
 
-- **Playlists and channels** ([#69](https://github.com/aio-download-manager/aio-download-manager/issues/69)):
+- **Playlists and channels** ([#69](https://github.com/soleki/aio-download-manager/issues/69)):
   Download video from a page lists a playlist's or a channel's videos, with their lengths, all
   ticked, with Select all and Select none. One quality applies to all of them (the best, up to a
   height, the original sound, MP3, Opus or FLAC). Each video gets its own download, in a folder
@@ -444,7 +444,7 @@ This release tightens what AIO accepts from torrents.
   up again (List the rest), and one the site breaks off says after how many videos and why. A
   channel is listed 50 videos at a time, with Load more. Lists of thousands stay quick, and adding
   more than 500 downloads asks first. On the command line: `playlist-info` and `playlist-get`.
-- **Video subtitles** ([#68](https://github.com/aio-download-manager/aio-download-manager/issues/68)):
+- **Video subtitles** ([#68](https://github.com/soleki/aio-download-manager/issues/68)):
   Download video from a page lists the video's subtitle languages, the uploader's first, then the
   site's automatic captions (in the language spoken, English and yours). They're saved beside the
   video as `<name>.<language>.srt`, or put into the video with ffmpeg (MP4, MKV), and the choice is
@@ -454,8 +454,8 @@ This release tightens what AIO accepts from torrents.
   A finished video and its subtitles are now marked as downloaded from the internet, as other
   downloads are.
 - **A video's sound as MP3, Opus or FLAC**
-  ([#32](https://github.com/aio-download-manager/aio-download-manager/issues/32),
-  [#70](https://github.com/aio-download-manager/aio-download-manager/issues/70)): **Download video** lists
+  ([#32](https://github.com/soleki/aio-download-manager/issues/32),
+  [#70](https://github.com/soleki/aio-download-manager/issues/70)): **Download video** lists
   **Audio only MP3** at its best variable bitrate (VBR) and at 320, 256, 192 and 128 kbps, after
   the sound in the site's own format, now named **Audio only, original**. ffmpeg converts it (on
   Windows AIO offers to install it, as for the best video qualities; on Linux and macOS it uses
@@ -465,14 +465,14 @@ This release tightens what AIO accepts from torrents.
   site's lossy sound doesn't have, the file is only bigger). The command line takes
   `video-get --format mp3:192` (`mp3:0` for VBR), `-f opus:` and `-f flac:`.
 - **Cookies for video sites**
-  ([#229](https://github.com/aio-download-manager/aio-download-manager/issues/229)): **Options → Sites
+  ([#229](https://github.com/soleki/aio-download-manager/issues/229)): **Options → Sites
   Logins** can let yt-dlp read a browser's cookies on this computer (Firefox, Chrome, Edge, Brave,
   Opera, Vivaldi, Chromium, Whale; Safari on macOS), with a profile by name or folder, so a pasted
   link to a video that needs you signed in (YouTube's "Sign in to confirm you're not a bot")
   works. Off by default. When the browser's extension passes the page's own cookies, those are
   used instead. When the browser's cookies can't be read (Chrome, Edge and Brave lock them on
   Windows; a locked keyring on Linux), the Download video window says so in plain words.
-- **Your own yt-dlp and ffmpeg** ([#51](https://github.com/aio-download-manager/aio-download-manager/issues/51)):
+- **Your own yt-dlp and ffmpeg** ([#51](https://github.com/soleki/aio-download-manager/issues/51)):
   **Download video from a page → Helpers...** shows where each comes from, and **Use another
   program...** takes a copy you already have instead of AIO's own (checked once, then used by
   the window and the command line alike; AIO leaves its updates to you). **Use AIO's own copy**
@@ -480,7 +480,7 @@ This release tightens what AIO accepts from torrents.
 
 ##### Torrents
 
-- **Download in order** ([#39](https://github.com/aio-download-manager/aio-download-manager/issues/39)): to
+- **Download in order** ([#39](https://github.com/soleki/aio-download-manager/issues/39)): to
   watch a video while it downloads, tick **Download in order** in **Add torrent**, or choose
   **Torrent → Download in order** in the list's right-click menu, even while it runs. A file's
   start comes first, and with **First and last pieces first** (on by default) its end comes early
@@ -490,19 +490,19 @@ This release tightens what AIO accepts from torrents.
   finished where a scarce piece's only holder left. Torrents already in the list carry on, with
   nothing checked again. AIO also honours a peer's request to cancel a piece it no longer needs,
   so its upload isn't spent on data nobody wants.
-- **RSS feeds** ([#39](https://github.com/aio-download-manager/aio-download-manager/issues/39)): **Tasks →
+- **RSS feeds** ([#39](https://github.com/soleki/aio-download-manager/issues/39)): **Tasks →
   RSS feeds...** watches RSS and Atom feeds of torrents, lists their articles (download one by
   hand), and its download rules add the new ones whose titles they match: words or regular
   expressions, words to skip, an episode filter (`1x2;1x5-8;2x1-`) that takes each episode once, a
   folder per rule. A feed's backlog is never downloaded by itself.
-- **Torrent commands** ([#39](https://github.com/aio-download-manager/aio-download-manager/issues/39)): a
+- **Torrent commands** ([#39](https://github.com/soleki/aio-download-manager/issues/39)): a
   torrent's right-click menu has **Torrent → Recheck files**, **Reannounce**, **Add trackers...**
   and **Copy magnet link**. Its Files tab can tick and untick files while it runs. A `.torrent`
   file's web address, in Add URL or from the browser, opens Add torrent with what the file holds.
   TORRENT is in Options → File types' defaults, so the browser hands `.torrent` files over; a
   list saved before keeps what it had.
 - **Seeding and upload limits, and a share ratio that lasts**
-  ([#39](https://github.com/aio-download-manager/aio-download-manager/issues/39)): under "Keep sharing
+  ([#39](https://github.com/soleki/aio-download-manager/issues/39)): under "Keep sharing
   torrents after they finish", Torrent settings can stop sharing a finished torrent at a share
   ratio, or after it has been shared for some minutes; both off by default. A torrent stopped so
   says it in its event log and isn't shared again at the next start. Torrent settings can limit
@@ -510,14 +510,14 @@ This release tightens what AIO accepts from torrents.
   it. Its General tab now counts what it sent and how long it shared over all its runs, so the
   share ratio no longer starts again at 0 after a pause or a restart.
 - **Torrent settings: the network is yours to choose**
-  ([#40](https://github.com/aio-download-manager/aio-download-manager/issues/40)): accept incoming
+  ([#40](https://github.com/soleki/aio-download-manager/issues/40)): accept incoming
   connections or not, map the port with UPnP or not, a fixed port, the DHT, finding peers on the
   local network, a SOCKS5 proxy from Proxy / Socks (which turns off what would go around it), an
   IP blocklist (P2P or eMule format, fetched again every 7 days), and stopping the torrent engine
   when no torrent runs. A new help page, [Torrents and your security](docs/torrent-security.md),
   says what others can see and what each switch does.
 - **Torrents through your debrid account**
-  ([#44](https://github.com/aio-download-manager/aio-download-manager/issues/44)): with **Send torrents and
+  ([#44](https://github.com/soleki/aio-download-manager/issues/44)): with **Send torrents and
   magnet links to the first account instead of to peers** ticked (**Options → Accounts**), a
   magnet link or a `.torrent` file goes to the account. Real-Debrid, AllDebrid and Premiumize
   download the torrent on their servers, and the list shows how far they are (**45% at
@@ -527,7 +527,7 @@ This release tightens what AIO accepts from torrents.
 
 ##### Debrid accounts, experimental
 
-- **Real-Debrid, AllDebrid and Premiumize** ([#44](https://github.com/aio-download-manager/aio-download-manager/issues/44)):
+- **Real-Debrid, AllDebrid and Premiumize** ([#44](https://github.com/soleki/aio-download-manager/issues/44)):
   **Options → Accounts** keeps your debrid service accounts. Real-Debrid signs in by code in the
   browser, or with your API token; AllDebrid by a PIN in the browser or with an API key, and AIO
   waits while it prepares a slow link; Premiumize with its API key. A link from a file host your
@@ -539,7 +539,7 @@ This release tightens what AIO accepts from torrents.
   Experimental: built from the services' public API documentation, not yet confirmed with a real
   paid account.
 - **One link directly, and the command line**
-  ([#44](https://github.com/aio-download-manager/aio-download-manager/issues/44)): **Download File Info**
+  ([#44](https://github.com/soleki/aio-download-manager/issues/44)): **Download File Info**
   says which account a link goes through (**Download through Real-Debrid (your account)**);
   untick it to download that link directly. **File Properties** has the same choice for a
   download in the list, and AIO keeps it after a restart. The command line's `get` and `resume`
@@ -558,7 +558,7 @@ This release tightens what AIO accepts from torrents.
   Chrome offers it by itself once AIO is installed, and the website, the help and the README
   offer **Add to Firefox** and **Add to Chrome** first. The store's copy needs this release of
   AIO: the helper of AIO 0.2.x serves only the copy in AIO's own folder, and the browser refuses
-  the store's ([#208](https://github.com/aio-download-manager/aio-download-manager/issues/208)). The
+  the store's ([#208](https://github.com/soleki/aio-download-manager/issues/208)). The
   store's copy shows no Download video button on YouTube, whose downloads the store's policy
   forbids; **Tasks → Download video from a page** still takes any page.
 - **AIO offers the browser extension**: until a browser's extension has reached AIO, each start
@@ -575,7 +575,7 @@ This release tightens what AIO accepts from torrents.
   the installed copy, the browsers can find AIO, which browsers' extension connected) and
   offers **Set it up** when the browsers can't find AIO.
 - **The extension lists the media a page has loaded**
-  ([#38](https://github.com/aio-download-manager/aio-download-manager/issues/38)). The toolbar button's
+  ([#38](https://github.com/soleki/aio-download-manager/issues/38)). The toolbar button's
   window has **Media on this page**: the HLS and DASH streams the page's players loaded (each
   once, with its qualities and length) and the video and sound files it played, with their size.
   **Download** sends a stream to the Download video window and a file to the list, with the
@@ -583,7 +583,7 @@ This release tightens what AIO accepts from torrents.
   give up can still be saved. Copy-protected (DRM) streams are listed as **Protected** and never
   sent. Nothing new to allow: the extension already watched the tab's responses.
 - **Downloads from a browser behind a VPN or proxy extension go through it too**
-  ([#42](https://github.com/aio-download-manager/aio-download-manager/issues/42)): the browser extension
+  ([#42](https://github.com/soleki/aio-download-manager/issues/42)): the browser extension
   passes the proxy the browser uses for a download (an extension's, or its settings' manual proxy
   or auto-config script) with it. AIO downloads through the same proxy while **Options → Proxy /
   Socks → Use proxy/socks from a browser's request** is on, which is the default. A proxy that
@@ -596,7 +596,7 @@ This release tightens what AIO accepts from torrents.
   nothing new. There the extension reads the browser's proxy settings: the server for the
   download's scheme (honouring their bypass list), or their auto-config script. Addresses on
   this computer (localhost, 127.0.0.1) go straight to it, as the browser sends them.
-- **Zen, Helium and other browsers built on Firefox or Chromium** ([#41](https://github.com/aio-download-manager/aio-download-manager/issues/41)):
+- **Zen, Helium and other browsers built on Firefox or Chromium** ([#41](https://github.com/soleki/aio-download-manager/issues/41)):
   the extension reaches AIO in them, also when one is the only browser on Linux or macOS (Zen
   reads Firefox's folder, which AIO now creates; Helium its own). **Add AIO Download Manager
   to your browser** lists them, Zen, LibreWolf, Floorp and Waterfox by their own names (Options
@@ -604,14 +604,14 @@ This release tightens what AIO accepts from torrents.
   itself lists, so Helium is no longer taken for Chrome. Flatpak browsers can't start AIO's
   helper, which the help page now says.
 - **AIO says why the browser kept a download**
-  ([#208](https://github.com/aio-download-manager/aio-download-manager/issues/208)): every download left
+  ([#208](https://github.com/soleki/aio-download-manager/issues/208)): every download left
   to the browser by Options is a line in AIO's log naming the setting that decided (its type
   isn't in **File types**, its site or address is excluded, it's under the minimum size, the
   browser is unticked, browser integration is off, or the extension may not read the site), and
   the extension's button shows the last one, with the file's name. A download from a private
   window is logged without its name or site.
 - **More file types taken from the browser by default**
-  ([#208](https://github.com/aio-download-manager/aio-download-manager/issues/208)): today's installers and
+  ([#208](https://github.com/soleki/aio-download-manager/issues/208)): today's installers and
   packages (DMG and PKG for macOS, DEB, RPM and APPIMAGE for Linux, MSIX, APPX, APPXBUNDLE and CAB
   for Windows, JAR), archives (XZ, ZST, TGZ, TXZ) and WEBM, FLAC and OPUS join **Options → File
   types**. A list never edited gains them on the next start; one you edited stays as it is.
@@ -628,14 +628,14 @@ This release tightens what AIO accepts from torrents.
 
 ##### Remote control, servers and scripts
 
-- **Control AIO from your phone** ([#141](https://github.com/aio-download-manager/aio-download-manager/issues/141)):
+- **Control AIO from your phone** ([#141](https://github.com/soleki/aio-download-manager/issues/141)):
   **Options → Remote**, off by default. A phone or another computer on the local network, paired
   with a code (or a QR code) AIO shows, opens a page AIO serves over HTTPS: it adds links, magnet
   links and `.torrent` files, shows the list with its progress, pauses, starts and removes
   downloads, and starts and stops the queues, in the phone's language. Only paired devices are
   answered, each removable in Options, and only on the computer's private network addresses.
   [Guide](docs/remote-control.md).
-- **Run AIO on a server** ([#157](https://github.com/aio-download-manager/aio-download-manager/issues/157)):
+- **Run AIO on a server** ([#157](https://github.com/soleki/aio-download-manager/issues/157)):
   `aio-download-manager --headless` runs AIO without a window (a home server, a NAS, Docker,
   Unraid), its folders and port set by flags or the environment; a `Dockerfile`, a Compose file
   and an Unraid template come with it. Phones pair with the code it prints (or
@@ -647,7 +647,7 @@ This release tightens what AIO accepts from torrents.
 ##### Accounts, the Scheduler and support
 
 - **Sign-ins in the system's keychain**
-  ([#44](https://github.com/aio-download-manager/aio-download-manager/issues/44)): debrid accounts, Sites
+  ([#44](https://github.com/soleki/aio-download-manager/issues/44)): debrid accounts, Sites
   Logins' passwords and the proxy's password are kept in Windows Credential Manager, in the
   system keyring on Linux (Secret Service: GNOME Keyring, KeePassXC and others) and in the
   macOS keychain, and the settings keep only a reference. Those already saved move there on
@@ -657,7 +657,7 @@ This release tightens what AIO accepts from torrents.
   Accounts** says where they are. A portable copy keeps them in its own folder, and uninstalling
   with **remove the download list and settings** removes them from Credential Manager too.
 - **The Scheduler wakes the computer to run a queue**
-  ([#142](https://github.com/aio-download-manager/aio-download-manager/issues/142)): tick **Wake the
+  ([#142](https://github.com/soleki/aio-download-manager/issues/142)): tick **Wake the
   computer to run this queue** under the start time, and a sleeping computer is woken a minute
   before the queue starts and kept awake while it runs; the line under it says when. On Windows
   it needs **Allow wake timers** in the power plan: when that is off the Scheduler says so, with a
@@ -671,7 +671,7 @@ This release tightens what AIO accepts from torrents.
 
 ##### Linux
 
-- **The AppImage updates through AppImage tools too** ([#24](https://github.com/aio-download-manager/aio-download-manager/issues/24)):
+- **The AppImage updates through AppImage tools too** ([#24](https://github.com/soleki/aio-download-manager/issues/24)):
   it carries the address of its updates, and each release has its `.AppImage.zsync`, so
   AppImageLauncher, Gear Lever and AppImageUpdate download only the parts that changed.
   **Update now** works as before.
@@ -683,7 +683,7 @@ This release tightens what AIO accepts from torrents.
 ##### The website
 
 - **A page for every feature, and a Themes page**
-  ([#260](https://github.com/aio-download-manager/aio-download-manager/issues/260)): each feature has a page
+  ([#260](https://github.com/soleki/aio-download-manager/issues/260)): each feature has a page
   of its own, with the real window, where to find it in the app, since which version, and what it
   can't do yet; the home page lists them all, by group. The Themes page shows every built-in theme
   in its light and dark side, and how to make your own theme file, try it without building AIO,
@@ -705,7 +705,7 @@ This release tightens what AIO accepts from torrents.
 - The address the browser was given is kept along with where its redirects led, so an expired
   signed link (a GitHub release, a cloud drive) is renewed when resumed, and a site excluded in
   Options is left alone even when it redirects to another.
-- **AIO follows every kind of redirect a browser does** ([#28](https://github.com/aio-download-manager/aio-download-manager/issues/28)):
+- **AIO follows every kind of redirect a browser does** ([#28](https://github.com/soleki/aio-download-manager/issues/28)):
   any HTTP redirect (301, 302, 303, 307, 308), up to 20 in a row instead of 10, and the pages
   download sites put in between ("your download starts in a moment"), which lead on with a
   `Refresh` header or a `<meta http-equiv="refresh">`: their wait is kept (up to 10 seconds), and
@@ -725,7 +725,7 @@ This release tightens what AIO accepts from torrents.
 
 ##### Smaller and lighter
 
-- **AIO's programs and downloads are much smaller** ([#25](https://github.com/aio-download-manager/aio-download-manager/issues/25)):
+- **AIO's programs and downloads are much smaller** ([#25](https://github.com/soleki/aio-download-manager/issues/25)):
   on Windows, the programs went from 93 MB to 41 MB (`aio-download-manager.exe` from 61 MB to
   38 MB, the command line from 28 MB to a 0.2 MB launcher), and setup.exe from 23 MB to 16 MB.
   On Linux the AppImage went from 36 MB to 20 MB, the .deb from 27 MB to 17 MB.
@@ -742,15 +742,15 @@ This release tightens what AIO accepts from torrents.
   - The installer packs tighter, and AIO's own code no longer carries the build machine's
     folder paths (a bundled C library still keeps a few of its own).
   - Later, the program is built for size
-    ([#158](https://github.com/aio-download-manager/aio-download-manager/issues/158)), which takes the
+    ([#158](https://github.com/soleki/aio-download-manager/issues/158)), which takes the
     installer from 16.1 to 13.6 MB and the zips from 19.3 to 15.6 MB, with the same features and
     the same download speed.
-- **Two smaller macOS downloads** ([#25](https://github.com/aio-download-manager/aio-download-manager/issues/25)):
+- **Two smaller macOS downloads** ([#25](https://github.com/soleki/aio-download-manager/issues/25)):
   a .dmg for Apple Silicon (`-macos-arm64`, about 14 MB) and one for Intel (`-macos-x86_64`,
   about 16 MB) instead of one universal .dmg of 80 MB. From 0.2.4 or older, update once by hand:
   **Download** in Check for updates opens the release; pick your Mac's .dmg. **Update now**
   works again after that.
-- **Less memory in the notification area** ([#72](https://github.com/aio-download-manager/aio-download-manager/issues/72)):
+- **Less memory in the notification area** ([#72](https://github.com/soleki/aio-download-manager/issues/72)):
   closed to the tray, or minimized there (on by default), AIO gives the memory it isn't using back
   to Windows. Task Manager's **Memory** drops from about 50 MB to under 10 MB (with 500 downloads
   in the list, from 58 to about 14 MB). It gives it back again 2 minutes after hiding, when the
@@ -762,7 +762,7 @@ This release tightens what AIO accepts from torrents.
 
 ##### Reports, translations and help
 
-- **Freeze reports say what kind of freeze it was** ([#57](https://github.com/aio-download-manager/aio-download-manager/issues/57)):
+- **Freeze reports say what kind of freeze it was** ([#57](https://github.com/soleki/aio-download-manager/issues/57)):
   AIO measures how much processor time the window got while it didn't answer. The report then
   says whether it ran all along (a loop), waited (a deadlock, or the disk or the network), or
   hardly ran at all, which means a computer too busy to run AIO or slow to load it from disk,
@@ -777,8 +777,8 @@ This release tightens what AIO accepts from torrents.
   `#, machine` line a person deleted is kept by `tools/i18n/translate.py` in every case (`--redo`
   included; a check it fails is printed for the person to decide), and CI fails a pull request
   that drops such a row or marks it `#, machine` again (`tools/i18n/reviewed_guard.py`). The first
-  reviewed catalog is Italian ([#150](https://github.com/aio-download-manager/aio-download-manager/pull/150)).
-- **The help shows what it describes** ([#228](https://github.com/aio-download-manager/aio-download-manager/issues/228)):
+  reviewed catalog is Italian ([#150](https://github.com/soleki/aio-download-manager/pull/150)).
+- **The help shows what it describes** ([#228](https://github.com/soleki/aio-download-manager/issues/228)):
   every guide and the main help pages now have pictures of the windows they explain, cropped to
   what matters, numbered where a step points at one control, and step strips for the usual flows
   (a download from the browser, a first download, a video, a torrent, a queue overnight). On the
@@ -788,7 +788,7 @@ This release tightens what AIO accepts from torrents.
 
 ##### For developers
 
-- **A Linux test machine, scripted** (part of [#164](https://github.com/aio-download-manager/aio-download-manager/issues/164)):
+- **A Linux test machine, scripted** (part of [#164](https://github.com/soleki/aio-download-manager/issues/164)):
   `tools/lab/linux-vm/` sets up an Ubuntu 24.04 desktop in VirtualBox from a Windows host
   (`vm.ps1`: hardware, headless start, linked clones; `setup.sh`: packages, Rust, Node, the
   browsers, UI automation, an unlocked keyring), builds any branch or pull request there with a
@@ -803,7 +803,7 @@ This release tightens what AIO accepts from torrents.
   (`win.sh`, `win-host.sh`); and a store package is checked before it ships (`store-check.mjs`,
   `chrome-menu.mjs`).
 - **Linux builds and window shots in minutes, on WSL2** (part of
-  [#164](https://github.com/aio-download-manager/aio-download-manager/issues/164)): `tools/lab/wsl/` sets up
+  [#164](https://github.com/soleki/aio-download-manager/issues/164)): `tools/lab/wsl/` sets up
   `aio-lab`, an Ubuntu 24.04 WSL2 distribution of its own, which builds any branch or pull request
   for Linux at the computer's full speed (`build.sh`: about 5 minutes from scratch, under a minute
   after a change, against 15 to 60 in the VirtualBox machine), shoots AIO's windows in any language
@@ -811,9 +811,9 @@ This release tightens what AIO accepts from torrents.
   against 40), compares OpenGL and Vulkan pixel by pixel (`renderers.sh`), and hands a build to a
   VirtualBox machine for what needs a real desktop (`deploy.ps1`).
 - **The engine tests no longer fail on a busy computer**
-  ([#123](https://github.com/aio-download-manager/aio-download-manager/issues/123),
-  [#136](https://github.com/aio-download-manager/aio-download-manager/issues/136),
-  [#201](https://github.com/aio-download-manager/aio-download-manager/issues/201)):
+  ([#123](https://github.com/soleki/aio-download-manager/issues/123),
+  [#136](https://github.com/soleki/aio-download-manager/issues/136),
+  [#201](https://github.com/soleki/aio-download-manager/issues/201)):
   - the pause-and-resume and event-log tests no longer depend on how fast the machine is: the lab
     server can hold a byte back until a test lets it go (`stall_at`), and a test can wait until
     every request it made is in the server's log (#123);
@@ -832,7 +832,7 @@ This release tightens what AIO accepts from torrents.
     can hand out such links (`/redirect?uses=N`) and pace answers to range requests on their own
     (`range_rate`) (#201).
 - **The host connection limit test tells a reconnect from a connection too many**
-  ([#224](https://github.com/aio-download-manager/aio-download-manager/issues/224)). A server sees that a
+  ([#224](https://github.com/soleki/aio-download-manager/issues/224)). A server sees that a
   client dropped an answer only when it next writes to it, so on a busy computer a connection
   that reconnects can be refused once while the server still counts its old answer. The lab
   server now logs, with each refusal, how far the answers holding the client's slots had been
@@ -851,7 +851,7 @@ This release tightens what AIO accepts from torrents.
   icon in the flag's place, instead of "this computer or the local network" with nothing; the dot
   between the place and the time is round, where the font's thin "·" read as an apostrophe.
 - **Windows: a slow start no longer turns Direct3D off** (part of
-  [#280](https://github.com/aio-download-manager/aio-download-manager/issues/280)): AIO gives Direct3D 10
+  [#280](https://github.com/soleki/aio-download-manager/issues/280)): AIO gives Direct3D 10
   seconds to show its first frame, and goes back to OpenGL when it doesn't. Those 10 seconds
   counted AIO's own loading too (the list, the fonts, the icons), which can take that long by
   itself on a busy computer just after it starts, so Direct3D was taken for failing and OpenGL drew
@@ -859,12 +859,12 @@ This release tightens what AIO accepts from torrents.
   which graphics card and driver (OpenGL's too), and why, near their top, where a report cut to fit
   still has it.
 - **Linux: torrents work on a system without CA certificates too** (part of
-  [#264](https://github.com/aio-download-manager/aio-download-manager/issues/264)): the torrent engine built
+  [#264](https://github.com/soleki/aio-download-manager/issues/264)): the torrent engine built
   its own connection for the trackers, which can't be made without them, so no torrent or magnet
   link started there. It now uses AIO's: peers, the DHT and `http://` trackers work, and an
   `https://` tracker fails saying there are no certificates to check it with.
 - **Linux: uninstalling the .deb or .rpm leaves no browser files behind**
-  ([#266](https://github.com/aio-download-manager/aio-download-manager/issues/266)): AIO wrote the files
+  ([#266](https://github.com/soleki/aio-download-manager/issues/266)): AIO wrote the files
   that tell each browser where its helper is in every user's home folder, and `apt remove` or
   `dnf remove` left them there, naming a program that was gone. The packages now install them for
   everyone, in each browser's own folder (Chrome and Brave, Chromium and Vivaldi, Edge, Firefox,
@@ -874,7 +874,7 @@ This release tightens what AIO accepts from torrents.
   folder), still get them there.
 ##### Windows, menus and dialogs
 
-- **Sharper text on Windows** ([#262](https://github.com/aio-download-manager/aio-download-manager/issues/262)):
+- **Sharper text on Windows** ([#262](https://github.com/soleki/aio-download-manager/issues/262)):
   Segoe UI and Tahoma are grid-fitted across as well as up and down, and each letter starts on a
   whole pixel, as Windows draws its own grey text: upright strokes were two grey pixels wide at
   100 % and 125 %, which read as blurred.
@@ -887,7 +887,7 @@ This release tightens what AIO accepts from torrents.
   shuts the menu whatever the pointer rests on; a press on a title still shuts its own menu or
   opens another.
 - **Menus and the drop target without a black band across their top**
-  ([#208](https://github.com/aio-download-manager/aio-download-manager/issues/208)): on a Windows 11
+  ([#208](https://github.com/soleki/aio-download-manager/issues/208)): on a Windows 11
   Insider build (22635), every menu and submenu showed a black band a title bar tall across its
   top and a thin one down its left side, its items moved down by as much and its last ones cut
   off; so did the drop target (Tasks → Show drop target), its icon moved down. Each of these
@@ -896,7 +896,7 @@ This release tightens what AIO accepts from torrents.
   windows, as Windows' own menus are, with nothing above their contents to take for a title bar;
   every window of AIO without a title bar is made one the same way.
 - **The progress window, and the windows with a style theme's title bar, without a black band
-  across their top** ([#208](https://github.com/aio-download-manager/aio-download-manager/issues/208)): on
+  across their top** ([#208](https://github.com/soleki/aio-download-manager/issues/208)): on
   the same Windows 11 Insider build, the progress window showed a black band a title bar tall
   above its own title bar and a thin one down its left side, its contents moved down and cut off
   at the bottom; so could every dialog and the main window with Metro, Luna, Aero or Aqua. AIO
@@ -907,7 +907,7 @@ This release tightens what AIO accepts from torrents.
   Moving them by their title bar, their taskbar button, Alt+Tab and the window menu (Alt+Space,
   or a right-click on the title bar) work as before. Windows 10 keeps the frames it had.
 - **Windows: Download File Info and the progress window open in front of the browser**
-  ([#208](https://github.com/aio-download-manager/aio-download-manager/issues/208)): a download handed over
+  ([#208](https://github.com/soleki/aio-download-manager/issues/208)): a download handed over
   by the browser could open its window behind the browser, and stay there. Windows lets a
   program in the background take the foreground only with the browser's say-so, which the user's
   next click or key ends, and a window refused it opens under the program in front. Every dialog
@@ -915,27 +915,27 @@ This release tightens what AIO accepts from torrents.
   programs' windows, without taking the keyboard from the one being typed in: a click on it does,
   as with Download complete.
 - **A window closed with its title bar's × no longer turns black first**
-  ([#207](https://github.com/aio-download-manager/aio-download-manager/issues/207)): every dialog and the
+  ([#207](https://github.com/soleki/aio-download-manager/issues/207)): every dialog and the
   progress window turned black for a moment when closed with the × or Alt+F4, rather than with
   Esc or one of its buttons: one to several seconds on Linux, a few hundredths of a second on
   Windows. The window now keeps its contents until it goes.
 - **Dark mode: grey notes and error texts are easier to read**
-  ([#45](https://github.com/aio-download-manager/aio-download-manager/issues/45)): they now have the
+  ([#45](https://github.com/soleki/aio-download-manager/issues/45)): they now have the
   contrast WCAG asks for (4.5:1) on every dark surface, Options' failed checks no longer use light
   mode's dark red on the dark dialog, and an editable drop-down's arrow is tinted dark under the
   pointer.
 - **Download complete shows above other programs' windows**, as IDM's does, so the end of a
-  download isn't missed ([#77](https://github.com/aio-download-manager/aio-download-manager/issues/77)):
+  download isn't missed ([#77](https://github.com/soleki/aio-download-manager/issues/77)):
   it doesn't take the keyboard from the program being typed in, and once clicked it is a window
   like any other. **Options opened from the extension's Button settings... comes to the front**
-  ([#77](https://github.com/aio-download-manager/aio-download-manager/issues/77)), instead of opening
+  ([#77](https://github.com/soleki/aio-download-manager/issues/77)), instead of opening
   behind the browser on Windows.
 - **Dragging the file out of Download complete works in every language**
-  ([#78](https://github.com/aio-download-manager/aio-download-manager/issues/78)): the handle looked for the
+  ([#78](https://github.com/soleki/aio-download-manager/issues/78)): the handle looked for the
   English window title, so outside English the drag did nothing. The handle now says what it does
   on hover. It is Windows only, and no longer shown on Linux and macOS, where it did nothing.
 - **Help opens the website's help pages, in your language**
-  ([#227](https://github.com/aio-download-manager/aio-download-manager/issues/227)): **Help contents**,
+  ([#227](https://github.com/soleki/aio-download-manager/issues/227)): **Help contents**,
   **Tutorials**, **Scheduler and queues**, **Video downloads**, the **Help** buttons of Options and
   the Scheduler, and the browser extension window's tutorial and help links opened the docs on
   GitHub (the Options and Scheduler buttons a page that wasn't there). They open
@@ -946,7 +946,7 @@ This release tightens what AIO accepts from torrents.
 ##### Every language
 
 - **Buttons fit their text in every language, in every window**
-  ([#192](https://github.com/aio-download-manager/aio-download-manager/issues/192)): many windows gave
+  ([#192](https://github.com/soleki/aio-download-manager/issues/192)): many windows gave
   their buttons a width made for English, so a longer translation was cut with "..." (German
   **Später herunterla...** in Download File Info, **Hilfsprogramme...** in Download a gallery,
   Russian **Открыть с помощью...** in Download complete, French **Nouvelle file d’attente** in the
@@ -970,7 +970,7 @@ This release tightens what AIO accepts from torrents.
     translation review brought (such as Russian's Hibernate) are back to their earlier, shorter
     wording.
 - **Download video: the buttons fit their text in every language**
-  ([#172](https://github.com/aio-download-manager/aio-download-manager/issues/172)): in German **ffmpeg
+  ([#172](https://github.com/soleki/aio-download-manager/issues/172)): in German **ffmpeg
   installieren** showed as "ffmpeg installie...", and in Russian **Helpers...** and **Install
   ffmpeg** were cut too. Each button is now as wide as its translated text (English is unchanged),
   and the page's title stops before the Install button instead of running under it. In Arabic
@@ -980,13 +980,13 @@ This release tightens what AIO accepts from torrents.
   fit its label where there is room, through a shared helper other buttons can use.
 - **Add torrent: the labels fit in every language**: in German, **Speichern unter** ran under
   its field.
-- **A long file name ran out of the progress window** ([#62](https://github.com/aio-download-manager/aio-download-manager/issues/62)):
+- **A long file name ran out of the progress window** ([#62](https://github.com/soleki/aio-download-manager/issues/62)):
   on the **Options on completion** tab, a longer translation of "Save To:" (Turkish, German…)
   ran into the path, and the path ran past the window's edge. The label now takes the room its
   language needs, and the path is shortened in the middle, keeping the file's name in sight,
   and shown whole on hover; right-to-left languages included.
 - **The crash report window in other languages**
-  ([#204](https://github.com/aio-download-manager/aio-download-manager/issues/204)): in any language but
+  ([#204](https://github.com/soleki/aio-download-manager/issues/204)): in any language but
   English, the report in its box ran together on a few long lines, as its line breaks were taken
   for a translation's and flowed again. The report now keeps its own lines in every language, and
   in Arabic and Persian it reads left to right, from the box's left edge, as the English data it
@@ -994,39 +994,39 @@ This release tightens what AIO accepts from torrents.
   their lines the same way. **End and restart AIO** showed cut in German, French, Russian and
   Arabic: the buttons are now as wide as their text, the others giving back room they don't need.
 - **The crash report window's status line stays inside the window**
-  ([#164](https://github.com/aio-download-manager/aio-download-manager/issues/164)): the line above the
+  ([#164](https://github.com/soleki/aio-download-manager/issues/164)): the line above the
   check box ("The symbols couldn't be fetched: …", an issue's title, a translation) ran past the
   window's right edge, or its left edge in Persian. It is now cut with "…" at the margin and shown
   whole under the pointer. Its title ("AIO Download Manager crash report") is now in AIO's
   language too; it was always in the system's. On Windows that also gives its title bar AIO's
   light or dark again in every language: outside English it kept Windows' own mode.
 - **The extension's popup: Open AIO Download Manager shows whole**
-  ([#164](https://github.com/aio-download-manager/aio-download-manager/issues/164)): on Linux, whose fonts
+  ([#164](https://github.com/soleki/aio-download-manager/issues/164)): on Linux, whose fonts
   are wider, and in longer languages, the button was cut to "Open AIO Do…". Each button is now
   as wide as its text, and Options moves below it when both don't fit on one line.
-- **Numbers are written the interface language's way** ([#128](https://github.com/aio-download-manager/aio-download-manager/issues/128)):
+- **Numbers are written the interface language's way** ([#128](https://github.com/soleki/aio-download-manager/issues/128)):
   counts, sizes, speeds, percentages and the list's columns group and point their digits as the
   chosen language does (German `10.200` and `1,50 MB`, French `10 200`, Hindi `1,00,000`),
   whatever the Windows region; a region in the same language keeps its own way (Swiss German
   `10’200`). English is unchanged.
 - **Download complete's Open with... stayed in English** in every other language
-  ([#80](https://github.com/aio-download-manager/aio-download-manager/issues/80)). The tool that collects
+  ([#80](https://github.com/soleki/aio-download-manager/issues/80)). The tool that collects
   AIO's texts for translation now also finds labels given through a window's own helpers, and
   checks in CI that it keeps finding them.
 - **Download File Info's errors are worded in the interface language**, as the list's are.
 - Bangla shows Bangladesh's flag instead of India's, in the language picker, on the website and
-  in the README ([#27](https://github.com/aio-download-manager/aio-download-manager/issues/27)).
+  in the README ([#27](https://github.com/soleki/aio-download-manager/issues/27)).
 
 ##### Linux
 
-- **Ubuntu's Firefox reaches AIO** (part of [#164](https://github.com/aio-download-manager/aio-download-manager/issues/164)):
+- **Ubuntu's Firefox reaches AIO** (part of [#164](https://github.com/soleki/aio-download-manager/issues/164)):
   the Snap Firefox never makes the folder AIO looked for, so browser integration wasn't set up
   for it and its extension couldn't find AIO. It is now, and the Snap goes through the desktop,
   which asks once (**Allow**); the help says how to be asked again after **Don't allow**.
   Chromium as a Snap ran AIO's helper inside its sandbox, away from AIO (it started a second,
   sandboxed AIO): AIO no longer offers it, and the help says why.
 - **Brave Origin connects, and the AppImage's helper is always there**
-  ([#253](https://github.com/aio-download-manager/aio-download-manager/issues/253)): Brave Origin keeps
+  ([#253](https://github.com/soleki/aio-download-manager/issues/253)): Brave Origin keeps
   its settings in a folder of its own (`~/.config/BraveSoftware/Brave-Origin`), which AIO didn't
   know, so its extension said AIO wasn't installed. AIO now sets up Brave Origin, the Beta, Dev
   and Nightly versions of Brave, Chrome and Edge, and Vivaldi's snapshot; on macOS, Brave reads
@@ -1037,7 +1037,7 @@ This release tightens what AIO accepts from torrents.
   says when the helper program is missing, when no browser was found, or why setting it up
   failed.
 - **Dark Mode support follows the desktop, on every desktop**
-  ([#156](https://github.com/aio-download-manager/aio-download-manager/issues/156)): **View → Dark Mode
+  ([#156](https://github.com/soleki/aio-download-manager/issues/156)): **View → Dark Mode
   support** did nothing on Linux: AIO asked the window system for the desktop's light or dark
   setting, and X11 never says. It now asks the desktop itself (the freedesktop portal, which KDE,
   GNOME, Cinnamon and most others answer) and follows it as it changes. Where the portal doesn't
@@ -1048,16 +1048,16 @@ This release tightens what AIO accepts from torrents.
   once too: the window waited for its next theme check, up to 20 s on a busy machine, on every
   desktop.
 - **Menus open where they belong**: in a Wayland session they opened in the middle of the screen
-  ([#50](https://github.com/aio-download-manager/aio-download-manager/issues/50)), as Wayland lets no
+  ([#50](https://github.com/soleki/aio-download-manager/issues/50)), as Wayland lets no
   program place its windows, and AIO's menus and drop-down lists are windows it places; AIO now
   runs through XWayland when it is there (`AIO_WAYLAND=1` keeps Wayland). Under tiling
-  compositors such as sway ([#267](https://github.com/aio-download-manager/aio-download-manager/issues/267)),
+  compositors such as sway ([#267](https://github.com/soleki/aio-download-manager/issues/267)),
   through XWayland, the menu bar's menus, their submenus, the right-click menus and the drop-down
   lists still opened in the middle of the screen, as the compositor placed them like windows. They
   are now menu windows no window manager places, as X11 menus are, so they open where AIO puts
   them, on every window manager.
 - **Linux: menus appear at once, as menus, on compositors that animate windows** (Hyprland,
-  picom with fading, [#277](https://github.com/aio-download-manager/aio-download-manager/issues/277)).
+  picom with fading, [#277](https://github.com/soleki/aio-download-manager/issues/277)).
   Before the fix above, Hyprland gave AIO's menus a window's border and slid each one down from
   the top of the screen. And moving from title to title along the menu bar closed one menu
   window and opened another, so such a compositor faded each menu out and the next one in at
@@ -1065,7 +1065,7 @@ This release tightens what AIO accepts from torrents.
   submenu's window already did from item to item, and each menu window says which menu it is (a
   drop-down menu, a right-click menu, a drop-down list), as GTK's and Qt's do.
 - **Leaving a submenu no longer closes the whole menu**
-  ([#250](https://github.com/aio-download-manager/aio-download-manager/issues/250)): with a submenu open
+  ([#250](https://github.com/soleki/aio-download-manager/issues/250)): with a submenu open
   (Tasks → Import, Downloads → Speed Limiter), moving the pointer back onto its menu, to another
   item, closed the menu itself as well. Some window managers (KWin, sway) give a submenu's window
   the focus; when the submenu closed, its window handed the focus on, and for a moment no window
@@ -1073,17 +1073,17 @@ This release tightens what AIO accepts from torrents.
   focus stays away (a click in another program). A submenu also closes when the pointer rests on
   another item without moving, instead of waiting for the next move.
 - **The window couldn't be closed** on desktops without a tray, such as MangoWC
-  ([#59](https://github.com/aio-download-manager/aio-download-manager/issues/59)): closing hid it to a tray
+  ([#59](https://github.com/soleki/aio-download-manager/issues/59)): closing hid it to a tray
   that wasn't there. Closing now hides to the tray only when a tray shows AIO's icon, and quits
   otherwise. (The menus and dark mode there: see #50 and #60.)
 - **The first window opens seconds sooner, and no longer freezes on a busy computer**
-  (part of [#164](https://github.com/aio-download-manager/aio-download-manager/issues/164)): AIO asked
+  (part of [#164](https://github.com/soleki/aio-download-manager/issues/164)): AIO asked
   fontconfig for its fonts one at a time (one program for each of some thirty scripts, more each
   time the language list opened) while the window waited, 2 s on an idle computer and long
   enough on a busy one for a freeze report on the very first start. It now asks once, all
   together, while the rest of AIO starts.
 - **Open folder no longer freezes the window**
-  ([#222](https://github.com/aio-download-manager/aio-download-manager/issues/222)): Download complete's
+  ([#222](https://github.com/soleki/aio-download-manager/issues/222)): Download complete's
   **Open folder** asks the desktop's file manager (over D-Bus) to show the file, and AIO waited
   for its answer on the window's own thread. A file manager slow to start, or one that never
   answered (seen on Pop!_OS), froze the window until the freeze report caught it. AIO now asks in
@@ -1095,7 +1095,7 @@ This release tightens what AIO accepts from torrents.
   Mac, the accent colour (every 2 seconds with the Native theme) and the system's version for a
   bug report.
 - **The window no longer freezes when the system's sleep or keychain service is slow**
-  (follows [#222](https://github.com/aio-download-manager/aio-download-manager/issues/222)): a queue set to
+  (follows [#222](https://github.com/soleki/aio-download-manager/issues/222)): a queue set to
   **Wake the computer to run this queue** asks the system to keep the computer awake while it
   runs. On Linux that is logind, which can be slow to answer just after the computer wakes,
   exactly when such a queue starts, and AIO waited for it on the window's own thread (asking
@@ -1106,28 +1106,28 @@ This release tightens what AIO accepts from torrents.
   hide windows in, and in Download File Info the check that **Save As** isn't a folder (slow on a
   network share that doesn't answer), no longer run on the window's thread on every frame.
 - **The .deb and .rpm bring what AIO's window needs** (part of
-  [#164](https://github.com/aio-download-manager/aio-download-manager/issues/164)): on a system without
+  [#164](https://github.com/soleki/aio-download-manager/issues/164)): on a system without
   libxkbcommon-x11 (a minimal install, a container), AIO installed from them stopped at start
   under X11 and XWayland, and without the CA certificates (Debian's minimal install) no download
   started. They now require both, and EGL for Wayland windows. They also require the glibc the
   programs were built against, read from the programs themselves, instead of a fixed version: a
   package built on a newer system no longer installs on an older one where it can't start.
 - **A missing window library is named, with how to install it**
-  ([#265](https://github.com/aio-download-manager/aio-download-manager/issues/265)): from the tar.gz or the
+  ([#265](https://github.com/soleki/aio-download-manager/issues/265)): from the tar.gz or the
   AppImage, on a system without libxkbcommon-x11 (or another library X11 windows need), AIO
   stopped at start with a crash. It now says which library is missing and the command that
   installs it (apt, dnf, zypper, pacman or apk, by the distribution), on the terminal and in a
   message box (zenity or kdialog, when there is one). In a Wayland session it opens its window
   on Wayland instead, saying so.
 - **Plain HTTP downloads work on a system without CA certificates**
-  ([#264](https://github.com/aio-download-manager/aio-download-manager/issues/264)): on a minimal install
+  ([#264](https://github.com/soleki/aio-download-manager/issues/264)): on a minimal install
   without the `ca-certificates` package (the tar.gz, the AppImage or a source build), no download
   started, `http://` ones included ("No CA certificates were loaded from the system"). Plain HTTP
   and FTP now work there, and each HTTPS or FTPS download fails at once, without retrying, saying
   that the computer has no certificates to check the server with and to install
   `ca-certificates`.
 - **Galleries work with the gallery-dl a Linux distribution ships**
-  ([#236](https://github.com/aio-download-manager/aio-download-manager/issues/236)): with Ubuntu 24.04's
+  ([#236](https://github.com/soleki/aio-download-manager/issues/236)): with Ubuntu 24.04's
   gallery-dl 1.26.9 chosen in Helpers, every gallery failed at once ("unrecognized arguments:
   --no-input"): AIO passed options that only newer releases know. AIO now reads the chosen
   gallery-dl's version and passes only what that release accepts, from 1.20 (Ubuntu 22.04) to
@@ -1153,34 +1153,34 @@ This release tightens what AIO accepts from torrents.
   taskbar's progress and saving the list all waited until the window was restored. They run in
   every window state now, and their windows (Download complete, a limit's notice) open at once.
 - **A download or magnet link sent while the window is minimized opens at once**
-  ([#162](https://github.com/aio-download-manager/aio-download-manager/issues/162)): with the main window
+  ([#162](https://github.com/soleki/aio-download-manager/issues/162)): with the main window
   minimized (not to the notification area), a download from the browser or a magnet link was
   accepted but its window waited until AIO was restored. Download File Info and Add torrent now
   open right away, as they do with the window open or in the notification area.
 - AIO closed with an internal error when a window opened while the main window was minimized
   or hidden in the notification area, for example Download File Info for a download from the
   browser, or Add torrent for a magnet link opened in the browser
-  ([#22](https://github.com/aio-download-manager/aio-download-manager/issues/22),
-  [#145](https://github.com/aio-download-manager/aio-download-manager/issues/145)). The cause was in egui,
+  ([#22](https://github.com/soleki/aio-download-manager/issues/22),
+  [#145](https://github.com/soleki/aio-download-manager/issues/145)). The cause was in egui,
   the toolkit AIO is drawn with ([emilk/egui#8470](https://github.com/emilk/egui/issues/8470)),
   and is fixed in AIO's copy of it.
 - **A finished download no longer fails with "part file still in use" on a busy computer**
-  ([#201](https://github.com/aio-download-manager/aio-download-manager/issues/201)): when the last bytes
+  ([#201](https://github.com/soleki/aio-download-manager/issues/201)): when the last bytes
   came in, the connections still running were cut off. One cut off while it read or wrote the
   part file (checking the bytes before a reconnect, for example) left that read or write to finish
   on its own, with the file still open, and renaming the finished file failed. The connections are
   now told to stop and waited for, when a download completes and when it is stopped or fails, so
   none of them outlives it. A stopped download's last writes are also in its saved progress now.
 - **A download's progress file could be written again just after it stopped**
-  ([#106](https://github.com/aio-download-manager/aio-download-manager/issues/106)), and **a download could
+  ([#106](https://github.com/soleki/aio-download-manager/issues/106)), and **a download could
   fail as it finished, with "part file still in use"**
-  ([#116](https://github.com/aio-download-manager/aio-download-manager/issues/116)). AIO saves a
+  ([#116](https://github.com/soleki/aio-download-manager/issues/116)). AIO saves a
   download's progress every few seconds, in a file beside it. A download paused or finished
   during one of those saves could stop before the save was done; that save then wrote an old
   progress file a moment later, or, when the last bytes arrived during it, still held the file. A
   download now stops only once its save is done.
 - **A download too big for the drive is refused on a busy computer too**
-  ([#224](https://github.com/aio-download-manager/aio-download-manager/issues/224)): before a download
+  ([#224](https://github.com/soleki/aio-download-manager/issues/224)): before a download
   starts, AIO checks the drive has room for it. It gave up checking after 5 seconds (a network
   drive that no longer answers can hang), counted from when it asked; on a very busy computer
   the check could wait longer than that just to start, and a download too big for its drive
@@ -1189,7 +1189,7 @@ This release tightens what AIO accepts from torrents.
   shared network folder (`\\server\share`) is checked too, which it wasn't before, and a
   folder that doesn't exist yet is checked on the drive it will be made on.
 - **A server without ranges no longer sends the file twice**
-  ([#136](https://github.com/aio-download-manager/aio-download-manager/issues/136)): when the extra
+  ([#136](https://github.com/soleki/aio-download-manager/issues/136)): when the extra
   connections' answers came late (a busy computer), the download could finish and then start over
   on one connection, fetching the whole file again. AIO now stops its other connections once every
   byte is in, and a server that never said it takes ranges is known for one at its first full
@@ -1198,12 +1198,12 @@ This release tightens what AIO accepts from torrents.
   for its turn under the limit. Stop now ends those waits at once.
 - **Links that work only once** (or hosts that allow one download at a time) failed with "403
   Forbidden" after Download File Info had looked them up
-  ([#28](https://github.com/aio-download-manager/aio-download-manager/issues/28)): the window's look and the
+  ([#28](https://github.com/soleki/aio-download-manager/issues/28)): the window's look and the
   download each asked the server. The download now continues from the answer the window got,
   and asks again only if that connection has closed meanwhile.
 - A download whose address ends in a long token (file hosts such as AnkerGames' mirrors) failed
   with "the path is too long for Windows" before it started
-  ([#28](https://github.com/aio-download-manager/aio-download-manager/issues/28)). Every new download's name
+  ([#28](https://github.com/soleki/aio-download-manager/issues/28)). Every new download's name
   is now shortened to fit its folder (keeping the extension), and when nobody named the file
   (no name from the browser, no answer to the look-up, not edited), it gets the name the server
   gives, as in a browser: `Call-of-Duty-Infinite-Warfare-AnkerGames.zip` rather than the
@@ -1212,11 +1212,11 @@ This release tightens what AIO accepts from torrents.
   link), AIO now goes through the same waiting pages and redirects as the first time, instead
   of giving up on them.
 - **A Google Drive link saved Drive's web page** (a file named `view` or `download`) instead of
-  the file ([#34](https://github.com/aio-download-manager/aio-download-manager/issues/34)).
+  the file ([#34](https://github.com/soleki/aio-download-manager/issues/34)).
 - File names can no longer hide a right-to-left mark (`invoice‮fdp.exe`), and a server's
   Unicode `filename*` name wins over its plain fallback.
 - **A freeze while AIO handles a command is reported again**
-  ([#202](https://github.com/aio-download-manager/aio-download-manager/issues/202)): since the clock and
+  ([#202](https://github.com/soleki/aio-download-manager/issues/202)): since the clock and
   what comes in from outside (a second launch, the browser, the automation API) run in every
   window state, a freeze there opened no crash report window and wrote no freeze report, minimized
   or not. The watchdog now times that part of each frame too.
@@ -1224,7 +1224,7 @@ This release tightens what AIO accepts from torrents.
 ##### The browser
 
 - **Waterfox (and Firefox set to ask what to do with each file): the download stayed in the
-  browser** ([#208](https://github.com/aio-download-manager/aio-download-manager/issues/208)). Firefox's
+  browser** ([#208](https://github.com/soleki/aio-download-manager/issues/208)). Firefox's
   family hands an extension the download only after its *What should … do with this file?*
   dialog, by which time it has already downloaded the file behind the dialog. AIO now takes the
   download as the server's answer arrives, before the dialog: for a file AIO takes, the dialog
@@ -1242,25 +1242,25 @@ This release tightens what AIO accepts from torrents.
 - The extension's right-click menu, and its translation, are set up again cleanly after an
   update.
 - **The browser extension's Download video menu: an item's highlight ran past the menu's
-  edge** ([#81](https://github.com/aio-download-manager/aio-download-manager/issues/81)).
+  edge** ([#81](https://github.com/soleki/aio-download-manager/issues/81)).
 
 ##### Videos
 
 - **HLS and DASH videos from the browser, as their stream**
-  ([#155](https://github.com/aio-download-manager/aio-download-manager/issues/155)): a video played as a
+  ([#155](https://github.com/soleki/aio-download-manager/issues/155)): a video played as a
   stream (most sites' long videos) failed with yt-dlp's "Unsupported URL" when the extension sent
   the page instead of the stream. **Download with AIO Download Manager** in the right-click
   menu on such a video now sends the stream its player loaded, as the button over videos and
   **Media on this page** do. In Firefox it did nothing at all. The cookies sent are those of the
   stream's own server, not the page's.
 - **Streams served as plain text, from addresses without .m3u8 or .mpd**
-  ([#171](https://github.com/aio-download-manager/aio-download-manager/issues/171)): some players load
+  ([#171](https://github.com/soleki/aio-download-manager/issues/171)): some players load
   their stream from such an address, and the extension didn't know it as one. The button over the
   video, the right-click menu and **Media on this page** then sent the page alone, which yt-dlp
   answered "Unsupported URL". Now, when one of them is used and no stream is known, the extension
   reads the start of what the player fetched (a few kilobytes, never on sight) and recognises an
   HLS playlist or a DASH manifest.
-- **Videos that need a sign-in** ([#229](https://github.com/aio-download-manager/aio-download-manager/issues/229)):
+- **Videos that need a sign-in** ([#229](https://github.com/soleki/aio-download-manager/issues/229)):
   - **from the button over them**: the button's cookies reached the Download video window's
     look-up but not the download's own, which then failed with "Sign in to confirm you're not a
     bot";
@@ -1272,19 +1272,19 @@ This release tightens what AIO accepts from torrents.
     host. With an older extension, a YouTube page's cookies (or a site's mobile page's, m. and
     mobile.) go to the whole site.
 - **A video download could fail in AIO while yt-dlp went on and finished it**
-  ([#79](https://github.com/aio-download-manager/aio-download-manager/issues/79)). A line yt-dlp printed in
+  ([#79](https://github.com/soleki/aio-download-manager/issues/79)). A line yt-dlp printed in
   the system's code page rather than UTF-8 (a title in Turkish or Russian on some Windows) ended
   AIO's reading there, and the finished file was then "not said". yt-dlp now always writes
   UTF-8, every line is read to the end, and the saved file is also found by its name. Whenever
   AIO gives a video download up, it ends yt-dlp and everything yt-dlp started, so nothing goes
   on downloading unseen.
 - **Stopping a video download left yt-dlp downloading in the background** on Windows
-  ([#61](https://github.com/aio-download-manager/aio-download-manager/issues/61)): `yt-dlp.exe` starts a
+  ([#61](https://github.com/soleki/aio-download-manager/issues/61)): `yt-dlp.exe` starts a
   second process that does the work, and only the first was ended. Resuming then failed ("yt-dlp
   did not provide information") and a new try crawled, sharing the line with the old one. Each
   helper now runs in a job of its own that Stop ends whole.
 - **YouTube: "Requested format is not available" after AIO moved a video to another server**
-  ([#94](https://github.com/aio-download-manager/aio-download-manager/issues/94)). When the servers this
+  ([#94](https://github.com/soleki/aio-download-manager/issues/94)). When the servers this
   computer can reach don't serve the chosen quality, AIO downloads the nearest quality below it
   (always a video, never the sound alone) and says so in the download's log. With no video left
   at all, it tries the page's own servers. A server yt-dlp couldn't resolve or reach is avoided on
@@ -1297,7 +1297,7 @@ This release tightens what AIO accepts from torrents.
 
 ##### Torrents
 
-- **A magnet link could wait minutes for its file list** ([#92](https://github.com/aio-download-manager/aio-download-manager/issues/92)):
+- **A magnet link could wait minutes for its file list** ([#92](https://github.com/soleki/aio-download-manager/issues/92)):
   in 0.2.4 on Windows, the DHT (how AIO finds peers without trackers) could stop for the rest
   of the session once a computer it asked was gone, so a magnet its trackers didn't serve never
   got its file list. The updated torrent library keeps going, and a test keeps it that way.
@@ -1305,7 +1305,7 @@ This release tightens what AIO accepts from torrents.
   network, and how many answered. After 30 seconds without an answer, it says what may be in
   the way.
 - **Speed limits now work as they do for other downloads**
-  ([#39](https://github.com/aio-download-manager/aio-download-manager/issues/39)): a limit set in a
+  ([#39](https://github.com/soleki/aio-download-manager/issues/39)): a limit set in a
   torrent's progress window changed every torrent's limit, a remembered limit was ignored, the
   Speed Limiter's "for one file" was shared by all torrents together, and "Limit all downloads
   together" left torrents out. Each torrent now has a limit of its own, a remembered one applies
@@ -1321,29 +1321,29 @@ This release tightens what AIO accepts from torrents.
 ##### Screen readers
 
 - **Every row of a list, not only those in view**
-  ([#111](https://github.com/aio-download-manager/aio-download-manager/issues/111)): a list's rows out of
+  ([#111](https://github.com/soleki/aio-download-manager/issues/111)): a list's rows out of
   view (the last qualities of Download video, a long playlist, the downloads) are there too,
   named, with their place ("12 of 40"), and can be scrolled into view or selected. A list of
   thousands offers 300 rows around the view, so it stays as fast.
-- **Lists read as blank items** ([#95](https://github.com/aio-download-manager/aio-download-manager/issues/95)):
+- **Lists read as blank items** ([#95](https://github.com/soleki/aio-download-manager/issues/95)):
   the rows of Download video's qualities, Add torrent's files, the language picker, Options
   (browsers, sounds, the file-type and site lists), the Scheduler and Import now have their names
   (a format and its size, a file's name and size), their check boxes theirs, ticked or not, and
   their selected row; Download video's list is called Quality, Add torrent's Files and the
   sounds' Sounds. Choosing a row from a screen reader (UI Automation's Select) now shows the new
   choice at once: it used to wait for the next mouse move.
-- **List rows sit inside their list** ([#102](https://github.com/aio-download-manager/aio-download-manager/issues/102)):
+- **List rows sit inside their list** ([#102](https://github.com/soleki/aio-download-manager/issues/102)):
   they used to be listed beside it. A screen reader now says which row of how many ("4 of 12"),
   choosing from the list itself works (UI Automation's Selection), and a tree's check box belongs
   to its file's row. The language picker's list and the Options browser list and the Scheduler's
   two lists have names now too.
-- **The Categories pane and the menus** ([#113](https://github.com/aio-download-manager/aio-download-manager/issues/113)):
+- **The Categories pane and the menus** ([#113](https://github.com/soleki/aio-download-manager/issues/113)):
   the pane reads as a tree (each category named with its count, open or shut, selected), the menu
   bar and every right-click menu as menus whose items can be run, and **Shift+F10** or the
   **Menu** key opens the selected category's menu. A menu opened from the keyboard no longer stays
   invisible until the mouse moves.
 - **A window's contents the first time they read it**
-  ([#131](https://github.com/aio-download-manager/aio-download-manager/issues/131)): a window read for the
+  ([#131](https://github.com/soleki/aio-download-manager/issues/131)): a window read for the
   first time (Link grabber, Options, About...) showed only its title bar until it was drawn
   again. It now answers with what it shows at once, as soon as a screen reader is running.
 - **The progress window's Speed Limiter** took a speed set with a screen reader or UI Automation
@@ -1352,7 +1352,7 @@ This release tightens what AIO accepts from torrents.
 
 #### Security
 
-- **Torrents: file names are checked more strictly** ([#40](https://github.com/aio-download-manager/aio-download-manager/issues/40)):
+- **Torrents: file names are checked more strictly** ([#40](https://github.com/soleki/aio-download-manager/issues/40)):
   a torrent with names the system can't write safely is refused, saying which name, and so are
   torrents kept from an earlier run.
 - The torrent library is updated (librqbit 9.1.0).

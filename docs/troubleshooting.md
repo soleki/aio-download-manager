@@ -71,7 +71,7 @@ AIO keeps Internet Download Manager's compact sizes. On a large or high-resoluti
 
 A window larger than the screen at that size (Options at 200 % on a 1366 × 768 screen) opens as large as the screen allows, and the rest scrolls: with the scroll bars, the mouse wheel, or **Tab** to the next control.
 
-AIO tells Windows it draws for each monitor's own scale, so Windows never stretches its windows into blur, and it draws Windows' fonts grid-fitted to whole pixels. If the text still looks blurred, tell us your screen's resolution and Windows' display scale when you [report it](https://github.com/aio-download-manager/aio-download-manager/issues).
+AIO tells Windows it draws for each monitor's own scale, so Windows never stretches its windows into blur, and it draws Windows' fonts grid-fitted to whole pixels. If the text still looks blurred, tell us your screen's resolution and Windows' display scale when you [report it](https://github.com/soleki/aio-download-manager/issues).
 
 ## The window freezes or draws wrongly
 
@@ -90,7 +90,7 @@ On Windows, AIO draws its windows with Direct3D 12; on Linux and macOS, with Ope
 
 ## The setup or AIO won't start
 
-- If Windows says **Windows protected your PC**, click **More info**, check that the file is `AIODownloadManager-<version>-setup.exe` from the [Releases](https://github.com/aio-download-manager/aio-download-manager/releases) page, then click **Run anyway**.
+- If Windows says **Windows protected your PC**, click **More info**, check that the file is `AIODownloadManager-<version>-setup.exe` from the [Releases](https://github.com/soleki/aio-download-manager/releases) page, then click **Run anyway**.
 - AIO runs only once. Starting it again brings the running copy's window to the front. If nothing appears, look for AIO's icon in the notification area.
 - **Linux, from the AppImage or the tar.gz:** if the system lacks a library AIO's window needs (such as `libxkbcommon-x11`), AIO names it on the terminal and in a message box, with the command that installs it (`sudo apt install libxkbcommon-x11-0`, or your distribution's). The .deb and .rpm bring these libraries themselves. In a Wayland session AIO opens its window on Wayland instead.
 - **Linux, the first start is slow:** AIO looks up the system's fonts for every script once, all together, while it starts (fontconfig); a first start on a busy computer can take a few seconds more. Install your distribution's Noto fonts if some scripts or symbols show as boxes.
@@ -101,13 +101,13 @@ A few antivirus programs flag new installers just because they have rarely seen 
 
 To check that your copy is the real one:
 
-1. Download AIO only from [the website](https://aio-download-manager.com) or [GitHub Releases](https://github.com/aio-download-manager/aio-download-manager/releases).
+1. Download AIO only from [the website](https://aio-download-manager.com) or [GitHub Releases](https://github.com/soleki/aio-download-manager/releases).
 2. Get your file's SHA-256. On Windows, run `certutil -hashfile "AIODownloadManager-0.5.0-setup.exe" SHA256`; on Linux, `sha256sum` and the file's name.
 3. Compare it with the same file's line in that release's `SHA256SUMS.txt`.
 
-If they match, it is the file we published. Every release is built on GitHub from the [public source code](https://github.com/aio-download-manager/aio-download-manager), so anyone can read what went into it.
+If they match, it is the file we published. Every release is built on GitHub from the [public source code](https://github.com/soleki/aio-download-manager), so anyone can read what went into it.
 
-If your antivirus quarantined AIO, restore it and add an exception for its folder. If it flags something other than the setup or AIO's own programs, or a copy from anywhere else, don't run it, and please [tell us](https://github.com/aio-download-manager/aio-download-manager/issues).
+If your antivirus quarantined AIO, restore it and add an exception for its folder. If it flags something other than the setup or AIO's own programs, or a copy from anywhere else, don't run it, and please [tell us](https://github.com/soleki/aio-download-manager/issues).
 
 ## HTTPS downloads fail with "no certificates" (Linux)
 
@@ -137,7 +137,7 @@ When there is one, **Update now** downloads it, checks it, puts it in place and 
 | Linux, the .deb or .rpm | Opens the checked package in your system's package installer, which asks for your password. |
 | Linux, another package manager's package (pacman, ...) | Nothing: the window says so, and your system's updates bring the new version. |
 
-AIO installs an update only when the release's list of checksums is signed by AIO's release key and the file matches it; anything else is refused, and **Download** opens the [Releases](https://github.com/aio-download-manager/aio-download-manager/releases) page instead. Updating this way starts with version 0.2.1: earlier versions open the Releases page.
+AIO installs an update only when the release's list of checksums is signed by AIO's release key and the file matches it; anything else is refused, and **Download** opens the [Releases](https://github.com/soleki/aio-download-manager/releases) page instead. Updating this way starts with version 0.2.1: earlier versions open the Releases page.
 
 The AppImage can also be updated by AppImage tools (AppImageLauncher, Gear Lever, AppImageUpdate): it carries the address of its updates, and each release has its `.AppImage.zsync` file, so those tools download only the parts that changed. This starts with the AppImage of the version after 0.2.4.
 
@@ -150,7 +150,7 @@ The AppImage can also be updated by AppImage tools (AppImageLauncher, Gear Lever
 
 Choose **Help → Report a problem**. It opens the bug report form on GitHub with your AIO version, your system and its version, how AIO was installed and its interface language already filled in. Describe what happened, what you expected and the steps that make it happen. For a download, include the address if you can share it, and the reason shown under **Status**.
 
-You can also [open the form yourself](https://github.com/aio-download-manager/aio-download-manager/issues/new?template=bug.yml); it asks for the same details.
+You can also [open the form yourself](https://github.com/soleki/aio-download-manager/issues/new?template=bug.yml); it asks for the same details.
 
 ## Next steps
 

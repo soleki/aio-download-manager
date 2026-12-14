@@ -6,7 +6,7 @@ The portable copy runs straight from a USB stick and keeps its list and settings
 
 ## 1. Put AIO on the stick
 
-1. Download `AIODownloadManager-<version>-portable.zip` from [Releases](https://github.com/aio-download-manager/aio-download-manager/releases).
+1. Download `AIODownloadManager-<version>-portable.zip` from [Releases](https://github.com/soleki/aio-download-manager/releases).
 2. Unzip it onto the stick, for example to `E:\AIO`.
 3. Check that there is a `data` folder next to `aio-download-manager.exe`. That folder is what makes AIO portable. Don't delete it.
 4. Run `aio-download-manager.exe` and pick your language.

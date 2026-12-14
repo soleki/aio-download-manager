@@ -54,8 +54,8 @@ context	source	translation
 
 To send your changes:
 
-- Open a pull request on [GitHub](https://github.com/aio-download-manager/aio-download-manager) with the edited catalog, or
-- [open an issue](https://github.com/aio-download-manager/aio-download-manager/issues) describing what should change, if you'd rather not edit the file.
+- Open a pull request on [GitHub](https://github.com/soleki/aio-download-manager) with the edited catalog, or
+- [open an issue](https://github.com/soleki/aio-download-manager/issues) describing what should change, if you'd rather not edit the file.
 
 ## Next steps
 

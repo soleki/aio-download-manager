@@ -43,7 +43,7 @@ WEB = ROOT / "website"
 CONTENT = WEB / "content"
 OUT = ROOT / "target" / "site"
 SITE = "https://aio-download-manager.com"
-REPO = "https://github.com/aio-download-manager/aio-download-manager"
+REPO = "https://github.com/soleki/aio-download-manager"
 # The Firefox add-on's listing (crates/ipc/src/extension.rs FIREFOX_PAGE): {{AMO}} in pages, and
 # <!--@amo--> for its Add to Firefox button.
 AMO = "https://addons.mozilla.org/firefox/addon/mister-download-manager/"

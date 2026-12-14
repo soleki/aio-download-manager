@@ -62,8 +62,8 @@ These pages explain each part of the program. The tutorials walk through the thi
 - **[Crash reports](crash-reports.md)** — what the crash report window shows when AIO closes unexpectedly or stops responding, what a report contains, and how to send it.
 - **[Troubleshooting](troubleshooting.md)** — what to check when a download fails, the browser doesn't hand over a download, or a schedule doesn't start.
 - **[The browser and AIO aren't connected](browser-help.md)** — what the extension's red **!** means, reason by reason, and how to fix each.
-- **[Releases](https://github.com/aio-download-manager/aio-download-manager/releases)** — download the latest version.
-- **[Report a problem](https://github.com/aio-download-manager/aio-download-manager/issues/new/choose)** — or use **Help → Report a problem** in AIO, which fills in your version, system and how AIO was installed for you.
+- **[Releases](https://github.com/soleki/aio-download-manager/releases)** — download the latest version.
+- **[Report a problem](https://github.com/soleki/aio-download-manager/issues/new/choose)** — or use **Help → Report a problem** in AIO, which fills in your version, system and how AIO was installed for you.
 
 ---
 

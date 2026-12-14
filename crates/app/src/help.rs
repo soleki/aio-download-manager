@@ -12,7 +12,7 @@ use crate::dialogs::{Outcome, window};
 use crate::winui::{self, ButtonKind, r};
 
 /// The repository: problem reports, releases, source, licences.
-pub const REPO: &str = "https://github.com/aio-download-manager/aio-download-manager";
+pub const REPO: &str = "https://github.com/soleki/aio-download-manager";
 /// The creator's GitHub Sponsors page: Help → Support AIO, About's last line. The website, the
 /// extension's popup and the repository's Sponsor button (.github/FUNDING.yml) point there too.
 pub const SPONSORS: &str = "https://github.com/sponsors/anefzaoui";

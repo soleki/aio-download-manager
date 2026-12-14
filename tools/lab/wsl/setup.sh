@@ -13,7 +13,7 @@
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "run as root: wsl -d aio-lab -u root -- bash $0" >&2; exit 2; }
 user=lab
-repo_url=https://github.com/aio-download-manager/aio-download-manager.git
+repo_url=https://github.com/soleki/aio-download-manager.git
 export DEBIAN_FRONTEND=noninteractive
 
 # --- The distribution's own settings (per distribution; .wslconfig is global and stays as it is).

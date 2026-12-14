@@ -17,9 +17,9 @@
 <h3 align="center">Downloads faster than IDM. Free, forever.</h3>
 
 <p align="center">
-  <a href="https://github.com/aio-download-manager/aio-download-manager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-Windows-2a78d6?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0yIDMuNWw4LjUtMS4ydjguMkgyek0xMS41IDIuMkwyMiAuOHY5LjdIMTEuNXpNMiAxMS41aDguNXY4LjJMMiAxOC41ek0xMS41IDExLjVIMjJ2OS43bC0xMC41LTEuNHoiLz48L3N2Zz4%3D" alt="Download for Windows" height="34"></a>
-  <a href="https://github.com/aio-download-manager/aio-download-manager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-macOS-2a78d6?style=flat-square&logo=apple&logoColor=white" alt="Download for macOS" height="34"></a>
-  <a href="https://github.com/aio-download-manager/aio-download-manager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-Linux-2a78d6?style=flat-square&logo=linux&logoColor=white" alt="Download for Linux" height="34"></a>
+  <a href="https://github.com/soleki/aio-download-manager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-Windows-2a78d6?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0yIDMuNWw4LjUtMS4ydjguMkgyek0xMS41IDIuMkwyMiAuOHY5LjdIMTEuNXpNMiAxMS41aDguNXY4LjJMMiAxOC41ek0xMS41IDExLjVIMjJ2OS43bC0xMC41LTEuNHoiLz48L3N2Zz4%3D" alt="Download for Windows" height="34"></a>
+  <a href="https://github.com/soleki/aio-download-manager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-macOS-2a78d6?style=flat-square&logo=apple&logoColor=white" alt="Download for macOS" height="34"></a>
+  <a href="https://github.com/soleki/aio-download-manager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-Linux-2a78d6?style=flat-square&logo=linux&logoColor=white" alt="Download for Linux" height="34"></a>
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/aio-download-manager/aio-download-manager/stargazers"><img src="https://img.shields.io/github/stars/aio-download-manager/aio-download-manager?style=social&label=Star%20MDM" alt="Star AIO Download Manager on GitHub" height="28"></a><br>
+  <a href="https://github.com/soleki/aio-download-manager/stargazers"><img src="https://img.shields.io/github/stars/aio-download-manager/aio-download-manager?style=social&label=Star%20MDM" alt="Star AIO Download Manager on GitHub" height="28"></a><br>
   <sub>⭐ <b>Like it? Give it a star.</b> AIO has no ads and no marketing budget: stars are how people find it.</sub>
 </p>
 
@@ -59,10 +59,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/aio-download-manager/aio-download-manager/releases/latest"><img src="https://img.shields.io/github/v/release/aio-download-manager/aio-download-manager?logo=github" alt="Latest release"></a>
-  <a href="https://github.com/aio-download-manager/aio-download-manager/releases"><img src="https://img.shields.io/github/downloads/aio-download-manager/aio-download-manager/total?logo=github" alt="Downloads"></a>
-  <a href="https://github.com/aio-download-manager/aio-download-manager/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/aio-download-manager/aio-download-manager/ci.yml?logo=github&label=ci" alt="CI"></a>
-  <a href="https://github.com/aio-download-manager/aio-download-manager/stargazers"><img src="https://img.shields.io/github/stars/aio-download-manager/aio-download-manager?logo=github" alt="GitHub stars"></a>
+  <a href="https://github.com/soleki/aio-download-manager/releases/latest"><img src="https://img.shields.io/github/v/release/aio-download-manager/aio-download-manager?logo=github" alt="Latest release"></a>
+  <a href="https://github.com/soleki/aio-download-manager/releases"><img src="https://img.shields.io/github/downloads/aio-download-manager/aio-download-manager/total?logo=github" alt="Downloads"></a>
+  <a href="https://github.com/soleki/aio-download-manager/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/aio-download-manager/aio-download-manager/ci.yml?logo=github&label=ci" alt="CI"></a>
+  <a href="https://github.com/soleki/aio-download-manager/stargazers"><img src="https://img.shields.io/github/stars/aio-download-manager/aio-download-manager?logo=github" alt="GitHub stars"></a>
   <a href="https://addons.mozilla.org/firefox/addon/mister-download-manager/"><img src="https://img.shields.io/amo/v/mister-download-manager?logo=firefoxbrowser&label=Firefox%20add-on" alt="Firefox add-on"></a>
   <a href="https://chromewebstore.google.com/detail/mister-download-manager/ejoleppdfgjdndddcjoehopknmlglojp"><img src="https://img.shields.io/chrome-web-store/v/ejoleppdfgjdndddcjoehopknmlglojp?logo=googlechrome&label=Chrome%20Web%20Store" alt="Chrome Web Store"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/aio-download-manager/aio-download-manager" alt="GPL-3.0 license"></a>
@@ -101,12 +101,12 @@ programs at their default settings ([how we measured](#the-benchmark-in-detail))
 ## Download
 
 <p align="center">
-  <a href="https://github.com/aio-download-manager/aio-download-manager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-Windows-2a78d6?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0yIDMuNWw4LjUtMS4ydjguMkgyek0xMS41IDIuMkwyMiAuOHY5LjdIMTEuNXpNMiAxMS41aDguNXY4LjJMMiAxOC41ek0xMS41IDExLjVIMjJ2OS43bC0xMC41LTEuNHoiLz48L3N2Zz4%3D" alt="Download for Windows" height="34"></a>
-  <a href="https://github.com/aio-download-manager/aio-download-manager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-macOS-2a78d6?style=flat-square&logo=apple&logoColor=white" alt="Download for macOS" height="34"></a>
-  <a href="https://github.com/aio-download-manager/aio-download-manager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-Linux-2a78d6?style=flat-square&logo=linux&logoColor=white" alt="Download for Linux" height="34"></a>
+  <a href="https://github.com/soleki/aio-download-manager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-Windows-2a78d6?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0yIDMuNWw4LjUtMS4ydjguMkgyek0xMS41IDIuMkwyMiAuOHY5LjdIMTEuNXpNMiAxMS41aDguNXY4LjJMMiAxOC41ek0xMS41IDExLjVIMjJ2OS43bC0xMC41LTEuNHoiLz48L3N2Zz4%3D" alt="Download for Windows" height="34"></a>
+  <a href="https://github.com/soleki/aio-download-manager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-macOS-2a78d6?style=flat-square&logo=apple&logoColor=white" alt="Download for macOS" height="34"></a>
+  <a href="https://github.com/soleki/aio-download-manager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-Linux-2a78d6?style=flat-square&logo=linux&logoColor=white" alt="Download for Linux" height="34"></a>
 </p>
 
-On the [download page](https://github.com/aio-download-manager/aio-download-manager/releases/latest), pick
+On the [download page](https://github.com/soleki/aio-download-manager/releases/latest), pick
 one:
 
 | File | Choose it when |
@@ -146,7 +146,7 @@ Up to version 0.2.4, the files' names end in `-experimental`.
 
 Fresh builds for **macOS** (Apple Silicon and Intel) are on the same download page, marked
 `-experimental`: we haven't tried them on a Mac ourselves yet. Give them a go and
-[tell us how it went](https://github.com/aio-download-manager/aio-download-manager/issues/new/choose); you'll
+[tell us how it went](https://github.com/soleki/aio-download-manager/issues/new/choose); you'll
 help make them as solid as the Windows and Linux versions.
 
 | File | For |
@@ -440,7 +440,7 @@ Linux, and some corners are still "good enough for now".
   Flatpak browsers aren't supported yet.
 
 Bug reports and ideas are welcome in
-[Issues](https://github.com/aio-download-manager/aio-download-manager/issues/new/choose): **Help → Report a problem**
+[Issues](https://github.com/soleki/aio-download-manager/issues/new/choose): **Help → Report a problem**
 in the app fills in your version and system. Pull requests are accepted under the same licence: start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Made possible by these amazing humans
@@ -485,7 +485,7 @@ shows what each one did.
 ## ⭐ Star history
 
 If AIO saves you time, a star is the quickest way to say so, and it helps the next person find
-a free download manager. [Star it on GitHub](https://github.com/aio-download-manager/aio-download-manager/stargazers).
+a free download manager. [Star it on GitHub](https://github.com/soleki/aio-download-manager/stargazers).
 
 <a href="https://star-history.com/#aio-download-manager/aio-download-manager&Date">
   <picture>
