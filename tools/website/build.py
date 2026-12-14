@@ -46,10 +46,10 @@ SITE = "https://aio-download-manager.com"
 REPO = "https://github.com/aio-download-manager/aio-download-manager"
 # The Firefox add-on's listing (crates/ipc/src/extension.rs FIREFOX_PAGE): {{AMO}} in pages, and
 # <!--@amo--> for its Add to Firefox button.
-AMO = "https://addons.mozilla.org/firefox/addon/aio-download-manager/"
+AMO = "https://addons.mozilla.org/firefox/addon/mister-download-manager/"
 # The extension's listing in the Chrome Web Store (crates/ipc/src/extension.rs STORE_ID), for
 # Chrome, Edge, Brave, Opera and Vivaldi: {{CWS}} in pages; <!--@stores--> is both buttons.
-CWS = "https://chromewebstore.google.com/detail/aio-download-manager/ejoleppdfgjdndddcjoehopknmlglojp"
+CWS = "https://chromewebstore.google.com/detail/mister-download-manager/ejoleppdfgjdndddcjoehopknmlglojp"
 # The creator's GitHub Sponsors page: the header, the footer and the home page's Support AIO
 # (the app's Help menu and About, the extension's popup and .github/FUNDING.yml point there too).
 SPONSORS = "https://github.com/sponsors/anefzaoui"

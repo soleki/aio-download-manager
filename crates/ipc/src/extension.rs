@@ -12,10 +12,25 @@ pub const STORE_ID: &str = "ejoleppdfgjdndddcjoehopknmlglojp";
 /// listed there, never served then (`valid_id`).
 pub const OTHER_STORE_IDS: [&str; 2] = ["EDGE_ADDONS_ID_PENDING", "OPERA_ADDONS_ID_PENDING"];
 /// The Firefox add-on's page on addons.mozilla.org (listed: Firefox installs and updates it from
-/// there).
-pub const FIREFOX_PAGE: &str = "https://addons.mozilla.org/firefox/addon/aio-download-manager/";
+/// there). The listing is still the old name's, so its address keeps that slug.
+pub const FIREFOX_PAGE: &str = "https://addons.mozilla.org/firefox/addon/mister-download-manager/";
 /// The Firefox add-on's ID (extension/manifest.firefox.json).
 pub const FIREFOX_ID: &str = "integration@aio-download-manager.com";
+/// The store-listed add-on's ID, under the old name: registered alongside ours so that
+/// copy reaches this app too (until this fork lists its own).
+pub const STORE_FIREFOX_ID: &str = "integration@misterdownloadmanager.com";
+/// Every Firefox add-on ID the native host serves: ours and the store's.
+pub fn firefox_ids() -> Vec<&'static str> {
+    vec![FIREFOX_ID, STORE_FIREFOX_ID]
+}
+
+/// Our native messaging host name (our unpacked extension connects to it).
+pub const HOST_NAME: &str = "com.aio-download-manager.host";
+/// The host name the store-listed extension connects to (still the old name):
+/// registered alongside ours so that copy reaches this app too.
+pub const STORE_HOST_NAME: &str = "com.misterdownloadmanager.host";
+/// Every host name the native host is registered under.
+pub const HOST_NAMES: [&str; 2] = [HOST_NAME, STORE_HOST_NAME];
 /// Chrome's update service: an external-install entry naming it makes Chrome offer the store's
 /// extension at its next start (developer.chrome.com, "Alternative extension distribution
 /// options").
@@ -41,9 +56,10 @@ pub fn chromium_ids() -> Vec<&'static str> {
 
 /// The extension's page in the Chrome Web Store (Chrome, Edge, Brave, Opera and Vivaldi all
 /// install from it), once it is listed: the listing's own address, its name then its ID.
+/// The listing is still the old name's, so its address keeps that slug.
 pub fn store_page() -> Option<String> {
     store_id()
-        .map(|id| format!("https://chromewebstore.google.com/detail/aio-download-manager/{id}"))
+        .map(|id| format!("https://chromewebstore.google.com/detail/mister-download-manager/{id}"))
 }
 
 /// The tutorial that adds the extension: from the stores, and by hand (a build of its own, or
@@ -135,9 +151,12 @@ mod tests {
         assert_eq!(
             store_page().as_deref(),
             Some(
-                "https://chromewebstore.google.com/detail/aio-download-manager/ejoleppdfgjdndddcjoehopknmlglojp"
+                "https://chromewebstore.google.com/detail/mister-download-manager/ejoleppdfgjdndddcjoehopknmlglojp"
             )
         );
+        // The store copy (old name/ID) is served beside ours, on both host names.
+        assert!(firefox_ids().contains(&STORE_FIREFOX_ID));
+        assert!(HOST_NAMES.contains(&STORE_HOST_NAME));
     }
 
     #[test]

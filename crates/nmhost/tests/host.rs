@@ -311,9 +311,29 @@ fn zen_and_helium_alone_are_registered() {
         let origin = serde_json::json!(format!("chrome-extension://{id}/"));
         assert!(origins.as_array().unwrap().contains(&origin), "{origins}");
     }
+    // The store copy's host name is registered beside ours, in both families.
+    for dir in [&mozilla_hosts, &helium_hosts] {
+        let legacy: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(dir.join("com.misterdownloadmanager.host.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(legacy["name"], "com.misterdownloadmanager.host");
+    }
+    let ff_legacy: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(mozilla_hosts.join("com.misterdownloadmanager.host.json"))
+            .unwrap(),
+    )
+    .unwrap();
+    assert!(
+        ff_legacy["allowed_extensions"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!("integration@misterdownloadmanager.com"))
+    );
     host("--unregister");
     for dir in [&mozilla_hosts, &helium_hosts] {
         assert!(!dir.join("com.aio-download-manager.host.json").exists());
+        assert!(!dir.join("com.misterdownloadmanager.host.json").exists());
     }
     let _ = std::fs::remove_dir_all(&home);
 }
@@ -354,6 +374,7 @@ fn brave_origin_alone_is_registered() {
         std::fs::canonicalize(manifest["path"].as_str().unwrap()).unwrap(),
         std::fs::canonicalize(HOST).unwrap()
     );
+    assert!(hosts.join("com.misterdownloadmanager.host.json").is_file());
     let _ = std::fs::remove_dir_all(&home);
 }
 

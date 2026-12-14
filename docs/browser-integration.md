@@ -20,11 +20,13 @@ Browser integration has two parts: a small helper program that the browser talks
 
 ### Firefox
 
-Firefox 140 or later is needed. Install the add-on from its page on addons.mozilla.org, [AIO Download Manager](https://addons.mozilla.org/firefox/addon/aio-download-manager/): click **Add to Firefox**. Firefox keeps it updated. Zen and LibreWolf install it from the same page. (AIO's **Add AIO Download Manager to your browser** window opens that page for you.)
+Firefox 140 or later is needed. Install the add-on from its page on addons.mozilla.org, [AIO Download Manager](https://addons.mozilla.org/firefox/addon/mister-download-manager/): click **Add to Firefox**. Firefox keeps it updated. Zen and LibreWolf install it from the same page. (AIO's **Add AIO Download Manager to your browser** window opens that page for you.)
 
 ### Chrome, Edge, Brave, Opera and Vivaldi
 
-Install the extension from its page in the Chrome Web Store, [AIO Download Manager](https://chromewebstore.google.com/detail/aio-download-manager/ejoleppdfgjdndddcjoehopknmlglojp): click **Add to Chrome**. In Edge the button is **Get**: Edge first asks to **Allow extensions from other stores** (click **Allow**), then **Add extension**. The browser keeps it updated. AIO's **Add AIO Download Manager to your browser** window opens that page in each browser for you, and Chrome may offer it by itself at its next start once AIO is installed.
+Install the extension from its page in the Chrome Web Store, [AIO Download Manager](https://chromewebstore.google.com/detail/mister-download-manager/ejoleppdfgjdndddcjoehopknmlglojp): click **Add to Chrome**. In Edge the button is **Get**: Edge first asks to **Allow extensions from other stores** (click **Allow**), then **Add extension**. The browser keeps it updated. AIO's **Add AIO Download Manager to your browser** window opens that page in each browser for you, and Chrome may offer it by itself at its next start once AIO is installed.
+
+The store's copy is still listed under the old name (Mister Download Manager), and AIO registers its host name (`com.misterdownloadmanager.host`) beside its own, so that copy — in Chrome, Edge, Brave, Opera or Firefox — reaches AIO exactly as the by-hand one does.
 
 To load it by hand instead (a browser that can't use the store, or a build of your own): its files are in the `extension` folder where AIO is installed: `%LOCALAPPDATA%\Programs\AIO Download Manager\extension` if you installed it for yourself, or `Program Files\AIO Download Manager\extension` if you installed it for everyone. Every release also has them as their own download, `...-extension-chromium.zip` (unzip it first).
 

@@ -173,6 +173,8 @@ pub fn update_run_at_startup() {
 const HOST: &str = "aio-download-manager-nmhost";
 /// The manifest it writes in each browser's folder.
 const MANIFEST: &str = "com.aio-download-manager.host.json";
+/// The store-listed extension's host manifest (the old name), written beside ours.
+const STORE_MANIFEST: &str = "com.misterdownloadmanager.host.json";
 /// How long the helper's `--register` has at a start (it writes a few small files).
 const REGISTER_LIMIT: std::time::Duration = std::time::Duration::from_secs(20);
 /// Why the last registration failed, in the system's words (Test browser integration says it);
@@ -359,15 +361,22 @@ fn registration_in(
     // that runs. Everyone's folders: one that works is enough.
     let (mut ready, mut missing, mut broken) = (0, 0, None);
     for (dir, _) in dirs {
-        let manifest = dir.join(MANIFEST);
-        if !manifest.is_file() {
-            missing += 1;
-            continue;
+        // Either host name's manifest counts: ours, or the store-listed copy's.
+        let mut found: Option<String> = None;
+        let mut ok = false;
+        for file in [MANIFEST, STORE_MANIFEST] {
+            if let Some(p) = aio_ipc::browsers::manifest_program(&dir.join(file)) {
+                if runs(&p) {
+                    ok = true;
+                    break;
+                }
+                found.get_or_insert(p);
+            }
         }
-        match aio_ipc::browsers::manifest_program(&manifest) {
-            Some(p) if runs(&p) => ready += 1,
-            Some(p) => broken = broken.or(Some(p)),
-            None => missing += 1,
+        match (ok, found) {
+            (true, _) => ready += 1,
+            (false, Some(p)) => broken = broken.or(Some(p)),
+            (false, None) => missing += 1,
         }
     }
     match broken {

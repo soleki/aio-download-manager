@@ -196,7 +196,7 @@ Everything below ships together, in version 0.5.0.
 - ✅ Streams whose address doesn't end in .m3u8 or .mpd, served as plain text, are found too: by
   the button over the video, the right-click menu and the media list, read only when asked
   ([#171](https://github.com/aio-download-manager/aio-download-manager/issues/171))
-- ✅ The extension in the [Chrome Web Store](https://chromewebstore.google.com/detail/aio-download-manager/ejoleppdfgjdndddcjoehopknmlglojp): **Add to Chrome** beside **Add to Firefox**
+- ✅ The extension in the [Chrome Web Store](https://chromewebstore.google.com/detail/mister-download-manager/ejoleppdfgjdndddcjoehopknmlglojp): **Add to Chrome** beside **Add to Firefox**
   on the website, in the help, the FAQ and the README; AIO's **Add AIO Download Manager to
   your browser** window opens the store in Chrome, Edge, Brave, Opera and Vivaldi, with the
   manual install as the fallback
@@ -244,7 +244,7 @@ Everything below ships together, in version 0.5.0.
 - ✅ Linux: AIO's first window opens seconds sooner; the system's fonts are looked up all at once
   while it starts, not one by one in the window (on a busy computer that froze it, part of
   [#164](https://github.com/aio-download-manager/aio-download-manager/issues/164))
-- ✅ Firefox's add-on offered from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/aio-download-manager/)
+- ✅ Firefox's add-on offered from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/mister-download-manager/)
   first: **Add to Firefox** on the website, in the help, the FAQ and the README, and in AIO's
   **Add AIO Download Manager to your browser** window (for Zen and LibreWolf too)
 - ✅ Support AIO: a way to support its creator on [GitHub Sponsors](https://github.com/sponsors/anefzaoui),

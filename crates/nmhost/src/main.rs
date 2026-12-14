@@ -35,18 +35,22 @@ use serde::{Deserialize, Serialize};
 #[cfg(windows)]
 mod win32;
 
-const HOST_NAME: &str = "com.aio-download-manager.host";
-use aio_ipc::extension::{FIREFOX_ID, STORE_ID, STORE_UPDATE_URL, chromium_ids, store_id};
+use aio_ipc::extension::{
+    FIREFOX_ID, HOST_NAME, HOST_NAMES, STORE_FIREFOX_ID, STORE_ID, STORE_UPDATE_URL, chromium_ids,
+    firefox_ids, store_id,
+};
 /// Where each Chromium browser looks for native messaging hosts on Windows, under HKCU (one
 /// user) or HKLM (everyone). Chromium-branded builds (Chromium, Helium, Thorium, and Brave and
 /// Brave Origin with every channel) read Chromium's first, then Chrome's, as most other forks do
 /// (Chromium's launch_context_win.cc). Brave's own key is kept for builds that read it.
 #[cfg(windows)]
-const REGISTRY_KEYS: [&str; 4] = [
+const REGISTRY_KEYS: [&str; 5] = [
     r"Software\Google\Chrome\NativeMessagingHosts",
     r"Software\Chromium\NativeMessagingHosts",
     r"Software\Microsoft\Edge\NativeMessagingHosts",
     r"Software\BraveSoftware\Brave-Browser\NativeMessagingHosts",
+    // Opera reads its own key (and falls back to Chrome's).
+    r"Software\Opera Software\Opera Stable\NativeMessagingHosts",
 ];
 /// Where Firefox looks.
 #[cfg(windows)]
@@ -728,9 +732,9 @@ fn this_program() -> Result<PathBuf, String> {
 
 /// The manifest Chromium browsers read: the host (`program`) may serve our extension's origin
 /// only.
-fn chromium_manifest(program: &std::path::Path) -> serde_json::Value {
+fn chromium_manifest(name: &str, program: &std::path::Path) -> serde_json::Value {
     serde_json::json!({
-        "name": HOST_NAME,
+        "name": name,
         "description": "AIO Download Manager",
         "path": program,
         "type": "stdio",
@@ -738,14 +742,15 @@ fn chromium_manifest(program: &std::path::Path) -> serde_json::Value {
     })
 }
 
-/// Firefox's manifest: the same host, allowed for our add-on ID instead of an origin.
-fn firefox_manifest(program: &std::path::Path) -> serde_json::Value {
+/// Firefox's manifest: the same host, allowed for our add-on IDs instead of origins
+/// (ours and the store-listed copy's, under the old name).
+fn firefox_manifest(name: &str, program: &std::path::Path) -> serde_json::Value {
     serde_json::json!({
-        "name": HOST_NAME,
+        "name": name,
         "description": "AIO Download Manager",
         "path": program,
         "type": "stdio",
-        "allowed_extensions": [FIREFOX_ID],
+        "allowed_extensions": firefox_ids(),
     })
 }
 
@@ -778,7 +783,9 @@ fn origin(id: &str) -> String {
 fn our_caller(args: &[String]) -> bool {
     args.first()
         .is_some_and(|a| chromium_ids().iter().any(|id| *a == origin(id)))
-        || args.get(1).is_some_and(|a| a == FIREFOX_ID)
+        || args
+            .get(1)
+            .is_some_and(|a| a == FIREFOX_ID || a == STORE_FIREFOX_ID)
 }
 
 /// Windows: the manifests beside this exe, and the registry entries naming them, per user
@@ -787,32 +794,38 @@ fn our_caller(args: &[String]) -> bool {
 fn register(all_users: bool) -> Result<(), String> {
     portable_refused()?;
     let root = if all_users { "HKLM" } else { "HKCU" };
-    let path = exe_dir()?.join(format!("{HOST_NAME}.json"));
-    write_json(&path, &chromium_manifest(&this_program()?))?;
-    for key in REGISTRY_KEYS {
+    // Both host names: ours and the store-listed extension's (the old name), so the
+    // copy from the Chrome Web Store / Firefox Add-ons reaches this app too.
+    let mut path = PathBuf::new();
+    let mut ff_path = PathBuf::new();
+    for name in HOST_NAMES {
+        path = exe_dir()?.join(format!("{name}.json"));
+        write_json(&path, &chromium_manifest(name, &this_program()?))?;
+        for key in REGISTRY_KEYS {
+            reg(&[
+                "add",
+                &format!(r"{root}\{key}\{name}"),
+                "/ve",
+                "/t",
+                "REG_SZ",
+                "/d",
+                &path.display().to_string(),
+                "/f",
+            ])?;
+        }
+        ff_path = exe_dir()?.join(format!("{name}.firefox.json"));
+        write_json(&ff_path, &firefox_manifest(name, &this_program()?))?;
         reg(&[
             "add",
-            &format!(r"{root}\{key}\{HOST_NAME}"),
+            &format!(r"{root}\{FIREFOX_KEY}\{name}"),
             "/ve",
             "/t",
             "REG_SZ",
             "/d",
-            &path.display().to_string(),
+            &ff_path.display().to_string(),
             "/f",
         ])?;
     }
-    let ff_path = exe_dir()?.join(format!("{HOST_NAME}.firefox.json"));
-    write_json(&ff_path, &firefox_manifest(&this_program()?))?;
-    reg(&[
-        "add",
-        &format!(r"{root}\{FIREFOX_KEY}\{HOST_NAME}"),
-        "/ve",
-        "/t",
-        "REG_SZ",
-        "/d",
-        &ff_path.display().to_string(),
-        "/f",
-    ])?;
     // Chrome offers the store's extension once it is listed (never a placeholder ID).
     if let Some(id) = store_id() {
         reg(&[
@@ -840,8 +853,12 @@ fn register(all_users: bool) -> Result<(), String> {
 #[cfg(windows)]
 fn unregister(all_users: bool) -> Result<(), String> {
     let root = if all_users { "HKLM" } else { "HKCU" };
-    for key in REGISTRY_KEYS.into_iter().chain([FIREFOX_KEY]) {
-        let _ = reg(&["delete", &format!(r"{root}\{key}\{HOST_NAME}"), "/f"]);
+    for name in HOST_NAMES {
+        for key in REGISTRY_KEYS.into_iter().chain([FIREFOX_KEY]) {
+            let _ = reg(&["delete", &format!(r"{root}\{key}\{name}"), "/f"]);
+        }
+        let _ = std::fs::remove_file(exe_dir()?.join(format!("{name}.json")));
+        let _ = std::fs::remove_file(exe_dir()?.join(format!("{name}.firefox.json")));
     }
     let _ = reg(&[
         "delete",
@@ -849,9 +866,7 @@ fn unregister(all_users: bool) -> Result<(), String> {
         "/f",
         "/reg:32",
     ]);
-    let _ = std::fs::remove_file(exe_dir()?.join(format!("{HOST_NAME}.json")));
-    let _ = std::fs::remove_file(exe_dir()?.join(format!("{HOST_NAME}.firefox.json")));
-    println!("unregistered {HOST_NAME}");
+    println!("unregistered {}", HOST_NAMES.join(", "));
     Ok(())
 }
 
@@ -934,7 +949,6 @@ fn register(all_users: bool) -> Result<(), String> {
     portable_refused()?;
     mount_refused()?;
     let program = this_program()?;
-    let (chromium, firefox) = (chromium_manifest(&program), firefox_manifest(&program));
     let dirs = host_dirs(all_users, Some(&program));
     // A browser that reads the package's manifest for everyone, naming this program, needs none
     // in the home folder: one written there before is taken away, so uninstalling the package
@@ -948,31 +962,40 @@ fn register(all_users: bool) -> Result<(), String> {
                 continue;
             }
             covered += 1;
-            let manifest = dir.join(format!("{HOST_NAME}.json"));
-            if std::fs::remove_file(&manifest).is_ok() {
-                println!(
-                    "removed {} (the browser reads the one for everyone)",
-                    manifest.display()
-                );
+            for name in HOST_NAMES {
+                let manifest = dir.join(format!("{name}.json"));
+                if std::fs::remove_file(&manifest).is_ok() {
+                    println!(
+                        "removed {} (the browser reads the one for everyone)",
+                        manifest.display()
+                    );
+                }
             }
         }
     }
     if covered > 0 {
         println!(
-            "registered {HOST_NAME} for everyone by the package: {covered} of this user's \
-             browser folders need nothing"
+            "registered {} for everyone by the package: {covered} of this user's \
+             browser folders need nothing",
+            HOST_NAMES.join(", ")
         );
     }
     // One browser's folder that can't be written doesn't keep the others from theirs.
     let mut failed = Vec::new();
     for (dir, is_firefox) in &dirs {
-        let manifest = if *is_firefox { &firefox } else { &chromium };
-        let written = std::fs::create_dir_all(dir)
-            .map_err(|e| format!("{}: {e}", dir.display()))
-            .and_then(|()| write_json(&dir.join(format!("{HOST_NAME}.json")), manifest));
-        match written {
-            Ok(()) => println!("registered {HOST_NAME} in {}", dir.display()),
-            Err(e) => failed.push(e),
+        for name in HOST_NAMES {
+            let manifest = if *is_firefox {
+                firefox_manifest(name, &program)
+            } else {
+                chromium_manifest(name, &program)
+            };
+            let written = std::fs::create_dir_all(dir)
+                .map_err(|e| format!("{}: {e}", dir.display()))
+                .and_then(|()| write_json(&dir.join(format!("{name}.json")), &manifest));
+            match written {
+                Ok(()) => println!("registered {name} in {}", dir.display()),
+                Err(e) => failed.push(e),
+            }
         }
     }
     if dirs.is_empty() && covered == 0 {
@@ -995,12 +1018,14 @@ fn register(all_users: bool) -> Result<(), String> {
 #[cfg(not(windows))]
 fn unregister(all_users: bool) -> Result<(), String> {
     for (dir, _) in host_dirs(all_users, None) {
-        let _ = std::fs::remove_file(dir.join(format!("{HOST_NAME}.json")));
+        for name in HOST_NAMES {
+            let _ = std::fs::remove_file(dir.join(format!("{name}.json")));
+        }
     }
     if let Some(dir) = chrome_external_dir(all_users) {
         let _ = std::fs::remove_file(dir.join(format!("{STORE_ID}.json")));
     }
-    println!("unregistered {HOST_NAME}");
+    println!("unregistered {}", HOST_NAMES.join(", "));
     Ok(())
 }
 
@@ -1019,13 +1044,15 @@ fn package_manifests(root: Option<&str>) -> Result<(), String> {
     for (dir, family) in aio_ipc::browsers::LINUX_SYSTEM_HOST_DIRS {
         let dir = root.join(dir.trim_start_matches('/'));
         std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-        let manifest = match family {
-            aio_ipc::browsers::Family::Chromium => chromium_manifest(program),
-            aio_ipc::browsers::Family::Gecko => firefox_manifest(program),
-        };
-        let path = dir.join(format!("{HOST_NAME}.json"));
-        write_json(&path, &manifest)?;
-        println!("{}", path.display());
+        for name in HOST_NAMES {
+            let manifest = match family {
+                aio_ipc::browsers::Family::Chromium => chromium_manifest(name, program),
+                aio_ipc::browsers::Family::Gecko => firefox_manifest(name, program),
+            };
+            let path = dir.join(format!("{name}.json"));
+            write_json(&path, &manifest)?;
+            println!("{}", path.display());
+        }
     }
     Ok(())
 }

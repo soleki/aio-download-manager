@@ -23,13 +23,13 @@ Once it is set up, a download link goes like this:
 
 ## In Firefox
 
-1. Open the add-on's page on addons.mozilla.org, [AIO Download Manager](https://addons.mozilla.org/firefox/addon/aio-download-manager/), and click **Add to Firefox**. Zen and LibreWolf use the same page.
+1. Open the add-on's page on addons.mozilla.org, [AIO Download Manager](https://addons.mozilla.org/firefox/addon/mister-download-manager/), and click **Add to Firefox**. Zen and LibreWolf use the same page.
 2. Firefox asks to confirm: click **Add**. Firefox keeps the add-on up to date.
 3. Go to a web page and click a download link, for example a ZIP or an EXE: AIO opens **Download File Info**. Click **Start Download**.
 
 ## In Chrome, Edge, Brave, Opera or Vivaldi
 
-1. Open the extension's page in the Chrome Web Store, [AIO Download Manager](https://chromewebstore.google.com/detail/aio-download-manager/ejoleppdfgjdndddcjoehopknmlglojp), and click **Add to Chrome**. In Edge the button is **Get**, and Edge first asks to **Allow extensions from other stores**: click **Allow**.
+1. Open the extension's page in the Chrome Web Store, [AIO Download Manager](https://chromewebstore.google.com/detail/mister-download-manager/ejoleppdfgjdndddcjoehopknmlglojp), and click **Add to Chrome**. In Edge the button is **Get**, and Edge first asks to **Allow extensions from other stores**: click **Allow**.
 2. The browser asks to confirm: click **Add extension**. It keeps the extension up to date.
 3. Go to a web page and click a download link, for example a ZIP or an EXE: AIO opens **Download File Info**. Click **Start Download**.
 

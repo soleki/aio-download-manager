@@ -380,6 +380,8 @@ pub fn windows_can_run_extension(program: &str) -> bool {
 
 /// The host manifest's file name, in every folder.
 pub const HOST_MANIFEST: &str = "com.aio-download-manager.host.json";
+/// The store-listed extension's host manifest (the old name), registered beside ours.
+pub const STORE_HOST_MANIFEST: &str = "com.misterdownloadmanager.host.json";
 
 /// Linux and macOS (`mac`): the folders to write the host manifest into, each with the family
 /// whose manifest goes there, for this user (`home`, `config` = $XDG_CONFIG_HOME) or for
@@ -441,9 +443,11 @@ fn host_dirs_in(
     // A browser that reads a manifest for everyone naming this helper.
     let covered = |b: &Browser| {
         !mac && host.is_some_and(|host| {
-            b.linux_system
-                .iter()
-                .any(|d| names_program(&system(d).join(HOST_MANIFEST), host))
+            b.linux_system.iter().any(|d| {
+                [HOST_MANIFEST, STORE_HOST_MANIFEST]
+                    .iter()
+                    .any(|f| names_program(&system(d).join(f), host))
+            })
         })
     };
     let support = home.join("Library/Application Support");
