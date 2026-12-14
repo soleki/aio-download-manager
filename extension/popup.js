@@ -1,11 +1,7 @@
-// The toolbar button's popup: whether the browser reaches AIO Download Manager (and, when it
-// doesn't, a link to the help page's section for why), pausing capture, leaving the current
-// site to the browser, opening the app or its Options, and the media the tab loaded (#38), each
-// to download. background.js does the work.
+// The toolbar button's popup: whether the browser reaches AIO Download Manager, pausing
+// capture, leaving the current site to the browser, opening the app or its Options, and the
+// media the tab loaded (#38), each to download. background.js does the work.
 const ext = globalThis.browser ?? globalThis.chrome;
-const HELP = "https://github.com/soleki/aio-download-manager/blob/main/docs/browser-help.md";
-// The creator's GitHub Sponsors page (the app's Help → Support AIO): a plain link, in a new tab.
-const SPONSORS = "https://github.com/sponsors/anefzaoui";
 const t = (key, ...subs) => ext.i18n.getMessage(key, subs) || key;
 const $ = (id) => document.getElementById(id);
 const ask = (m) => ext.runtime.sendMessage(m).catch(() => ({ ok: false }));
@@ -15,8 +11,6 @@ document.documentElement.lang = lang;
 document.documentElement.dir = t("@@bidi_dir") === "rtl" ? "rtl" : "ltr";
 for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
 for (const el of document.querySelectorAll("[data-i18n-placeholder]")) el.placeholder = t(el.dataset.i18nPlaceholder);
-$("help").href = HELP;
-$("support").href = SPONSORS;
 
 // The tab it is about: the window's active tab; with `?page=ADDRESS` (this page opened in a tab of
 // its own, for the tests and the pictures), the tab showing that address.
@@ -45,19 +39,16 @@ async function show() {
     box.classList.add("bad");
     text.textContent = t(`status_${(s.why || "not_installed").replace(/-/g, "_")}`);
   }
-  const fix = $("fix");
-  fix.hidden = s.connected && s.why !== "update-app";
-  fix.href = `${HELP}#${s.why || "not-installed"}`;
   $("take").checked = !s.paused;
   showDeclined(s.connected && s.declined);
   $("take").disabled = !s.connected;
-  $("open").disabled = $("options").disabled = !s.connected;
+  // Open / Options stay usable even while the status says the connection failed: asking
+  // the host to open the app (or its Options) is how a stopped or stale state recovers,
+  // so a stored failure must never disable the very buttons that fix it.
   $("version").textContent = s.version ? `v${s.version}` : "";
   // Send downloads to: this computer, or another AIO (#157).
   $("to-here").checked = !s.remote && $("remote-form").hidden;
   $("to-remote").checked = Boolean(s.remote) || !$("remote-form").hidden;
-  $("open").disabled = $("open").disabled || Boolean(s.remote);
-  $("options").disabled = $("options").disabled || Boolean(s.remote);
   const tab = await currentTab();
   let site = "";
   try {
@@ -169,12 +160,11 @@ async function showMedia(tab, connected) {
   const list = (r && r.media) || [];
   const kept = Boolean(r && r.keptOff);
   $("media").hidden = false;
-  // Why there's nothing to list, honestly: this copy leaves the site alone (Help says what's left
-  // to do), the player streams pieces no address names, or the page hasn't loaded any yet.
+  // Why there's nothing to list, honestly: this copy leaves the site alone, the player
+  // streams pieces no address names, or the page hasn't loaded any yet.
   const none = $("media-none");
   none.hidden = list.length > 0 && !kept;
   none.textContent = t(kept ? "popup_media_store" : r && r.streamed ? "popup_media_streamed" : "popup_media_none");
-  $("help").href = kept ? `${HELP}#store-youtube` : HELP;
   const ul = $("media-list");
   ul.replaceChildren();
   for (const m of list) {

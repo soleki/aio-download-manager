@@ -417,16 +417,17 @@ const ok = (what) => {
   ok("no host: nothing taken, nothing paused, the badge says so");
 }
 
-// The extension installed without the app: the help page opens at its section.
+// The extension installed without the app: nothing opens (no help tab forced on the
+// user); the popup's status line is where the failure is said.
 {
   const { api, calls, listeners } = fakeApi({ firefox: false, host: false });
   load(api, false);
   await listeners.installed({ reason: "install" });
   await settle();
-  assert.ok(calls.some((c) => c[0] === "openTab" && c[1].endsWith("#not-installed")));
+  assert.ok(!calls.some((c) => c[0] === "openTab"), "install opens no tab");
   const items = calls.filter((c) => c[0] === "menu-item").map((c) => c[1].id);
   assert.deepEqual(items, ["aio-link", "aio-selected", "aio-all"]);
-  ok("installed without the app: the help page, the menus");
+  ok("installed without the app: no tab opens, the menus");
 }
 
 // A form's download: posted again by the app with the same body (it can't be a GET).
@@ -553,7 +554,7 @@ const ok = (what) => {
 }
 
 // Right-click → Download with AIO Download Manager: handed over as an explicit request, so
-// the host takes any link (an .html page here); a failure opens the help page's section.
+// the host takes any link (an .html page here); a failure opens nothing.
 {
   const { api, calls, listeners } = fakeApi({ firefox: false });
   load(api, false);
@@ -568,8 +569,8 @@ const ok = (what) => {
   load(failing.api, false);
   await failing.listeners.menu({ menuItemId: "aio-link", linkUrl: "https://x/a.zip", pageUrl: "https://x/" }, {});
   await settle();
-  assert.ok(failing.calls.some((c) => c[0] === "openTab" && c[1].endsWith("#not-running")));
-  ok("context menus: explicit links, a page's links, failures explained");
+  assert.ok(!failing.calls.some((c) => c[0] === "openTab"), "a failed menu download opens no tab");
+  ok("context menus: explicit links, a page's links, failures open nothing");
 }
 
 // The download button over videos: the page asks once a minute per site, a click opens the

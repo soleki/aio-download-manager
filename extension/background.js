@@ -6,14 +6,12 @@
 // download is cancelled, and the address, referrer, cookies, User-Agent, file name, size, type
 // and (for a form) the posted body go to the app through the native messaging host
 // (crates/nmhost). When it can't be reached the download stays with the browser, so nothing is
-// lost, and the toolbar button says why, linking the help page's section for it
-// (docs/browser-help.md). The browser may stop this script whenever it is idle: what must last
+// lost, and the toolbar button says why. The browser may stop this script whenever it is idle: what must last
 // (the rules, the status, the pause) is kept in storage, not in memory.
 
 const ext = globalThis.browser ?? globalThis.chrome;
 const HOST = "com.aiodownloadmanager.host";
 const VERSION = ext.runtime.getManifest().version;
-const HELP = "https://github.com/soleki/aio-download-manager/blob/main/docs/browser-help.md";
 const action = ext.action ?? ext.browserAction;
 // Safari has no downloads API at all (nor proxy): it can't take a download from the browser, so
 // the links clicked in a page are handed over instead (`link`, below; page.js).
@@ -1734,14 +1732,6 @@ function pageLinks(selectedOnly) {
   return links;
 }
 
-// When the user asked and it couldn't be done: the help page's section opens beside (a link
-// AIO refused has none of its own: the connection's).
-const SECTIONS = ["not-installed", "forbidden", "not-running", "host-failed", "too-large", "update-app", "options"];
-function explain(why) {
-  const at = SECTIONS.includes(why) ? why : "host-failed";
-  ext.tabs.create({ url: `${HELP}#${at}` }).catch(() => {});
-}
-
 ext.contextMenus.onClicked.addListener(async (info, tab) => {
   const incognito = Boolean(tab && tab.incognito);
   const storeId = tab && tab.cookieStoreId;
@@ -1751,8 +1741,7 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
     // window, which reads streams (a manifest downloaded as a file is only a short list).
     // The manifest's own cookies (its server may not be the page's), as the media list sends.
     if (url && MANIFEST.test(url)) {
-      const reply = await native({ video: true, explicit: true, url: info.pageUrl, src: url, ...(await videoCookies(url, { incognito, storeId })), private: incognito });
-      if (!reply.ok && reply.why !== "options") explain(reply.why);
+      await native({ video: true, explicit: true, url: info.pageUrl, src: url, ...(await videoCookies(url, { incognito, storeId })), private: incognito });
       return;
     }
     // A player playing from a blob: has no address yt-dlp can read: the stream its frame loaded,
@@ -1764,7 +1753,7 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
       const page = info.frameUrl || info.pageUrl;
       await mediaBack;
       const src = await streamFor({ tab, frameId: info.frameId || 0 });
-      const reply = await native({
+      await native({
         video: true,
         explicit: true,
         url: page,
@@ -1773,13 +1762,11 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
         ...(await videoCookies(src || page, { incognito, storeId })),
         private: incognito,
       });
-      if (!reply.ok && reply.why !== "options") explain(reply.why);
       return;
     }
     // ftp links too: browsers no longer download them, AIO does.
     if (!url || !/^(https?|ftps?|ftpes):/i.test(url)) return;
-    const reply = await handOff({ url, referrer: info.pageUrl, incognito, storeId, explicit: true });
-    if (!reply.ok) explain(reply.why);
+    await handOff({ url, referrer: info.pageUrl, incognito, storeId, explicit: true });
     return;
   }
   if ((info.menuItemId === "aio-selected" || info.menuItemId === "aio-all") && tab) {
@@ -1795,21 +1782,18 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
       // A page extensions may not read (the browser's own, a store).
     }
     if (!links.length) return;
-    const reply = await native({ links, referrer: info.pageUrl, cookies: await cookieHeader(info.pageUrl, { incognito, storeId }), private: incognito });
-    if (!reply.ok) explain(reply.why);
+    await native({ links, referrer: info.pageUrl, cookies: await cookieHeader(info.pageUrl, { incognito, storeId }), private: incognito });
   }
 });
 
 // ---- install, start, the toolbar popup ------------------------------------------------------
 
-ext.runtime.onInstalled.addListener(async (details) => {
+ext.runtime.onInstalled.addListener(async () => {
   createMenus();
   // Hello: the app learns the extension is there (its offer window says Connected).
-  const r = await refreshRules();
-  if (details.reason === "install" && !r) {
-    const { why } = await readStatus();
-    explain(why || "not-installed");
-  }
+  // Nothing opens on install: if the app isn't there yet, the popup's status line says
+  // so; a help tab nobody asked for must not appear.
+  await refreshRules();
   injectOpenTabs();
 });
 
