@@ -163,14 +163,14 @@ pub fn schema() -> serde_json::Value {
     let defs = generator.take_definitions(true);
     serde_json::json!({
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "https://aio-download-manager.com/automation-api.schema.json",
+        "$id": "https://raw.githubusercontent.com/soleki/aio-download-manager/main/docs/automation-api.schema.json",
         "title": "AIO Download Manager automation API",
         "description": "One JSON line to the port in ipc.json (on 127.0.0.1), one line back. \
             A request is `Request`. A command (an address to add, start_queue) is answered \
             `ok`; a question is answered with the JSON object for it (`ListAnswer`, \
             `ActAnswer`, `ApiAnswer`) or an `ErrorAnswer`. A wrong token is answered `denied`, \
             an app that doesn't answer within 2 seconds `timeout`. \
-            Guide: https://aio-download-manager.com/help/command-line.html#the-automation-api",
+            Guide: https://github.com/soleki/aio-download-manager/blob/main/docs/command-line.md#the-automation-api",
         "$ref": request.get("$ref").cloned().unwrap_or(serde_json::Value::Null),
         "$defs": defs,
     })

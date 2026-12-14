@@ -25,7 +25,7 @@ pub fn firefox_ids() -> Vec<&'static str> {
 }
 
 /// Our native messaging host name (our unpacked extension connects to it).
-pub const HOST_NAME: &str = "com.aio-download-manager.host";
+pub const HOST_NAME: &str = "com.aiodownloadmanager.host";
 /// The host name the store-listed extension connects to (still the old name):
 /// registered alongside ours so that copy reaches this app too.
 pub const STORE_HOST_NAME: &str = "com.misterdownloadmanager.host";

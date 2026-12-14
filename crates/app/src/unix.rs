@@ -172,7 +172,7 @@ pub fn update_run_at_startup() {
 /// The browsers' helper program (crates/nmhost), beside this one.
 const HOST: &str = "aio-download-manager-nmhost";
 /// The manifest it writes in each browser's folder.
-const MANIFEST: &str = "com.aio-download-manager.host.json";
+const MANIFEST: &str = "com.aiodownloadmanager.host.json";
 /// The store-listed extension's host manifest (the old name), written beside ours.
 const STORE_MANIFEST: &str = "com.misterdownloadmanager.host.json";
 /// How long the helper's `--register` has at a start (it writes a few small files).
@@ -2354,7 +2354,7 @@ mod host_copy_tests {
             std::fs::create_dir_all(d).unwrap();
         }
         let write = |dir: &Path, path: &Path| {
-            let json = serde_json::json!({ "name": "com.aio-download-manager.host", "path": path });
+            let json = serde_json::json!({ "name": "com.aiodownloadmanager.host", "path": path });
             std::fs::write(dir.join(MANIFEST), json.to_string()).unwrap();
         };
         let dirs = || vec![(a.clone(), Family::Chromium), (b.clone(), Family::Gecko)];

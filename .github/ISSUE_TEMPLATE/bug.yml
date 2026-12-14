@@ -10,7 +10,7 @@ body:
     attributes:
       value: |
         Thanks for taking the time. **Help → Report a problem** in AIO opens this form with your version and system already filled in.
-        A security problem? Please don't report it here: see the [security page](https://aio-download-manager.com/security.html).
+        A security problem? Please don't report it here: see the [security page](https://github.com/soleki/aio-download-manager/blob/main/SECURITY.md).
   - type: input
     id: os
     attributes:

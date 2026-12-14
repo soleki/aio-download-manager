@@ -140,7 +140,7 @@ Filename: "{app}\{#HostExe}"; Parameters: "--unregister"; Flags: runhidden; RunO
 Filename: "{app}\{#HostExe}"; Parameters: "--unregister --all-users"; Flags: runhidden; RunOnceId: "UnregisterAll"; Check: IsAdminInstallMode
 
 [UninstallDelete]
-Type: files; Name: "{app}\com.aio-download-manager.host*.json"
+Type: files; Name: "{app}\com.aiodownloadmanager.host*.json"
 
 [Code]
 const

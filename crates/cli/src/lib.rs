@@ -21,7 +21,7 @@ use serde_json::json;
     about = "AIO Download Manager command line",
     long_about = "AIO Download Manager command line: downloads, videos and torrents without the \
                   window, and the running app's automation API. Guide: \
-                  https://aio-download-manager.com/help/command-line.html"
+                  https://github.com/soleki/aio-download-manager/blob/main/docs/command-line.md"
 )]
 struct Cli {
     /// Print JSON for programs: one object per line (`progress` events, then `done`, `paused`

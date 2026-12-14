@@ -39,6 +39,11 @@ use aio_ipc::extension::{
     FIREFOX_ID, HOST_NAME, HOST_NAMES, STORE_FIREFOX_ID, STORE_ID, STORE_UPDATE_URL, chromium_ids,
     firefox_ids, store_id,
 };
+
+/// The hyphenated host name early AIO builds registered: Chrome rejects host names
+/// with hyphens ("Invalid native messaging host name"), so it never worked; `--unregister`
+/// still removes it (and its manifests) for a clean upgrade.
+const OLD_HOST_NAME: &str = "com.aio-download-manager.host";
 /// Where each Chromium browser looks for native messaging hosts on Windows, under HKCU (one
 /// user) or HKLM (everyone). Chromium-branded builds (Chromium, Helium, Thorium, and Brave and
 /// Brave Origin with every channel) read Chromium's first, then Chrome's, as most other forks do
@@ -604,11 +609,20 @@ fn deliver(cmd: &aio_ipc::Command) -> Result<(), Undelivered> {
     // written next to this copy.
     let app = match std::fs::read_to_string(dir.join("app-path")) {
         Ok(path) if !path.trim().is_empty() => PathBuf::from(path.trim()),
-        _ => dir.join(if cfg!(windows) {
-            "AIO Download Manager.exe"
-        } else {
-            "aio-download-manager"
-        }),
+        _ => {
+            // The shipped name first, then Cargo's (a dev build's folder keeps the
+            // Cargo name: that is how the e2e harness runs the host with the app).
+            let names: [&str; 2] = if cfg!(windows) {
+                ["AIO Download Manager.exe", "aio-download-manager.exe"]
+            } else {
+                ["aio-download-manager", "aio-download-manager"]
+            };
+            names
+                .iter()
+                .map(|n| dir.join(n))
+                .find(|p| p.is_file())
+                .unwrap_or_else(|| dir.join(names[0]))
+        }
     };
     let safari = SAFARI.load(std::sync::atomic::Ordering::Relaxed);
     let mut child = if safari {
@@ -853,7 +867,7 @@ fn register(all_users: bool) -> Result<(), String> {
 #[cfg(windows)]
 fn unregister(all_users: bool) -> Result<(), String> {
     let root = if all_users { "HKLM" } else { "HKCU" };
-    for name in HOST_NAMES {
+    for name in HOST_NAMES.into_iter().chain([OLD_HOST_NAME]) {
         for key in REGISTRY_KEYS.into_iter().chain([FIREFOX_KEY]) {
             let _ = reg(&["delete", &format!(r"{root}\{key}\{name}"), "/f"]);
         }
@@ -1018,7 +1032,7 @@ fn register(all_users: bool) -> Result<(), String> {
 #[cfg(not(windows))]
 fn unregister(all_users: bool) -> Result<(), String> {
     for (dir, _) in host_dirs(all_users, None) {
-        for name in HOST_NAMES {
+        for name in HOST_NAMES.into_iter().chain([OLD_HOST_NAME]) {
             let _ = std::fs::remove_file(dir.join(format!("{name}.json")));
         }
     }
@@ -1120,7 +1134,7 @@ mod tests {
     /// served: the manifest's allowed_origins and the host's own caller check agree.
     #[test]
     fn store_and_unpacked_extensions_both_allowed() {
-        let manifest = chromium_manifest(&this_program().unwrap());
+        let manifest = chromium_manifest(HOST_NAME, &this_program().unwrap());
         for id in [
             "ejoleppdfgjdndddcjoehopknmlglojp",
             "oogbclbbninliongijffeeggalppliok",

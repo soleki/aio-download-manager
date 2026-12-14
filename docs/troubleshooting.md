@@ -101,7 +101,7 @@ A few antivirus programs flag new installers just because they have rarely seen 
 
 To check that your copy is the real one:
 
-1. Download AIO only from [the website](https://aio-download-manager.com) or [GitHub Releases](https://github.com/soleki/aio-download-manager/releases).
+1. Download AIO only from [the website](https://github.com/soleki/aio-download-manager) or [GitHub Releases](https://github.com/soleki/aio-download-manager/releases).
 2. Get your file's SHA-256. On Windows, run `certutil -hashfile "AIODownloadManager-0.5.0-setup.exe" SHA256`; on Linux, `sha256sum` and the file's name.
 3. Compare it with the same file's line in that release's `SHA256SUMS.txt`.
 

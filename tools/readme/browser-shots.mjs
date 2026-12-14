@@ -92,7 +92,7 @@ async function main() {
   };
   try {
     await until("AIO Download Manager", 20000, () => fs.existsSync(path.join(data, "ipc.json")));
-    const key = "HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\com.aio-download-manager.host";
+    const key = "HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\com.aiodownloadmanager.host";
     if (spawnSync("reg", ["query", key], { stdio: "ignore" }).status === 0) {
       throw new Error("AIO Download Manager's host is already registered (an installed copy): not touching it");
     }

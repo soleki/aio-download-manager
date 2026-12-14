@@ -24,17 +24,21 @@ fn main() {
 /// /usr/bin, a Mac app's Contents/MacOS); started through a link, in the folder it points into.
 fn program() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
-    // Installed on Windows as "AIO Download Manager.exe"; elsewhere under Cargo's name.
-    let stem = if cfg!(windows) {
-        "AIO Download Manager"
+    // Installed on Windows as "AIO Download Manager.exe", built by Cargo as
+    // "aio-download-manager.exe" (a dev folder keeps the Cargo name): try both.
+    let stems: [&str; 2] = if cfg!(windows) {
+        ["AIO Download Manager", "aio-download-manager"]
     } else {
-        "aio-download-manager"
+        ["aio-download-manager", "aio-download-manager"]
     };
-    let name = format!("{stem}{}", std::env::consts::EXE_SUFFIX);
     [Some(exe.clone()), std::fs::canonicalize(&exe).ok()]
         .into_iter()
         .flatten()
-        .map(|e| e.with_file_name(&name))
+        .flat_map(|e| {
+            stems.into_iter().map(move |stem| {
+                e.with_file_name(format!("{stem}{}", std::env::consts::EXE_SUFFIX))
+            })
+        })
         .find(|p| p.is_file())
 }
 

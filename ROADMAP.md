@@ -393,8 +393,8 @@ Everything below ships together, in version 0.5.0.
 - ✅ The help shows what it describes: pictures of each window, numbered where a step points at
   one control, step strips for the usual flows, in light and dark, made from one shot list
   ([#228](https://github.com/soleki/aio-download-manager/issues/228))
-- ✅ Website in European Portuguese, and an [intended use](https://aio-download-manager.com/intended-use.html) page
-- ✅ Website: the [free IDM alternative](https://aio-download-manager.com/idm-alternative.html) page compares
+- ✅ Website in European Portuguese, and an [intended use](https://github.com/soleki/aio-download-manager/intended-use.html) page
+- ✅ Website: the [free IDM alternative](https://github.com/soleki/aio-download-manager/idm-alternative.html) page compares
   AIO with IDM and with nine other free download managers, each checked on its own site, with
   their logos, a feature-by-feature form and an AIO-vs-IDM label with the benchmark's times to scale
 - ✅ Website: the header fits its row in every language at every width (it hides the Sponsor heart,
@@ -406,12 +406,12 @@ Everything below ships together, in version 0.5.0.
   ([#227](https://github.com/soleki/aio-download-manager/issues/227))
 - ✅ Website: a page for every feature, old and new, with its real window, where it is in the app
   and what it can't do yet; tiles of them all on the home page; and a
-  [Themes](https://aio-download-manager.com/themes.html) page with every built-in theme, light and
+  [Themes](https://github.com/soleki/aio-download-manager/blob/main/docs/themes.md) page with every built-in theme, light and
   dark, and how to make, try and share your own
   ([#260](https://github.com/soleki/aio-download-manager/issues/260))
 - ✅ Thanks to the people who make AIO possible: everyone who sent a pull request, opened an issue
   or commented on GitHub, as round photos in the home page's first view and the README, on a
-  [Contributors](https://aio-download-manager.com/contributors.html) page with what each one did,
+  [Contributors](https://github.com/soleki/aio-download-manager/graphs/contributors) page with what each one did,
   at the end of each release on the News page, and in each release's notes on GitHub
 - ✅ Themes ([#45](https://github.com/soleki/aio-download-manager/issues/45)): today's look stays the default. Every colour, size and spacing now
   comes from the chosen theme (the classic look pixel for pixel the same); **View → Theme** with

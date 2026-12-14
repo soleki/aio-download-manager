@@ -32,7 +32,7 @@ const RELEASES: &str = "https://codeberg.org/api/v1/repos/mikf/gallery-dl/releas
 pub const USER_AGENT: &str = concat!(
     "AIODownloadManager/",
     env!("CARGO_PKG_VERSION"),
-    " (+https://aio-download-manager.com) gallery-dl"
+    " (+https://github.com/soleki/aio-download-manager) gallery-dl"
 );
 
 /// gallery-dl's program for this system in its releases. None on macOS (it publishes no build

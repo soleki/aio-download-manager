@@ -8,9 +8,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 ### Changed
 
 - **AIO fork: English is the default language.** A fresh install starts in English (the first-run language picker preselects English too) instead of following Windows' display language; View → Language still offers every language, including "Windows' language".
-- **AIO fork: renamed throughout.** The app is now AIO Download Manager everywhere: window title, programs (`AIO Download Manager.exe`, `aio-download-manager-cli.exe`, `aio-download-manager-nmhost.exe`, `aio-download-manager-mcp.exe`), crates (`aio-*`), data folder (`%APPDATA%\aio-download-manager`), browser host (`com.aio-download-manager.host`), installer (`tools/installer/aio-download-manager.iss`, a fresh AppId, English wizard by default) and log files. Settings from an upstream copy are not migrated automatically; copy `%APPDATA%\misterdownloadmanager` to `%APPDATA%\aio-download-manager` to bring a list over. The signed upstream test fixture in `crates/tools` keeps its upstream file names byte for byte (its checksum list is signed with a key this fork does not hold).
+- **AIO fork: renamed throughout.** The app is now AIO Download Manager everywhere: window title, programs (`AIO Download Manager.exe`, `aio-download-manager-cli.exe`, `aio-download-manager-nmhost.exe`, `aio-download-manager-mcp.exe`), crates (`aio-*`), data folder (`%APPDATA%\aio-download-manager`), browser host (`com.aiodownloadmanager.host`), installer (`tools/installer/aio-download-manager.iss`, a fresh AppId, English wizard by default) and log files. Settings from an upstream copy are not migrated automatically; copy `%APPDATA%\misterdownloadmanager` to `%APPDATA%\aio-download-manager` to bring a list over. The signed upstream test fixture in `crates/tools` keeps its upstream file names byte for byte (its checksum list is signed with a key this fork does not hold).
 - **Add Mega** (toolbar, right of Add Torrent): paste a mega.nz file or folder link, choose its files and folder, and AIO downloads them decrypted as they arrive (a stopped MEGA download starts over; there is no resume yet). Ported from soleki's dm-mega (MIT).
-- **The store extension reaches AIO too**: the Chrome Web Store / Firefox Add-ons copy (still listed under the old Mister Download Manager name) connects to AIO — both host names (`com.aio-download-manager.host` and `com.misterdownloadmanager.host`) are registered for Chrome, Edge, Brave, Opera and Firefox, and the host serves the store copy's IDs beside ours.
+- **The store extension reaches AIO too**: the Chrome Web Store / Firefox Add-ons copy (still listed under the old Mister Download Manager name) connects to AIO — both host names (`com.aiodownloadmanager.host` and `com.misterdownloadmanager.host`) are registered for Chrome, Edge, Brave, Opera and Firefox, and the host serves the store copy's IDs beside ours.
 - **Add Telegram** (toolbar, right of Add Mega): paste a t.me post link — pasting one downloads it at once, all its media; or choose the media and folder in the dialog and click Download Now / Later. The dialog shows each file's size before downloading (asked from tdln's serve index, since its export has none), priority arrows reorder the files, and tdln downloads a batch in one process (as tdln-gui launches it: separate concurrent tdln processes on one namespace kill each other's authorization), with the sign-in tdln already has; **Log in to Telegram** starts tdln's own sign-in window when it doesn't. tdln ships beside the app on Windows (AGPL-3.0, `tdln-LICENSE.txt`); elsewhere put `tdln` on PATH. Ported from soleki's dm-telegram (MIT).
 
 ## [0.5.2] - 2026-11-09
@@ -568,7 +568,7 @@ This release tightens what AIO accepts from torrents.
   stops it.
 - **The extension's toolbar button** says whether the browser reaches AIO. When it doesn't, a
   red **!** and **How to fix it** lead to the new help page, [The browser and AIO aren't
-  connected](https://aio-download-manager.com/help/browser-help.html), at the section for the
+  connected](https://github.com/soleki/aio-download-manager/blob/main/docs/browser-help.md), at the section for the
   reason. Its popup also pauses taking downloads, leaves the current site to the browser for
   good, and opens AIO or its Options.
 - **Options → General → Test browser integration** checks AIO's side in order (integration on,
@@ -690,7 +690,7 @@ This release tightens what AIO accepts from torrents.
   and share it, with a prompt to give an AI assistant. What isn't in a release yet says so.
 - **Made possible by these amazing humans**: the home page's first view thanks everyone who sent
   a pull request, opened an issue or joined a conversation on GitHub, with their round photos; the new
-  [Contributors](https://aio-download-manager.com/contributors.html) page shows what each one did;
+  [Contributors](https://github.com/soleki/aio-download-manager/graphs/contributors) page shows what each one did;
   each release, on the News page and in its notes on GitHub, ends with the people who helped since
   the one before; and the README thanks everyone too.
 

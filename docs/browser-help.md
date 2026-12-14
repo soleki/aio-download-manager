@@ -10,7 +10,7 @@ To check AIO's side, open **Options → General** in AIO and click **Test browse
 
 The browser can't find the small helper program it talks to. It is registered when AIO is installed.
 
-1. Install AIO with the setup from [the download page](https://aio-download-manager.com/download.html), and keep **Set up browser integration** ticked.
+1. Install AIO with the setup from [the download page](https://github.com/soleki/aio-download-manager/releases), and keep **Set up browser integration** ticked.
 2. Already installed? Open AIO, then **Options → General → Test browser integration**, and click **Set it up** if it offers to.
 3. The portable copy can't be connected: it writes nothing outside its own folder. Use the installed copy for browser integration. See [Portable mode](portable.md).
 4. On Linux and macOS, AIO sets browser integration up itself each time it starts: start AIO once. **Test browser integration** says what went wrong if it couldn't, such as **The helper program the browsers start is missing**: **Set it up** puts it back.
@@ -95,7 +95,7 @@ Browsers installed as a Flatpak or a Snap run in a sandbox, which decides whethe
 
 - **Firefox as a Snap** (Ubuntu's own Firefox) reaches AIO through the desktop, which reads the browser files in your home folder and those the .deb or .rpm installs for everyone. The first time the extension calls AIO, the desktop asks **Allow Firefox to start WebExtension backend?** for AIO Download Manager: choose **Allow**. After **Don't allow**, the extension says the connection failed and the desktop doesn't ask again; to be asked again, run this in a terminal, then use the extension again:
 
-  `gdbus call --session --dest org.freedesktop.impl.portal.PermissionStore --object-path /org/freedesktop/impl/portal/PermissionStore --method org.freedesktop.impl.portal.PermissionStore.Delete webextensions com.aio-download-manager.host`
+  `gdbus call --session --dest org.freedesktop.impl.portal.PermissionStore --object-path /org/freedesktop/impl/portal/PermissionStore --method org.freedesktop.impl.portal.PermissionStore.Delete webextensions com.aiodownloadmanager.host`
 - **Chromium as a Snap** (Ubuntu's Chromium) starts AIO's helper inside its sandbox, where it can't reach AIO, so AIO doesn't list it in **Add AIO Download Manager to your browser**. Use Firefox, or Google Chrome from its own `.deb`.
 - **Flatpak browsers** (such as Zen's `app.zen_browser.zen`) can't start AIO's helper, so AIO doesn't list them either. Install the browser from your distribution's packages (or the browser maker's own `.deb`, `.rpm`, tarball or AppImage) to use browser integration.
 

@@ -3,7 +3,7 @@
 // site to the browser, opening the app or its Options, and the media the tab loaded (#38), each
 // to download. background.js does the work.
 const ext = globalThis.browser ?? globalThis.chrome;
-const HELP = "https://aio-download-manager.com/help/browser-help.html";
+const HELP = "https://github.com/soleki/aio-download-manager/blob/main/docs/browser-help.md";
 // The creator's GitHub Sponsors page (the app's Help → Support AIO): a plain link, in a new tab.
 const SPONSORS = "https://github.com/sponsors/anefzaoui";
 const t = (key, ...subs) => ext.i18n.getMessage(key, subs) || key;

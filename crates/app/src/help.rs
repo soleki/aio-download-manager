@@ -1,5 +1,5 @@
-//! The Help menu (D-020): the user guide and the home page on the website (docs/ made into
-//! pages, in the interface language), problem reports on GitHub (pre-filled), update checks
+//! The Help menu (D-020): the user guide and the home page in the repository's docs/
+//! (English), problem reports on GitHub (pre-filled), update checks
 //! against GitHub Releases (on demand, and at every start and once a day while running), About,
 //! Keyboard shortcuts and Tell a friend.
 
@@ -16,8 +16,7 @@ pub const REPO: &str = "https://github.com/soleki/aio-download-manager";
 /// The creator's GitHub Sponsors page: Help → Support AIO, About's last line. The website, the
 /// extension's popup and the repository's Sponsor button (.github/FUNDING.yml) point there too.
 pub const SPONSORS: &str = "https://github.com/sponsors/anefzaoui";
-const LATEST: &str =
-    "https://api.github.com/repos/aio-download-manager/aio-download-manager/releases/latest";
+const LATEST: &str = "https://api.github.com/repos/soleki/aio-download-manager/releases/latest";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const COMMIT: &str = env!("AIO_COMMIT");
 /// While AIO runs, the automatic check comes again this often (it also checks at every start).
@@ -25,46 +24,26 @@ pub const CHECK_EVERY: i64 = 24 * 3600;
 /// The check at start waits this long (the window, the list and the downloads first).
 pub const CHECK_AFTER_START: std::time::Duration = std::time::Duration::from_secs(5);
 
-/// The official website: the home page and the user guide, docs/*.md made into pages by
-/// tools/website/build.py. GitHub (REPO) keeps what is GitHub's: issues, releases, the source.
-pub const SITE: &str = "https://aio-download-manager.com";
+/// The home page: the repository (there is no deployed website yet, so the user guide is
+/// read in docs/ there, in English).
+pub const SITE: &str = "https://github.com/soleki/aio-download-manager";
 
-/// The website's languages besides English, its folders (`/de/help/`): tools/website/sitei18n.py's
-/// LANGS, which a test keeps this list equal to. English is at the root.
-const SITE_LANGS: &[&str] = &[
-    "es", "pt-br", "pt", "fr", "de", "ru", "ar", "zh-hans", "ja", "ko", "tr", "it", "id", "vi",
-    "hi", "fa", "pl", "uk", "nl", "th", "bn",
-];
-
-/// The website's folder for the interface language `code` (a catalog's code: `de`, `pt-br`,
-/// `es-mx`…): the language itself, else its base language (`es-mx` reads `/es/`, `fr-ca`
-/// `/fr/`), else none, English. `zh-hant` stays English: the site has Simplified Chinese only.
-fn site_lang(code: &str) -> Option<&'static str> {
-    let code = code.to_ascii_lowercase();
-    let base = code.split(['-', '_']).next().unwrap_or_default();
-    SITE_LANGS
-        .iter()
-        .find(|l| **l == code)
-        .or_else(|| SITE_LANGS.iter().find(|l| **l == base))
-        .copied()
-}
-
-/// The website's address of a user guide page in the language `lang` (an interface language
-/// code): `doc` is the page's file in docs/ with an optional section (`"video.md"`,
-/// `"README.md#tutorials"`; the guide's contents are README.md), `""` the home page. The mapping
-/// is build.py's: docs/README.md is /help/, docs/<page>.md /help/<page>.html.
-pub fn page_url(doc: &str, lang: &str) -> String {
+/// The address of a user guide page: `doc` is the page's file in docs/ with an optional
+/// section (`"video.md"`, `"README.md#tutorials"`; the guide's contents are README.md),
+/// `""` the home page. `lang` is accepted and ignored: the repo's docs are English only
+/// (the website's translations have no deployed home yet).
+pub fn page_url(doc: &str, _lang: &str) -> String {
     let (file, anchor) = match doc.split_once('#') {
         Some((file, anchor)) => (file, format!("#{anchor}")),
         None => (doc, String::new()),
     };
-    let path = match file {
-        "" => "/".to_owned(),
-        "README.md" => "/help/".to_owned(),
-        page => format!("/help/{}.html", page.strip_suffix(".md").unwrap_or(page)),
-    };
-    let folder = site_lang(lang).map(|l| format!("/{l}")).unwrap_or_default();
-    format!("{SITE}{folder}{path}{anchor}")
+    match file {
+        "" => format!("{SITE}{anchor}"),
+        page => {
+            let page = page.strip_suffix(".md").unwrap_or(page);
+            format!("{SITE}/blob/main/docs/{page}.md{anchor}")
+        }
+    }
 }
 
 /// Open a page of the user guide on the website, in the interface language when the site has
@@ -1202,65 +1181,33 @@ mod tests {
     }
 
     #[test]
-    fn help_pages_are_the_websites_in_the_interface_language() {
+    fn help_pages_are_the_guides_in_the_repo() {
         let at = |doc, lang| page_url(doc, lang);
+        let repo = "https://github.com/soleki/aio-download-manager";
         assert_eq!(
             at("README.md", "en"),
-            "https://aio-download-manager.com/help/"
+            format!("{repo}/blob/main/docs/README.md")
         );
         assert_eq!(
             at("README.md#tutorials", "en"),
-            "https://aio-download-manager.com/help/#tutorials"
+            format!("{repo}/blob/main/docs/README.md#tutorials")
         );
+        // The repo's docs are English only: the interface language does not change the address.
         assert_eq!(
             at("video.md", "de"),
-            "https://aio-download-manager.com/de/help/video.html"
+            format!("{repo}/blob/main/docs/video.md")
         );
         assert_eq!(
             at("queues-and-scheduler.md#the-scheduler-window", "ar"),
-            "https://aio-download-manager.com/ar/help/queues-and-scheduler.html#the-scheduler-window"
+            format!("{repo}/blob/main/docs/queues-and-scheduler.md#the-scheduler-window")
         );
-        assert_eq!(at("", "fr"), "https://aio-download-manager.com/fr/");
-        assert_eq!(at("", "en"), "https://aio-download-manager.com/");
-        // The site's folders: its own codes, a region read as its language, else English.
-        for (lang, folder) in [
-            ("pt-br", "/pt-br"),
-            ("pt", "/pt"),
-            ("zh-hans", "/zh-hans"),
-            ("es-mx", "/es"),
-            ("fr-ca", "/fr"),
-            ("zh-hant", ""),
-            ("sv", ""),
-            ("ca-es-valencia", ""),
-            ("he", ""),
-            ("", ""),
-        ] {
-            assert_eq!(
-                at("options.md", lang),
-                format!("https://aio-download-manager.com{folder}/help/options.html"),
-                "{lang}"
-            );
-        }
+        assert_eq!(at("", "fr"), repo);
+        assert_eq!(at("", "en"), repo);
     }
 
     /// The repository's root.
     fn root() -> std::path::PathBuf {
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-    }
-
-    #[test]
-    fn the_site_languages_are_the_websites() {
-        // tools/website/sitei18n.py: `LANGS = [` then one `("code", …),` per language.
-        let py = std::fs::read_to_string(root().join("tools/website/sitei18n.py")).unwrap();
-        let list = py.split("\nLANGS = [").nth(1).unwrap();
-        let codes: Vec<&str> = list
-            .split("\n]")
-            .next()
-            .unwrap()
-            .lines()
-            .filter_map(|l| l.trim().strip_prefix("(\"")?.split('"').next())
-            .collect();
-        assert_eq!(codes, SITE_LANGS);
     }
 
     /// Every user guide page the program links to (`doc` as page_url takes it): the literal
@@ -1274,8 +1221,10 @@ mod tests {
             docs.push(aio_ipc::extension::help_doc(why));
         }
         let calls = regex::Regex::new(r#"(?:open_page|HelpPage)\(\s*"([^"]+)""#).unwrap();
-        let site = regex::Regex::new(r"https://aio-download-manager\.com/help/([\w.-]*)(#[\w-]+)?")
-            .unwrap();
+        let site = regex::Regex::new(
+            r"https://github\.com/soleki/aio-download-manager/blob/main/docs/([\w.-]*)(#[\w-]+)?",
+        )
+        .unwrap();
         let mut files = vec![];
         let mut dirs = vec![root().join("crates"), root().join("extension")];
         while let Some(dir) = dirs.pop() {
@@ -1297,7 +1246,14 @@ mod tests {
             for c in site.captures_iter(&text) {
                 let page = match &c[1] {
                     "" => "README.md".to_owned(),
-                    p => format!("{}.md", p.strip_suffix(".html").unwrap_or(p)),
+                    p => {
+                        let p = p.strip_suffix(".html").unwrap_or(p);
+                        if p.ends_with(".md") {
+                            p.to_owned()
+                        } else {
+                            format!("{p}.md")
+                        }
+                    }
                 };
                 docs.push(format!("{page}{}", c.get(2).map_or("", |a| a.as_str())));
             }

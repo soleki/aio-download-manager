@@ -379,7 +379,7 @@ pub fn windows_can_run_extension(program: &str) -> bool {
 }
 
 /// The host manifest's file name, in every folder.
-pub const HOST_MANIFEST: &str = "com.aio-download-manager.host.json";
+pub const HOST_MANIFEST: &str = "com.aiodownloadmanager.host.json";
 /// The store-listed extension's host manifest (the old name), registered beside ours.
 pub const STORE_HOST_MANIFEST: &str = "com.misterdownloadmanager.host.json";
 

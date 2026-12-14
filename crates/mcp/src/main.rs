@@ -16,7 +16,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "aio-download-manager-mcp: AIO Download Manager's MCP server, for AI \
                  assistants. The assistant starts it (no arguments) and talks to it on stdin and \
                  stdout. Setup: \
-                 https://aio-download-manager.com/help/ai-assistants.html"
+                 https://github.com/soleki/aio-download-manager/blob/main/docs/ai-assistants.md"
             ),
         }
         return Ok(());

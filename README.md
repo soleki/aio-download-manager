@@ -448,7 +448,7 @@ in the app fills in your version and system. Pull requests are accepted under th
 ## Made possible by these amazing humans
 
 Everyone who sent a pull request, opened an issue or joined a conversation here: thank you. People
-with pull requests first, then issues, then comments; [the website](https://aio-download-manager.com/contributors.html)
+with pull requests first, then issues, then comments; [the website](https://github.com/soleki/aio-download-manager/graphs/contributors)
 shows what each one did.
 
 <!-- contributors:start (python tools/contributors.py readme) -->
