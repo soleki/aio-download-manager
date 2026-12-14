@@ -3765,19 +3765,25 @@ impl App {
         }) else {
             return;
         };
-        let namespace = self.settings.telegram_namespace.clone().unwrap_or_default();
-        let downloader = match aio_telegram::TelegramDownloader::new_with_namespace(namespace) {
-            Ok(d) => d,
-            Err(e) => {
-                if let Some(item) = self.item(id) {
-                    item.status = Status::Error;
-                    item.error = Some(e.to_string());
-                    item.last_try = Some(model::now_stamp());
-                }
-                self.dirty = true;
-                return;
-            }
+        let namespace_raw = self.settings.telegram_namespace.clone().unwrap_or_default();
+        let namespace = if namespace_raw.trim().is_empty() {
+            "default".to_owned()
+        } else {
+            namespace_raw.trim().to_owned()
         };
+        let downloader =
+            match aio_telegram::TelegramDownloader::new_with_namespace(namespace.clone()) {
+                Ok(d) => d,
+                Err(e) => {
+                    if let Some(item) = self.item(id) {
+                        item.status = Status::Error;
+                        item.error = Some(e.to_string());
+                        item.last_try = Some(model::now_stamp());
+                    }
+                    self.dirty = true;
+                    return;
+                }
+            };
         let media = aio_telegram::TelegramMediaFile {
             id: spec.message_id,
             message_id: spec.message_id,
@@ -3791,7 +3797,9 @@ impl App {
             selected: true,
         };
         let _ = std::fs::create_dir_all(&folder);
-        let job = crate::telegram::TelegramJob::start(&self.rt, url, downloader, media, folder);
+        let job = crate::telegram::TelegramJob::start(
+            &self.rt, url, downloader, media, folder, namespace,
+        );
         let Some(item) = self.item(id) else { return };
         item.note(crate::i18n::t("Started with tdln"));
         item.live = Some(Live::new(model::Job::Telegram(job), item.downloaded));
