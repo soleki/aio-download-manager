@@ -123,6 +123,9 @@ struct Message {
     page: Option<String>,
     /// The right-click menu: these links of a page or its selection.
     links: Vec<String>,
+    /// Those links' page title (its heading, else its tab title): the Link Grabber's
+    /// package (and folder) name for them.
+    page_title: Option<String>,
     /// The toolbar button: leave this site (a host name) to the browser.
     exclude_site: Option<String>,
     /// The toolbar button: bring AIO Download Manager's window up.
@@ -299,6 +302,7 @@ fn answer(m: Message, rules: &aio_ipc::capture::CaptureRules) -> Reply {
         }
         Some(aio_ipc::Command {
             links,
+            page_title: m.page_title.clone().filter(|t| !t.trim().is_empty()),
             referer: m.referrer.clone().filter(|r| !r.is_empty()),
             cookies: m.cookies.clone().filter(|c| !c.is_empty()),
             user_agent: m.user_agent.clone(),

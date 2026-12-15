@@ -2333,7 +2333,7 @@ impl App {
                 .collect();
             // i18n: in Import, where the addresses came from: a page in the browser
             let source = crate::i18n::t("Links from the browser").to_owned();
-            self.show_import(found, source);
+            self.show_import_titled(found, source, cmd.page_title.as_deref());
             return;
         }
         // The browser's toolbar button: this site's downloads stay with the browser.
@@ -3727,7 +3727,7 @@ impl App {
             .unwrap_or_default();
         // i18n: in the Link Grabber, where the addresses came from: a page's pictures
         let source = crate::i18n::fmt(crate::i18n::t("Pictures from {host}"), &[("host", &host)]);
-        self.show_import(found, source);
+        self.show_import_titled(found, source, add.title.as_deref());
         if let Some(g) = &mut self.grabber {
             g.hide_pages = true;
         }
@@ -7826,6 +7826,17 @@ impl App {
     /// the list already go unticked under "Already in the list" (imported twice, they were
     /// doubled).
     fn show_import(&mut self, found: Vec<crate::transfer::Imported>, source: String) {
+        self.show_import_titled(found, source, None);
+    }
+
+    /// [`show_import`](Self::show_import) with the page's title: its packages take the
+    /// title's name and a folder of it (see `Grabber::add_titled`).
+    fn show_import_titled(
+        &mut self,
+        found: Vec<crate::transfer::Imported>,
+        source: String,
+        title: Option<&str>,
+    ) {
         let known: std::collections::HashSet<String> =
             self.items.iter().map(|i| i.url.to_string()).collect();
         let (downloads, s) = (&self.downloads, &self.settings);
@@ -7837,7 +7848,7 @@ impl App {
                 s.extract_delete,
             )
         });
-        grabber.add(found, source, |u| known.contains(u.as_str()));
+        grabber.add_titled(found, source, |u| known.contains(u.as_str()), title);
     }
 
     /// Link grabber's ticked links: each package's to its folder, tagged with the package (its

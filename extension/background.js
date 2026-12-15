@@ -1747,6 +1747,24 @@ function pageLinks(selectedOnly, picturesOnly) {
 // it has none of its own (an ad or player iframe a click landed in) every frame next, the
 // main frame included, answers merged without duplicates. A page extensions may not read
 // at all (the browser's own, a store) answers nothing either way.
+// The page's heading (its first <h1>), else its title: a thread's name without its
+// site's suffix. Collected in the page, like the links.
+function pageHeading() {
+  const h = document.querySelector("h1");
+  const text = ((h && h.textContent) || document.title || "").trim().replace(/\s+/g, " ");
+  return text || null;
+}
+
+async function headingOf(tabId, frameId, fallback) {
+  try {
+    const target = frameId === null ? { tabId } : { tabId, frameIds: [frameId] };
+    const [res] = await ext.scripting.executeScript({ target, func: pageHeading });
+    return (res && res.result) || fallback || null;
+  } catch {
+    return fallback || null;
+  }
+}
+
 async function collectLinks(tabId, frameId, selectedOnly, picturesOnly) {
   const attempt = async (frameIds) => {
     try {
@@ -1813,7 +1831,8 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
     const selectedOnly = info.menuItemId === "aio-selected";
     const links = await collectLinks(tab.id, info.frameId || 0, selectedOnly, false);
     if (!links.length) return;
-    await native({ links, referrer: info.pageUrl, cookies: await cookieHeader(info.pageUrl, { incognito, storeId }), private: incognito });
+    const pageTitle = (await headingOf(tab.id, info.frameId || 0, null)) || (await headingOf(tab.id, null, tab.title));
+    await native({ links, referrer: info.pageUrl, cookies: await cookieHeader(info.pageUrl, { incognito, storeId }), private: incognito, ...(pageTitle ? { pageTitle } : {}) });
   }
 });
 
@@ -2039,7 +2058,8 @@ async function popupMessage(m) {
     if (!tab || !/^https?:/i.test(tab.url || "")) return { ok: false };
     const links = await collectLinks(m.tab, 0, false, true);
     if (!links.length) return { ok: false };
-    const reply = await native({ links, referrer: tab.url, cookies: await cookieHeader(tab.url, { incognito: Boolean(tab.incognito), storeId: tab.cookieStoreId }), private: Boolean(tab.incognito) });
+    const pageTitle = (await headingOf(m.tab, 0, null)) || (await headingOf(m.tab, null, tab.title));
+    const reply = await native({ links, referrer: tab.url, cookies: await cookieHeader(tab.url, { incognito: Boolean(tab.incognito), storeId: tab.cookieStoreId }), private: Boolean(tab.incognito), ...(pageTitle ? { pageTitle } : {}) });
     return { ok: Boolean(reply.ok), count: links.length };
   }
   if (m.type === "open-app") return { ok: Boolean((await native({ open: true })).ok) };

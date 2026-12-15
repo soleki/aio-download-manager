@@ -45,6 +45,8 @@ function fakeApi({
   // pageLinks asked of one frame finds nothing (the click landed in a link-less iframe):
   // handed over only when every frame is asked.
   noFrameLinks = false,
+  // What the page's heading reader finds (the Link Grabber's package name).
+  heading = null,
 }) {
   const raw = [];
   // Objects made inside the sandbox have its prototypes: compare plain copies.
@@ -175,6 +177,9 @@ function fakeApi({
     },
     scripting: {
       executeScript: async ({ func, target }) => {
+        if (func && func.name === "pageHeading") {
+          return [{ result: heading }];
+        }
         if (func && func.name === "pageLinks" && target && target.frameIds && noFrameLinks) {
           return [{ result: [] }];
         }
@@ -914,6 +919,7 @@ const MPD = (protect) => `<?xml version="1.0"?>
   const { api, calls, listeners } = fakeApi({
     firefox: false,
     tabs: { 9: { id: 9, url: "https://x/page.html", incognito: false } },
+    heading: "Thread heading",
   });
   load(api, false);
   await settle();
@@ -921,6 +927,7 @@ const MPD = (protect) => `<?xml version="1.0"?>
   assert.equal(r.ok, true);
   assert.equal(r.count, 2);
   assert.deepEqual(natives(calls).at(-1).links, ["https://x/1.zip", "https://x/2.zip"]);
+  assert.equal(natives(calls).at(-1).pageTitle, "Thread heading");
   ok("popup: pictures from this page");
 }
 

@@ -221,6 +221,21 @@ impl Grabber {
     /// package; one the download list has (`known`) comes unticked under "Already in the list";
     /// a link here already is not added again.
     pub fn add(&mut self, found: Vec<Imported>, source: String, known: impl Fn(&Url) -> bool) {
+        self.add_titled(found, source, known, None);
+    }
+
+    /// [`add`](Self::add) with the page they were taken from named: the packages this
+    /// batch lands in take the page's `title` as their name and save into a folder of
+    /// that name inside their settled folder (a thread's pictures together in
+    /// `<folder>/<title>/`, page after page of it in the same folder).
+    pub fn add_titled(
+        &mut self,
+        found: Vec<Imported>,
+        source: String,
+        known: impl Fn(&Url) -> bool,
+        title: Option<&str>,
+    ) {
+        let mut touched: Vec<usize> = Vec::new();
         for d in found {
             let Ok(url) = Url::parse(&d.url) else {
                 continue;
@@ -236,6 +251,9 @@ impl Grabber {
                 Origin::of(&url, &name, d.referer.as_deref())
             };
             let pkg = self.package_for(origin);
+            if !touched.contains(&pkg) {
+                touched.push(pkg);
+            }
             self.links.push(Link {
                 found: d,
                 url,
@@ -248,6 +266,27 @@ impl Grabber {
                 check: None,
             });
             self.settle(pkg);
+        }
+        if let Some(title) = title.map(str::trim).filter(|t| !t.is_empty()) {
+            let folder_name = aio_engine::naming::sanitize(title);
+            if !folder_name.is_empty() {
+                let shown = title.split_whitespace().collect::<Vec<_>>().join(" ");
+                for k in touched {
+                    let p = &mut self.packages[k];
+                    if matches!(p.origin, Origin::Known) {
+                        continue;
+                    }
+                    p.name = shown.clone();
+                    let base = if p.folder.trim().is_empty() {
+                        self.downloads.clone()
+                    } else {
+                        PathBuf::from(p.folder.trim())
+                    };
+                    p.folder = base.join(&folder_name).display().to_string();
+                    // Theirs now: settle (later checks renaming files) keeps it.
+                    p.folder_set = true;
+                }
+            }
         }
         if !source.is_empty() && !self.source.split(", ").any(|s| s == source) {
             self.source = if self.source.is_empty() {
@@ -1227,6 +1266,51 @@ mod tests {
         g.hide_pages = false;
         assert_eq!(g.picked()[0].links.len(), 4);
         assert_eq!(g.packages[0].name, "s.org");
+    }
+
+    #[test]
+    fn a_pages_title_names_its_package_and_folder() {
+        let mut g = grabber();
+        let page = Some("https://jkforum.net/thread-731025254605392-1-1.html".to_owned());
+        g.add_titled(
+            vec![
+                link(
+                    "https://jkforum.net/attachment/169841207004840",
+                    page.as_deref(),
+                ),
+                link(
+                    "https://jkforum.net/attachment/169841207004841",
+                    page.as_deref(),
+                ),
+            ],
+            "Links from the browser".to_owned(),
+            |_| false,
+            Some("  [中國]minhanna0914 - Burnice White "),
+        );
+        let picked = g.picked();
+        assert_eq!(picked.len(), 1);
+        assert_eq!(picked[0].name, "[中國]minhanna0914 - Burnice White");
+        // Inside the settled folder (the downloads folder here: the links' category case
+        // falls to it in this fixture), in a folder of the title's name.
+        assert!(
+            picked[0]
+                .folder
+                .ends_with("[中國]minhanna0914 - Burnice White"),
+            "{}",
+            picked[0].folder.display()
+        );
+        assert_eq!(picked[0].links.len(), 2);
+        // A later batch without a title leaves the titled package as it is.
+        g.add(
+            vec![link(
+                "https://jkforum.net/attachment/169841207004842",
+                page.as_deref(),
+            )],
+            String::new(),
+            |_| false,
+        );
+        assert_eq!(g.picked()[0].name, "[中國]minhanna0914 - Burnice White");
+        assert_eq!(g.picked()[0].links.len(), 3);
     }
 
     #[test]

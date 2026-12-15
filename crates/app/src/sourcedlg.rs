@@ -1111,10 +1111,12 @@ impl TelegramDialog {
 
 // ---- Add Pictures -----------------------------------------------------------------------------
 
-/// What Add Pictures hands over: the page and the pictures found on it.
+/// What Add Pictures hands over: the page, its title (its heading, else its `<title>`),
+/// and the pictures found on it.
 pub struct PicturesAdd {
     pub page: String,
     pub urls: Vec<url::Url>,
+    pub title: Option<String>,
 }
 
 /// A browser's user agent for the page fetch: picture pages answer a downloader's agent
@@ -1124,7 +1126,7 @@ const PAGE_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537
 
 pub struct PicturesDialog {
     page: String,
-    slot: Option<Slot<Vec<url::Url>>>,
+    slot: Option<Slot<(Vec<url::Url>, Option<String>)>>,
     error: Option<String>,
     focused: bool,
 }
@@ -1147,7 +1149,7 @@ impl PicturesDialog {
         let Ok(page) = url::Url::parse(self.page.trim()) else {
             return;
         };
-        let slot: Slot<Vec<url::Url>> = Arc::new(Mutex::new(None));
+        let slot: Slot<(Vec<url::Url>, Option<String>)> = Arc::new(Mutex::new(None));
         let (out, ctx2) = (slot.clone(), ctx.clone());
         let net = crate::settings::own_net();
         rt.spawn(async move {
@@ -1167,10 +1169,11 @@ impl PicturesDialog {
         if let Some(res) = self.slot.as_ref().and_then(|s| s.lock().unwrap().take()) {
             self.slot = None;
             match res {
-                Ok(urls) if !urls.is_empty() => {
+                Ok((urls, title)) if !urls.is_empty() => {
                     return Outcome::Done(PicturesAdd {
                         page: self.page.trim().to_owned(),
                         urls,
+                        title,
                     });
                 }
                 Ok(_) => {
@@ -1307,7 +1310,7 @@ fn ctx_repaint(ui: &Ui) {
 async fn fetch_pictures(
     page: &url::Url,
     net: &aio_engine::Options,
-) -> Result<Vec<url::Url>, String> {
+) -> Result<(Vec<url::Url>, Option<String>), String> {
     let client = aio_engine::net::client_builder(&net.dns, &net.route, page.as_str())
         .map_err(|e| e.to_string())?
         .user_agent(PAGE_UA)
@@ -1324,7 +1327,51 @@ async fn fetch_pictures(
     // A page's pictures are in its head and body start; 8 MB of HTML is past any album.
     bytes.truncate(8 << 20);
     let html = String::from_utf8_lossy(&bytes);
-    Ok(pictures_in(&html, &base))
+    Ok((pictures_in(&html, &base), page_heading(&html)))
+}
+
+/// A page's heading (`<h1>`), else its `<title>`: plain text (inner tags out, the common
+/// entities decoded, whitespace folded), empty as `None`. A forum thread's heading is
+/// the thread's name; a tab's title carries the site's suffix after it.
+fn page_heading(html: &str) -> Option<String> {
+    let lower = html.to_ascii_lowercase();
+    for tag in ["<h1", "<title"] {
+        let Some(open) = lower.find(tag) else {
+            continue;
+        };
+        let Some(gt) = lower[open..].find('>').map(|i| open + i) else {
+            continue;
+        };
+        let close = format!("</{}", tag.trim_start_matches('<'));
+        let Some(end) = lower[gt..].find(&close).map(|i| gt + i) else {
+            continue;
+        };
+        let inner = &html[gt + 1..end];
+        // Inner tags out (a heading may carry a badge span).
+        let mut text = String::with_capacity(inner.len());
+        let mut in_tag = false;
+        for c in inner.chars() {
+            match c {
+                '<' => in_tag = true,
+                '>' => in_tag = false,
+                _ if !in_tag => text.push(c),
+                _ => {}
+            }
+        }
+        let text = text
+            .replace("&nbsp;", " ")
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&quot;", "\"")
+            .replace("&#39;", "'")
+            .replace("&apos;", "'")
+            .replace("&amp;", "&");
+        let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+        if !text.is_empty() {
+            return Some(text);
+        }
+    }
+    None
 }
 
 /// The pictures a page's HTML names: `<img>` and `<picture><source>` addresses (the
@@ -1479,5 +1526,24 @@ mod tests {
                 "https://cdn.org/x.gif",
             ]
         );
+    }
+
+    #[test]
+    fn the_heading_before_the_title() {
+        // A thread's heading is its name; the tab title's site suffix stays out.
+        assert_eq!(
+            page_heading("<title>Thread name - Forum - Site</title><h1>Thread name</h1>")
+                .as_deref(),
+            Some("Thread name")
+        );
+        assert_eq!(
+            page_heading("<title>Only &amp; the title</title>").as_deref(),
+            Some("Only & the title")
+        );
+        assert_eq!(
+            page_heading("<h1 class=\"t\">Some <span>inner</span>  heading</h1>").as_deref(),
+            Some("Some inner heading")
+        );
+        assert_eq!(page_heading("<p>nothing</p>"), None);
     }
 }

@@ -111,6 +111,10 @@ pub struct Command {
     /// From the browser's right-click menu: the links of a page or a selection, offered in the
     /// list window to pick from (the browser's `referer` and `cookies` go with them).
     pub links: Vec<String>,
+    /// From the browser: the title of the page `links` were taken from (its heading, else
+    /// its tab title): the Link Grabber names that page's package by it and saves into a
+    /// folder of that name, so a thread's pictures land together.
+    pub page_title: Option<String>,
     /// From the browser's toolbar button: leave this site's downloads (a host name) to the
     /// browser from now on (Options → File types → excluded sites).
     pub exclude_site: Option<String>,
