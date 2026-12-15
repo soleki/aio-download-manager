@@ -441,7 +441,7 @@ mod tests {
         .into_bytes();
         t.extend(info);
         t.push(b'e');
-        let out = filter_torrent(&t, false).unwrap();
+        let out = filter_torrent(&t, false, &[]).unwrap();
         let mut want = format!("d13:announce-listll{}ee4:info", s(udp)).into_bytes();
         want.extend(info);
         want.push(b'e');
@@ -450,8 +450,8 @@ mod tests {
         let mut bare = b"d4:info".to_vec();
         bare.extend(info);
         bare.push(b'e');
-        assert_eq!(filter_torrent(&t, true).unwrap(), bare);
-        assert_eq!(filter_torrent(b"not bencode", false), None);
-        assert_eq!(filter_torrent(b"d4:infoi1e", false), None, "unterminated");
+        assert_eq!(filter_torrent(&t, true, &[]).unwrap(), bare);
+        assert_eq!(filter_torrent(b"not bencode", false, &[]), None);
+        assert_eq!(filter_torrent(b"d4:infoi1e", false, &[]), None, "unterminated");
     }
 }

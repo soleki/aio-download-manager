@@ -1546,7 +1546,7 @@ mod tests {
             "output_folder": "x", "only_files": null, "is_paused": true,
         }}});
         std::fs::write(dir.path().join("session.json"), doc.to_string()).unwrap();
-        prepare_saved(dir.path(), true);
+        prepare_saved(dir.path(), true, &[]);
         let back: serde_json::Value = serde_json::from_str(
             &std::fs::read_to_string(dir.path().join("session.json")).unwrap(),
         )
