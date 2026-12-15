@@ -693,6 +693,10 @@ pub struct VideoSpec {
     /// The subtitles saved with it (#68; none in a list saved before them).
     #[serde(default)]
     pub subs: aio_tools::video::Subs,
+    /// One browser-captured external subtitle track picked in the quality menu, saved
+    /// beside the video (#68; none in a list saved before them).
+    #[serde(default)]
+    pub external_sub: Option<aio_ipc::ExternalSub>,
 }
 
 /// A running download and its speed measurement.

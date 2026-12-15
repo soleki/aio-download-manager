@@ -1330,6 +1330,56 @@ async fn fetch_pictures(
     Ok((pictures_in(&html, &base), page_heading(&html)))
 }
 
+/// One browser-captured external subtitle track (`<track>` or a subtitle response the
+/// extension saw), fetched as the browser fetched it: its own Referer/Origin when it sent
+/// them, else the page's, with the page's cookies and user agent. At most 16 MB.
+pub(crate) async fn fetch_external_subtitle(
+    sub: &aio_ipc::ExternalSub,
+    referer: Option<&str>,
+    origin: Option<&str>,
+    cookies: Option<&str>,
+    user_agent: Option<&str>,
+    net: &aio_engine::Options,
+) -> Result<Vec<u8>, String> {
+    let url = url::Url::parse(&sub.url).map_err(|e| e.to_string())?;
+    let client = aio_engine::net::client_builder(&net.dns, &net.route, url.as_str())
+        .map_err(|e| e.to_string())?
+        .user_agent(
+            user_agent
+                .filter(|u| !u.trim().is_empty())
+                .unwrap_or(PAGE_UA),
+        )
+        .build()
+        .map_err(|e| e.to_string())?;
+    let mut req = client.get(url);
+    if let Some(r) = sub
+        .referer
+        .as_deref()
+        .filter(|s| !s.trim().is_empty())
+        .or(referer.filter(|s| !s.trim().is_empty()))
+    {
+        req = req.header("Referer", r);
+    }
+    if let Some(o) = sub
+        .origin
+        .as_deref()
+        .filter(|s| !s.trim().is_empty())
+        .or(origin.filter(|s| !s.trim().is_empty()))
+    {
+        req = req.header("Origin", o);
+    }
+    if let Some(c) = cookies.filter(|s| !s.trim().is_empty()) {
+        req = req.header("Cookie", c);
+    }
+    let resp = req.send().await.map_err(|e| e.to_string())?;
+    let resp = resp.error_for_status().map_err(|e| e.to_string())?;
+    let bytes = resp.bytes().await.map_err(|e| e.to_string())?.to_vec();
+    if bytes.len() > (16 << 20) {
+        return Err("the subtitle file is larger than 16 MB".into());
+    }
+    Ok(bytes)
+}
+
 /// A page address's links (Link grabber page expansion): every downloadable `<a href>` in
 /// the page (a folder index's files included, so an http(s) folder address expands to its
 /// files), plus the pictures located on it, each with the page as its referer, and the

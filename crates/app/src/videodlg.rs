@@ -33,6 +33,9 @@ pub struct VideoAdd {
     pub context: aio_ipc::Command,
     /// The subtitles to save with it (#68; none for a sound-only choice).
     pub subs: Subs,
+    /// One browser-captured external subtitle track the quality menu picked (`ext:N`):
+    /// saved beside the video when it is added. None from Download video's own window.
+    pub external_sub: Option<aio_ipc::ExternalSub>,
     /// The Subtitles choice to remember for the next video (settings.video_subs); none when
     /// the page had no subtitles to choose from (the last real choice stays).
     pub remember: Option<Subs>,
@@ -447,6 +450,7 @@ impl VideoDialog {
                             ..chosen.clone()
                         }
                     },
+                    external_sub: None,
                     remember: (!self.subs.is_empty()).then_some(chosen),
                 }))
             }

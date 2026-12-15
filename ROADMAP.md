@@ -299,6 +299,9 @@ Everything below ships together, in version 0.5.0.
   queue the links join is chosen in the window and remembered; a Batch tab expands a `*`
   pattern into the list; a bare page or folder address pasted in is fetched and expanded to
   its links (an http(s) folder index to its files; FTP folders and Drive folders not yet)
+- ✅ The browser video button's quality menu: external subtitle tracks the browser captured
+  (`<track>` elements and subtitle responses) are listed with the site's own, and picking one
+  downloads it beside the video, fetched as the browser fetched it
 - ✅ Image galleries with gallery-dl: Wikimedia Commons, Flickr, DeviantArt and many more,
   verified like yt-dlp, or your own copy ([#58](https://github.com/soleki/aio-download-manager/issues/58))
 - ✅ Torrents: seeding limits (a share ratio, or a time), off by default, and a finished torrent's

@@ -1214,6 +1214,10 @@
 	Extension:	Extension:
 #. text in categories.rs
 	Extensions separated by spaces, for example MP4 MKV R0*	Extensions separated by spaces, for example MP4 MKV R0*
+#. message or event log entry in the main window
+#. a download's log: the external subtitle picked in the browser menu was saved beside the video; {name} its file name
+#. {name} = a file name (keep the braces as they are)
+	External subtitle saved beside the video ({name})	External subtitle saved beside the video ({name})
 #. button in extracting archives (a download's log, the Archive password window)
 #. button: extract the archive with the password typed
 	Extract	Extract
@@ -3293,6 +3297,10 @@
 	the drive or network share is no longer available	the drive or network share is no longer available
 #. text in extension.rs
 	The extension is already in this app. Apple hasn't notarized this build, so Safari needs these steps to allow it.	The extension is already in this app. Apple hasn't notarized this build, so Safari needs these steps to allow it.
+#. message or event log entry in the main window
+#. a download's log: the external subtitle picked in the browser menu couldn't be fetched; {error} why (the video is saved all the same)
+#. {error} = an error message (keep the braces as they are)
+	The external subtitle couldn't be downloaded: {error}	The external subtitle couldn't be downloaded: {error}
 #. text in errors.rs
 	the file changed on the server	the file changed on the server
 #. message or event log entry in the main window

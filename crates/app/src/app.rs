@@ -533,6 +533,80 @@ fn menu_choice(c: &aio_tools::resolve::Choice) -> ipc::api::VideoChoice {
     }
 }
 
+/// The external-subtitle index a quality-menu pick names (`ext:N`), if it is one.
+fn external_pick(code: &str) -> Option<usize> {
+    code.trim().strip_prefix("ext:")?.parse().ok()
+}
+
+/// Where a picked external subtitle is saved beside its video: yt-dlp's own naming
+/// (`<stem>.<lang>.<ext>`), the language from the track (its name slug when it has no
+/// language code), the type from the track or its address (WebVTT when neither says).
+fn external_sub_path(dest: &std::path::Path, sub: &ipc::ExternalSub) -> PathBuf {
+    let dir = dest
+        .parent()
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("."));
+    let stem = dest
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "video".into());
+    fn slug(s: &str) -> String {
+        let mut out: String = s
+            .chars()
+            .map(|c| {
+                if c.is_alphanumeric() || c == '-' || c == '_' {
+                    c
+                } else {
+                    '-'
+                }
+            })
+            .collect();
+        while out.starts_with('-') || out.ends_with('-') {
+            out = out.trim_matches('-').to_owned();
+        }
+        while out.contains("--") {
+            out = out.replace("--", "-");
+        }
+        out.chars()
+            .take(40)
+            .collect::<String>()
+            .trim_matches('-')
+            .to_owned()
+    };
+    let lang = sub
+        .lang
+        .as_deref()
+        .map(slug)
+        .filter(|s| !s.is_empty())
+        .or_else(|| sub.name.as_deref().map(slug).filter(|s| !s.is_empty()))
+        .unwrap_or_else(|| "ext".into());
+    let ext_of = |s: &str| -> Option<String> {
+        let e = s
+            .trim()
+            .trim_start_matches('.')
+            .to_ascii_lowercase()
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric())
+            .take(6)
+            .collect::<String>();
+        (!e.is_empty()).then_some(e)
+    };
+    let ext = sub
+        .ext
+        .as_deref()
+        .and_then(ext_of)
+        .or_else(|| {
+            url::Url::parse(&sub.url).ok().and_then(|u| {
+                u.path_segments()
+                    .and_then(|s| s.last())
+                    .and_then(|last| last.rsplit_once('.').map(|(_, e)| e.to_owned()))
+                    .and_then(|e| ext_of(&e))
+            })
+        })
+        .unwrap_or_else(|| "vtt".into());
+    aio_engine::naming::destination(&dir, &format!("{stem}.{lang}.{ext}"))
+}
+
 pub struct App {
     rt: tokio::runtime::Handle,
     items: Vec<Item>,
@@ -615,6 +689,11 @@ pub struct App {
     on_disk: crate::recent::OnDisk,
     /// The browser quality menu's look-ups in flight or answered, by token.
     video_menus: std::collections::HashMap<String, MenuLookup>,
+    /// External subtitle tracks being saved beside their videos: the download id and its slot.
+    pending_external_subs: Vec<(
+        u64,
+        std::sync::Arc<std::sync::Mutex<Option<Result<PathBuf, String>>>>,
+    )>,
     /// When `follow_assistive_technology` last asked (#131).
     assistive_checked: Option<Instant>,
     /// Archives extracted when their download completes (#37).
@@ -1314,6 +1393,7 @@ impl App {
             grabber: None,
             on_disk: Default::default(),
             video_menus: std::collections::HashMap::new(),
+            pending_external_subs: Vec::new(),
             assistive_checked: None,
             extracts: Default::default(),
             queue_pick: None,
@@ -3642,6 +3722,13 @@ impl App {
                         .is_some_and(|s| s.to_string_lossy().to_lowercase() == stem.to_lowercase())
             })
         });
+        let external_sub = add.external_sub.clone();
+        let (sub_referer, sub_cookies, sub_ua, sub_origin) = (
+            add.context.referer.clone(),
+            add.context.cookies.clone(),
+            add.context.user_agent.clone(),
+            add.context.origin.clone(),
+        );
         let id = self.push_item(
             add.page,
             dest,
@@ -3656,7 +3743,39 @@ impl App {
             item.video = Some(model::VideoSpec {
                 selector: add.selector,
                 subs: add.subs,
+                external_sub: external_sub.clone(),
             });
+        }
+        // The picked external subtitle (a browser quality-menu pick) goes beside the video
+        // now, while its address is fresh: fetched as the browser fetched it.
+        if let Some(sub) = external_sub {
+            let dest = self.item(id).map(|i| i.dest.clone()).unwrap_or_default();
+            let path = external_sub_path(&dest, &sub);
+            let slot: std::sync::Arc<std::sync::Mutex<Option<Result<PathBuf, String>>>> =
+                Default::default();
+            let (out, to) = (slot.clone(), path.clone());
+            let net = crate::settings::own_net();
+            self.rt.spawn(async move {
+                let res = async {
+                    let bytes = crate::sourcedlg::fetch_external_subtitle(
+                        &sub,
+                        sub_referer.as_deref(),
+                        sub_origin.as_deref(),
+                        sub_cookies.as_deref(),
+                        sub_ua.as_deref(),
+                        &net,
+                    )
+                    .await?;
+                    if let Some(dir) = to.parent() {
+                        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+                    }
+                    std::fs::write(&to, bytes).map_err(|e| e.to_string())?;
+                    Ok::<PathBuf, String>(to.clone())
+                }
+                .await;
+                *out.lock().unwrap() = Some(res);
+            });
+            self.pending_external_subs.push((id, slot));
         }
         // The Subtitles choice is offered again for the next video (#68).
         if let Some(subs) = add.remember {
@@ -3669,6 +3788,47 @@ impl App {
             self.queue_later(vec![id], self.settings.queue_panel_later);
         }
         self.dirty = true;
+    }
+
+    /// External subtitles saved beside their videos: each answer noted on its download (the
+    /// video itself is never held up by its subtitle).
+    fn external_subs_tick(&mut self) {
+        let mut left = Vec::new();
+        let mut noted = false;
+        for (id, slot) in std::mem::take(&mut self.pending_external_subs) {
+            let taken = slot.lock().unwrap().take();
+            match taken {
+                Some(Ok(path)) => {
+                    if let Some(item) = self.item(id) {
+                        let name = path
+                            .file_name()
+                            .map(|n| n.to_string_lossy().into_owned())
+                            .unwrap_or_default();
+                        item.note(crate::i18n::fmt(
+                            // i18n: a download's log: the external subtitle picked in the browser menu was saved beside the video; {name} its file name
+                            crate::i18n::t("External subtitle saved beside the video ({name})"),
+                            &[("name", &name)],
+                        ));
+                    }
+                    noted = true;
+                }
+                Some(Err(e)) => {
+                    if let Some(item) = self.item(id) {
+                        item.note(crate::i18n::fmt(
+                            // i18n: a download's log: the external subtitle picked in the browser menu couldn't be fetched; {error} why (the video is saved all the same)
+                            crate::i18n::t("The external subtitle couldn't be downloaded: {error}"),
+                            &[("error", &e)],
+                        ));
+                    }
+                    noted = true;
+                }
+                None => left.push((id, slot)),
+            }
+        }
+        self.pending_external_subs = left;
+        if noted {
+            self.dirty = true;
+        }
     }
 
     /// A playlist's videos (#69), one download each, into its folder: names picked with the
@@ -3706,6 +3866,7 @@ impl App {
                 item.video = Some(model::VideoSpec {
                     selector: add.selector.clone(),
                     subs: Default::default(),
+                    external_sub: None,
                 });
             }
             ids.push(id);
@@ -5542,11 +5703,19 @@ impl App {
         } else {
             silent_choices[pick.choice - choices.len()].clone()
         };
-        // An external subtitle pick opens the window (it has no external-subs download yet).
+        // The browser-captured external subtitle this pick names (`ext:N` in the look-up's
+        // own list): it downloads directly with the video (saved beside it); the window
+        // has no such track to offer, so a pick naming none falls back to it.
+        let picked_external = pick.sub_lang.as_deref().and_then(|code| {
+            external_pick(code).and_then(|i| entry.context.external_subs.get(i).cloned())
+        });
         let external_sub = pick
             .sub_lang
             .as_deref()
-            .is_some_and(|c| c.trim().starts_with("ext:"));
+            .is_some_and(|c| external_pick(c).is_some());
+        if external_sub && (picked_external.is_none() || chosen.audio) {
+            return VideoLookupAnswer::of(lookup::USE_WINDOW);
+        }
         let confirm =
             self.settings.show_start_dialog && !cmd.silent && !external_sub && !chosen.silent;
         if confirm {
@@ -5599,6 +5768,7 @@ impl App {
             start_now,
             context: entry.context.clone(),
             subs,
+            external_sub: picked_external,
             remember: None,
         });
         VideoLookupAnswer::of(if start_now {
@@ -9051,6 +9221,7 @@ impl App {
         }
         self.grabber_checks(ctx);
         self.grabber_expand(ctx);
+        self.external_subs_tick();
         if let Some(d) = &mut self.grabber {
             let out = d.show(ctx);
             let size = d.client_size();
@@ -10123,6 +10294,7 @@ mod same_name_tests {
         video.video = Some(crate::model::VideoSpec {
             selector: "b".into(),
             subs: Default::default(),
+            external_sub: None,
         });
         let items = [row(1, &d.join("Master.webm"), Status::Stopped, 9), video];
         assert_eq!(
@@ -10300,6 +10472,65 @@ mod page_data_tests {
             None
         );
         assert_eq!(page_data_for("https://a.test/x", Some("nope"), DATA), None);
+    }
+}
+
+#[cfg(test)]
+mod external_sub_tests {
+    use super::{external_pick, external_sub_path};
+    use aio_ipc as ipc;
+    use std::path::Path;
+
+    fn sub(
+        url: &str,
+        lang: Option<&str>,
+        name: Option<&str>,
+        ext: Option<&str>,
+    ) -> ipc::ExternalSub {
+        ipc::ExternalSub {
+            url: url.into(),
+            lang: lang.map(str::to_owned),
+            name: name.map(str::to_owned),
+            ext: ext.map(str::to_owned),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn only_ext_codes_pick_an_external_subtitle() {
+        assert_eq!(external_pick("ext:0"), Some(0));
+        assert_eq!(external_pick(" ext:12 "), Some(12));
+        assert_eq!(external_pick("en"), None);
+        assert_eq!(external_pick("ext:x"), None);
+        assert_eq!(external_pick("ext:-1"), None);
+        assert_eq!(external_pick(""), None);
+    }
+
+    #[test]
+    fn the_sidecar_is_named_like_yt_dlps() {
+        let dest = Path::new("D:\\v\\Movie.mp4");
+        assert_eq!(
+            external_sub_path(dest, &sub("https://x/s/en.vtt", Some("en"), None, None)),
+            Path::new("D:\\v\\Movie.en.vtt")
+        );
+        // The track's own type wins over its address; a language name slugs.
+        assert_eq!(
+            external_sub_path(
+                dest,
+                &sub("https://x/s/track", None, Some("English (US)"), Some("SRT"))
+            ),
+            Path::new("D:\\v\\Movie.English-US.srt")
+        );
+        // Neither language nor name: the plain ext segment; the type from its address.
+        assert_eq!(
+            external_sub_path(dest, &sub("https://x/s/en.srt?sig=1", None, None, None)),
+            Path::new("D:\\v\\Movie.ext.srt")
+        );
+        // No type anywhere: WebVTT, as players expect.
+        assert_eq!(
+            external_sub_path(dest, &sub("https://x/s/track", None, None, None)),
+            Path::new("D:\\v\\Movie.ext.vtt")
+        );
     }
 }
 
