@@ -371,10 +371,12 @@ version = "0.5.2"
 dependencies = [
  "craft-atomic",
  "dirs 7.0.0",
+ "percent-encoding",
  "schemars 1.2.3",
  "serde",
  "serde_json",
  "tempfile",
+ "url",
 ]
 
 [[package]]

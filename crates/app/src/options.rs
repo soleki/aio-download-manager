@@ -48,6 +48,8 @@ enum Sub {
     Addresses(String),
     /// Connection → DNS → Settings...: how the DNS is asked, its servers, a test.
     Dns(DnsEdit),
+    /// Connection → Site rules... (#1778): the per-site rules and the one being edited.
+    SiteRules(SiteRulesEdit),
     /// Accounts → Add...: the service, a pasted token, and the sign-in running (#44).
     Account(AccountEdit),
     /// Remote → Pair a device...: the code shown, until a device pairs or it is closed.
@@ -56,6 +58,277 @@ enum Sub {
 
 /// Options → Remote's page number (the tabs' numbers).
 const REMOTE_PAGE: usize = 11;
+
+/// Connection → Site rules... (#1778): the rules and the selected one's fields, kept on OK.
+struct SiteRulesEdit {
+    rules: Vec<aio_ipc::siterules::SiteRule>,
+    rows: winui::RowList,
+    site: String,
+    user_agent: String,
+    browser_like: bool,
+    /// The headers as typed, one `Name: value` per line.
+    headers: String,
+    /// 0: Options' proxy, 1: no proxy, 2: this proxy.
+    proxy_mode: usize,
+    proxy: String,
+    /// The list selection the fields were loaded for (flushed when it moves).
+    selected_at_open: Option<usize>,
+}
+
+impl SiteRulesEdit {
+    fn from(s: &Settings) -> Self {
+        let mut e = SiteRulesEdit {
+            rules: s.site_rules.clone(),
+            rows: Default::default(),
+            site: String::new(),
+            user_agent: String::new(),
+            browser_like: false,
+            headers: String::new(),
+            proxy_mode: 0,
+            proxy: String::new(),
+            selected_at_open: None,
+        };
+        if !e.rules.is_empty() {
+            e.rows.selected = Some(0);
+            e.selected_at_open = Some(0);
+            e.load(0);
+        }
+        e
+    }
+
+    fn load(&mut self, i: usize) {
+        let Some(r) = self.rules.get(i) else { return };
+        self.site = r.site.clone();
+        self.user_agent = r.user_agent.clone();
+        self.browser_like = r.browser_like;
+        self.headers = r
+            .headers
+            .iter()
+            .map(|(k, v)| format!("{k}: {v}"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        self.proxy_mode = match &r.proxy {
+            None => 0,
+            Some(p) if p.is_empty() => 1,
+            Some(_) => 2,
+        };
+        self.proxy = r.proxy.clone().unwrap_or_default();
+    }
+
+    fn flush(&mut self) {
+        let Some(i) = self.selected_at_open.filter(|i| *i < self.rules.len()) else {
+            return;
+        };
+        let r = &mut self.rules[i];
+        r.site = self.site.trim().to_owned();
+        r.user_agent = self.user_agent.trim().to_owned();
+        r.browser_like = self.browser_like;
+        r.headers = self
+            .headers
+            .lines()
+            .filter_map(|line| {
+                let (name, value) = line.split_once(':')?;
+                let name = name.trim();
+                (!name.is_empty()).then(|| (name.to_owned(), value.trim().to_owned()))
+            })
+            .collect();
+        r.proxy = match self.proxy_mode {
+            1 => Some(String::new()),
+            2 => Some(self.proxy.trim().to_owned()),
+            _ => None,
+        };
+    }
+
+    fn save(&mut self, s: &mut Settings) {
+        self.flush();
+        s.site_rules = std::mem::take(&mut self.rules)
+            .into_iter()
+            .filter(|r| !r.site.trim().is_empty())
+            .collect();
+    }
+}
+
+/// Connection → Site rules... (#1778): the rules (in their order), the selected one's
+/// fields beside them: its site pattern, User-Agent, browser-like asking, extra headers
+/// and its proxy.
+fn siterules_dialog(ui: &mut Ui, o: Pos2, e: &mut SiteRulesEdit) -> Outcome<()> {
+    let p = ui.painter().clone();
+    let rows: Vec<Vec<String>> = e
+        .rules
+        .iter()
+        .map(|r| {
+            let mut sets: Vec<String> = Vec::new();
+            if !r.user_agent.trim().is_empty() {
+                sets.push("User-Agent".into());
+            }
+            if r.browser_like {
+                sets.push("browser".into());
+            }
+            if !r.headers.is_empty() {
+                sets.push(format!("{} header(s)", r.headers.len()));
+            }
+            if r.proxy.is_some() {
+                sets.push("proxy".into());
+            }
+            vec![r.site.clone(), sets.join(", ")]
+        })
+        .collect();
+    let (dbl, del_key) = report(
+        ui,
+        o,
+        r(o, 14.0, 14.0, 190.0, 190.0),
+        // i18n: column titles in Site rules: the site pattern a rule is for, and what it sets
+        &[
+            (crate::i18n::mark("Site"), 120.0),
+            (crate::i18n::mark("Sets"), 204.0),
+        ],
+        &rows,
+        &mut e.rows,
+        true,
+        "opt-siterules",
+    );
+    let _ = dbl;
+    if e.rows.selected != e.selected_at_open {
+        e.flush();
+        e.selected_at_open = e.rows.selected;
+        if let Some(i) = e.rows.selected {
+            e.load(i);
+        }
+    }
+    let selected = e.rows.selected.filter(|i| *i < e.rules.len());
+    let delete = winui::button_light(
+        ui,
+        r(o, 110.0, 210.0, 90.0, 21.0),
+        // i18n: verb: delete the item
+        "Delete",
+        if selected.is_some() {
+            ButtonKind::Normal
+        } else {
+            ButtonKind::Disabled
+        },
+        false,
+    )
+    .clicked()
+        || del_key;
+    let new = winui::button_light(
+        ui,
+        r(o, 14.0, 210.0, 90.0, 21.0),
+        // i18n: button: create a new item
+        "New",
+        ButtonKind::Normal,
+        false,
+    )
+    .clicked();
+    if new {
+        e.flush();
+        e.rules.push(aio_ipc::siterules::SiteRule::default());
+        let i = e.rules.len() - 1;
+        e.rows.selected = Some(i);
+        e.selected_at_open = Some(i);
+        e.load(i);
+    }
+    if delete && let Some(i) = selected {
+        e.rules.remove(i);
+        e.rows.selected = (!e.rules.is_empty()).then_some(i.min(e.rules.len() - 1));
+        e.selected_at_open = e.rows.selected;
+        e.site.clear();
+        e.user_agent.clear();
+        e.browser_like = false;
+        e.headers.clear();
+        e.proxy_mode = 0;
+        e.proxy.clear();
+        if let Some(i) = e.rows.selected {
+            e.load(i);
+        }
+    }
+    // Fields of the selected rule (flushed back on selection change and on save).
+    let has = selected.is_some();
+    let field = |ui: &mut Ui, y: f32, label: &str, value: &mut String| {
+        winui::text_right(
+            &p,
+            o.x + 300.0,
+            o.y + y + 14.0,
+            crate::i18n::t(label),
+            if has { LIGHT_TEXT() } else { LIGHT_DISABLED() },
+        );
+        winui::edit_light(ui, r(o, 308.0, y, 198.0, 21.0), value, has, false);
+    };
+    // i18n: noun: label before a site pattern box in Site rules
+    field(ui, 14.0, "Site:", &mut e.site);
+    // i18n: noun: label before a User-Agent box in Site rules
+    field(ui, 44.0, "User-Agent:", &mut e.user_agent);
+    winui::checkbox_light(
+        ui,
+        o + vec2(308.0, 72.0),
+        &mut e.browser_like,
+        // i18n: check box in Site rules: ask the site as a browser from the first request (its User-Agent and connection shape), not only after a refusal
+        "Ask as a browser from the first request",
+        has,
+    );
+    winui::text_right(
+        &p,
+        o.x + 300.0,
+        o.y + 116.0,
+        // i18n: noun: label over the extra request headers box in Site rules (one Name: value per line)
+        crate::i18n::t("Headers (Name: value, one per line):"),
+        if has { LIGHT_TEXT() } else { LIGHT_DISABLED() },
+    );
+    multiline(
+        ui,
+        r(o, 308.0, 104.0, 198.0, 64.0),
+        &mut e.headers,
+        "siterules-headers",
+        has,
+    );
+    winui::text_right(
+        &p,
+        o.x + 300.0,
+        o.y + 194.0,
+        // i18n: noun: label before the proxy choice in Site rules
+        crate::i18n::t("Proxy:"),
+        if has { LIGHT_TEXT() } else { LIGHT_DISABLED() },
+    );
+    let modes = [
+        // i18n: Site rules proxy choice: the proxy Options → Proxy / Socks gives
+        crate::i18n::t("Options' proxy"),
+        // i18n: Site rules proxy choice: no proxy to these sites (straight to the server)
+        crate::i18n::t("No proxy"),
+        // i18n: Site rules proxy choice: this proxy (its address typed below)
+        crate::i18n::t("This proxy"),
+    ];
+    if let Some(i) = winui::combo_light(
+        ui,
+        r(o, 308.0, 180.0, 198.0, 21.0),
+        &modes,
+        e.proxy_mode.min(2),
+        has,
+        "siterules-proxy",
+    ) {
+        e.proxy_mode = i;
+    }
+    winui::edit_light(
+        ui,
+        r(o, 308.0, 208.0, 198.0, 21.0),
+        &mut e.proxy,
+        has && e.proxy_mode == 2,
+        false,
+    );
+    winui::text_in_window(
+        ui,
+        &p,
+        o.x + 216.0,
+        o.y + 248.0,
+        // i18n: Site rules: how a proxy address is typed
+        crate::i18n::t("host:port, http://… or socks5://… (user:pass@ allowed)"),
+        LIGHT_TEXT(),
+    );
+    let _ = rows;
+    let out = ok_cancel(ui, o, 352.0, 322.0, true);
+    if matches!(out, Outcome::Done(())) {
+        e.flush();
+    }
+    out
+}
 
 /// Connection → DNS's sub-dialog: a copy of the DNS fields, kept on OK.
 struct DnsEdit {
@@ -1395,6 +1668,18 @@ impl OptionsDialog {
             true,
             "opt-retries",
         );
+        // i18n: button: opens the per-site rules (Options → Connection → Site rules...)
+        if winui::button_light(
+            ui,
+            r(o, 289.0, 447.0, 103.0, 21.0),
+            "Site rules...",
+            ButtonKind::Normal,
+            false,
+        )
+        .clicked()
+        {
+            self.sub = Some(Sub::SiteRules(SiteRulesEdit::from(&self.s)));
+        }
     }
 
     fn proxy(&mut self, ui: &mut Ui, o: Pos2) {
@@ -3238,6 +3523,23 @@ impl OptionsDialog {
                 );
                 match out {
                     Outcome::Open => self.sub = Some(Sub::Dns(e)),
+                    Outcome::Done(()) => e.save(&mut self.s),
+                    Outcome::Closed => {}
+                }
+            }
+            Sub::SiteRules(mut e) => {
+                let out = window(
+                    ctx,
+                    "opt-siterules",
+                    // i18n: window title: the per-site rules (Options → Connection → Site rules...)
+                    "Site rules",
+                    [520.0, 360.0],
+                    false,
+                    LIGHT_BG(),
+                    |ui, o| siterules_dialog(ui, o, &mut e),
+                );
+                match out {
+                    Outcome::Open => self.sub = Some(Sub::SiteRules(e)),
                     Outcome::Done(()) => e.save(&mut self.s),
                     Outcome::Closed => {}
                 }

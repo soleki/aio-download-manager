@@ -477,6 +477,9 @@
 #. option (radio button) in the Options window
 	As the system's region writes them	As the system's region writes them
 #. text in the Options window
+#. check box in Site rules: ask the site as a browser from the first request (its User-Agent and connection shape), not only after a refusal
+	Ask as a browser from the first request	Ask as a browser from the first request
+#. text in the Options window
 	Ask it with:	Ask it with:
 #. message or event log entry in the main window
 #. event log entry: the torrent's trackers were asked for peers again (Reannounce)
@@ -1525,6 +1528,9 @@
 #. text in a download's progress window
 #. legend: pieces downloaded
 	Have	Have
+#. text in the Options window
+#. noun: label over the extra request headers box in Site rules (one Name: value per line)
+	Headers (Name: value, one per line):	Headers (Name: value, one per line):
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Heard Island and McDonald Islands	Heard Island and McDonald Islands
@@ -2211,6 +2217,9 @@
 #. a magnet link's lookup, after 30 seconds without a peer
 	No peers yet. Few people may share this torrent, or a firewall, a VPN or the network may be blocking BitTorrent.	No peers yet. Few people may share this torrent, or a firewall, a VPN or the network may be blocking BitTorrent.
 #. text in the Options window
+#. Site rules proxy choice: no proxy to these sites (straight to the server)
+	No proxy	No proxy
+#. text in the Options window
 	No proxy/socks	No proxy/socks
 #. text in the Options window
 #. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in AIO's settings folder, which only the user's account may read
@@ -2418,6 +2427,9 @@
 #. tab title: what happens when the download finishes
 	Options on completion	Options on completion
 #. text in the Options window
+#. Site rules proxy choice: the proxy Options → Proxy / Socks gives
+	Options' proxy	Options' proxy
+#. text in the Options window
 #. Options → Add an account: label before the field for the service's API token (the other way to sign in)
 	Or paste your API token:	Or paste your API token:
 #. text in the Link grabber window
@@ -2577,6 +2589,9 @@
 	proxy server	proxy server
 #. label in the Options window
 	Proxy server address	Proxy server address
+#. text in the Options window
+#. noun: label before the proxy choice in Site rules
+	Proxy:	Proxy:
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Puerto Rico	Puerto Rico
@@ -2879,6 +2894,8 @@
 #. message or event log entry in the main window
 #. event log: File Properties: the download goes through the debrid account again
 	Set to download through the debrid account	Set to download through the debrid account
+#. text in the Options window
+	Sets	Sets
 #. text in extension.rs
 #. a check of Test browser integration: setting it up failed; {error} is the system's own message, in English
 #. {error} = an error message (keep the braces as they are)
@@ -2967,13 +2984,25 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Sint Maarten	Sint Maarten
+#. text in the Options window
+	Site	Site
 #. checkbox in the Find window
 	Site name/Download link/Parent web page/Referer	Site name/Download link/Parent web page/Referer
+#. window title in the Options window
+#. window title: the per-site rules (Options → Connection → Site rules...)
+	Site rules	Site rules
+#. button in the Options window
+#. button: opens the per-site rules (Options → Connection → Site rules...)
+#. the trailing ... means it opens a window: keep it
+	Site rules...	Site rules...
 #. text in the Options window
 #. column title: the site (and path) a login is for
 	Site/path	Site/path
 #. text in the Options window
 	Site/path:	Site/path:
+#. text in the Options window
+#. noun: label before a site pattern box in Site rules
+	Site:	Site:
 #. text in the Options window
 #. tab title: user names and passwords for sites
 	Sites Logins	Sites Logins
@@ -3550,6 +3579,9 @@
 #. error: a program chosen as yt-dlp or ffmpeg didn't answer as one; {name} = yt-dlp or ffmpeg
 #. {name} = a file name (keep the braces as they are)
 	this program isn't {name}	this program isn't {name}
+#. text in the Options window
+#. Site rules proxy choice: this proxy (its address typed below)
+	This proxy	This proxy
 #. text in errors.rs
 #. why a download failed: the site's bot check (Cloudflare) lets browsers through, not programs. Alt+click: the link clicked with the Alt key held, which leaves the download to the browser
 	this site lets only browsers through; Alt+click the link	this site lets only browsers through; Alt+click the link
@@ -3838,6 +3870,9 @@
 	User names and passwords for servers/sites	User names and passwords for servers/sites
 #. text in the Options window
 	User-Agent for manually added downloads:	User-Agent for manually added downloads:
+#. text in the Options window
+#. noun: label before a User-Agent box in Site rules
+	User-Agent:	User-Agent:
 #. text in the Options window
 	User:	User:
 #. label in the Options window

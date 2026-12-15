@@ -2942,9 +2942,38 @@ impl App {
             }
         }
         let ua = self.settings.user_agent.trim();
+        // The site rules' (#1778): first matching rule per setting, above Options'.
+        let rules = aio_ipc::siterules::applied(&self.settings.site_rules, url);
+        for (name, value) in &rules.headers {
+            if let (Ok(n), Ok(v)) = (
+                reqwest::header::HeaderName::from_bytes(name.as_bytes()),
+                HeaderValue::from_str(value),
+            ) {
+                headers.insert(n, v);
+            }
+        }
+        // A browser-like site (#668): asked as a browser from the first request, unless the
+        // rule names its own User-Agent.
+        const BROWSER_LIKE_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
+        let rule_ua: Option<String> = rules
+            .user_agent
+            .clone()
+            .or_else(|| rules.browser_like.then(|| BROWSER_LIKE_UA.to_owned()));
+        let proxy = match &rules.proxy {
+            Some(aio_ipc::siterules::SiteProxy::Direct) => aio_engine::Proxy::None,
+            Some(aio_ipc::siterules::SiteProxy::Through { url, login }) => {
+                aio_engine::Proxy::Manual {
+                    url: url.clone(),
+                    login: login.clone(),
+                    http: true,
+                    https: true,
+                }
+            }
+            None => self.settings.proxy_for(context),
+        };
         let opts = Options {
             max_connections: self.settings.connections_for(url),
-            proxy: self.settings.proxy_for(context),
+            proxy,
             dns: self.settings.dns(),
             route: self.route.clone(),
             // Through a debrid account when one takes this host (#44).
@@ -2954,20 +2983,28 @@ impl App {
             ignore_mtime: self.settings.ignore_mtime,
             server_time: self.settings.set_creation_date,
             ftp_passive: self.settings.ftp_passive,
-            user_agent: match context.user_agent.as_deref() {
-                Some(browser) => browser.to_owned(),
-                None if ua.is_empty() => Options::default().user_agent,
-                None => ua.to_owned(),
+            // The site rule's User-Agent first (#1778: it is for sites that refuse the
+            // browser's), then the browser's, then Options'.
+            user_agent: match (&rule_ua, context.user_agent.as_deref()) {
+                (Some(rule_ua), _) => rule_ua.clone(),
+                (None, Some(browser)) => browser.to_owned(),
+                (None, None) if ua.is_empty() => Options::default().user_agent.clone(),
+                (None, None) => ua.to_owned(),
             },
             // The browser's User-Agent may be refused on this connection (#372): AIO's own
-            // (Options' or the default) is tried once then, as Add URL would.
-            agent_fallback: context.user_agent.is_some().then(|| {
-                if ua.is_empty() {
-                    Options::default().user_agent
+            // (Options' or the default) is tried once then, as Add URL would. With a site
+            // rule's User-Agent the browser's is the fallback instead.
+            agent_fallback: match (&rule_ua, context.user_agent.as_deref()) {
+                (Some(_), Some(browser)) => Some(browser.to_owned()),
+                (Some(_), None) if !ua.is_empty() => Some(ua.to_owned()),
+                (Some(_), None) => Some(Options::default().user_agent.clone()),
+                (None, Some(_)) => Some(if ua.is_empty() {
+                    Options::default().user_agent.clone()
                 } else {
                     ua.to_owned()
-                }
-            }),
+                }),
+                (None, None) => None,
+            },
             post: context.post.clone().map(|body| body.into_bytes().into()),
             on_file_created: Some(mark_hook(url, context.referer.as_deref())),
             ..Options::default()
