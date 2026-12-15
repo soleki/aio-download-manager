@@ -1108,3 +1108,376 @@ impl TelegramDialog {
         self.chrome.bottom_row(ui, o, ready)
     }
 }
+
+// ---- Add Pictures -----------------------------------------------------------------------------
+
+/// What Add Pictures hands over: the page and the pictures found on it.
+pub struct PicturesAdd {
+    pub page: String,
+    pub urls: Vec<url::Url>,
+}
+
+/// A browser's user agent for the page fetch: picture pages answer a downloader's agent
+/// with a shell more often than not (the saved list's own agent is AIO's, for downloads).
+const PAGE_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 \
+    (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
+
+pub struct PicturesDialog {
+    page: String,
+    slot: Option<Slot<Vec<url::Url>>>,
+    error: Option<String>,
+    focused: bool,
+}
+
+impl PicturesDialog {
+    pub fn new() -> Self {
+        let page = crate::clipboard_text()
+            .map(|t| t.trim().to_owned())
+            .filter(|t| url::Url::parse(t).is_ok_and(|u| matches!(u.scheme(), "http" | "https")))
+            .unwrap_or_default();
+        PicturesDialog {
+            page,
+            slot: None,
+            error: None,
+            focused: false,
+        }
+    }
+
+    fn grab(&mut self, rt: &tokio::runtime::Handle, ctx: &egui::Context) {
+        let Ok(page) = url::Url::parse(self.page.trim()) else {
+            return;
+        };
+        let slot: Slot<Vec<url::Url>> = Arc::new(Mutex::new(None));
+        let (out, ctx2) = (slot.clone(), ctx.clone());
+        let net = crate::settings::own_net();
+        rt.spawn(async move {
+            let res = fetch_pictures(&page, &net).await.map_err(|e| (e, false));
+            *out.lock().unwrap() = Some(res);
+            ctx2.request_repaint();
+        });
+        self.slot = Some(slot);
+        self.error = None;
+    }
+
+    pub fn show(
+        &mut self,
+        ctx: &egui::Context,
+        rt: &tokio::runtime::Handle,
+    ) -> Outcome<PicturesAdd> {
+        if let Some(res) = self.slot.as_ref().and_then(|s| s.lock().unwrap().take()) {
+            self.slot = None;
+            match res {
+                Ok(urls) if !urls.is_empty() => {
+                    return Outcome::Done(PicturesAdd {
+                        page: self.page.trim().to_owned(),
+                        urls,
+                    });
+                }
+                Ok(_) => {
+                    self.error = Some(
+                        crate::i18n::t(
+                            "No pictures found on this page. If it loads them with JavaScript, \
+                             open it in your browser and use the extension's Pictures button, or \
+                             right-click → Download all links with AIO.",
+                        )
+                        .to_owned(),
+                    );
+                }
+                Err((e, _)) => self.error = Some(e),
+            }
+        }
+        // The body's `Done` never happens (a found page returns above); Grab only starts.
+        match window(
+            ctx,
+            "add-pictures",
+            // i18n: title of the Add Pictures window (toolbar, beside Add Telegram)
+            "Add Pictures",
+            [520.0, 208.0],
+            false,
+            winui::BG(),
+            |ui, o| self.body(ui, o, rt),
+        ) {
+            Outcome::Open => Outcome::Open,
+            Outcome::Closed | Outcome::Done(()) => Outcome::Closed,
+        }
+    }
+
+    fn body(&mut self, ui: &mut Ui, o: Pos2, rt: &tokio::runtime::Handle) -> Outcome<()> {
+        let p = ui.painter().clone();
+        text(
+            &p,
+            o.x + 11.0,
+            o.y + 21.0,
+            crate::i18n::t("Page address"),
+            winui::TEXT(),
+        );
+        let busy = self.slot.is_some();
+        let edit = winui::edit(
+            ui,
+            r(o, 11.0, 28.0, 498.0, 21.0),
+            &mut self.page,
+            !busy,
+            false,
+        );
+        if !self.focused {
+            edit.request_focus();
+            self.focused = true;
+        }
+        winui::paragraph(
+            &p,
+            o.x + 11.0,
+            o.y + 60.0,
+            crate::i18n::t(
+                "The page's pictures open in the Link Grabber, web pages hidden. A page that \
+                 loads its pictures with JavaScript needs your browser: open it there and use \
+                 the extension's Pictures button.",
+            ),
+            winui::MUTED(),
+            o.x + 509.0,
+            14.0,
+        );
+        let page_ok =
+            url::Url::parse(self.page.trim()).is_ok_and(|u| matches!(u.scheme(), "http" | "https"));
+        let can_grab = page_ok && !busy;
+        let grab = winui::button(
+            ui,
+            r(o, 509.0 - 111.0 - 91.0 - 6.0, 174.0, 111.0, 21.0),
+            // i18n: button: fetch the page and collect its pictures
+            crate::i18n::mark("Grab pictures"),
+            if can_grab {
+                ButtonKind::Default
+            } else {
+                ButtonKind::Disabled
+            },
+            false,
+            None,
+        )
+        .clicked()
+            || (edit.has_focus()
+                && can_grab
+                && winui::enter_pressed(ui)
+                && winui::take_key(ui, egui::Key::Enter));
+        let cancel = winui::button(
+            ui,
+            r(o, 509.0 - 91.0, 174.0, 91.0, 21.0),
+            "Cancel",
+            ButtonKind::Normal,
+            false,
+            None,
+        )
+        .clicked();
+        if busy {
+            crate::torrentdlg::spinner(ui, pos2(o.x + 18.0, o.y + 106.0), 6.0);
+            text(
+                &p,
+                o.x + 31.0,
+                o.y + 110.0,
+                crate::i18n::t("Looking for pictures..."),
+                winui::TEXT(),
+            );
+            ctx_repaint(ui);
+        } else if let Some(e) = &self.error {
+            winui::fit(
+                ui,
+                &p,
+                o.x + 11.0,
+                o.y + 110.0,
+                e,
+                winui::ERROR(),
+                o.x + 509.0,
+                "pictures-error",
+            );
+        }
+        if cancel || winui::escape_pressed(ui) {
+            return Outcome::Closed;
+        }
+        if grab && can_grab {
+            self.grab(rt, ui.ctx());
+        }
+        Outcome::Open
+    }
+}
+
+fn ctx_repaint(ui: &Ui) {
+    ui.ctx()
+        .request_repaint_after(std::time::Duration::from_millis(150));
+}
+
+/// The page's HTML (through Options' proxy, as a browser's agent), and the pictures in it.
+async fn fetch_pictures(
+    page: &url::Url,
+    net: &aio_engine::Options,
+) -> Result<Vec<url::Url>, String> {
+    let client = aio_engine::net::client_builder(&net.dns, &net.route, page.as_str())
+        .map_err(|e| e.to_string())?
+        .user_agent(PAGE_UA)
+        .build()
+        .map_err(|e| e.to_string())?;
+    let resp = client
+        .get(page.clone())
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
+    let base = resp.url().clone();
+    let resp = resp.error_for_status().map_err(|e| e.to_string())?;
+    let mut bytes = resp.bytes().await.map_err(|e| e.to_string())?.to_vec();
+    // A page's pictures are in its head and body start; 8 MB of HTML is past any album.
+    bytes.truncate(8 << 20);
+    let html = String::from_utf8_lossy(&bytes);
+    Ok(pictures_in(&html, &base))
+}
+
+/// The pictures a page's HTML names: `<img>` and `<picture><source>` addresses (the
+/// largest `srcset` candidate, else `src`, else a lazy `data-src`/`data-original`), and
+/// anchors to picture files. Addresses resolve against the page; duplicates and
+/// non-file schemes (a `data:` placeholder) drop out, order kept.
+fn pictures_in(html: &str, base: &url::Url) -> Vec<url::Url> {
+    const IMAGE_EXTS: [&str; 8] = [
+        ".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".avif", ".tif",
+    ];
+    let lower = html.to_ascii_lowercase();
+    let mut seen: std::collections::HashSet<String> = Default::default();
+    let mut out: Vec<url::Url> = Vec::new();
+    let mut push = |candidate: &str, out: &mut Vec<url::Url>| {
+        if out.len() >= 5000 {
+            return;
+        }
+        let Ok(u) = base.join(candidate.trim()) else {
+            return;
+        };
+        if !matches!(u.scheme(), "http" | "https" | "ftp" | "ftps" | "ftpes") {
+            return;
+        }
+        if seen.insert(u.to_string()) {
+            out.push(u);
+        }
+    };
+    // Tag and attribute names match case-insensitively (in `lower`, same byte positions);
+    // values come from the page as written, so addresses keep their case.
+    let mut at = 0;
+    while let Some(rel) = lower[at..].find('<') {
+        let start = at + rel + 1;
+        let name_len = lower[start..]
+            .bytes()
+            .take_while(|b| b.is_ascii_alphanumeric())
+            .count();
+        let name = &lower[start..start + name_len];
+        at = start + name_len;
+        if !matches!(name, "img" | "source" | "a") {
+            continue;
+        }
+        let Some(end) = lower[at..].find('>').map(|e| at + e) else {
+            break;
+        };
+        let tag = &html[at..end];
+        at = end + 1;
+        if name == "a" {
+            if let Some(href) = attr(tag, "href")
+                && let Ok(u) = base.join(&href)
+                && IMAGE_EXTS
+                    .iter()
+                    .any(|e| u.path().to_ascii_lowercase().ends_with(e))
+            {
+                push(&href, &mut out);
+            }
+            continue;
+        }
+        // `<img>` / `<source>`: srcset's largest candidate first, then the lazy forms.
+        let mut candidates: Vec<String> = Vec::new();
+        for key in ["srcset", "data-srcset"] {
+            if let Some(v) = attr(tag, key)
+                && let Some(last) = v.split(',').next_back()
+                && let Some(first) = last.split_whitespace().next()
+            {
+                candidates.push(first.to_owned());
+            }
+        }
+        for key in ["src", "data-src", "data-original", "data-lazy-src"] {
+            if let Some(v) = attr(tag, key) {
+                candidates.push(v);
+            }
+        }
+        for c in &candidates {
+            let before = out.len();
+            push(c, &mut out);
+            if out.len() > before {
+                break; // the first address that resolves to a file is the picture
+            }
+        }
+    }
+    out
+}
+
+/// The value of attribute `name` (`name` lower-case; the tag as written, matched without
+/// regard to case) in a tag's text: double-quoted, single-quoted, or bare.
+fn attr(tag: &str, name: &str) -> Option<String> {
+    let lower = tag.to_ascii_lowercase();
+    let mut at = 0;
+    while let Some(rel) = lower[at..].find(name) {
+        let i = at + rel;
+        let before_ok =
+            i == 0 || matches!(tag.as_bytes()[i - 1], b' ' | b'\t' | b'\n' | b'\r' | b'/');
+        let mut j = i + name.len();
+        while matches!(tag.as_bytes().get(j), Some(b' ') | Some(b'\t')) {
+            j += 1;
+        }
+        if before_ok && tag.as_bytes().get(j) == Some(&b'=') {
+            j += 1;
+            while matches!(tag.as_bytes().get(j), Some(b' ') | Some(b'\t')) {
+                j += 1;
+            }
+            let rest = &tag[j..];
+            if let Some(q) = rest.strip_prefix('"') {
+                return q.split('"').next().map(str::to_owned);
+            }
+            if let Some(q) = rest.strip_prefix('\'') {
+                return q.split('\'').next().map(str::to_owned);
+            }
+            let value: String = rest
+                .bytes()
+                .take_while(|b| !matches!(b, b' ' | b'\t' | b'\n' | b'\r' | b'>'))
+                .map(char::from)
+                .collect();
+            return Some(value);
+        }
+        at = i + name.len();
+    }
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pictures_are_the_imgs_and_picture_links() {
+        let base = url::Url::parse("https://s.org/forum/thread-1.html").unwrap();
+        let html = "<p><a href=\"pic.jpg\"><img src=\"thumb.jpg\"></a> \
+            <IMG SRC='big.PNG'> \
+            <img data-src=\"/lazy.webp\" src=\"data:image/gif;base64,x\"> \
+            <img srcset=\"s.jpg 300w, l.jpg 1200w\" src=\"m.jpg\"> \
+            <picture><source srcset=\"wide.avif 800w\"></picture> \
+            <a href=\"page.html\">page</a> <a href=\"https://cdn.org/x.gif\">gif</a> \
+            <img src=\"data:image/png;base64,y\"> \
+            <img src=\"thumb.jpg\">";
+        let got: Vec<String> = pictures_in(html, &base)
+            .iter()
+            .map(|u| u.to_string())
+            .collect();
+        assert_eq!(
+            got,
+            [
+                "https://s.org/forum/pic.jpg",
+                // The wrapped picture's own address (its thumbnail), anchors to files
+                // and images in document order, the largest srcset candidate, the lazy
+                // one behind its placeholder; the page link and data: URIs are out.
+                "https://s.org/forum/thumb.jpg",
+                "https://s.org/forum/big.PNG",
+                "https://s.org/lazy.webp",
+                "https://s.org/forum/l.jpg",
+                "https://s.org/forum/wide.avif",
+                "https://cdn.org/x.gif",
+            ]
+        );
+    }
+}

@@ -1710,7 +1710,8 @@ function createMenus() {
 // The links in the page (all of them, or those in the selection), collected in the page:
 // anchors, the pictures themselves (a forum's post pictures are usually plain <img>, no
 // anchor around them; a lazy one's address waits in data-src until it loads), and players.
-function pageLinks(selectedOnly) {
+// `picturesOnly` (the popup's Pictures button) collects just the pictures.
+function pageLinks(selectedOnly, picturesOnly) {
   const ok = (h) => /^(https?|ftps?|ftpes):/i.test(h);
   const sel = selectedOnly ? getSelection() : null;
   const inSelection = (el) => !sel || (sel.rangeCount && sel.containsNode(el, true));
@@ -1722,8 +1723,10 @@ function pageLinks(selectedOnly) {
       links.push(h);
     }
   };
-  for (const a of document.querySelectorAll("a[href]")) {
-    if (inSelection(a)) add(a.href);
+  if (!picturesOnly) {
+    for (const a of document.querySelectorAll("a[href]")) {
+      if (inSelection(a)) add(a.href);
+    }
   }
   for (const m of document.querySelectorAll("img[src], img[data-src]")) {
     if (!inSelection(m)) continue;
@@ -1732,11 +1735,40 @@ function pageLinks(selectedOnly) {
     const shown = m.currentSrc || m.src;
     add(ok(shown) ? shown : m.dataset && m.dataset.src);
   }
-  if (!selectedOnly) {
+  if (!selectedOnly && !picturesOnly) {
     for (const m of document.querySelectorAll("video[src], audio[src], source[src]")) {
       add(m.src);
     }
   }
+  return links;
+}
+
+// A tab's page links through `pageLinks`: the frame asked for first (`frameId`), and when
+// it has none of its own (an ad or player iframe a click landed in) every frame next, the
+// main frame included, answers merged without duplicates. A page extensions may not read
+// at all (the browser's own, a store) answers nothing either way.
+async function collectLinks(tabId, frameId, selectedOnly, picturesOnly) {
+  const attempt = async (frameIds) => {
+    try {
+      const target = frameIds ? { tabId, frameIds } : { tabId };
+      const results = await ext.scripting.executeScript({ target, func: pageLinks, args: [selectedOnly, picturesOnly] });
+      const seen = new Set();
+      const found = [];
+      for (const r of results || []) {
+        for (const l of (r && r.result) || []) {
+          if (!seen.has(l)) {
+            seen.add(l);
+            found.push(l);
+          }
+        }
+      }
+      return found;
+    } catch {
+      return [];
+    }
+  };
+  let links = await attempt(frameId === null ? null : [frameId]);
+  if (!links.length && frameId !== null) links = await attempt(null);
   return links;
 }
 
@@ -1779,31 +1811,7 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
   }
   if ((info.menuItemId === "aio-selected" || info.menuItemId === "aio-all") && tab) {
     const selectedOnly = info.menuItemId === "aio-selected";
-    // The clicked frame first; a frame with no links of its own (an ad or player iframe
-    // the click landed in) must not end the search: every frame is asked next, the main
-    // frame included, and the answers merged without duplicates. A page extensions may
-    // not read at all (the browser's own, a store) answers nothing either way.
-    const collect = async (frameIds) => {
-      try {
-        const target = frameIds ? { tabId: tab.id, frameIds } : { tabId: tab.id };
-        const results = await ext.scripting.executeScript({ target, func: pageLinks, args: [selectedOnly] });
-        const seen = new Set();
-        const found = [];
-        for (const r of results || []) {
-          for (const l of (r && r.result) || []) {
-            if (!seen.has(l)) {
-              seen.add(l);
-              found.push(l);
-            }
-          }
-        }
-        return found;
-      } catch {
-        return [];
-      }
-    };
-    let links = await collect([info.frameId || 0]);
-    if (!links.length) links = await collect(null);
+    const links = await collectLinks(tab.id, info.frameId || 0, selectedOnly, false);
     if (!links.length) return;
     await native({ links, referrer: info.pageUrl, cookies: await cookieHeader(info.pageUrl, { incognito, storeId }), private: incognito });
   }
@@ -2024,6 +2032,15 @@ async function popupMessage(m) {
     const reply = await native({ excludeSite: m.host });
     await refreshRules();
     return { ok: Boolean(reply.ok) };
+  }
+  // The popup's Pictures button: just this page's pictures, to the Link Grabber.
+  if (m.type === "pictures" && Number.isInteger(m.tab)) {
+    const tab = await ext.tabs.get(m.tab).catch(() => null);
+    if (!tab || !/^https?:/i.test(tab.url || "")) return { ok: false };
+    const links = await collectLinks(m.tab, 0, false, true);
+    if (!links.length) return { ok: false };
+    const reply = await native({ links, referrer: tab.url, cookies: await cookieHeader(tab.url, { incognito: Boolean(tab.incognito), storeId: tab.cookieStoreId }), private: Boolean(tab.incognito) });
+    return { ok: Boolean(reply.ok), count: links.length };
   }
   if (m.type === "open-app") return { ok: Boolean((await native({ open: true })).ok) };
   if (m.type === "open-options") return { ok: Boolean((await native({ openOptions: true, page: "general" })).ok) };

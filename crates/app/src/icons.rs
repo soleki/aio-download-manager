@@ -13,6 +13,8 @@ pub enum Icon {
     AddMega,
     /// Add Telegram (ours): Feather "send", the paper plane.
     AddTelegram,
+    /// Add Pictures (ours): Lucide "image", a framed picture.
+    AddPictures,
     Resume,
     Stop,
     StopAll,
@@ -65,6 +67,12 @@ impl Icon {
             Icon::AddTelegram => concat!(
                 r#"<path d="m22 2-7 20-4-9-9-4Z"/>"#,
                 r#"<path d="M22 2 11 13"/>"#,
+            ),
+            // Lucide "image": a framed picture with a sun and mountains.
+            Icon::AddPictures => concat!(
+                r#"<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>"#,
+                r#"<circle cx="9" cy="9" r="2"/>"#,
+                r#"<path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>"#,
             ),
             Icon::Resume => {
                 r#"<circle cx="12" cy="12" r="10"/><path d="M12 7v10"/><path d="m8 13 4 4 4-4"/>"#
@@ -189,6 +197,8 @@ impl Icon {
             // MEGA's red, Telegram's blue.
             Icon::AddMega => ("#f26d6d", "#d64545"),
             Icon::AddTelegram => ("#54b9e8", "#2a8fc7"),
+            // A picture's green-to-teal.
+            Icon::AddPictures => ("#3fa864", "#2bb3a3"),
             Icon::Resume | Icon::Stop | Icon::StopAll | Icon::Delete => ("#e2e2e2", "#b4b4b4"),
             Icon::DeleteCompleted => ("#df6a9c", "#8180c0"),
             Icon::Options => ("#7883c2", "#9b84d0"),
@@ -218,6 +228,7 @@ impl Icon {
             Icon::AddTorrent => "add-torrent",
             Icon::AddMega => "add-mega",
             Icon::AddTelegram => "add-telegram",
+            Icon::AddPictures => "add-pictures",
             Icon::Resume => "resume",
             Icon::Stop => "stop",
             Icon::StopAll => "stop-all",

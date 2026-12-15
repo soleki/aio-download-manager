@@ -143,6 +143,10 @@
     "message": "Options...",
     "description": "button in the toolbar button's popup: open the app's Options"
   },
+  "popup_pictures": {
+    "message": "Download pictures from this page",
+    "description": "button in the toolbar button's popup: send this page's pictures to AIO Download Manager's Link Grabber"
+  },
   "popup_help": {
     "message": "Help",
     "description": "link in the toolbar button's popup to the help page"

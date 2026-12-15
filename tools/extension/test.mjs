@@ -908,6 +908,22 @@ const MPD = (protect) => `<?xml version="1.0"?>
   ok("media list: kept across the script's restarts; the popup in a tab");
 }
 
+// The popup's Pictures button: this page's pictures (pageLinks asked for pictures only)
+// go to the app as the page's links.
+{
+  const { api, calls, listeners } = fakeApi({
+    firefox: false,
+    tabs: { 9: { id: 9, url: "https://x/page.html", incognito: false } },
+  });
+  load(api, false);
+  await settle();
+  const r = await popupAsk(listeners, { type: "pictures", tab: 9 });
+  assert.equal(r.ok, true);
+  assert.equal(r.count, 2);
+  assert.deepEqual(natives(calls).at(-1).links, ["https://x/1.zip", "https://x/2.zip"]);
+  ok("popup: pictures from this page");
+}
+
 // #171: a manifest whose address and type don't say so (text/plain, octet-stream, no .m3u8 or
 // .mpd) is noted, never read on sight, and read (its first 4 KB) only when a stream is asked
 // for: the popup's list for a frame whose player plays from a blob:, the button, the menu.

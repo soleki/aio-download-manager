@@ -222,6 +222,9 @@
 #. link in the empty download list: opens Add URL
 	Add new download	Add new download
 #. window title in sourcedlg.rs
+#. title of the Add Pictures window (toolbar, beside Add Telegram)
+	Add Pictures	Add Pictures
+#. window title in sourcedlg.rs
 	Add Telegram	Add Telegram
 #. text in the Options window
 	Add the duplicate and overwrite the existing file	Add the duplicate and overwrite the existing file
@@ -1449,6 +1452,9 @@
 #. text in errors.rs
 #. a download's error; {message} = Google Drive's own explanation, in the language Google chose (often: too many people downloaded the file lately)
 	Google Drive won't give this file now: {message} (signing in to Google in your browser often helps; otherwise, try again later)	Google Drive won't give this file now: {message} (signing in to Google in your browser often helps; otherwise, try again later)
+#. text in sourcedlg.rs
+#. button: fetch the page and collect its pictures
+	Grab pictures	Grab pictures
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Greece	Greece
@@ -1835,6 +1841,9 @@
 #. while a magnet link's file list is fetched, before any peer is found
 #. the trailing ... means it is still going on: keep it
 	Looking for peers...	Looking for peers...
+#. text in sourcedlg.rs
+#. the trailing ... means it is still going on: keep it
+	Looking for pictures...	Looking for pictures...
 #. text in crashui.rs
 #. crash report window: looking on GitHub for an issue about the same problem
 	Looking for this problem on GitHub…	Looking for this problem on GitHub…
@@ -2353,7 +2362,7 @@
 #. text in the Link grabber window
 #. Link grabber: the box that edits the selected package
 	Package	Package
-#. text in gallerydlg.rs; text in the Download video window
+#. text in gallerydlg.rs; text in sourcedlg.rs; text in the Download video window
 	Page address	Page address
 #. text in remote.rs
 #. remote control page (on a phone): button: pair this phone with AIO
@@ -2441,6 +2450,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Philippines	Philippines
+#. message or event log entry in the main window
+#. in the Link Grabber, where the addresses came from: a page's pictures
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+	Pictures from {host}	Pictures from {host}
 #. text in a download's progress window
 #. tab title: the parts the torrent is made of
 	Pieces	Pieces
@@ -4235,6 +4248,9 @@ extension	Download	Download
 #. command in the browser's right-click menu on a page: download the links of the whole page; keep the name AIO Download Manager as it is
 extension	Download all links with AIO Download Manager	Download all links with AIO Download Manager
 #. text in the browser extension
+#. button in the toolbar button's popup: send this page's pictures to AIO Download Manager's Link Grabber
+extension	Download pictures from this page	Download pictures from this page
+#. text in the browser extension
 #. command in the browser's right-click menu on selected text: download the links in the selection; keep the name AIO Download Manager as it is
 extension	Download selected links with AIO Download Manager	Download selected links with AIO Download Manager
 #. text in the browser extension
@@ -4585,6 +4601,10 @@ menu	Add &MEGA link...	Add &MEGA link...
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it opens a window: keep it
+menu	Add &Pictures from a page...	Add &Pictures from a page...
+#. menu command in the main window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
 menu	Add &Telegram link...	Add &Telegram link...
 #. menu command in the main window
 #. View → Theme: picks a theme file or a Base16 or pywal colour scheme, copies it into the themes folder and uses it
@@ -4921,6 +4941,8 @@ menubar	&Tasks	&Tasks
 menubar	&View	&View
 #. toolbar button in the main window
 toolbar	Add Mega	Add Mega
+#. toolbar button in the main window
+toolbar	Add Pictures	Add Pictures
 #. toolbar button in the main window
 toolbar	Add Telegram	Add Telegram
 #. toolbar button in the main window

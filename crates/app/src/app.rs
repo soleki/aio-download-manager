@@ -147,6 +147,8 @@ enum Cmd {
     AddMega,
     /// Add Telegram (toolbar): the Add Telegram dialog (a t.me post through tdln).
     AddTelegram,
+    /// Add Pictures (toolbar): a page's pictures into the Link Grabber (sourcedlg.rs).
+    AddPictures,
     /// Add torrent → Torrent settings… (sharing after finishing, Windows associations).
     TorrentSettings,
     /// Right-click → Torrent (#39): read every piece again; ask the trackers again; add
@@ -515,6 +517,8 @@ pub struct App {
     /// Add Mega / Add Telegram dialogs (sourcedlg.rs).
     mega_dlg: Option<crate::sourcedlg::MegaDialog>,
     telegram_dlg: Option<crate::sourcedlg::TelegramDialog>,
+    /// Add Pictures dialog (sourcedlg.rs).
+    pictures_dlg: Option<crate::sourcedlg::PicturesDialog>,
     torrent_settings: Option<crate::torrentdlg::TorrentSettings>,
     /// Right-click → Torrent → Add trackers… (#39).
     add_trackers: Option<crate::torrentdlg::AddTrackers>,
@@ -1105,6 +1109,7 @@ impl App {
             torrent_dlg: None,
             mega_dlg: None,
             telegram_dlg: None,
+            pictures_dlg: None,
             torrent_settings: None,
             add_trackers: None,
             torrent_files: None,
@@ -1988,6 +1993,7 @@ impl App {
             "addurl" => self.run(Cmd::AddUrl, None, ctx),
             "addmega" => self.run(Cmd::AddMega, None, ctx),
             "addtelegram" => self.run(Cmd::AddTelegram, None, ctx),
+            "addpictures" => self.run(Cmd::AddPictures, None, ctx),
             // AIO_CRASH_TEST=1 only (crash.rs): the crash reports' own check.
             "crash-test" => crate::crash::test(tab),
             "batch" => self.run(Cmd::Batch(false), None, ctx),
@@ -3702,6 +3708,32 @@ impl App {
         }
     }
 
+    /// Add Pictures: a page's pictures into the Link Grabber, pages hidden so only the
+    /// pictures show (tick, then Start there adds them like any grabbed links).
+    fn add_pictures(&mut self, add: crate::sourcedlg::PicturesAdd, ctx: &egui::Context) {
+        self.show_window(ctx);
+        let found: Vec<crate::transfer::Imported> = add
+            .urls
+            .iter()
+            .map(|u| crate::transfer::Imported {
+                url: u.to_string(),
+                referer: Some(add.page.clone()),
+                ..Default::default()
+            })
+            .collect();
+        let host = url::Url::parse(&add.page)
+            .ok()
+            .and_then(|u| u.host_str().map(str::to_owned))
+            .unwrap_or_default();
+        // i18n: in the Link Grabber, where the addresses came from: a page's pictures
+        let source = crate::i18n::fmt(crate::i18n::t("Pictures from {host}"), &[("host", &host)]);
+        self.show_import(found, source);
+        if let Some(g) = &mut self.grabber {
+            g.hide_pages = true;
+        }
+        dialogs::raise(ctx, dialogs::dialog_viewport("grabber"));
+    }
+
     /// Add Telegram → Download Now / Later: one row per chosen media file.
     fn add_telegram(&mut self, add: crate::sourcedlg::TelegramAdd) {
         let mut ids = Vec::new();
@@ -5240,6 +5272,11 @@ impl App {
                     ));
                 }
             }
+            Cmd::AddPictures => {
+                if self.pictures_dlg.is_none() {
+                    self.pictures_dlg = Some(crate::sourcedlg::PicturesDialog::new());
+                }
+            }
             Cmd::Exit => {
                 self.exiting = true;
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -5834,6 +5871,12 @@ impl App {
                 I("Add &magnet link...", Cmd::AddMagnet, true, false),
                 I("Add &MEGA link...", Cmd::AddMega, true, false),
                 I("Add &Telegram link...", Cmd::AddTelegram, true, false),
+                I(
+                    "Add &Pictures from a page...",
+                    Cmd::AddPictures,
+                    true,
+                    false,
+                ),
                 I("Torrent setti&ngs...", Cmd::TorrentSettings, true, false),
                 I("Add &batch download", Cmd::Batch(false), true, false),
                 I(
@@ -6883,6 +6926,7 @@ impl App {
             (Icon::AddTorrent, "Add Torrent", true, Cmd::OpenTorrentFile),
             (Icon::AddMega, "Add Mega", true, Cmd::AddMega),
             (Icon::AddTelegram, "Add Telegram", true, Cmd::AddTelegram),
+            (Icon::AddPictures, "Add Pictures", true, Cmd::AddPictures),
             // i18n: verb: continue the selected downloads
             (Icon::Resume, "Resume", resumable, Cmd::Resume),
             // i18n: verb: stop the selected downloads
@@ -8640,6 +8684,16 @@ impl App {
                 Outcome::Done(add) => {
                     self.telegram_dlg = None;
                     self.add_telegram(add);
+                }
+            }
+        }
+        if let Some(d) = &mut self.pictures_dlg {
+            match d.show(ctx, &self.rt) {
+                Outcome::Open => {}
+                Outcome::Closed => self.pictures_dlg = None,
+                Outcome::Done(add) => {
+                    self.pictures_dlg = None;
+                    self.add_pictures(add, ctx);
                 }
             }
         }

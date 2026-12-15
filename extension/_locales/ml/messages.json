@@ -113,6 +113,10 @@
   "popup_options": {
     "message": "ഓപ്ഷനുകൾ..."
   },
+  "popup_pictures": {
+    "message": "Download pictures from this page",
+    "description": "button in the toolbar button's popup: send this page's pictures to AIO Download Manager's Link Grabber"
+  },
   "popup_help": {
     "message": "സഹായം"
   },

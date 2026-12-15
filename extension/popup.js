@@ -264,6 +264,12 @@ $("options").addEventListener("click", async () => {
   await ask({ type: "open-options" });
   window.close();
 });
+// This page's pictures only, to the Link Grabber (background.js collects them).
+$("pictures").addEventListener("click", async () => {
+  const tab = await currentTab();
+  if (tab) await ask({ type: "pictures", tab: tab.id });
+  window.close();
+});
 
 // Send downloads to (#157): another AIO is paired here with its address and a code it shows.
 $("to-remote").addEventListener("change", () => {

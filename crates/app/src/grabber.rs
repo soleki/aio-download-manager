@@ -110,6 +110,29 @@ pub fn web_page(name: &str) -> bool {
     )
 }
 
+/// A link "Hide web pages" leaves out: a web page by name (`web_page`), or an
+/// extension-less page path (`/follow`, `/forum/thread-…`): its name is the path's last
+/// word, letters included. An extension-less file path whose last part is a bare number
+/// (`/attachment/169841207004840`, a picture behind such an address) is a file, kept:
+/// hiding it would hide exactly the pictures a page's links were asked for.
+fn page_like(l: &Link) -> bool {
+    if web_page(&l.name) {
+        return true;
+    }
+    if l.name.contains('.') {
+        return false;
+    }
+    let seg = l
+        .url
+        .path_segments()
+        .and_then(|s| s.last())
+        .unwrap_or_default();
+    seg == l.name
+        && !seg.is_empty()
+        && seg.chars().any(|c| c.is_ascii_alphabetic())
+        && !seg.chars().all(|c| c.is_ascii_digit())
+}
+
 pub struct Package {
     origin: Origin,
     pub name: String,
@@ -319,7 +342,7 @@ impl Grabber {
 
     /// Shown (not a hidden web page)?
     fn shows(&self, l: &Link) -> bool {
-        !(self.hide_pages && web_page(&l.name))
+        !(self.hide_pages && page_like(l))
     }
 
     fn visible_rows(&self) -> Vec<Row> {
@@ -424,7 +447,7 @@ impl Grabber {
         let to = on < n;
         let hide = self.hide_pages;
         for l in self.links.iter_mut().filter(|l| l.pkg == k) {
-            if !(hide && web_page(&l.name)) {
+            if !(hide && page_like(l)) {
                 l.on = to;
             }
         }
@@ -1188,14 +1211,21 @@ mod tests {
             vec![
                 link("https://s.org/index.html", Some("https://s.org/")),
                 link("https://s.org/a.zip", Some("https://s.org/")),
+                // An extension-less page path hides by its word; an extension-less
+                // picture behind a bare number (`/attachment/<id>`) stays.
+                link("https://s.org/follow", Some("https://s.org/")),
+                link(
+                    "https://s.org/attachment/169841207004840",
+                    Some("https://s.org/"),
+                ),
             ],
             String::new(),
             |_| false,
         );
         assert!(web_page("index.HTML") && !web_page("a.zip") && web_page("view.php"));
-        assert_eq!(g.picked()[0].links.len(), 1);
-        g.hide_pages = false;
         assert_eq!(g.picked()[0].links.len(), 2);
+        g.hide_pages = false;
+        assert_eq!(g.picked()[0].links.len(), 4);
         assert_eq!(g.packages[0].name, "s.org");
     }
 
