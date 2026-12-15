@@ -1515,6 +1515,9 @@
 #. message or event log entry in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	Hide &categories	Hide &categories
+#. checkbox in the Link grabber window
+#. Link grabber check box: pictures located on the page (not links to them) are not shown
+	Hide images located on this web page	Hide images located on this web page
 #. button in a download's progress window
 	Hide tab	Hide tab
 #. text in a download's progress window; text in standard windows
@@ -1756,6 +1759,9 @@
 	Latvia	Latvia
 #. text in the Options window
 	Launch AIO Download Manager on startup	Launch AIO Download Manager on startup
+#. checkbox in the Add torrent window
+#. Torrent settings: magnet links stay with the user's own torrent program
+	Leave magnet links to another program	Leave magnet links to another program
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Lebanon	Lebanon
@@ -2711,6 +2717,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Saudi Arabia	Saudi Arabia
+#. checkbox in the Add torrent window
+#. Torrent settings: .torrent links from the browser download as files
+	Save .torrent links as a normal download	Save .torrent links as a normal download
 #. text in a dialog box
 	Save As	Save As
 #. text in gallerydlg.rs; text in the Options window; text in sourcedlg.rs; text in the Add torrent window; text in the Download video window
@@ -4211,8 +4220,26 @@ column	Time left	Time left
 #. column title in the download list in the download list
 column	Transfer rate	Transfer rate
 #. text in the browser extension
+#. in the menu under the download button over a video: the page is a list of videos (a playlist), whose videos are chosen in the app's window; keep the name AIO Download Manager as it is
+extension	A list of videos: choose them in AIO Download Manager	A list of videos: choose them in AIO Download Manager
+#. text in the browser extension
+#. link after popup_by_hand_firefox in the toolbar button's popup: opens the add-on's page on addons.mozilla.org (Firefox's add-ons store), whose copy Firefox keeps and updates; keep addons.mozilla.org as it is
+extension	Add it from addons.mozilla.org	Add it from addons.mozilla.org
+#. text in the browser extension
+#. link after popup_by_hand in the toolbar button's popup: opens the extension's page in the Chrome Web Store, whose copy the browser keeps up to date; keep the name Chrome Web Store as it is
+extension	Add it from the Chrome Web Store	Add it from the Chrome Web Store
+#. text in the browser extension
+#. on the download button (green) over a video after the app added and started the download; a quality may follow ('· 1080p') and a 'Show' button; MDM is the app's short name, keep it; short
+extension	Added to MDM	Added to MDM
+#. text in the browser extension
+#. shown briefly on the download button over a video after a quality was picked: the download was added to the app's download queue, to start later
+extension	Added to the queue	Added to the queue
+#. text in the browser extension
 #. the extension's name in the browser's list of extensions and on its toolbar button; keep the name AIO Download Manager as it is
 extension	AIO Download Manager	AIO Download Manager
+#. text in the browser extension
+#. said briefly in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when the app didn't answer in time; keep the name AIO Download Manager as it is
+extension	AIO Download Manager didn't answer in time. Try again.	AIO Download Manager didn't answer in time. Try again.
 #. text in the browser extension
 #. status when the app was started for a download but didn't answer in time; keep the name AIO Download Manager as it is
 extension	AIO Download Manager didn't start in time	AIO Download Manager didn't start in time
@@ -4220,11 +4247,27 @@ extension	AIO Download Manager didn't start in time	AIO Download Manager didn't 
 #. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name AIO Download Manager as it is
 extension	AIO Download Manager doesn't accept this copy of the extension	AIO Download Manager doesn't accept this copy of the extension
 #. text in the browser extension
+#. in the menu under the download button over a video: the app is already looking up other videos and can't look this one up now; keep the name AIO Download Manager as it is
+extension	AIO Download Manager is busy with other videos	AIO Download Manager is busy with other videos
+#. text in the browser extension
+#. in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when the app didn't answer in time; keep the name AIO Download Manager as it is
+#. the trailing ... means it is still going on: keep it
+extension	AIO Download Manager is busy. Trying again...	AIO Download Manager is busy. Trying again...
+#. text in the browser extension
 #. shown briefly on the download button when the app could not be reached; keep the name AIO Download Manager as it is
 extension	AIO Download Manager isn't installed or didn't start	AIO Download Manager isn't installed or didn't start
 #. text in the browser extension
 #. status when the browser can't find the app's connection; keep the name AIO Download Manager as it is
 extension	AIO Download Manager isn't installed, or its browser integration isn't set up	AIO Download Manager isn't installed, or its browser integration isn't set up
+#. text in the browser extension
+#. in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when the app isn't running; keep the name AIO Download Manager as it is
+extension	AIO Download Manager isn't running	AIO Download Manager isn't running
+#. text in the browser extension
+#. said briefly in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when the app isn't running; keep the name AIO Download Manager as it is
+extension	AIO Download Manager isn't running.	AIO Download Manager isn't running.
+#. text in the browser extension
+#. in the menu under the download button over a video: the app needs the yt-dlp tool (a program's name, keep it as it is) to find this video's qualities, and it isn't installed; keep the name AIO Download Manager as it is
+extension	AIO Download Manager needs yt-dlp for this video	AIO Download Manager needs yt-dlp for this video
 #. text in the browser extension
 #. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name AIO Download Manager as it is
 extension	AIO Download Manager then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	AIO Download Manager then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.
@@ -4232,18 +4275,71 @@ extension	AIO Download Manager then downloads through the same proxy as this bro
 #. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name AIO Download Manager as it is
 extension	AIO Download Manager then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	AIO Download Manager then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.
 #. text in the browser extension
-#. choice under Send downloads to: an AIO running on another computer of the network, such as a home server; keep the name AIO Download Manager as it is
+#. filter in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): every download; short
+#. chip in the menu of the download button over a video, filtering the list of qualities: show every quality (or any file type, any codec); short, one word
+extension	All	All
+#. text in the browser extension
+#. command in the menu of the download button over a video: opens the app's Download video window, with every quality and the subtitles
+#. the trailing ... means it is still going on: keep it
+extension	All qualities and subtitles...	All qualities and subtitles...
+#. text in the browser extension
+#. button after popup_access in the toolbar button's popup: the browser then asks the user to let the extension read every web site (its access to their pages, cookies and downloads)
+extension	Allow on all sites	Allow on all sites
+#. text in the browser extension
+#. choice under Send downloads to: an MDM running on another computer of the network, such as a home server; keep the name AIO Download Manager as it is
 extension	Another AIO Download Manager (a server)	Another AIO Download Manager (a server)
 #. text in the browser extension
-#. the name this browser gets in the other AIO's list of paired devices
+#. tab above the list of qualities in the menu under the download button over a video: the choices that are sound only (MP3, Opus and the like); short, one word
+extension	Audio	Audio
+#. text in the browser extension
+#. chip in the menu of the download button over a video, filtering the list of qualities: show only the sound-only choices (MP3, Opus and the like); short
+extension	Audio only	Audio only
+#. text in the browser extension
+#. toolbar button's popup: said for a moment after Reset: the download button over videos is in its usual corner again and its menu lists every quality, on every web site
+extension	Back in its corner, its menu showing everything, on every site	Back in its corner, its menu showing everything, on every site
+#. text in the browser extension
+#. after the best quality in the menu of the download button over a video, after a star (★ best); lower case; one word
+extension	best	best
+#. text in the browser extension
+#. the name this browser gets in the other MDM's list of paired devices
 extension	Browser extension	Browser extension
 #. text in the browser extension
 #. menu command of the download button over a video: opens its settings in AIO Download Manager
 #. the trailing ... means it is still going on: keep it
 extension	Button settings...	Button settings...
 #. text in the browser extension
+#. on the download button over a copy-protected video, after 'Protected video ·': it can't be downloaded; short, lower case
+extension	can't be saved	can't be saved
+#. text in the browser extension
+#. in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when the browser can't reach the app (why is said below it); keep the name AIO Download Manager as it is
+extension	Can't reach AIO Download Manager	Can't reach AIO Download Manager
+#. text in the browser extension
+#. in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when the other AIO Download Manager (a server) doesn't answer; keep the name AIO Download Manager as it is
+extension	Can't reach the AIO Download Manager at {server}	Can't reach the AIO Download Manager at {server}
+#. text in the browser extension
 #. shown briefly on the download button when nothing on the page says which video the player is playing, so nothing was sent
 extension	Can't tell which video this is: open its own page and try there	Can't tell which video this is: open its own page and try there
+#. text in the browser extension
+#. button of a question in the toolbar button's popup: don't do it
+extension	Cancel	Cancel
+#. text in the browser extension
+#. in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when the other AIO Download Manager (a server) doesn't answer; Settings, Send downloads to and Open it are the names of a tab, a section and a button of the popup
+extension	Check that it's running, and that this browser accepts its certificate (Settings → Send downloads to → Open it).	Check that it's running, and that this browser accepts its certificate (Settings → Send downloads to → Open it).
+#. text in the browser extension
+#. button of the question in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): takes the finished downloads off the list; verb
+extension	Clear	Clear
+#. text in the browser extension
+#. button in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): takes the finished downloads off the list (their files stay); short
+extension	Clear finished	Clear finished
+#. text in the browser extension
+#. title of the question in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) before the finished downloads are taken off the list
+extension	Clear finished downloads?	Clear finished downloads?
+#. text in the browser extension
+#. label before the row of chips (All, AV1, VP9, H.264...) that filters the list of video qualities by the picture's codec in the menu of the download button over a video; short
+extension	Codec	Codec
+#. text in the browser extension
+#. under the extension's name in the toolbar button's popup: the browser reaches the app; short
+extension	Connected	Connected
 #. text in the browser extension
 #. the toolbar button's status when the browser reaches the app; keep the name AIO Download Manager as it is
 extension	Connected to AIO Download Manager	Connected to AIO Download Manager
@@ -4252,11 +4348,54 @@ extension	Connected to AIO Download Manager	Connected to AIO Download Manager
 #. {version} = a version number (keep the braces as they are)
 extension	Connected to AIO Download Manager {version}	Connected to AIO Download Manager {version}
 #. text in the browser extension
+#. under the extension's name in the toolbar button's popup: the browser reaches the app; its version follows; short
+#. {version} = a version number (keep the braces as they are)
+extension	Connected · {version}	Connected · {version}
+#. text in the browser extension
+#. said briefly in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) after Copy file
+extension	Copied {file}. Paste it into a folder, a chat or a message.	Copied {file}. Paste it into a folder, a chat or a message.
+#. text in the browser extension
+#. command in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): puts the file itself on the clipboard, to paste it into a folder, a chat or a message
+extension	Copy file	Copy file
+#. text in the browser extension
+#. command in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): copies the download's address
+extension	Copy link	Copy link
+#. text in the browser extension
+#. in the menu under the download button over a video: finding the video's qualities failed; the app's own explanation follows on the next line
+extension	Could not look it up	Could not look it up
+#. text in the browser extension
+#. button of the question in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): deletes the file; verb
+extension	Delete	Delete
+#. text in the browser extension
+#. command in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): takes the download off the list and deletes its file from the disk (it asks first)
+#. the trailing ... means it is still going on: keep it
+extension	Delete file...	Delete file...
+#. text in the browser extension
+#. title of the question in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) before a download's file is deleted
+extension	Delete the file?	Delete the file?
+#. text in the browser extension
+#. filter in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): the finished downloads; short
+#. a download's line in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): it has just finished; short
+extension	Done	Done
+#. text in the browser extension
 #. button beside a video, sound or stream in the toolbar button's popup: download it with the app; verb; short
 extension	Download	Download
 #. text in the browser extension
+#. command in the menu of the download button over a video: opens the app's Download video window with Part ticked, From set to where the video is playing now, to download only a part of it
+#. the trailing ... means it is still going on: keep it
+extension	Download a part from here...	Download a part from here...
+#. text in the browser extension
+#. command in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): downloads the file again from the start
+extension	Download again	Download again
+#. text in the browser extension
 #. command in the browser's right-click menu on a page: download the links of the whole page; keep the name AIO Download Manager as it is
 extension	Download all links with AIO Download Manager	Download all links with AIO Download Manager
+#. text in the browser extension
+#. first line of the list under the download button over a video: downloads the best quality at once; the quality, its file type and size follow on the same line; short
+extension	Download best	Download best
+#. text in the browser extension
+#. toolbar button's popup, Settings: the name of the row with the Reset button for the download button the extension shows over videos
+extension	Download button over videos	Download button over videos
 #. text in the browser extension
 #. button in the toolbar button's popup: send this page's pictures to AIO Download Manager's Link Grabber
 extension	Download pictures from this page	Download pictures from this page
@@ -4264,24 +4403,68 @@ extension	Download pictures from this page	Download pictures from this page
 #. command in the browser's right-click menu on selected text: download the links in the selection; keep the name AIO Download Manager as it is
 extension	Download selected links with AIO Download Manager	Download selected links with AIO Download Manager
 #. text in the browser extension
+#. first line of the tooltip of the download button over a video while the app is still finding its qualities
+extension	Download the best quality	Download the best quality
+#. text in the browser extension
 #. the button over a video on a web page that downloads it; verb; short (it sits on the video)
 extension	Download video	Download video
 #. text in the browser extension
 #. command in the browser's right-click menu on a link, picture, video or sound; keep the name AIO Download Manager as it is
 extension	Download with AIO Download Manager	Download with AIO Download Manager
 #. text in the browser extension
-#. shown in the toolbar button's popup after the site was excluded
+#. first line of the tooltip of the download button over a video: what one click downloads; $what$ is a quality, a file type and a size, e.g. '1080p MP4 · 412 MB'
+extension	Download {what}	Download {what}
+#. text in the browser extension
+#. said briefly in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) after Download again
+extension	Downloading {file} again	Downloading {file} again
+#. text in the browser extension
+#. second line of the toolbar button's tooltip while the app downloads: how many downloads are running
+#. {count} = a number (keep the braces as they are)
+extension	Downloading: {count}	Downloading: {count}
+#. text in the browser extension
+#. tab in the toolbar button's popup: the list of AIO Download Manager's newest downloads; noun, short
+extension	Downloads	Downloads
+#. text in the browser extension
+#. shown under the switch Never take downloads from this site in the toolbar button's popup while it is on
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 extension	Downloads from {site} stay with the browser	Downloads from {site} stay with the browser
 #. text in the browser extension
-#. the toolbar button's status while downloads go to another AIO
+#. the toolbar button's status while downloads go to another MDM
 extension	Downloads go to {address}	Downloads go to {address}
 #. text in the browser extension
-#. tooltip of the download button over a video: it can be dragged to another place on the video's edge
-extension	Drag to move it along the video's edge	Drag to move it along the video's edge
+#. second line of the tooltip of the download button over a video: dragging its dotted grip moves it to another corner or edge of the video, or outside the video next to it
+extension	Drag the dots to move it to another corner, or outside the video	Drag the dots to move it to another corner, or outside the video
 #. text in the browser extension
 #. the address typed isn't an https:// address
 extension	Enter its https:// address.	Enter its https:// address.
+#. text in the browser extension
+#. filter in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): the downloads that failed; short
+#. a download's line in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): it failed; short
+extension	Failed	Failed
+#. text in the browser extension
+#. a download's line in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): it failed, and why (the app's words)
+extension	Failed: {why}	Failed: {why}
+#. text in the browser extension
+#. a finished download's line in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when its file is no longer where it was saved
+extension	File deleted or moved	File deleted or moved
+#. text in the browser extension
+#. label before the row of chips (All, MP4, WEBM, M4A...) that filters the list of qualities by file type in the menu of the download button over a video; short
+extension	File type	File type
+#. text in the browser extension
+#. button in the This page tab of the toolbar button's popup: look for the pictures of the current web page (only when clicked); short
+extension	Find images	Find images
+#. text in the browser extension
+#. in the This page tab of the toolbar button's popup, before the Find images button; Link grabber is the name of the app's window that lists links to tick before downloading them
+extension	Find this page's pictures at the largest size it lists, then send the ones you want to Link grabber.	Find this page's pictures at the largest size it lists, then send the ones you want to Link grabber.
+#. text in the browser extension
+#. said briefly in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) after Clear finished
+extension	Finished downloads cleared	Finished downloads cleared
+#. text in the browser extension
+#. button: forget / unpair this server
+extension	Forget	Forget
+#. text in the browser extension
+#. button on the download button over a video when the app didn't answer: opens the app's download page; MDM is the app's short name, keep it; very short
+extension	Get MDM	Get MDM
 #. text in the browser extension
 #. the extension's description in the browser's list of extensions; keep the name AIO Download Manager as it is
 extension	Hands downloads from the browser to AIO Download Manager.	Hands downloads from the browser to AIO Download Manager.
@@ -4292,17 +4475,29 @@ extension	Help	Help
 #. menu command of the download button over a video: hide the button on this video only
 extension	Hide on this video	Hide on this video
 #. text in the browser extension
+#. Option in the toolbar button's popup: while a web page is in full screen, the Download video button over its videos stays hidden
+extension	Hide the download button in full screen	Hide the download button in full screen
+#. text in the browser extension
 #. hint in the toolbar button's popup; Alt is the keyboard key
 extension	Hold Alt while clicking a link to let the browser download it.	Hold Alt while clicking a link to let the browser download it.
 #. text in the browser extension
 #. link under a connection problem in the toolbar button's popup, to the help page's section for it
 extension	How to fix it	How to fix it
 #. text in the browser extension
+#. what a screen reader says for the row of buttons that keep or leave out each type of picture (JPEG, PNG, WEBP...), in the This page tab of the toolbar button's popup
+extension	Image types	Image types
+#. text in the browser extension
+#. heading in the This page tab of the toolbar button's popup, over the part that finds the pictures of the current web page and sends them to the app
+extension	Images on this page	Images on this page
+#. text in the browser extension
 #. pairing failed for another reason
 extension	It didn't work. Try again.	It didn't work. Try again.
 #. text in the browser extension
-#. pairing failed: the other AIO shows no pairing code; Pair a device is its button
+#. pairing failed: the other MDM shows no pairing code; Pair a device is its button
 extension	It shows no code now: click Pair a device there first.	It shows no code now: click Pair a device there first.
+#. text in the browser extension
+#. why a download stayed with the browser: it is a .torrent file and the app's Torrent settings don't open torrents with AIO Download Manager, so the browser keeps it for the user's own torrent program; keep the setting's name as the app shows it
+extension	It's a torrent, and Open magnet links and .torrent files with AIO Download Manager is off in Torrent settings.	It's a torrent, and Open magnet links and .torrent files with AIO Download Manager is off in Torrent settings.
 #. text in the browser extension
 #. why a download stayed with the browser: the file is smaller than the app's minimum size setting
 extension	It's smaller than the minimum size in Options → File types.	It's smaller than the minimum size in Options → File types.
@@ -4310,60 +4505,188 @@ extension	It's smaller than the minimum size in Options → File types.	It's sma
 #. why a download stayed with the browser: its address matches the app's list of addresses not to take
 extension	Its address is in Options → File types, addresses left to the browser.	Its address is in Options → File types, addresses left to the browser.
 #. text in the browser extension
+#. under the switch Pause on (site) at the top of the toolbar button's popup: what the switch does and how long it lasts
+extension	Its downloads go to the browser until you turn this off or close the browser	Its downloads go to the browser until you turn this off or close the browser
+#. text in the browser extension
+#. said briefly in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when a download's file can't be opened, copied or shared
+extension	Its file is no longer where it was saved (moved or deleted).	Its file is no longer where it was saved (moved or deleted).
+#. text in the browser extension
 #. why a download stayed with the browser: its web site is on the app's list of sites not to take downloads from
 extension	Its site is in Options → File types, sites left to the browser.	Its site is in Options → File types, sites left to the browser.
 #. text in the browser extension
 #. why a download stayed with the browser: its file type isn't on the app's list; Options and File types are the app's window and its page, as the app names them
 extension	Its type isn't in Options → File types.	Its type isn't in Options → File types.
 #. text in the browser extension
+#. a finished download's line in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): it finished less than a minute ago; lower case where the language allows
+extension	just now	just now
+#. text in the browser extension
+#. in the This page tab in the toolbar button's popup, under the switch Never take downloads from this site, when a pattern in AIO Download Manager's Options excludes the site (the switch can't be turned off here)
+extension	Left to the browser by a rule in Options	Left to the browser by a rule in Options
+#. text in the browser extension
 #. in the toolbar button's popup: the last download the extension let the browser keep instead of handing it to the app; followed by why (one of the declined_* texts)
 #. {name} = a file name (keep the braces as they are)
 extension	Left to the browser: {name}	Left to the browser: {name}
 #. text in the browser extension
+#. said briefly in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) after Copy link
+extension	Link copied	Link copied
+#. text in the browser extension
+#. the toolbar button's status: all links refused by another MDM
+#. {count} = a number (keep the braces as they are)
+extension	Links refused: {count}	Links refused: {count}
+#. text in the browser extension
+#. the toolbar button's status: links sent to another MDM
+#. {count} = a number (keep the braces as they are)
+extension	Links sent: {count}	Links sent: {count}
+#. text in the browser extension
+#. the toolbar button's status: some links refused by another MDM
+extension	Links sent: {sent}, refused: {refused}	Links sent: {sent}, refused: {refused}
+#. text in the browser extension
+#. the toolbar button's status: some links refused and some left out
+extension	Links sent: {sent}, refused: {refused}, {left} left out	Links sent: {sent}, refused: {refused}, {left} left out
+#. text in the browser extension
+#. the toolbar button's status: links sent to another MDM, some left out by cap or filter
+extension	Links sent: {sent}, {left} left out	Links sent: {sent}, {left} left out
+#. text in the browser extension
 #. beside a stream in the toolbar button's popup: it is a live broadcast (no fixed length); short
 extension	Live	Live
+#. text in the browser extension
+#. in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads), while it asks the app for them
+#. the trailing ... means it is still going on: keep it
+extension	Looking for downloads...	Looking for downloads...
+#. text in the browser extension
+#. in the menu that opens from the download button over a video, while the app finds which qualities (resolutions, formats) the video can be downloaded in
+extension	Looking up the qualities…	Looking up the qualities…
+#. text in the browser extension
+#. in the menu under the download button over a video: the app took more than a minute to find the video's qualities, so the menu stopped waiting
+extension	Looking up took too long	Looking up took too long
+#. text in the browser extension
+#. on the download button (red) over a video when the app isn't installed or didn't start; 'Get MDM' and 'Retry' buttons follow; MDM is the app's short name, keep it; short
+extension	MDM didn't answer	MDM didn't answer
 #. text in the browser extension
 #. heading in the toolbar button's popup over the list of the videos, sounds and streams the current web page has loaded
 extension	Media on this page	Media on this page
 #. text in the browser extension
+#. tooltip of the ⋯ button of a download in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): opens its menu
+extension	More actions	More actions
+#. text in the browser extension
+#. screen readers' name of the ⋯ button of a download in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads)
+extension	More actions for {file}	More actions for {file}
+#. text in the browser extension
 #. the small arrow next to the Download video button that opens its menu (read aloud by screen readers)
 extension	More options	More options
+#. text in the browser extension
+#. in the list under the download button over a video, after a quality's height (1080p): the H.264 video with AAC sound in an MP4, the file that plays in every video editor, TV and phone; short, about 20 characters at most
+extension	Most compatible	Most compatible
 #. text in the browser extension
 #. menu command of the download button over a video: never show the button on this web site again
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 extension	Never on {site}	Never on {site}
 #. text in the browser extension
-#. button in the toolbar button's popup: leave this web site's downloads to the browser from now on
+#. switch in the This page tab in the toolbar button's popup: on, this web site's downloads are left to the browser from now on
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 extension	Never take downloads from {site}	Never take downloads from {site}
+#. text in the browser extension
+#. the toolbar button's status: no links matched capturable file types
+extension	No capturable links ({left} left out)	No capturable links ({left} left out)
+#. text in the browser extension
+#. in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when no download matches the search; the words searched for follow
+extension	No download's name or address has “{words}”.	No download's name or address has “{words}”.
+#. text in the browser extension
+#. in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when the app has no downloads
+extension	No downloads yet	No downloads yet
+#. text in the browser extension
+#. shown in the This page tab of the toolbar button's popup when Find images found no picture on the current web page
+extension	No images found on this page.	No images found on this page.
 #. text in the browser extension
 #. shown in the toolbar button's popup when the current web page hasn't loaded any video, sound or stream yet
 extension	No video or sound found on this page yet. Play it, then open this again.	No video or sound found on this page yet. Play it, then open this again.
 #. text in the browser extension
-#. pairing failed: the other AIO didn't answer
+#. in the menu under the download button over a video: the app found no quality of the video it could download
+extension	No video to download here	No video to download here
+#. text in the browser extension
+#. video overlay menu chip to download video without subtitles
+extension	None	None
+#. text in the browser extension
+#. under the extension's name in the toolbar button's popup: the browser can't reach the app (why is said below it); short
+extension	Not connected	Not connected
+#. text in the browser extension
+#. pairing failed: the other MDM didn't answer
 extension	Not reached. Open its address once in this browser and accept its certificate, then try again.	Not reached. Open its address once in this browser and accept its certificate, then try again.
+#. text in the browser extension
+#. in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when no download matches the search or the filter
+extension	Nothing matches	Nothing matches
+#. text in the browser extension
+#. on the download button over a video (grey) when the button is turned off on this web site; a 'Turn on' button follows it; short
+extension	Off on this site	Off on this site
+#. text in the browser extension
+#. command in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): opens the downloaded file; verb
+extension	Open	Open
 #. text in the browser extension
 #. button in the toolbar button's popup; keep the name AIO Download Manager as it is
 extension	Open AIO Download Manager	Open AIO Download Manager
 #. text in the browser extension
-#. button: open the other AIO's address in a tab (to accept its certificate once)
+#. button: open the other MDM's address in a tab (to accept its certificate once)
 extension	Open it	Open it
 #. text in the browser extension
-#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep aio-download-manager-cli pair as it is
-extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or aio-download-manager-cli pair).	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or aio-download-manager-cli pair).
+#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep misterdownloadmanager-cli pair as it is
+extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or misterdownloadmanager-cli pair).	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or misterdownloadmanager-cli pair).
+#. text in the browser extension
+#. button at the foot of the Downloads tab in the toolbar button's popup when downloads go to another AIO Download Manager (a server): opens that server's own web page
+extension	Open its page	Open its page
+#. text in the browser extension
+#. button on the download button over a video in a feed: opens the post the video belongs to in a new tab; verb; very short
+extension	Open post	Open post
+#. text in the browser extension
+#. on the download button (amber) over a video in a feed (a social site's home page, a timeline) that can't be downloaded from there: the user should open the post the video belongs to; short
+extension	Open the post to download it	Open the post to download it
+#. text in the browser extension
+#. screen readers' name of a finished download's name in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): clicking it opens the file
+extension	Open {file}	Open {file}
+#. text in the browser extension
+#. the gear button at the top of in the toolbar button's popup: opens AIO Download Manager's Options window; keep the name AIO Download Manager as it is
+extension	Options in AIO Download Manager	Options in AIO Download Manager
 #. text in the browser extension
 #. button in the toolbar button's popup: open the app's Options
 #. the trailing ... means it is still going on: keep it
 extension	Options...	Options...
 #. text in the browser extension
-#. button: pair this browser with the other AIO using the code
+#. in the list under the download button over a video, after a sound-only line's bitrate: the sound as the site sends it, not converted (e.g. '128 kbps · original'); lower case; one word
+extension	original	original
+#. text in the browser extension
+#. button among the picture types (JPEG, PNG, WEBP...) in the This page tab of the toolbar button's popup: the pictures of any other or unknown type; short
+extension	Other	Other
+#. text in the browser extension
+#. button: pair this browser with the other MDM using the code
 extension	Pair	Pair
 #. text in the browser extension
-#. placeholder of the box for the 8-digit code the other AIO shows
+#. placeholder of the box for the 8-digit code the other MDM shows
 extension	Pairing code	Pairing code
+#. text in the browser extension
+#. command in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): stops a running download, to resume it later; verb
+extension	Pause	Pause
+#. text in the browser extension
+#. said briefly in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when a running download can't be removed or downloaded again
+extension	Pause it first.	Pause it first.
+#. text in the browser extension
+#. switch at the top of the toolbar button's popup: on, this web site's downloads go to the browser's own download manager for now (until the switch is turned off or the browser is closed); the site name follows
+#. {site} = a web site's name such as "example.com" (keep the braces as they are)
+extension	Pause on {site}	Pause on {site}
+#. text in the browser extension
+#. screen readers' name of a running download's Pause button in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads)
+extension	Pause {file}	Pause {file}
+#. text in the browser extension
+#. under the extension's name in the toolbar button's popup: taking downloads from this browser is paused; short
+#. a download's line in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): stopped by the user, can be resumed; short
+extension	Paused	Paused
+#. text in the browser extension
+#. tooltip of the extension's toolbar button on a tab whose site the user paused with the popup's Pause on (site) switch
+extension	Paused on this site: its downloads stay with the browser	Paused on this site: its downloads stay with the browser
 #. text in the browser extension
 #. status when the user switched off taking downloads in the toolbar button's popup
 extension	Paused: downloads stay with the browser	Paused: downloads stay with the browser
+#. text in the browser extension
+#. name of the row of tabs in the toolbar button's popup, read by screen readers
+extension	Popup sections	Popup sections
 #. text in the browser extension
 #. Option in the browser extension media list: put the page title before the original file name when downloading a detected media file
 extension	Prefix media file names with the page title	Prefix media file names with the page title
@@ -4371,8 +4694,32 @@ extension	Prefix media file names with the page title	Prefix media file names wi
 #. shown instead of the Download button beside a copy-protected (DRM) stream in the toolbar button's popup: it can't be downloaded; short
 extension	Protected	Protected
 #. text in the browser extension
-#. shown briefly on the download button when the video is copy-protected (DRM) and no tool can download it
-extension	Protected video: it can't be saved	Protected video: it can't be saved
+#. on the download button over a copy-protected (DRM) video, which no tool can download; 'can't be saved' follows it after a dot; short
+extension	Protected video	Protected video
+#. text in the browser extension
+#. menu command of the download button over a video, shown after the user dragged the button elsewhere on this site: moves it back to its usual corner of the video
+extension	Put the button back in its corner	Put the button back in its corner
+#. text in the browser extension
+#. command in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): takes the download off the list, its file stays
+extension	Remove from list	Remove from list
+#. text in the browser extension
+#. toolbar button's popup, Settings: button that puts the download button over videos back in its corner and clears its menu's filters, on every web site; a verb, short
+extension	Reset	Reset
+#. text in the browser extension
+#. command in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): goes on with a paused, waiting or failed download; verb
+extension	Resume	Resume
+#. text in the browser extension
+#. screen readers' name of a download's Resume button in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads)
+extension	Resume {file}	Resume {file}
+#. text in the browser extension
+#. button on the download button over a video when the app didn't answer: try again; verb; very short
+extension	Retry	Retry
+#. text in the browser extension
+#. filter in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): the downloads downloading now; short
+extension	Running	Running
+#. text in the browser extension
+#. placeholder of the search box in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads); it finds downloads by their name or address
+extension	Search downloads	Search downloads
 #. text in the browser extension
 #. switch in the toolbar button's popup: on, the app downloads through the same proxy the browser uses (one a VPN or proxy extension sets); the browser then asks once to allow reading it
 extension	Send downloads through this browser's proxy or VPN extension	Send downloads through this browser's proxy or VPN extension
@@ -4380,14 +4727,92 @@ extension	Send downloads through this browser's proxy or VPN extension	Send down
 #. heading in the toolbar button's popup, above the choice of where downloads go
 extension	Send downloads to	Send downloads to
 #. text in the browser extension
+#. button in the This page tab of the toolbar button's popup: send the selected pictures to the app's Link grabber window, where the user ticks which to download
+extension	Send to Link grabber	Send to Link grabber
+#. text in the browser extension
+#. on the download button over a video right after it was clicked, while the download goes to the app; MDM is AIO Download Manager's short name, keep it as it is; short
+#. the trailing ... means it is still going on: keep it
+extension	Sending to MDM...	Sending to MDM...
+#. text in the browser extension
+#. under the extension's name in the toolbar button's popup: downloads go to another AIO Download Manager, a server, at this address; short
+extension	Sending to {server}	Sending to {server}
+#. text in the browser extension
 #. shown briefly on the download button after it was clicked; keep the name AIO Download Manager as it is
 extension	Sent to AIO Download Manager	Sent to AIO Download Manager
 #. text in the browser extension
-#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (AIO is free; this is an optional donation)
-extension	Support AIO	Support AIO
+#. shown in the This page tab of the toolbar button's popup after the pictures were sent to the app's Link grabber window
+extension	Sent to Link grabber: tick the ones to download there.	Sent to Link grabber: tick the ones to download there.
+#. text in the browser extension
+#. the toolbar button's status when the paired server does not answer
+extension	Server not reached	Server not reached
+#. text in the browser extension
+#. tab in the toolbar button's popup: the extension's settings; noun, short
+extension	Settings	Settings
+#. text in the browser extension
+#. command in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): opens the system's share sheet for the file
+#. the trailing ... means it is still going on: keep it
+extension	Share...	Share...
+#. text in the browser extension
+#. button on the download button over a video after a download was added: shows that download in the app's window; verb; very short
+#. name of the row of filters in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) (All, Running, Done, Failed), read by screen readers; verb
+#. label read by screen readers for the row of chips (All, Video, Audio only) that filters the list of qualities in the menu of the download button over a video; a verb, short
+extension	Show	Show
+#. text in the browser extension
+#. button in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): clears the search and the filter
+extension	Show all downloads	Show all downloads
+#. text in the browser extension
+#. command in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): opens the file's folder with the file selected
+extension	Show in folder	Show in folder
+#. text in the browser extension
+#. Option in the toolbar button's popup, off by default: the Download video button also shows over YouTube's miniplayer (the small player in a corner of the page while you browse other videos)
+extension	Show the download button over YouTube's miniplayer	Show the download button over YouTube's miniplayer
+#. text in the browser extension
+#. screen readers' name of a download's Show in folder button in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads)
+extension	Show {file} in folder	Show {file} in folder
+#. text in the browser extension
+#. in the This page tab of the toolbar button's popup, while a smallest width or height is set: how many of the selected pictures the page gives no size for (they are kept, not left out)
+#. {n} = a number (keep the braces as they are)
+extension	Size not given, kept: {n}	Size not given, kept: {n}
+#. text in the browser extension
+#. what a screen reader says for the box of the smallest height of the pictures to keep, in the This page tab of the toolbar button's popup
+extension	Smallest height, in pixels	Smallest height, in pixels
+#. text in the browser extension
+#. in the This page tab of the toolbar button's popup, before two boxes for the smallest width and height of the pictures to keep: 'Smallest size, in pixels [ ] × [ ]'; pictures smaller than that are left out; short
+extension	Smallest size, in pixels	Smallest size, in pixels
+#. text in the browser extension
+#. what a screen reader says for the box of the smallest width of the pictures to keep, in the This page tab of the toolbar button's popup
+extension	Smallest width, in pixels	Smallest width, in pixels
+#. text in the browser extension
+#. button in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when the app isn't running; keep the name AIO Download Manager as it is
+extension	Start AIO Download Manager	Start AIO Download Manager
+#. text in the browser extension
+#. in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when the app isn't running
+extension	Start it to see your downloads here.	Start it to see your downloads here.
+#. text in the browser extension
+#. a download's line in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when it has just started and nothing has come yet
+#. the trailing ... means it is still going on: keep it
+extension	Starting...	Starting...
+#. text in the browser extension
+#. video overlay menu filter label for subtitle track selection
+extension	Subtitles	Subtitles
+#. text in the browser extension
+#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (MDM is free; this is an optional donation)
+extension	Support MDM	Support MDM
 #. text in the browser extension
 #. check box in the toolbar button's popup: on, downloads go to the app; off, the browser keeps them
 extension	Take downloads from this browser	Take downloads from this browser
+#. text in the browser extension
+#. said briefly in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when a button can't act on the download
+extension	That can't be done to this download now.	That can't be done to this download now.
+#. text in the browser extension
+#. said briefly in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when a button's action failed
+extension	That didn't work. Try again.	That didn't work. Try again.
+#. text in the browser extension
+#. said briefly in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when a button's download was removed meanwhile
+extension	That download is no longer in the list.	That download is no longer in the list.
+#. text in the browser extension
+#. shown in the This page tab of the toolbar button's popup when Find images can't look into the current page (a page of the browser's own, an add-on store)
+extension	The browser doesn't let add-ons read this page.	The browser doesn't let add-ons read this page.
 #. text in the browser extension
 #. in the toolbar button's popup, on a site where the Chrome Web Store's copy of the extension shows no download button; Help is the link at the bottom of the popup
 extension	The Chrome Web Store's rules keep this copy of the add-on away from this site's videos. Help says what you can do.	The Chrome Web Store's rules keep this copy of the add-on away from this site's videos. Help says what you can do.
@@ -4395,26 +4820,64 @@ extension	The Chrome Web Store's rules keep this copy of the add-on away from th
 #. status when the connection to the app broke off (often security software blocking it); keep the name AIO Download Manager as it is
 extension	The connection to AIO Download Manager failed	The connection to AIO Download Manager failed
 #. text in the browser extension
-#. shown briefly on the download button over a video when the app's settings keep the button off on this web site
-extension	The download button is off on this site	The download button is off on this site
-#. text in the browser extension
 #. why a download stayed with the browser: the user limited the extension's access to web sites in the browser, so it can't pass the sign-in on
 extension	The extension isn't allowed to read this site (the browser's site access).	The extension isn't allowed to read this site (the browser's site access).
 #. text in the browser extension
 #. in the toolbar button's popup when the last download the browser kept came from a private window (its name isn't kept); followed by why (one of the declined_* texts)
 extension	The last download was left to the browser.	The last download was left to the browser.
 #. text in the browser extension
+#. under the list in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when there are more downloads than it shows; keep the name AIO Download Manager as it is
+extension	The newest {shown} of {total}. AIO Download Manager lists them all.	The newest {shown} of {total}. AIO Download Manager lists them all.
+#. text in the browser extension
+#. question in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) before the finished downloads are taken off the list
+#. {count} = a number (keep the braces as they are)
+extension	The {count} finished downloads go off the list. Their files stay where they are.	The {count} finished downloads go off the list. Their files stay where they are.
+#. text in the browser extension
+#. note at the top of the list in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when downloads go to another AIO Download Manager (a server): the buttons that need the file on this computer are not offered; keep the name AIO Download Manager as it is
+extension	These are the downloads of the AIO Download Manager at {server}. Open their files there.	These are the downloads of the AIO Download Manager at {server}. Open their files there.
+#. text in the browser extension
+#. one line at the top of the toolbar button's popup when the extension isn't allowed to read all web sites (older Firefox asks for it after the install; or the user limited the extension's site access); followed by the button popup_access_allow; keep the name AIO Download Manager as it is
+extension	This browser doesn't let AIO Download Manager read web sites yet, so their downloads stay with the browser.	This browser doesn't let AIO Download Manager read web sites yet, so their downloads stay with the browser.
+#. text in the browser extension
 #. why a download stayed with the browser: the app's Options don't capture downloads from this browser (its box is unticked in the list of browsers)
 extension	This browser isn't ticked in Options → General.	This browser isn't ticked in Options → General.
+#. text in the browser extension
+#. browser video download could not use the confirmed lookup; ask the user to select again instead of silently changing the format
+extension	This choice expired. Choose a quality again.	This choice expired. Choose a quality again.
 #. text in the browser extension
 #. choice under Send downloads to: the AIO Download Manager on this computer
 extension	This computer	This computer
 #. text in the browser extension
+#. one line at the top of the toolbar button's popup when the extension was loaded by hand (Load unpacked, with Developer mode on) in Chrome, Edge, Brave, Opera or Vivaldi; followed by the link popup_store_chrome
+extension	This copy was loaded by hand and won't update itself.	This copy was loaded by hand and won't update itself.
+#. text in the browser extension
+#. one line at the top of the toolbar button's popup when the add-on was loaded by hand in Firefox (Load Temporary Add-on, in about:debugging); followed by the link popup_store_firefox; the browser here is Firefox (or Zen, LibreWolf)
+extension	This copy was loaded by hand: it won't update itself, and the browser removes it when it restarts.	This copy was loaded by hand: it won't update itself, and the browser removes it when it restarts.
+#. text in the browser extension
 #. status when a download carried too much data (very large cookies) to give to the app
 extension	This download's details were too large to hand over	This download's details were too large to hand over
 #. text in the browser extension
+#. in the This page tab in the toolbar button's popup when the browser's tab shows one of its own pages (settings, a new tab)
+extension	This isn't a web page: there's nothing to do here.	This isn't a web page: there's nothing to do here.
+#. text in the browser extension
+#. tab in the toolbar button's popup: what can be done on the web page open in the browser (its videos, leaving its site to the browser); short
+extension	This page	This page
+#. text in the browser extension
 #. in the toolbar button's popup, when the page's player plays from a stream built in the page (a blob:): the list of the page's media has nothing to show; Download video is the name of the button over videos
 extension	This page's player streams its video in pieces, so there's no file to list. Point at the video and use its Download video button.	This page's player streams its video in pieces, so there's no file to list. Point at the video and use its Download video button.
+#. text in the browser extension
+#. said briefly in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when the system has no way to do it
+extension	This system can't do that.	This system can't do that.
+#. text in the browser extension
+#. in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when the app is too old to list its downloads here
+extension	This version can't list its downloads here yet.	This version can't list its downloads here yet.
+#. text in the browser extension
+#. button on the download button over a video when it is off on this web site: turns it on again here; verb; very short
+extension	Turn on	Turn on
+#. text in the browser extension
+#. under the extension's name in the toolbar button's popup: the app is older than the extension; keep the name AIO Download Manager as it is; short
+#. in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when the app is too old to list its downloads here; keep the name AIO Download Manager as it is
+extension	Update AIO Download Manager	Update AIO Download Manager
 #. text in the browser extension
 #. status when the app is older than the extension; keep the name AIO Download Manager as it is
 extension	Update AIO Download Manager to use everything this extension offers	Update AIO Download Manager to use everything this extension offers
@@ -4422,11 +4885,56 @@ extension	Update AIO Download Manager to use everything this extension offers	Up
 #. why a download stayed with the browser: the app's setting 'Use advanced browser integration' is off; keep the setting's name as the app shows it
 extension	Use advanced browser integration is off in Options → General.	Use advanced browser integration is off in Options → General.
 #. text in the browser extension
+#. tab above the list of qualities in the menu under the download button over a video: the choices that include picture (video with sound); short, one word
+extension	Video	Video
+#. text in the browser extension
+#. Heading in the toolbar button's popup, This page tab: the page's video with its qualities (1080p, 720p, audio only...) to download, as the Download video button's menu lists them
+extension	Video on this page	Video on this page
+#. text in the browser extension
+#. chip in the menu of the download button over a video, filtering the list of qualities: show only the picture without its sound (a video file with no audio track); also the caption above those lines; short
+extension	Video only, no sound	Video only, no sound
+#. text in the browser extension
 #. pairing failed: codes tried too fast
 extension	Wait a moment, then try again.	Wait a moment, then try again.
 #. text in the browser extension
+#. a download's line in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): waiting in a queue, never started; short
+extension	Waiting	Waiting
+#. text in the browser extension
+#. in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when the app has no downloads; keep the name AIO Download Manager as it is
+extension	What you download with AIO Download Manager shows up here.	What you download with AIO Download Manager shows up here.
+#. text in the browser extension
+#. toolbar button's popup, Settings: second line under 'Download button over videos', saying what Reset puts back: the places the user dragged the button to, and the filters chosen in its menu, remembered per web site
+extension	Where you moved it, and its menu's filters, on each site	Where you moved it, and its menu's filters, on each site
+#. text in the browser extension
+#. Tooltip of the Hide the download button in full screen option in the toolbar button's popup; Download video is the name of the button over videos
+extension	While the page is in full screen, its videos show no Download video button	While the page is in full screen, its videos show no Download video button
+#. text in the browser extension
 #. pairing failed: the code was wrong
 extension	Wrong code.	Wrong code.
+#. text in the browser extension
+#. tooltip of the number on the Downloads tab in the toolbar button's popup: how many downloads are running
+#. {count} = a number (keep the braces as they are)
+extension	{count} downloading now	{count} downloading now
+#. text in the browser extension
+#. a running download's line in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): how much has come of its size
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+extension	{done} of {size}	{done} of {size}
+#. text in the browser extension
+#. said briefly in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) after Delete file
+extension	{file} deleted	{file} deleted
+#. text in the browser extension
+#. said briefly in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) after Remove from list
+extension	{file} removed from the list	{file} removed from the list
+#. text in the browser extension
+#. question in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) before a download's file is deleted
+extension	{file} will be deleted from your computer, and the download taken off the list. This can't be undone.	{file} will be deleted from your computer, and the download taken off the list. This can't be undone.
+#. text in the browser extension
+#. in the This page tab of the toolbar button's popup: how many of the pictures found pass the size and type filters, and will be sent
+extension	{shown} of {total} selected	{shown} of {total} selected
+#. text in the browser extension
+#. a running download's line in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads): the time left, as a clock (minutes:seconds)
+#. {time} = a time of day (keep the braces as they are)
+extension	{time} left	{time} left
 #. key name or combination in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. translate key names as the keyboard shows them (e.g. Strg for Ctrl)
 key	Alt+Enter	Alt+Enter

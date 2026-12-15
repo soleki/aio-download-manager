@@ -62,6 +62,17 @@ pub struct CaptureRules {
     /// Options → File types: files smaller than this (KB) stay with the browser (a receipt, an
     /// icon); 0 takes any size. Only when the browser knows the size.
     pub capture_min_kb: u64,
+    /// A .torrent the browser downloads stays with the browser too, which opens it in the user's
+    /// own torrent client (#1058), though TORRENT is in File types. None (not decided yet: an
+    /// app that hasn't started since its update): taken, as before (`takes_torrents`).
+    pub torrent_handler: Option<bool>,
+    /// Torrent settings → "Save .torrent links as a normal download" (#1958). On, the browser
+    /// still hands `.torrent` downloads over even when `torrent_handler` is off, and the app
+    /// downloads only the `.torrent` file.
+    pub torrent_save_file: bool,
+    /// Torrent settings → "Leave magnet links to another program" (#2669): on, the add-on
+    /// leaves magnet links to the browser whatever `torrent_handler` says.
+    pub torrent_no_magnets: bool,
 }
 
 impl Default for CaptureRules {
@@ -76,6 +87,9 @@ impl Default for CaptureRules {
             video_panel_sites: String::new(),
             capture_opened: true,
             capture_min_kb: 0,
+            torrent_handler: None,
+            torrent_save_file: false,
+            torrent_no_magnets: false,
         }
     }
 }
@@ -89,16 +103,18 @@ pub enum Declined {
     Site,
     Address,
     Small,
+    Torrents,
 }
 
 impl Declined {
-    pub const ALL: [Declined; 6] = [
+    pub const ALL: [Declined; 7] = [
         Declined::IntegrationOff,
         Declined::Browser,
         Declined::FileType,
         Declined::Site,
         Declined::Address,
         Declined::Small,
+        Declined::Torrents,
     ];
 
     /// Its name between the native host and the extension: the host's reply (`declined`), and
@@ -112,6 +128,7 @@ impl Declined {
             Declined::Site => "site",
             Declined::Address => "address",
             Declined::Small => "small",
+            Declined::Torrents => "torrents",
         }
     }
 
@@ -137,6 +154,9 @@ impl Declined {
             }
             Declined::Small => {
                 "it is smaller than Options > File types > Don't take files smaller than"
+            }
+            Declined::Torrents => {
+                "it is a .torrent and Tasks > Torrent settings > Open magnet links and .torrent files with AIO Download Manager is off"
             }
         }
     }
@@ -164,6 +184,21 @@ impl CaptureRules {
             self.auto_types = types.into();
         }
         self
+    }
+
+    /// Does the browser hand a .torrent over (Torrent settings' switch on or undecided, or saving
+    /// `.torrent` links as a normal download)?
+    pub fn takes_torrents(&self) -> bool {
+        self.torrent_handler != Some(false) || self.torrent_save_file
+    }
+
+    /// Does the add-on hold a plain click on a `magnet:` link for AIO (#2025)? Only the switch
+    /// that opens magnet links with AIO says so: "Save .torrent links as a normal download"
+    /// concerns `.torrent` files, and a magnet link isn't one (#1958), so with the switch off it
+    /// stays with the user's own torrent program; nor does "Leave magnet links to another
+    /// program" (#2669).
+    pub fn takes_magnets(&self) -> bool {
+        self.torrent_handler != Some(false) && !self.torrent_no_magnets
     }
 
     /// Is a file of `size` bytes (the browser's figure, when it has one) too small to take?
@@ -199,6 +234,9 @@ impl CaptureRules {
         }
         if !self.auto_type(file_name) {
             return Err(Declined::FileType);
+        }
+        if !self.takes_torrents() && is_torrent(url, file_name, None) {
+            return Err(Declined::Torrents);
         }
         let host = host_of(url);
         if self
@@ -309,6 +347,24 @@ pub fn browser_of(user_agent: &str) -> &'static str {
     } else {
         ""
     }
+}
+
+/// Is it a .torrent, as the app's Add torrent tells one (crates/app/src/torrents.rs
+/// `is_torrent_url`): its name or its address's path ends in `.torrent`, or its type (the
+/// browser's, when it has one) is `application/x-bittorrent`. The extension tells one the same
+/// way (extension/background.js `isTorrent`).
+pub fn is_torrent(url: &str, name: &str, mime: Option<&str>) -> bool {
+    let ends = |s: &str| s.to_ascii_lowercase().ends_with(".torrent");
+    let rest = url.split_once("://").map_or(url, |(_, r)| r);
+    let path = rest.split(['?', '#']).next().unwrap_or("");
+    let path = path.split_once('/').map_or("", |(_, p)| p);
+    ends(name)
+        || ends(path)
+        || mime.is_some_and(|m| {
+            m.split(';')
+                .next()
+                .is_some_and(|m| m.trim().eq_ignore_ascii_case("application/x-bittorrent"))
+        })
 }
 
 /// The host of an http(s) address, lower case.

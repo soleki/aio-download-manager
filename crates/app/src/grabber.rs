@@ -19,7 +19,7 @@ use crate::winui::{self, ButtonKind, LIGHT_BG, LIGHT_TEXT, fill_l as fill, r, te
 
 const ROW: f32 = 18.0;
 /// The top of the window's last row of buttons (Add to queue, Start, Cancel).
-const BUTTONS_Y: f32 = 446.0;
+const BUTTONS_Y: f32 = 470.0;
 /// Links looked up at once, and at once from one host.
 const CHECKS: usize = 8;
 const CHECKS_PER_HOST: usize = 4;
@@ -156,6 +156,8 @@ pub struct Link {
     pub state: LinkState,
     pub on: bool,
     known: bool,
+    /// A picture located on the page (`Imported::located`).
+    located: bool,
     check: Option<Check>,
 }
 
@@ -194,6 +196,9 @@ pub struct Grabber {
     current: usize,
     /// One of that box's text boxes had the keys (last frame).
     editing: bool,
+    /// Hide the pictures located on the page (`Link::located`): ticked again whenever
+    /// such a list arrives (Download all links), unticked to pick them with the links.
+    hide_located: bool,
     /// Extensions to keep, as typed under the list ("jpg, png"); empty keeps all.
     ext_filter: String,
     /// A minimum size to keep, as typed, and its unit (`size_mb`: MB, else KB).
@@ -219,6 +224,7 @@ impl Grabber {
             delete_default,
             current: 0,
             editing: false,
+            hide_located: true,
             ext_filter: String::new(),
             min_size: String::new(),
             size_mb: false,
@@ -244,6 +250,7 @@ impl Grabber {
         title: Option<&str>,
     ) {
         let mut touched: Vec<usize> = Vec::new();
+        let mut located_any = false;
         for d in found {
             let Ok(url) = Url::parse(&d.url) else {
                 continue;
@@ -251,7 +258,13 @@ impl Grabber {
             if self.links.iter().any(|l| same_address(&l.url, &url)) {
                 continue;
             }
-            let name = aio_engine::naming::sanitize(&aio_engine::naming::file_name(None, &url));
+            let name = magnet_name(&url).unwrap_or_else(|| {
+                aio_engine::naming::sanitize(&aio_engine::naming::file_name(None, &url))
+            });
+            let located = d.located;
+            if located {
+                located_any = true;
+            }
             let known = known(&url);
             let origin = if known {
                 Origin::Known
@@ -271,9 +284,14 @@ impl Grabber {
                 state: LinkState::Unchecked,
                 on: !known,
                 known,
+                located,
                 check: None,
             });
             self.settle(pkg);
+        }
+        if located_any {
+            // A list with located pictures hides them again (Download all links).
+            self.hide_located = true;
         }
         if let Some(title) = title.map(str::trim).filter(|t| !t.is_empty()) {
             let folder_name = aio_engine::naming::sanitize(title);
@@ -457,6 +475,9 @@ impl Grabber {
 
     /// Shown (not a hidden web page, and matching the typed filters when they are set)?
     fn shows(&self, l: &Link) -> bool {
+        if self.hide_located && l.located {
+            return false;
+        }
         if self.hide_pages && page_like(l) {
             return false;
         }
@@ -775,6 +796,16 @@ impl Grabber {
         if picks[1].clicked() {
             self.links.iter_mut().for_each(|l| l.on = false);
         }
+        let mut hide_located = self.hide_located;
+        // i18n: Link grabber check box: pictures located on the page (not links to them) are not shown
+        winui::checkbox_light(
+            ui,
+            o + vec2(11.0, 324.0),
+            &mut hide_located,
+            "Hide images located on this web page",
+            true,
+        );
+        self.hide_located = hide_located;
 
         self.package_box(ui, o);
         // The filter boxes hold no paste-import while they have the keys either.
@@ -1099,10 +1130,10 @@ impl Grabber {
         let cw = winui::text_width(&p, caption);
         winui::group_box(
             &p,
-            r(o, 11.0, 330.0, 698.0, 106.0),
+            r(o, 11.0, 354.0, 698.0, 106.0),
             Some((o.x + 18.0, o.x + 22.0 + cw)),
         );
-        text(&p, o.x + 20.0, o.y + 334.0, caption, LIGHT_TEXT());
+        text(&p, o.x + 20.0, o.y + 358.0, caption, LIGHT_TEXT());
         let mut blank = (String::new(), String::new(), String::new(), false, false);
         let pk = self.packages.get_mut(self.current).filter(|_| enabled);
         let (name, folder, password, extract, delete) = match pk {
@@ -1186,7 +1217,7 @@ impl Grabber {
                 ui,
                 &p,
                 o.x + bx + 5.0,
-                o.y + 391.0,
+                o.y + 415.0,
                 each,
                 winui::MUTED(),
                 o.x + 701.0 - bw - 12.0,
@@ -1238,6 +1269,28 @@ impl Grabber {
             pk.extract_set |= was != extract_now;
         }
     }
+}
+
+/// A magnet link's display name: its `dn` (the torrent's name), else a short form of its
+/// info hash. `None` for anything else (a magnet link has no path name of its own).
+fn magnet_name(url: &Url) -> Option<String> {
+    if url.scheme() != "magnet" {
+        return None;
+    }
+    let dn = url
+        .query_pairs()
+        .find(|(k, _)| k == "dn")
+        .map(|(_, v)| aio_engine::naming::sanitize(&v).to_owned())
+        .filter(|s| !s.is_empty());
+    if dn.is_some() {
+        return dn;
+    }
+    let hash = url
+        .query_pairs()
+        .find(|(k, _)| k == "xt")
+        .and_then(|(_, v)| v.strip_prefix("urn:btih:").map(str::to_owned))
+        .filter(|s| !s.is_empty())?;
+    Some(format!("magnet {}", &hash[..hash.len().min(12)]))
 }
 
 /// Two addresses for one file: the same but for case in the host, a default port or a

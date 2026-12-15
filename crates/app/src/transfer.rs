@@ -15,6 +15,9 @@ pub struct Imported {
     pub user_agent: Option<String>,
     /// From a private window's page: kept out of the saved list.
     pub private: bool,
+    /// A picture located on the page (its `<img>`), not a link to a picture: Link
+    /// grabber can hide these as a group.
+    pub located: bool,
 }
 
 /// One address per line.
@@ -151,6 +154,7 @@ mod tests {
                     cookies: Some("sid=1".into()),
                     user_agent: None,
                     private: false,
+                    located: false,
                 },
                 Imported {
                     url: "https://y.org/b.iso".into(),

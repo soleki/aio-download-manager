@@ -3,42 +3,59 @@
 #   target/extension/firefox/   - manifest.firefox.json as manifest.json
 #   target/extension/safari/    - manifest.safari.json as manifest.json (a folder only: tools/safari
 #                                 builds it into the app as Safari's extension, macOS)
-#   target/extension/aio-chromium.zip - the chromium folder, zipped (a release download: unzip it
+#   target/extension/mdm-chromium.zip - the chromium folder, zipped (a release download: unzip it
 #                                       and load the folder unpacked)
-#   target/extension/aio-firefox.xpi  - the firefox folder, zipped (Firefox needs it signed by AMO
+#   target/extension/mdm-firefox.xpi  - the firefox folder, zipped (Firefox needs it signed by AMO
 #                                       to install for good; about:debugging loads it unsigned)
-#   target/extension/aio-chrome-store.zip - what is uploaded to the Chrome Web Store (see below)
-# Both manifests get the app's version (Cargo.toml), so an extension and its app always match.
+#   target/extension/mdm-chrome-store.zip - what is uploaded to the Chrome Web Store (see below)
+# Every manifest gets the app's version (tools/release/version.py, from Cargo.toml), so an
+# extension and its app always match: `version` is numbers only (`addon`: 0.6.0 for a release,
+# 0.5.65535.1 for 0.6.0-pre.1, below its release), and Chromium's and Safari's add `version_name`
+# (0.6.0-pre.1) for a pre-release; Firefox has no version_name, the extension decodes the number.
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $src = Join-Path $root "extension"
 # Joined part by part: .NET (the zips below) takes a backslash literally on Linux and macOS.
 $out = Join-Path (Join-Path $root "target") "extension"
-$cargo = Get-Content (Join-Path $root "Cargo.toml") -Raw
-$version = [regex]::Match($cargo, '(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value
-if (-not $version) { throw "no version in Cargo.toml" }
-# The stores take one to four dot-separated numbers only (no "-rc.1").
-if ($version -notmatch '^\d+(\.\d+){0,3}$') { throw "version ${version}: browsers take only numbers like 1.2.3" }
+# Python is python3 on Linux and macOS, python on Windows (where python3 may be the Store's stub).
+function Find-Python {
+  foreach ($name in "python3", "python") {
+    if (-not (Get-Command $name -ErrorAction SilentlyContinue)) { continue }
+    try { & $name -c "import sys; sys.exit(sys.version_info < (3, 10))" 2>$null } catch { continue }
+    if ($LASTEXITCODE -eq 0) { return $name }
+  }
+  throw "Python 3.10 or later is needed (tools/release/version.py)"
+}
+$python = Find-Python
+$forms = & $python (Join-Path (Join-Path (Join-Path $root "tools") "release") "version.py") json | Out-String | ConvertFrom-Json
+if ($LASTEXITCODE -or -not $forms.addon) { throw "tools/release/version.py: no version" }
+$version = $forms.display
 foreach ($kind in "chromium", "firefox", "safari") {
   $dir = Join-Path $out $kind
   if (Test-Path $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
   New-Item -ItemType Directory -Force $dir | Out-Null
   # The background part; the download button over videos and the Alt-click watcher (content
-  # scripts in every page); the toolbar button's popup.
-  foreach ($f in "background.js", "video.js", "page.js", "popup.html", "popup.css", "popup.js") {
+  # scripts in every page); the toolbar button's popup (its shared pieces, its Downloads tab).
+  foreach ($f in "background.js", "video.js", "page.js", "popup.html", "popup.css", "popup.js", "popup-ui.js", "popup-downloads.js") {
     Copy-Item (Join-Path $src $f) $dir
   }
   Copy-Item (Join-Path $src "icons") (Join-Path $dir "icons") -Recurse
   # Its texts in the browser's language (tools/extension/locales.py).
   Copy-Item (Join-Path $src "_locales") (Join-Path $dir "_locales") -Recurse
+  # Sinhala is Firefox's alone: Chrome and Safari have no Sinhala, and the Chrome Web Store and
+  # Edge Add-ons check the locales a package carries when it is uploaded.
+  if ($kind -ne "firefox" -and (Test-Path (Join-Path $dir "_locales/si"))) {
+    Remove-Item -LiteralPath (Join-Path $dir "_locales/si") -Recurse -Force
+  }
   # Norwegian: Chrome takes only "no", Firefox looks for "nb" (Bokmål) as its users' browsers say.
   if ($kind -eq "firefox" -and (Test-Path (Join-Path $dir "_locales/no"))) {
     Copy-Item (Join-Path $dir "_locales/no") (Join-Path $dir "_locales/nb") -Recurse
   }
   $manifest = switch ($kind) { "firefox" { "manifest.firefox.json" } "safari" { "manifest.safari.json" } default { "manifest.json" } }
   $json = Get-Content (Join-Path $src $manifest) -Raw
-  # The first "version" only (the manifest's own).
-  $json = ([regex]'("version"\s*:\s*)"[^"]*"').Replace($json, "`${1}`"$version`"", 1)
+  # The first "version" only (the manifest's own); its version_name right after it.
+  $named = if ($forms.addon_name -and $kind -ne "firefox") { ",`n    `"version_name`": `"$($forms.addon_name)`"" } else { "" }
+  $json = ([regex]'("version"\s*:\s*)"[^"]*"').Replace($json, "`${1}`"$($forms.addon)`"$named", 1)
   [IO.File]::WriteAllText((Join-Path $dir "manifest.json"), $json, (New-Object Text.UTF8Encoding $false))
 }
 # The Chrome Web Store's copy of the chromium folder. The store signs it with its own key (it
@@ -53,7 +70,7 @@ $json = $manifest | ConvertTo-Json -Depth 10
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 # The zips have manifest.json at their root. Entries are named with "/" as zip requires
 # (Windows PowerShell's CreateFromDirectory writes "\", which Firefox rejects).
-foreach ($pair in @(@("chromium", "aio-chromium.zip"), @("firefox", "aio-firefox.xpi"), @("chrome-store", "aio-chrome-store.zip"))) {
+foreach ($pair in @(@("chromium", "mdm-chromium.zip"), @("firefox", "mdm-firefox.xpi"), @("chrome-store", "mdm-chrome-store.zip"))) {
   $dir = (Resolve-Path (Join-Path $out $pair[0])).Path
   $zip = Join-Path $out $pair[1]
   if (Test-Path $zip) { Remove-Item -LiteralPath $zip -Force }
@@ -65,4 +82,4 @@ foreach ($pair in @(@("chromium", "aio-chromium.zip"), @("firefox", "aio-firefox
     }
   } finally { $archive.Dispose() }
 }
-"built $out (chromium, firefox, safari, chrome-store, aio-chromium.zip, aio-firefox.xpi, aio-chrome-store.zip; version $version)"
+"built $out (chromium, firefox, safari, chrome-store, mdm-chromium.zip, mdm-firefox.xpi, mdm-chrome-store.zip; version $version, add-on $($forms.addon))"

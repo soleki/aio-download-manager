@@ -115,10 +115,79 @@ pub struct Command {
     /// its tab title): the Link Grabber names that page's package by it and saves into a
     /// folder of that name, so a thread's pictures land together.
     pub page_title: Option<String>,
+    /// From the browser: those of `links` that are pictures located on the page (its
+    /// `<img>`s, not links to pictures): Link grabber can hide them as a group.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub page_images: Vec<String>,
+    /// From the browser's toolbar button: take this host name off the excluded sites again
+    /// (the popup's Undo, #404): only its own entry, never a pattern that covers it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_site: Option<String>,
+    /// From the browser's toolbar button (#1496, its native host asks): the newest downloads its
+    /// popup lists, answered with an [`api::RecentAnswer`] whatever the automation API's switch,
+    /// never for a paired device.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recent: Option<RecentAsk>,
+    /// That list's buttons: act on one download (open it, show it in its folder, copy its file,
+    /// share it, pause, resume…), answered with an [`api::RecentActAnswer`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recent_act: Option<RecentAct>,
     /// From the browser's toolbar button: leave this site's downloads (a host name) to the
     /// browser from now on (Options → File types → excluded sites).
     pub exclude_site: Option<String>,
 }
+
+/// The browser popup's list of downloads ([`Command::recent`], #1496): which ones, and the file
+/// type icons it lacks.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default)]
+pub struct RecentAsk {
+    /// One of [`RECENT_FILTERS`]: every download, those running, complete, or failed.
+    pub filter: String,
+    /// Words to find in the file's name or its address (case doesn't matter); empty: all.
+    pub search: String,
+    /// The most downloads answered, newest first (at most [`RECENT_MAX`]); 0: none, only the
+    /// counts (the toolbar button's count of running downloads).
+    pub limit: usize,
+    /// The file type icons the popup has already (their keys): not sent again.
+    pub have: Vec<String>,
+    /// The icons' side in pixels (the popup's size for them at the screen's scale), 16 to 64.
+    pub px: u32,
+}
+
+/// [`RecentAsk::filter`]'s values.
+pub const RECENT_FILTERS: [&str; 4] = ["all", "running", "done", "failed"];
+
+/// The most downloads one [`RecentAsk`] is answered with.
+pub const RECENT_MAX: usize = 200;
+
+/// One of the browser popup's buttons on a download ([`Command::recent_act`], #1496).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default)]
+pub struct RecentAct {
+    /// One of [`RECENT_ACTS`].
+    pub act: String,
+    /// The download (its `id` in the list); none for `clear-done`.
+    pub id: u64,
+}
+
+/// [`RecentAct::act`]'s values: open the file; show it selected in its folder; put the file on
+/// the clipboard (to paste in a folder, a chat, an upload box); the system's share sheet
+/// (Windows, macOS); stop it (resumable); resume it; download it again from the start; take it
+/// off the list (its file kept); take it off the list and delete its file; take every complete
+/// download off the list (their files kept).
+pub const RECENT_ACTS: [&str; 10] = [
+    "open",
+    "folder",
+    "copy-file",
+    "share",
+    "pause",
+    "resume",
+    "redownload",
+    "remove",
+    "delete",
+    "clear-done",
+];
 
 /// One cookie as the browser keeps it (`cookies.getAll`'s fields, under the extension's names
 /// too: `hostOnly`, `expirationDate`).
@@ -311,7 +380,13 @@ pub fn endpoint_path() -> Option<PathBuf> {
 
 /// Ask the running app something (automation API) and return its one-line answer.
 pub fn request(cmd: &Command) -> Result<String, String> {
-    exchange(cmd).map_err(|e| e.to_string())
+    request_checked(cmd).map_err(|e| e.to_string())
+}
+
+/// [`request`] keeping why it failed ([`SendError`]): the native host's questions to the app
+/// (the popup's recent list and its buttons, #1496) tell "no app" from "didn't answer".
+pub fn request_checked(cmd: &Command) -> Result<String, SendError> {
+    exchange(cmd)
 }
 
 /// Why a command didn't reach the app.

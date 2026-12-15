@@ -74,6 +74,52 @@ pub(crate) fn system(what: &What, px: u32) -> Option<Native> {
     }
 }
 
+/// The largest icon theme file sent as it is (a scalable icon can be a big drawing).
+const PICTURE_MAX: u64 = 96 << 10;
+
+/// A system's icon as a `data:` address at `px` pixels, for the browser popup's list
+/// (#1496): the system's own icon for the type, encoded once per type and size and kept.
+/// `None` when it has none (or none usable): the popup falls back to its own.
+pub fn data_url(what: &What, px: u32) -> Option<String> {
+    use base64::Engine;
+    use std::io::Cursor;
+    match system(what, px)? {
+        Native::Rgba {
+            side,
+            rgba,
+            premultiplied,
+        } if side > 0 && rgba.len() == (side * side * 4) as usize => {
+            let pixels = fit(&rgba, side, premultiplied, px);
+            let img = image::RgbaImage::from_raw(px, px, pixels)?;
+            let mut png = Vec::new();
+            img.write_to(&mut Cursor::new(&mut png), image::ImageFormat::Png)
+                .ok()?;
+            Some(format!(
+                "data:image/png;base64,{}",
+                base64::engine::general_purpose::STANDARD.encode(png)
+            ))
+        }
+        Native::File(path) => {
+            let bytes = std::fs::read(&path).ok()?;
+            if bytes.len() as u64 > PICTURE_MAX {
+                return None;
+            }
+            let mime = match path.extension().and_then(|e| e.to_str()) {
+                Some("svg") => "image/svg+xml",
+                Some("png") => "image/png",
+                Some("jpg" | "jpeg") => "image/jpeg",
+                Some("webp") => "image/webp",
+                _ => return None,
+            };
+            Some(format!(
+                "data:{mime};base64,{}",
+                base64::engine::general_purpose::STANDARD.encode(bytes)
+            ))
+        }
+        _ => None,
+    }
+}
+
 /// The extension of `name` (after its last dot, lowercase), if it has one.
 fn extension(name: &str) -> Option<String> {
     let base = name.rsplit(['/', '\\']).next().unwrap_or(name);

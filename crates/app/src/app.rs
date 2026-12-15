@@ -495,6 +495,8 @@ pub struct App {
     /// Link grabber (#37): links from the browser, Tasks → Import, drops and pastes, in
     /// packages to tick before adding.
     grabber: Option<crate::grabber::Grabber>,
+    /// The browser popup's list (#1496): whether finished downloads' files are still there.
+    on_disk: crate::recent::OnDisk,
     /// When `follow_assistive_technology` last asked (#131).
     assistive_checked: Option<Instant>,
     /// Archives extracted when their download completes (#37).
@@ -682,6 +684,101 @@ pub struct App {
     wake: crate::wake::Waker,
     /// Commands from ipc.rs (command line, second launch, browser).
     commands: std::sync::mpsc::Receiver<ipc::Incoming>,
+}
+
+/// The site a stream's server is of: its host but for its first label (`cdn-7.videos.test` is
+/// `videos.test`'s); an address by number as it is.
+fn stream_site(u: &url::Url) -> Option<String> {
+    match u.host()? {
+        url::Host::Domain(d) => {
+            let labels: Vec<&str> = d.split('.').collect();
+            Some(if labels.len() >= 3 {
+                labels[1..].join(".")
+            } else {
+                d.to_owned()
+            })
+        }
+        ip => Some(ip.to_string()),
+    }
+}
+
+/// A stream address's query but for its signature's parameters ([`SIGNATURE_PARAMS`]), in order.
+fn unsigned_query(u: &url::Url) -> Vec<(String, String)> {
+    let mut q: Vec<(String, String)> = u
+        .query_pairs()
+        .filter(|(k, _)| {
+            let k = k.to_ascii_lowercase();
+            !SIGNATURE_PARAMS.contains(&k.as_str())
+                && !k.starts_with("x-amz-")
+                && !k.starts_with("x-goog-")
+        })
+        .map(|(k, v)| (k.into_owned(), v.into_owned()))
+        .collect();
+    q.sort();
+    q
+}
+
+/// Whether `a` and `b` are from the same server family the same way: the same scheme, site
+/// ([`stream_site`]), port and query but for the signature, and paths as many parts long ending
+/// in the same file (`/<signature>/<video>/hls.m3u8`): what a stream signed in its path keeps
+/// from one load to the next.
+fn same_shape(a: &url::Url, b: &url::Url) -> bool {
+    let parts = |u: &url::Url| -> Vec<String> {
+        u.path_segments()
+            .map(|s| s.filter(|p| !p.is_empty()).map(str::to_owned).collect())
+            .unwrap_or_default()
+    };
+    let (pa, pb) = (parts(a), parts(b));
+    a.scheme() == b.scheme()
+        && stream_site(a).is_some()
+        && stream_site(a) == stream_site(b)
+        && a.port_or_known_default() == b.port_or_known_default()
+        && pa.len() == pb.len()
+        && pa.last().is_some()
+        && pa.last() == pb.last()
+        && unsigned_query(a) == unsigned_query(b)
+}
+
+/// The query parameters a video server signs a stream's address with for one load of its page
+/// (until when, from where, its signature): two loads of the same video differ only in these.
+/// Lowercase; `x-amz-` and `x-goog-` parameters too. A short name (`t`, `e`, `s`) is never one
+/// of them: it may well name the video.
+const SIGNATURE_PARAMS: [&str; 22] = [
+    "hash",
+    "expires",
+    "expire",
+    "exp",
+    "ip",
+    "token",
+    "sig",
+    "signature",
+    "st",
+    "md5",
+    "auth",
+    "policy",
+    "key-pair-id",
+    "hdnts",
+    "hdnea",
+    "__token__",
+    "validfrom",
+    "validto",
+    "ttl",
+    "secure",
+    "wmsauthsign",
+    "nva",
+];
+
+/// Whether `a` and `b` are one stream, signed for two loads of its page: the same scheme, the
+/// same site (its server may be another of the site's: `cdn-1.videos.test`, `cdn-7.videos.test`),
+/// the same path, and the same query but for the signature's parameters ([`SIGNATURE_PARAMS`]),
+/// so `master.m3u8?id=1` and `master.m3u8?id=2` stay two videos.
+fn same_stream(a: &url::Url, b: &url::Url) -> bool {
+    a.scheme() == b.scheme()
+        && a.path() == b.path()
+        && stream_site(a).is_some()
+        && stream_site(a) == stream_site(b)
+        && a.port_or_known_default() == b.port_or_known_default()
+        && unsigned_query(a) == unsigned_query(b)
 }
 
 /// The login written in an address (`ftp://user:pass@host/…`), decoded.
@@ -1094,6 +1191,7 @@ impl App {
             category_dlg: None,
             category_for_file_info: false,
             grabber: None,
+            on_disk: Default::default(),
             assistive_checked: None,
             extracts: Default::default(),
             queue_pick: None,
@@ -2329,6 +2427,7 @@ impl App {
                     cookies: page_data_for(url, cmd.referer.as_deref(), cmd.cookies.as_deref()),
                     user_agent: cmd.user_agent.clone(),
                     private: cmd.private,
+                    located: cmd.page_images.iter().any(|i| i == url),
                 })
                 .collect();
             // i18n: in Import, where the addresses came from: a page in the browser
@@ -2341,6 +2440,23 @@ impl App {
             self.settings.excluded_sites =
                 aio_ipc::capture::add_site(&self.settings.excluded_sites, host);
             self.dirty = true;
+            return;
+        }
+        // Its Undo: this host name off the excluded sites again (only its own entry;
+        // a pattern that covers it stays, as the popup's Undo knows).
+        if let Some(host) = cmd.include_site.as_deref() {
+            let host = host.trim().to_ascii_lowercase();
+            let kept: Vec<&str> = self
+                .settings
+                .excluded_sites
+                .split_whitespace()
+                .filter(|p| !p.eq_ignore_ascii_case(&host))
+                .collect();
+            let joined = kept.join(" ");
+            if joined != self.settings.excluded_sites {
+                self.settings.excluded_sites = joined;
+                self.dirty = true;
+            }
             return;
         }
         if cmd.start_queue {
@@ -2380,7 +2496,10 @@ impl App {
         let torrent = |u: &url::Url| {
             crate::torrents::is_torrent_url(u, cmd.name.as_deref(), cmd.mime.as_deref())
         };
-        if !cmd.silent && (torrent(&url) || final_url.as_ref().is_some_and(torrent)) {
+        if !cmd.silent
+            && !self.settings.torrent_save_file
+            && (torrent(&url) || final_url.as_ref().is_some_and(torrent))
+        {
             let parts = self.request_parts(&url, None, &cmd, crate::debrid::browser_started(&cmd));
             self.show_window(ctx);
             self.open_torrent_dialog_with(
@@ -4619,36 +4738,18 @@ impl App {
                 Err(e) => line(&e),
             };
         }
+        if let Some(ask) = &cmd.recent {
+            return line(&self.recent_answer(ask));
+        }
+        if let Some(act) = &cmd.recent_act {
+            return line(&self.recent_act(act));
+        }
         match cmd.query.as_deref() {
             Some("list") => {
                 let downloads = self
                     .items
                     .iter()
-                    .map(|i| DownloadInfo {
-                        id: i.id,
-                        file: i.file_name.clone(),
-                        // A paired device sees no folder of the computer's, nor a password in
-                        // an address.
-                        url: if cmd.remote {
-                            let mut u = i.url.clone();
-                            let _ = u.set_password(None);
-                            u.to_string()
-                        } else {
-                            i.url.to_string()
-                        },
-                        path: if cmd.remote {
-                            String::new()
-                        } else {
-                            i.dest.to_string_lossy().into_owned()
-                        },
-                        status: format!("{:?}", i.status),
-                        size: i.size,
-                        downloaded: i.downloaded,
-                        speed: if i.live.is_some() { i.rate() as u64 } else { 0 },
-                        added: i.added.clone(),
-                        category: i.category.key().into_owned(),
-                        error: i.error.clone().filter(|_| i.status == Status::Error),
-                    })
+                    .map(|i| crate::recent::info(i, cmd.remote, None))
                     .collect();
                 let speed: f64 = self
                     .items
@@ -4952,6 +5053,132 @@ impl App {
             }
         }
         Ok(answer)
+    }
+
+    /// The browser popup's list (#1496): the newest downloads matching `ask`, whether a
+    /// finished one's file is still there (looked up off this thread, cached a few
+    /// seconds old at most: [`crate::recent::OnDisk`]), and the system's icons of their types
+    /// the popup lacks (looked up synchronously here, once per type). Within a native
+    /// message's room ([`ipc::api::RECENT_BUDGET`]).
+    fn recent_answer(&mut self, ask: &ipc::RecentAsk) -> ipc::api::RecentAnswer {
+        let rows = self
+            .items
+            .iter()
+            .map(|i| ipc::api::DownloadInfo {
+                icon: Some(crate::recent::icon_key(i)),
+                ..crate::recent::info(i, false, None)
+            })
+            .collect();
+        let speed: f64 = self
+            .items
+            .iter()
+            .filter(|i| i.live.is_some())
+            .map(|i| i.rate())
+            .sum();
+        let mut answer = ipc::api::RecentAnswer::of(rows, ask, speed as u64);
+        let finished: Vec<(usize, PathBuf)> = answer
+            .downloads
+            .iter()
+            .enumerate()
+            .filter(|(_, d)| d.status == "Complete")
+            .filter_map(|(at, d)| {
+                let i = self.items.iter().find(|i| i.id == d.id)?;
+                Some((at, i.dest.clone()))
+            })
+            .collect();
+        let paths: Vec<&std::path::Path> = finished.iter().map(|(_, p)| p.as_path()).collect();
+        let seen = self.on_disk.there_all(&paths, &self.rt);
+        for ((at, _), there) in finished.iter().zip(seen) {
+            answer.downloads[*at].exists = there;
+        }
+        let px = ask.px.clamp(16, 64);
+        let keys: std::collections::BTreeSet<String> = answer
+            .downloads
+            .iter()
+            .filter_map(|d| d.icon.clone())
+            .filter(|k| !ask.have.contains(k))
+            .collect();
+        for key in keys {
+            let what = crate::recent::icon_what(&key);
+            if let Some(url) = crate::fileicons::data_url(&what, px) {
+                answer.icons.insert(key, url);
+            }
+        }
+        answer.share = crate::fileclip::CAN_SHARE;
+        answer.fit(ipc::api::RECENT_BUDGET);
+        answer
+    }
+
+    /// One of the browser popup's buttons on a download (#1496).
+    fn recent_act(&mut self, a: &ipc::RecentAct) -> ipc::api::RecentActAnswer {
+        use crate::fileclip::Refused;
+        use ipc::api::{RecentActAnswer as Answer, recent_why as why};
+        if a.act == "clear-done" {
+            // Every finished download off the list, their files kept (as Remove).
+            let ids: Vec<u64> = self
+                .items
+                .iter()
+                .filter(|i| i.status == Status::Complete && i.live.is_none())
+                .map(|i| i.id)
+                .collect();
+            return match self.act("remove", &ids) {
+                Ok(_) => Answer::done(),
+                Err(_) => Answer::not(why::FAILED),
+            };
+        }
+        let Some(item) = self.items.iter().find(|i| i.id == a.id) else {
+            return Answer::not(why::GONE);
+        };
+        let (dest, complete, live) = (
+            item.dest.clone(),
+            item.status == Status::Complete,
+            item.live.is_some(),
+        );
+        let missing = complete && model::finished_file_gone(item.status, &dest);
+        let handed = |done: Result<(), Refused>| match done {
+            Ok(()) => Answer::done(),
+            Err(Refused::Unsupported) => Answer::not(why::UNSUPPORTED),
+            Err(Refused::Failed(_)) => Answer::not(why::FAILED),
+        };
+        match a.act.as_str() {
+            "open" | "copy-file" | "share" if !complete => Answer::not(why::CANT),
+            "share" if !crate::fileclip::CAN_SHARE => Answer::not(why::UNSUPPORTED),
+            "open" | "copy-file" | "share" if missing => Answer::not(why::MISSING),
+            // An off-screen run (the tests) opens nothing on the person's screen: it logs.
+            "open" | "folder" if crate::offscreen() => {
+                tracing::info!("{} (off-screen, not opened): {}", a.act, dest.display());
+                Answer::done()
+            }
+            "open" => {
+                self.open_item(a.id);
+                Answer::done()
+            }
+            "folder" => {
+                dialogs::show_in_folder(&dest);
+                Answer::done()
+            }
+            "copy-file" => handed(crate::fileclip::copy_file(&dest)),
+            "share" => handed(crate::fileclip::share(&dest)),
+            "redownload" if live => Answer::not(why::RUNNING),
+            "redownload" if !self.can_redownload(a.id) => Answer::not(why::CANT),
+            "redownload" => {
+                self.redownload(a.id);
+                Answer::done()
+            }
+            act @ ("pause" | "resume" | "remove" | "delete") => {
+                let action = if act == "resume" { "start" } else { act };
+                match self.act(action, &[a.id]) {
+                    Ok(r) if r.done.contains(&a.id) => Answer::done(),
+                    Ok(r) => match r.skipped.first().map(|s| s.why.as_str()) {
+                        Some("no such download") => Answer::not(why::GONE),
+                        Some(w) if w.starts_with("running") => Answer::not(why::RUNNING),
+                        _ => Answer::not(why::CANT),
+                    },
+                    Err(_) => Answer::not(why::UNKNOWN),
+                }
+            }
+            _ => Answer::not(why::UNKNOWN),
+        }
     }
 
     /// Options → OK: keep the new settings and act on what changed.
@@ -7336,11 +7563,26 @@ impl App {
         if std::mem::take(&mut self.duplicate_cleared) {
             return true;
         }
-        let Some((dup, name, gone)) = self.items.iter().find(|i| i.url == *url).map(|i| {
+        // The same address, or the same stream signed anew for this load of its page
+        // (`same_stream`); a stream signed in its path only looks the same
+        // (`same_shape`): most likely the same video, always asked about below.
+        let found = self
+            .items
+            .iter()
+            .find(|i| i.url == *url || same_stream(&i.url, url))
+            .map(|i| (i, false))
+            .or_else(|| {
+                self.items
+                    .iter()
+                    .find(|i| same_shape(&i.url, url))
+                    .map(|i| (i, true))
+            });
+        let Some((dup, name, gone, likely)) = found.map(|(i, likely)| {
             (
                 i.id,
                 i.file_name.clone(),
                 model::finished_file_gone(i.status, &i.dest),
+                likely,
             )
         }) else {
             return true;
@@ -7351,7 +7593,11 @@ impl App {
             self.overwrite(dup);
             return true;
         }
-        match self.settings.duplicate_action {
+        match if likely {
+            0
+        } else {
+            self.settings.duplicate_action
+        } {
             1 => true,
             2 => {
                 self.overwrite(dup);
@@ -7676,6 +7922,7 @@ impl App {
                     cookies: None,
                     user_agent: None,
                     private: false,
+                    located: false,
                 })
                 .collect();
             // i18n: in Import, where the addresses came from: dragged onto the window
@@ -8535,6 +8782,12 @@ impl App {
         }
         if !self.torrents_started {
             self.torrents_started = true;
+            // Settled once: an undecided handler with associations already on is on
+            // (the switch was ticked before there was a handler to settle).
+            if self.settings.torrent_handler.is_none() && self.settings.torrent_associations {
+                self.settings.torrent_handler = Some(true);
+                self.dirty = true;
+            }
             // The handlers follow the exe (a portable copy may have moved).
             if self.settings.torrent_associations {
                 #[cfg(windows)]
@@ -8558,6 +8811,8 @@ impl App {
                 Outcome::Done(crate::torrentdlg::TorrentChoice {
                     share,
                     assoc,
+                    save_file,
+                    no_magnets,
                     net,
                     upload,
                     seeding,
@@ -8600,11 +8855,16 @@ impl App {
                     }
                     if assoc != self.settings.torrent_associations {
                         self.settings.torrent_associations = assoc;
+                        // The browser hands .torrent files/magnets over only while this is on
+                        // (#1058); settling it here, not at every start (undecided = taken).
+                        self.settings.torrent_handler = Some(assoc);
                         #[cfg(windows)]
                         crate::win32::set_torrent_handlers(assoc);
                         #[cfg(unix)]
                         crate::unix::set_torrent_handlers(assoc);
                     }
+                    self.settings.torrent_save_file = save_file;
+                    self.settings.torrent_no_magnets = no_magnets;
                     self.dirty = true;
                 }
             }

@@ -126,6 +126,15 @@ struct Message {
     /// Those links' page title (its heading, else its tab title): the Link Grabber's
     /// package (and folder) name for them.
     page_title: Option<String>,
+    /// The toolbar button's Undo: take this host name off the excluded sites again.
+    include_site: Option<String>,
+    /// Those of `links` that are pictures located on the page (its `<img>`s).
+    page_images: Vec<String>,
+    /// The toolbar button's list of downloads (#1496): the newest the running app has. Under
+    /// its own key, with no `url`: an older host refuses it without effect.
+    recent: Option<aio_ipc::RecentAsk>,
+    /// That list's buttons: one download acted on.
+    download_act: Option<aio_ipc::RecentAct>,
     /// The toolbar button: leave this site (a host name) to the browser.
     exclude_site: Option<String>,
     /// The toolbar button: bring AIO Download Manager's window up.
@@ -180,10 +189,29 @@ struct Reply {
     /// For `rules` when `capture` is false: why (`integration-off`, `browser`).
     #[serde(skip_serializing_if = "Option::is_none")]
     capture_off: Option<&'static str>,
+    /// For `rules`: does the browser hand .torrent downloads over (Torrent settings'
+    /// switch on or undecided, or saving `.torrent` links as a normal download)?
+    #[serde(skip_serializing_if = "Option::is_none")]
+    torrents: Option<bool>,
+    /// For `rules`: does the add-on hold a plain click on a `magnet:` link for AIO
+    /// (Torrent settings' switch on, magnets not left to another program)?
+    #[serde(skip_serializing_if = "Option::is_none")]
+    magnets: Option<bool>,
     /// A download left to the browser by Options: which rule (a `Declined` code), for the
     /// extension to say (its popup).
     #[serde(skip_serializing_if = "Option::is_none")]
     declined: Option<&'static str>,
+    /// For `recent` (#1496): the app's list.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    recent: Option<aio_ipc::api::RecentAnswer>,
+    /// For `downloadAct`: what the app did.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    act: Option<aio_ipc::api::RecentActAnswer>,
+    /// For `recent` and `downloadAct` when the app didn't answer them: `off` (no app running:
+    /// neither starts one), `old` (an app older than the list, which knows neither), `busy`
+    /// (it didn't answer in time).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    app_state: Option<&'static str>,
 }
 
 impl Reply {
@@ -230,6 +258,135 @@ fn browser(m: &Message) -> &'static str {
 }
 
 /// The answer to one message, under `rules` (the app's saved Options).
+/// The toolbar button's question as the app gets it: its search, limit and icon size within
+/// bounds. `startup` too, as the quality menu's commands say it: an older app, which knows no
+/// list, takes the command for its startup entry's and opens nothing (a bare command would
+/// bring its window up).
+fn recent_command(ask: &aio_ipc::RecentAsk) -> aio_ipc::Command {
+    const KEY_MAX: usize = 40;
+    const SEARCH_MAX: usize = 200;
+    const HAVE_MAX: usize = 512;
+    let have = ask
+        .have
+        .iter()
+        .filter(|k| !k.is_empty() && k.len() <= KEY_MAX)
+        .take(HAVE_MAX)
+        .cloned()
+        .collect();
+    aio_ipc::Command {
+        recent: Some(aio_ipc::RecentAsk {
+            filter: aio_ipc::RECENT_FILTERS
+                .into_iter()
+                .find(|f| *f == ask.filter)
+                .unwrap_or("all")
+                .to_owned(),
+            search: ask.search.trim().chars().take(SEARCH_MAX).collect(),
+            limit: ask.limit.min(aio_ipc::RECENT_MAX),
+            have,
+            px: ask.px.clamp(16, 64),
+        }),
+        startup: true,
+        ..Default::default()
+    }
+}
+
+/// What a question to the app that wasn't answered with what it asked means for the popup:
+/// no app (`off`), an older one (`old`: it answered `ok`, or something else it can't mean), or
+/// one that didn't answer in time (`busy`).
+fn app_state(got: &Result<String, aio_ipc::SendError>) -> &'static str {
+    match got {
+        Err(aio_ipc::SendError::NotRunning(_)) => "off",
+        Ok(line) if line.trim() == "timeout" => "busy",
+        _ => "old",
+    }
+}
+
+/// The reply for a question the app didn't answer: not `ok`, with the app's state, and no `why`
+/// (the extension takes a `why` for the browser not reaching AIO).
+fn unanswered(state: &'static str) -> Reply {
+    Reply {
+        app_state: Some(state),
+        ..Default::default()
+    }
+}
+
+/// The toolbar button's list of downloads (#1496), asked of the running app.
+fn recent_list(ask: &aio_ipc::RecentAsk) -> Reply {
+    recent_reply(aio_ipc::request_checked(&recent_command(ask)))
+}
+
+/// [`recent_list`]'s reply for the app's answer `got`.
+fn recent_reply(got: Result<String, aio_ipc::SendError>) -> Reply {
+    if let Ok(line) = &got
+        && line.starts_with('{')
+        && let Ok(answer) = serde_json::from_str::<aio_ipc::api::RecentAnswer>(line)
+        && serde_json::from_str::<aio_ipc::api::ErrorAnswer>(line).is_err()
+    {
+        return Reply {
+            ok: true,
+            recent: Some(answer),
+            ..Default::default()
+        };
+    }
+    unanswered(app_state(&got))
+}
+
+/// The toolbar button's list: one download acted on, by the running app. Opening the file,
+/// its folder or the share sheet, and a download started again (its progress window), bring a
+/// window up: the app may bring it to the front, as in `deliver` (Windows only: Linux and
+/// macOS have no foreground lock for a host to lift).
+fn recent_act(act: &aio_ipc::RecentAct, browser: &str) -> Reply {
+    if !aio_ipc::RECENT_ACTS.contains(&act.act.as_str()) {
+        return Reply::failed(
+            "refused",
+            format!("unknown action {:?}", clean(&act.act, 32)),
+        );
+    }
+    #[cfg(windows)]
+    if matches!(act.act.as_str(), "open" | "folder" | "share" | "redownload")
+        && let Some(pid) = aio_ipc::app_pid()
+    {
+        win32::allow_foreground(pid);
+    }
+    let cmd = aio_ipc::Command {
+        recent_act: Some(act.clone()),
+        startup: true,
+        ..Default::default()
+    };
+    let reply = act_reply(aio_ipc::request_checked(&cmd));
+    let how = match &reply.act {
+        Some(a) if a.done => "done".to_owned(),
+        Some(a) => format!("not done ({})", a.why.as_deref().unwrap_or("?")),
+        None => format!("unanswered ({})", reply.app_state.unwrap_or("?")),
+    };
+    let browser = if browser.is_empty() {
+        "a browser"
+    } else {
+        browser
+    };
+    log_line(&format!(
+        "browser integration: {browser}'s download list: {} download {}: {how}",
+        act.act, act.id
+    ));
+    reply
+}
+
+/// [`recent_act`]'s reply for the app's answer `got`.
+fn act_reply(got: Result<String, aio_ipc::SendError>) -> Reply {
+    if let Ok(line) = &got
+        && line.starts_with('{')
+        && let Ok(answer) = serde_json::from_str::<aio_ipc::api::RecentActAnswer>(line)
+        && serde_json::from_str::<aio_ipc::api::ErrorAnswer>(line).is_err()
+    {
+        return Reply {
+            ok: answer.done,
+            act: Some(answer),
+            ..Default::default()
+        };
+    }
+    unanswered(app_state(&got))
+}
+
 fn answer(m: Message, rules: &aio_ipc::capture::CaptureRules) -> Reply {
     let browser = browser(&m);
     if m.rules || m.hello {
@@ -242,6 +399,8 @@ fn answer(m: Message, rules: &aio_ipc::capture::CaptureRules) -> Reply {
             excluded_addresses: Some(rules.excluded_addresses.clone()),
             opened: Some(rules.capture_opened),
             min_kb: Some(rules.capture_min_kb),
+            torrents: Some(rules.takes_torrents()),
+            magnets: Some(rules.takes_magnets()),
             capture_off: rules.capture_off(browser).map(|d| d.code()),
             ..Default::default()
         };
@@ -249,6 +408,14 @@ fn answer(m: Message, rules: &aio_ipc::capture::CaptureRules) -> Reply {
     if let Some(n) = &m.declined {
         log_left(browser, &n.site, &n.name, notice_reason(&n.why), m.private);
         return Reply::done();
+    }
+    // The toolbar button's list of downloads and its buttons (#1496): asked of a running app
+    // only.
+    if let Some(ask) = &m.recent {
+        return recent_list(ask);
+    }
+    if let Some(act) = &m.download_act {
+        return recent_act(act, browser);
     }
     // The video button: asked about, clicked, its menu. What it sends goes to the app (started
     // if need be), which opens its window or keeps the setting.
@@ -290,6 +457,16 @@ fn answer(m: Message, rules: &aio_ipc::capture::CaptureRules) -> Reply {
             exclude_site: Some(host.to_owned()),
             ..Default::default()
         })
+    } else if let Some(host) = m
+        .include_site
+        .as_deref()
+        .map(str::trim)
+        .filter(|h| !h.is_empty())
+    {
+        Some(aio_ipc::Command {
+            include_site: Some(host.to_owned()),
+            ..Default::default()
+        })
     } else if !m.links.is_empty() {
         let links: Vec<String> = m
             .links
@@ -300,8 +477,17 @@ fn answer(m: Message, rules: &aio_ipc::capture::CaptureRules) -> Reply {
         if links.is_empty() {
             return Reply::failed("refused", "no link AIO downloads");
         }
+        // The located pictures among them (each once): the grabber can hide them as a group.
+        let mut seen = std::collections::HashSet::new();
+        let page_images = m
+            .page_images
+            .iter()
+            .filter(|i| links.contains(i) && seen.insert((*i).clone()))
+            .cloned()
+            .collect();
         Some(aio_ipc::Command {
             links,
+            page_images,
             page_title: m.page_title.clone().filter(|t| !t.trim().is_empty()),
             referer: m.referrer.clone().filter(|r| !r.is_empty()),
             cookies: m.cookies.clone().filter(|c| !c.is_empty()),
@@ -1111,6 +1297,9 @@ fn main() {
 /// The addresses AIO downloads (aio_engine::supported): http(s), and ftp links sent from a page
 /// (browsers no longer download ftp themselves).
 fn downloadable(url: &str) -> bool {
+    if url.to_ascii_lowercase().starts_with("magnet:") {
+        return true;
+    }
     let scheme = url.split_once("://").map_or("", |(s, _)| s);
     ["http", "https", "ftp", "ftps", "ftpes"]
         .iter()

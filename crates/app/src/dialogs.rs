@@ -246,6 +246,21 @@ pub(crate) fn window<T>(
     dialog_window(ctx, id, title, client, minimize, bg, Kind::Plain, body)
 }
 
+/// A [`window`] the user can resize and maximize, laid out in the size it currently has
+/// (`body` reads it from its `Ui`): Link grabber, which grows with long lists.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn window_resizable<T>(
+    ctx: &egui::Context,
+    id: &str,
+    title: &str,
+    client: [f32; 2],
+    minimize: bool,
+    bg: egui::Color32,
+    body: impl FnMut(&mut Ui, Pos2) -> Outcome<T>,
+) -> Outcome<T> {
+    dialog_window(ctx, id, title, client, minimize, bg, Kind::Resizable, body)
+}
+
 /// A question that must be answered (Yes / No, a countdown): a `window` that stays above the
 /// app's other windows and takes the focus when it opens, so a click on the dialog that asked
 /// it, or on the main window, never hides it behind them (on Windows it is also owned by the
@@ -303,6 +318,9 @@ enum Kind {
     Notice {
         on_top: bool,
     },
+    /// The user resizes it (and maximizes): its body is laid out in the size it has, and
+    /// it keeps the system frame (no fixed dialog frame). `client` is its opening size.
+    Resizable,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -317,6 +335,7 @@ fn dialog_window<T>(
     mut body: impl FnMut(&mut Ui, Pos2) -> Outcome<T>,
 ) -> Outcome<T> {
     let modal = kind == Kind::Question;
+    let resizable = kind == Kind::Resizable;
     let key = egui::Id::unique(("dialog-pos", id));
     // The title in the interface language (Win32 finds the window by it, so it is used as is
     // from here on).
@@ -343,9 +362,12 @@ fn dialog_window<T>(
         .with_title(title)
         .with_inner_size(shown)
         // The thin frame trims the sizing borders and keeps the size fixed.
-        .with_resizable(drawn)
+        .with_resizable(drawn || resizable)
         .with_minimize_button(minimize)
-        .with_maximize_button(false);
+        .with_maximize_button(resizable);
+    if resizable {
+        builder = builder.with_min_inner_size([560.0, 420.0]);
+    }
     // Every dialog carries the app icon: without one Windows draws its generic placeholder.
     builder = crate::quiet(builder.with_icon(crate::app_icon()));
     if modal {
@@ -399,8 +421,15 @@ fn dialog_window<T>(
                     ui.max_rect().max,
                 );
                 let mut rest = ui.new_child(egui::UiBuilder::new().max_rect(below));
-                let out = scroll(&mut rest, key, client, |ui, o| {
-                    let _surface = winui::Surface::enter(o.x, o.x + client[0]);
+                // A resizable window's layout area is the size it has now, not the
+                // size it opened at (its body lays out from that).
+                let pane = if resizable {
+                    [below.width(), below.height()]
+                } else {
+                    client
+                };
+                let out = scroll(&mut rest, key, pane, |ui, o| {
+                    let _surface = winui::Surface::enter(o.x, o.x + pane[0]);
                     body(ui, o)
                 });
                 if caption_close { Outcome::Closed } else { out }
@@ -414,8 +443,10 @@ fn dialog_window<T>(
     let _ = rescaled;
     // Give the window IDM's modal-dialog frame (3 px borders, 26 px caption) once it exists,
     // and again at a new size (a dialog that grows: the frame is sized from the client).
+    // A resizable window keeps the system's frame instead (the fixed dialog frame would
+    // lock its size).
     #[cfg(windows)]
-    {
+    if !resizable {
         let framed = key.with("framed");
         let scale = ctx.input_for(vid, |i| i.pixels_per_point);
         // The size and whose title bar it is: either changing frames it again, as does a new

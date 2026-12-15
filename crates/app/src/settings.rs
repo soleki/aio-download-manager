@@ -255,6 +255,15 @@ pub struct Settings {
     pub telegram_namespace: Option<String>,
     /// Windows opens magnet links and .torrent files with AIO (D-018: opt-in, current user).
     pub torrent_associations: bool,
+    /// Torrent settings → "Save .torrent links as a normal download" (#1958).
+    pub torrent_save_file: bool,
+    /// Torrent settings → "Leave magnet links to another program" (#2669).
+    pub torrent_no_magnets: bool,
+    /// Whether the browser hands .torrent files/magnet links over (Torrent settings'
+    /// "Open magnet links and .torrent files with AIO" switch, settled): `None` until
+    /// decided (an app that hasn't started since its update): taken, as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub torrent_handler: Option<bool>,
     /// Torrent settings → Network (#40, `torrent_config`): accept incoming connections, map
     /// the port with the router's UPnP, a fixed port (0: any, picked at each start), the DHT,
     /// finding peers on the local network.
@@ -442,6 +451,9 @@ impl Default for Settings {
             torrent_keep_sharing: false,
             telegram_namespace: None,
             torrent_associations: false,
+            torrent_save_file: false,
+            torrent_no_magnets: false,
+            torrent_handler: None,
             torrent_incoming: true,
             torrent_upnp: true,
             torrent_port: 0,

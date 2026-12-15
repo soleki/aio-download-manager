@@ -7,6 +7,64 @@ use std::sync::{Mutex, OnceLock};
 use percent_encoding::percent_decode_str;
 use url::Url;
 
+/// The media types the browser extension names a page's media by (its `mediaName`):
+/// script and page extensions are never taken for a media file's type, and `TYPES` maps
+/// a type's extension to the tag the extension shows. Kept in step with extension/background.js
+/// (tools/extension/test.mjs checks the two tables are the same).
+pub const SCRIPT_EXTENSIONS: &[&str] = &[
+    "php", "php3", "php4", "php5", "phtml", "asp", "aspx", "ashx", "axd", "jsp", "jspx", "do",
+    "action", "cgi", "pl", "cfm", "py", "rb",
+];
+
+pub const PAGE_EXTENSIONS: &[&str] = &["htm", "html", "xhtml", "shtml", "dhtml"];
+
+pub const TYPES: &[(&str, &str)] = &[
+    ("video/mp4", "mp4"),
+    ("video/x-m4v", "m4v"),
+    ("video/webm", "webm"),
+    ("video/x-matroska", "mkv"),
+    ("video/quicktime", "mov"),
+    ("video/x-msvideo", "avi"),
+    ("video/avi", "avi"),
+    ("video/x-ms-wmv", "wmv"),
+    ("video/x-flv", "flv"),
+    ("video/mpeg", "mpg"),
+    ("video/mp2t", "ts"),
+    ("video/3gpp", "3gp"),
+    ("video/3gpp2", "3g2"),
+    ("video/ogg", "ogv"),
+    ("audio/mpeg", "mp3"),
+    ("audio/mp3", "mp3"),
+    ("audio/mp4", "m4a"),
+    ("audio/x-m4a", "m4a"),
+    ("audio/aac", "aac"),
+    ("audio/aacp", "aac"),
+    ("audio/webm", "weba"),
+    ("audio/ogg", "ogg"),
+    ("audio/opus", "opus"),
+    ("audio/flac", "flac"),
+    ("audio/x-flac", "flac"),
+    ("audio/wav", "wav"),
+    ("audio/x-wav", "wav"),
+    ("audio/wave", "wav"),
+    ("audio/x-ms-wma", "wma"),
+    ("application/ogg", "ogg"),
+    ("image/jpeg", "jpg"),
+    ("image/png", "png"),
+    ("image/gif", "gif"),
+    ("image/webp", "webp"),
+    ("image/avif", "avif"),
+    ("application/pdf", "pdf"),
+    ("application/epub+zip", "epub"),
+    ("application/zip", "zip"),
+    ("application/x-zip-compressed", "zip"),
+    ("application/x-7z-compressed", "7z"),
+    ("application/vnd.rar", "rar"),
+    ("application/x-rar-compressed", "rar"),
+    ("application/gzip", "gz"),
+    ("application/x-gzip", "gz"),
+];
+
 /// File name from `Content-Disposition`, else the last URL path segment, else `download`.
 /// Always safe to use as a single path component on Windows and Unix.
 pub fn file_name(content_disposition: Option<&str>, url: &Url) -> String {
