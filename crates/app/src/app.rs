@@ -427,6 +427,85 @@ struct MenuLookup {
     started: std::time::Instant,
 }
 
+/// A page's links arriving in parts ([`ipc::LinksPart`]): each part held until the batch
+/// is whole, then handed over as one list (the extension sends a part only after the last
+/// was answered, so a batch is quick; stragglers expire rather than pile up).
+struct LinkBatch {
+    count: usize,
+    title: Option<String>,
+    parts: std::collections::BTreeMap<usize, Vec<crate::transfer::Imported>>,
+    at: std::time::Instant,
+}
+
+#[derive(Default)]
+struct LinkParts {
+    batches: std::collections::HashMap<String, LinkBatch>,
+}
+
+/// How long an unfinished batch of link parts is kept.
+const PARTS_LIVE: std::time::Duration = std::time::Duration::from_secs(120);
+/// The most link batches held at once (the oldest goes when a new one starts).
+const PARTS_MAX_BATCHES: usize = 8;
+/// The most links one reassembled list may hold.
+const PARTS_MAX_LINKS: usize = 200_000;
+
+impl LinkParts {
+    /// One part in: the whole list (in part order) and its page title, once every part of
+    /// the batch is here; None while parts are still missing.
+    fn add(
+        &mut self,
+        part: &ipc::LinksPart,
+        title: Option<String>,
+        found: Vec<crate::transfer::Imported>,
+        now: std::time::Instant,
+    ) -> Option<(Vec<crate::transfer::Imported>, Option<String>, usize)> {
+        if !part.valid() {
+            return None;
+        }
+        self.batches
+            .retain(|_, b| now.duration_since(b.at) < PARTS_LIVE);
+        if !self.batches.contains_key(&part.batch) && self.batches.len() >= PARTS_MAX_BATCHES {
+            let oldest = self
+                .batches
+                .iter()
+                .min_by_key(|(_, b)| b.at)
+                .map(|(k, _)| k.clone());
+            if let Some(k) = oldest {
+                self.batches.remove(&k);
+            }
+        }
+        let batch = self.batches.entry(part.batch.clone()).or_insert(LinkBatch {
+            count: part.count,
+            title: None,
+            parts: Default::default(),
+            at: now,
+        });
+        if batch.count != part.count {
+            return None; // a part that disagrees about the batch's size: not this list
+        }
+        if batch.title.is_none() {
+            batch.title = title;
+        }
+        batch.parts.insert(part.index, found);
+        if batch.parts.len() < batch.count {
+            return None;
+        }
+        let done = self.batches.remove(&part.batch)?;
+        let mut all = Vec::new();
+        for i in 0..done.count {
+            match done.parts.get(&i) {
+                Some(v) => all.extend(v.iter().cloned()),
+                None => return None,
+            }
+        }
+        if all.len() > PARTS_MAX_LINKS {
+            return None;
+        }
+        let count = done.count;
+        Some((all, done.title, count))
+    }
+}
+
 /// The quality menu's lines for a looked-up video: each choice as the menu lists it
 /// (height, type, codec, frame rate, range), with `SDR` filled in beside an HDR choice of
 /// the same height. Audio lines keep the Download video window's own labels.
@@ -694,6 +773,8 @@ pub struct App {
         u64,
         std::sync::Arc<std::sync::Mutex<Option<Result<PathBuf, String>>>>,
     )>,
+    /// A page's links arriving in parts (too long for one message), held until whole.
+    link_parts: LinkParts,
     /// When `follow_assistive_technology` last asked (#131).
     assistive_checked: Option<Instant>,
     /// Archives extracted when their download completes (#37).
@@ -1021,6 +1102,23 @@ fn sent_referrer(url: &url::Url, referrer: &str) -> Option<String> {
         return Some(full.to_string());
     }
     Some(format!("{}/", from.origin().ascii_serialization()))
+}
+
+/// A browser command's links as Link grabber takes them: each with the page's referer and
+/// (same-host, no downgrade) cookies, marked located when the page's own pictures are among
+/// them. One part of a parted list goes through here too (its `page_images` name its own).
+fn imported_links(cmd: &ipc::Command) -> Vec<crate::transfer::Imported> {
+    cmd.links
+        .iter()
+        .map(|url| crate::transfer::Imported {
+            url: url.clone(),
+            referer: cmd.referer.clone(),
+            cookies: page_data_for(url, cmd.referer.as_deref(), cmd.cookies.as_deref()),
+            user_agent: cmd.user_agent.clone(),
+            private: cmd.private,
+            located: cmd.page_images.iter().any(|i| i == url),
+        })
+        .collect()
 }
 
 /// What a link found on a page takes along from that page.
@@ -1394,6 +1492,7 @@ impl App {
             on_disk: Default::default(),
             video_menus: std::collections::HashMap::new(),
             pending_external_subs: Vec::new(),
+            link_parts: Default::default(),
             assistive_checked: None,
             extracts: Default::default(),
             queue_pick: None,
@@ -2619,20 +2718,48 @@ impl App {
             return;
         }
         // The browser's right-click menu: a page's (or a selection's) links, to tick in Import.
-        if !cmd.links.is_empty() {
+        // A list too long for one message arrives in parts: held until the batch is whole,
+        // then shown once (a part on its own opens nothing).
+        if !cmd.links.is_empty() || cmd.links_part.is_some() {
+            let found = imported_links(&cmd);
+            if let Some(part) = &cmd.links_part {
+                let whole = self.link_parts.add(
+                    part,
+                    cmd.page_title.clone(),
+                    found,
+                    std::time::Instant::now(),
+                );
+                if let Some((all, title, parts)) = whole {
+                    // Not translated: log lines (the e2e checks the list arrived whole).
+                    tracing::info!(
+                        "browser integration: a page's {} links came in {} parts",
+                        all.len(),
+                        parts
+                    );
+                    let located = all.iter().filter(|d| d.located).count();
+                    if located > 0 {
+                        tracing::info!(
+                            "browser integration: a page's {} links, {} of them pictures located on it",
+                            all.len(),
+                            located
+                        );
+                    }
+                    self.show_window(ctx);
+                    // i18n: in Import, where the addresses came from: a page in the browser
+                    let source = crate::i18n::t("Links from the browser").to_owned();
+                    self.show_import_titled(all, source, title.as_deref());
+                }
+                return;
+            }
             self.show_window(ctx);
-            let found = cmd
-                .links
-                .iter()
-                .map(|url| crate::transfer::Imported {
-                    url: url.clone(),
-                    referer: cmd.referer.clone(),
-                    cookies: page_data_for(url, cmd.referer.as_deref(), cmd.cookies.as_deref()),
-                    user_agent: cmd.user_agent.clone(),
-                    private: cmd.private,
-                    located: cmd.page_images.iter().any(|i| i == url),
-                })
-                .collect();
+            let located = found.iter().filter(|d| d.located).count();
+            if located > 0 {
+                tracing::info!(
+                    "browser integration: a page's {} links, {} of them pictures located on it",
+                    found.len(),
+                    located
+                );
+            }
             // i18n: in Import, where the addresses came from: a page in the browser
             let source = crate::i18n::t("Links from the browser").to_owned();
             self.show_import_titled(found, source, cmd.page_title.as_deref());
@@ -8855,7 +8982,7 @@ impl App {
             let net = crate::settings::own_net();
             let fetch_url = url.clone();
             self.rt.spawn(async move {
-                let res = crate::sourcedlg::fetch_page_links(&fetch_url, &net).await;
+                let res = crate::sourcedlg::expand_address(&fetch_url, &net).await;
                 *out.lock().unwrap() = Some(res);
                 repaint.request_repaint();
             });
@@ -10530,6 +10657,96 @@ mod external_sub_tests {
         assert_eq!(
             external_sub_path(dest, &sub("https://x/s/track", None, None, None)),
             Path::new("D:\\v\\Movie.ext.vtt")
+        );
+    }
+}
+
+#[cfg(test)]
+mod link_parts_tests {
+    use super::{LinkParts, PARTS_LIVE};
+    use aio_ipc as ipc;
+    use std::time::{Duration, Instant};
+
+    fn part(batch: &str, index: usize, count: usize) -> ipc::LinksPart {
+        ipc::LinksPart {
+            batch: batch.into(),
+            index,
+            count,
+        }
+    }
+
+    fn found(urls: &[&str]) -> Vec<crate::transfer::Imported> {
+        urls.iter()
+            .map(|u| crate::transfer::Imported {
+                url: (*u).into(),
+                ..Default::default()
+            })
+            .collect()
+    }
+
+    fn urls(v: &(Vec<crate::transfer::Imported>, Option<String>, usize)) -> Vec<String> {
+        v.0.iter().map(|d| d.url.clone()).collect()
+    }
+
+    #[test]
+    fn parts_complete_in_order_whatever_their_arrival() {
+        let mut p = LinkParts::default();
+        let now = Instant::now();
+        assert!(p.add(&part("b", 1, 2), None, found(&["c"]), now).is_none());
+        let done = p
+            .add(
+                &part("b", 0, 2),
+                Some("Thread".into()),
+                found(&["a", "b"]),
+                now,
+            )
+            .expect("whole");
+        assert_eq!(urls(&done), ["a", "b", "c"]);
+        assert_eq!(done.1.as_deref(), Some("Thread"));
+    }
+
+    #[test]
+    fn batches_interleave_and_a_duplicate_replaces() {
+        let mut p = LinkParts::default();
+        let now = Instant::now();
+        assert!(p.add(&part("x", 0, 2), None, found(&["x0"]), now).is_none());
+        // A one-part batch completes at once, without disturbing x.
+        let done = p
+            .add(&part("y", 0, 1), None, found(&["y0"]), now)
+            .expect("y whole");
+        assert_eq!(urls(&done), ["y0"]);
+        // x is still waiting for its second part.
+        let done = p
+            .add(&part("x", 1, 2), None, found(&["x1"]), now)
+            .expect("x whole");
+        assert_eq!(urls(&done), ["x0", "x1"]);
+    }
+
+    #[test]
+    fn stale_and_mismatched_parts_never_complete() {
+        let mut p = LinkParts::default();
+        let t0 = Instant::now();
+        assert!(p.add(&part("b", 0, 2), None, found(&["a"]), t0).is_none());
+        // A part disagreeing about the batch's size is not this list.
+        assert!(p.add(&part("b", 1, 3), None, found(&["x"]), t0).is_none());
+        // After the batch's life, its first part is gone: the second starts anew.
+        let later = t0 + PARTS_LIVE + Duration::from_secs(1);
+        assert!(
+            p.add(&part("b", 1, 2), None, found(&["c"]), later)
+                .is_none()
+        );
+        let done = p
+            .add(&part("b", 0, 2), None, found(&["a"]), later)
+            .expect("whole");
+        assert_eq!(urls(&done), ["a", "c"]);
+        // Out-of-shape parts are refused outright.
+        assert!(
+            p.add(&part("b", 0, 0), None, found(&["z"]), later)
+                .is_none()
+        );
+        assert!(
+            p.add(&part("b", 5, 2), None, found(&["z"]), later)
+                .is_none()
         );
     }
 }

@@ -103,7 +103,11 @@ pub fn app_icon() -> std::sync::Arc<egui::IconData> {
 /// captures them.
 pub fn offscreen() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("AIO_OFFSCREEN").is_some_and(|v| v == "1"))
+    *ON.get_or_init(|| {
+        // The upstream harness sets the old name: both mean the same.
+        std::env::var_os("AIO_OFFSCREEN").is_some_and(|v| v == "1")
+            || std::env::var_os("MDM_OFFSCREEN").is_some_and(|v| v == "1")
+    })
 }
 
 /// The clipboard's text, if any. Never read in an off-screen run ([`offscreen`]): its windows

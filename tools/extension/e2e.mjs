@@ -581,7 +581,7 @@ const MORE_AT = `function () {
 function lookupsLogged() {
   let text = "";
   try {
-    text = fs.readFileSync(path.join(data, "logs", "mdm.log"), "utf8");
+    text = fs.readFileSync(path.join(data, "logs", "aio.log"), "utf8");
   } catch {
     return [];
   }
@@ -4025,7 +4025,7 @@ const CASES = {
     if (WIN && appWindows(appPid()).includes("Add torrent")) throw new Error("off: Add torrent opened");
     // MDM's log says why (the host's line, or the extension's notice it wrote down).
     const logged = () => {
-      const file = path.join(data, "logs", "mdm.log");
+      const file = path.join(data, "logs", "aio.log");
       const log = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
       return log.split(/\r?\n/).find((l) => l.includes(off) && l.includes("Torrent settings"));
     };
@@ -4482,7 +4482,7 @@ const CASES = {
     const n = Number(process.env.E2E_MANY_LINKS || 20000);
     const page = `${LAB}/page?files=${n}&pathlen=200&title=many`;
     await t.session.navigate(page);
-    const log = path.join(data, "logs", "mdm.log");
+    const log = path.join(data, "logs", "aio.log");
     const from = fs.existsSync(log) ? fs.statSync(log).size : 0;
     const label = "Download all links with Mister Download Manager";
     const help = "https://misterdownloadmanager.com/help/browser-help.html";
@@ -5715,7 +5715,7 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
     const said = () => p.evaluate(`document.getElementById("said").hidden ? "" : document.getElementById("said").textContent`);
     const logged = (what) => {
       try {
-        return fs.readFileSync(path.join(data, "logs", "mdm.log"), "utf8").split(/\r?\n/).filter((l) => l.includes(what));
+        return fs.readFileSync(path.join(data, "logs", "aio.log"), "utf8").split(/\r?\n/).filter((l) => l.includes(what));
       } catch {
         return [];
       }
@@ -5974,7 +5974,7 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
   // and its item chosen; Chromium's can't be opened headless, so its handler is called as the
   // menu calls it.
   async imageslinks(t) {
-    const log = path.join(data, "logs", "mdm.log");
+    const log = path.join(data, "logs", "aio.log");
     const round = async (selected) => {
       await clearLog();
       // Addresses of this round's own (see images).
@@ -6626,7 +6626,7 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
       if (m.part.y <= m.open.y) throw new Error("the part's line isn't under All qualities and subtitles...");
       const logged = () => {
         try {
-          return fs.readFileSync(path.join(data, "logs", "mdm.log"), "utf8").split(/\r?\n/).filter((l) => l.includes("Download video, a part from"));
+          return fs.readFileSync(path.join(data, "logs", "aio.log"), "utf8").split(/\r?\n/).filter((l) => l.includes("Download video, a part from"));
         } catch {
           return [];
         }

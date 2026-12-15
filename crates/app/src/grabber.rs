@@ -385,11 +385,15 @@ impl Grabber {
     ) {
         let mut touched: Vec<usize> = Vec::new();
         let mut located_any = false;
+        // Addresses already here, keyed once (a folder listing's 20,000 links are not
+        // compared against every earlier one).
+        let mut present: std::collections::HashSet<String> =
+            self.links.iter().map(|l| address_key(&l.url)).collect();
         for d in found {
             let Ok(url) = Url::parse(&d.url) else {
                 continue;
             };
-            if self.links.iter().any(|l| same_address(&l.url, &url)) {
+            if !present.insert(address_key(&url)) {
                 continue;
             }
             let name = magnet_name(&url).unwrap_or_else(|| {
@@ -436,7 +440,11 @@ impl Grabber {
                 located,
                 check: None,
             });
-            self.settle(pkg);
+        }
+        // Each touched package settles once, with all its links in (not per link: a
+        // folder listing's 20,000 links would settle its package 20,000 times).
+        for &k in &touched {
+            self.settle(k);
         }
         if located_any {
             // A list with located pictures hides them again (Download all links).
@@ -1786,7 +1794,7 @@ impl Grabber {
 /// address whose path ends in `/` or whose last part has no extension. A pasted page's
 /// links are fetched for it; an address a page gave (`d.referer` set) never is.
 fn looks_like_page(url: &Url) -> bool {
-    if !matches!(url.scheme(), "http" | "https") {
+    if !matches!(url.scheme(), "http" | "https" | "ftp" | "ftps" | "ftpes") {
         return false;
     }
     let path = url.path();
@@ -1820,14 +1828,11 @@ fn magnet_name(url: &Url) -> Option<String> {
 }
 
 /// Two addresses for one file: the same but for case in the host, a default port or a
-/// `#fragment`.
-fn same_address(a: &Url, b: &Url) -> bool {
-    let norm = |u: &Url| {
-        let mut u = u.clone();
-        u.set_fragment(None);
-        u
-    };
-    norm(a) == norm(b)
+/// `#fragment`. Their key in the set of addresses Link grabber already has.
+fn address_key(u: &Url) -> String {
+    let mut u = u.clone();
+    u.set_fragment(None);
+    u.to_string()
 }
 
 /// What looking a link up found, as its row says it.

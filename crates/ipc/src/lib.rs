@@ -138,6 +138,12 @@ pub struct Command {
     /// From the browser's right-click menu: the links of a page or a selection, offered in the
     /// list window to pick from (the browser's `referer` and `cookies` go with them).
     pub links: Vec<String>,
+    /// One part of a page's links too long for one message (at most [`MAX_MESSAGE`] bytes
+    /// on the wire): the extension sends the parts one after another, each answered before
+    /// the next, and the app puts them back together ([`LinksPart`]) into one list for
+    /// Link grabber. None when the links went in a single message, as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub links_part: Option<LinksPart>,
     /// From the browser: the title of the page `links` were taken from (its heading, else
     /// its tab title): the Link Grabber names that page's package by it and saves into a
     /// folder of that name, so a thread's pictures land together.
@@ -162,6 +168,30 @@ pub struct Command {
     /// From the browser's toolbar button: leave this site's downloads (a host name) to the
     /// browser from now on (Options → File types → excluded sites).
     pub exclude_site: Option<String>,
+}
+
+/// One part of a page's links sent in parts ([`Command::links_part`]): `batch` names the
+/// list, `index` this part's place in it, `count` how many parts it has. The extension
+/// measures each part's message to at most [`MAX_MESSAGE`] bytes on the wire (its
+/// `linkParts`), so a folder listing of 20,000 files arrives whole instead of refused.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default)]
+pub struct LinksPart {
+    pub batch: String,
+    pub index: usize,
+    pub count: usize,
+}
+
+impl LinksPart {
+    /// Whether the extension could have sent this part: a named batch, a part count within
+    /// [`MAX_LINK_PARTS`], and this part inside it.
+    pub fn valid(&self) -> bool {
+        !self.batch.trim().is_empty()
+            && self.batch.len() <= 128
+            && self.count >= 1
+            && self.count <= MAX_LINK_PARTS
+            && self.index < self.count
+    }
 }
 
 /// The browser popup's list of downloads ([`Command::recent`], #1496): which ones, and the file
@@ -389,7 +419,9 @@ pub fn data_dir() -> Option<PathBuf> {
     if let Some(dir) = DATA_DIR.get() {
         return Some(dir.clone());
     }
-    if let Some(dir) = std::env::var_os("AIO_DATA_DIR") {
+    // The upstream harness and tools still set the old name: both mean the same folder.
+    if let Some(dir) = std::env::var_os("AIO_DATA_DIR").or_else(|| std::env::var_os("MDM_DATA_DIR"))
+    {
         return Some(PathBuf::from(dir));
     }
     if let Some(dir) = portable_dir() {
@@ -691,6 +723,8 @@ fn same_secret(a: &str, b: &str) -> bool {
 /// The largest message the browser's native host takes from the extension (a download with
 /// its cookies and a form's body); a request line carrying one, escaped, fits `MAX_REQUEST`.
 pub const MAX_MESSAGE: usize = 1 << 20;
+/// The most parts one page's links go in (the extension's `PARTS_MAX`).
+pub const MAX_LINK_PARTS: usize = 256;
 /// Largest request line accepted, and the time a client gets to send it.
 const MAX_REQUEST: usize = 2 * MAX_MESSAGE + 4096;
 const REQUEST_DEADLINE: Duration = Duration::from_secs(3);

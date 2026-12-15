@@ -782,7 +782,12 @@ mod tests {
     fn each_refusal_has_a_name_and_a_reason() {
         for d in Declined::ALL {
             assert_eq!(Declined::from_code(d.code()), Some(d));
-            assert!(d.reason().contains("Options >"), "{d:?}");
+            // Every refusal names its setting: in Options, except torrents, whose switch
+            // lives in Tasks -> Torrent settings.
+            assert!(
+                d.reason().contains("Options >") || d.reason().contains("Tasks >"),
+                "{d:?}"
+            );
         }
         assert_eq!(Declined::from_code("FileType"), None);
         let mut r = CaptureRules {

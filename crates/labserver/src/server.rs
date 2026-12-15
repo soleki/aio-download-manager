@@ -81,6 +81,11 @@ pub struct LogEntry {
     /// The `Referer` header.
     #[serde(default)]
     pub referer: Option<String>,
+    /// The `Sec-Fetch-Mode` header: a browser's own loads (`no-cors` for an `<img>`) against
+    /// a program's (none, or `cors` for a fetch) — the e2e tells MDM's look-ups from the
+    /// browser's own by it.
+    #[serde(default)]
+    pub sec_fetch_mode: Option<String>,
     /// The request's `Content-Type` (a form post's encoding).
     #[serde(default)]
     pub req_content_type: Option<String>,
@@ -271,6 +276,7 @@ impl Shared {
             authorization: header_str(headers, header::AUTHORIZATION)
                 .map(|a| a.chars().take(11).collect::<String>() + "…"),
             referer: header_str(headers, header::REFERER),
+            sec_fetch_mode: header_str(headers, header::HeaderName::from_static("sec-fetch-mode")),
             req_content_type: header_str(headers, header::CONTENT_TYPE),
             req_body_len: has_body.then_some(body.len() as u64),
             req_body_sha256: has_body.then(|| hex::encode(Sha256::digest(body))),
@@ -1016,6 +1022,10 @@ struct FileQuery {
     cd: Option<String>,
     cdstar: Option<String>,
     disposition: Disposition,
+    /// A picture header over the file's first bytes (`image=WxH`, #1781).
+    head: Option<Arc<[u8]>>,
+    /// The `type=` content type when given (else the image's or the file's own).
+    content_type: Option<String>,
     faults: Faults,
 }
 
@@ -1169,9 +1179,12 @@ pub(crate) async fn serve(
     entry.body_len = end - start;
 
     let file_name = q.cdstar.as_deref().or(q.cd.as_deref()).or(name);
-    let content_type = match q.disposition {
-        Disposition::Attachment => "application/octet-stream",
-        _ => mime_type(file_name.unwrap_or("")),
+    let content_type = match q.content_type.as_deref() {
+        Some(t) => t,
+        None => match q.disposition {
+            Disposition::Attachment => "application/octet-stream",
+            _ => mime_type(file_name.unwrap_or("")),
+        },
     };
     let mut builder = Response::builder()
         .status(status)
@@ -1218,6 +1231,7 @@ pub(crate) async fn serve(
     let transfer = Transfer {
         shared: shared.clone(),
         entry: Some(entry),
+        head: q.head.clone(),
         seed,
         pos: start,
         end,
@@ -1313,8 +1327,11 @@ fn split_query(q: &str) -> Result<FileQuery, String> {
         cd: None,
         cdstar: None,
         disposition: Disposition::Attachment,
+        head: None,
+        content_type: None,
         faults: Faults::default(),
     };
+    let mut image = false;
     let name = |k: &str, v: String| {
         if v.is_empty() || v.chars().any(char::is_control) {
             Err(format!("invalid {k} `{}`\n", v.escape_debug()))
@@ -1331,6 +1348,17 @@ fn split_query(q: &str) -> Result<FileQuery, String> {
             }
             "uses" => out.uses = Some(v.parse().map_err(|_| format!("invalid uses `{v}`\n"))?),
             "link" => {}
+            "type" => out.content_type = name(&k, v)?,
+            // #1781: a picture of that size (a BMP's header), image/bmp unless `type` says.
+            "image" => {
+                let (w, h) = v
+                    .split_once('x')
+                    .and_then(|(w, h)| Some((w.parse::<u32>().ok()?, h.parse::<u32>().ok()?)))
+                    .filter(|&(w, h)| (1..=20_000).contains(&w) && (1..=20_000).contains(&h))
+                    .ok_or_else(|| format!("invalid image `{v}` (WxH, 1 to 20000 each)\n"))?;
+                out.head = Some(Arc::from(content::bmp_head(w, h)));
+                image = true;
+            }
             "cd" => out.cd = name(&k, v)?,
             "cdstar" => out.cdstar = name(&k, v)?,
             "inline" => {
@@ -1344,6 +1372,9 @@ fn split_query(q: &str) -> Result<FileQuery, String> {
             _ => rest.push((k, v)),
         }
     }
+    if image && out.content_type.is_none() {
+        out.content_type = Some("image/bmp".to_owned());
+    }
     let rest = serde_urlencoded::to_string(rest).map_err(|e| e.to_string())?;
     out.faults = Faults::parse(&rest).map_err(|e| format!("{e}\n"))?;
     Ok(out)
@@ -1354,6 +1385,8 @@ fn split_query(q: &str) -> Result<FileQuery, String> {
 struct Transfer {
     shared: Arc<Shared>,
     entry: Option<LogEntry>,
+    /// A picture header over the first bytes (`?image=WxH`); None for generated content.
+    head: Option<Arc<[u8]>>,
     seed: u64,
     pos: u64,
     end: u64,
@@ -1403,7 +1436,10 @@ impl Transfer {
                 n = n.min(d - t.sent);
             }
             let mut buf = vec![0u8; n as usize];
-            content::fill(t.seed, t.pos, &mut buf);
+            match &t.head {
+                Some(head) => content::fill_with_head(t.seed, t.pos, &mut buf, head),
+                None => content::fill(t.seed, t.pos, &mut buf),
+            }
             t.pos += n;
             t.sent += n;
             if let Some(slot) = &t.slot {

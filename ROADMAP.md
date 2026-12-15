@@ -298,7 +298,9 @@ Everything below ships together, in version 0.5.0.
   magnet links and `.torrent` files open their Add torrent dialogs one after another; the
   queue the links join is chosen in the window and remembered; a Batch tab expands a `*`
   pattern into the list; a bare page or folder address pasted in is fetched and expanded to
-  its links (an http(s) folder index to its files; FTP folders and Drive folders not yet)
+  its links (an http(s) folder index, an FTP folder and a Google Drive folder to their files,
+  one level deep); a page's links past one message (1 MB) arrive in parts and open as one
+  list (20,000 links verified)
 - ✅ The browser video button's quality menu: external subtitle tracks the browser captured
   (`<track>` elements and subtitle responses) are listed with the site's own, and picking one
   downloads it beside the video, fetched as the browser fetched it

@@ -293,6 +293,28 @@
       },
       "type": "object"
     },
+    "LinksPart": {
+      "description": "One part of a page's links sent in parts ([`Command::links_part`]): `batch` names the\nlist, `index` this part's place in it, `count` how many parts it has. The extension\nmeasures each part's message to at most [`MAX_MESSAGE`] bytes on the wire (its\n`linkParts`), so a folder listing of 20,000 files arrives whole instead of refused.",
+      "properties": {
+        "batch": {
+          "default": "",
+          "type": "string"
+        },
+        "count": {
+          "default": 0,
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "index": {
+          "default": 0,
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
     "ListAnswer": {
       "description": "`{\"query\": \"list\"}`: every download, and the total speed.",
       "properties": {
@@ -660,6 +682,17 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "links_part": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LinksPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "One part of a page's links too long for one message (at most [`MAX_MESSAGE`] bytes\non the wire): the extension sends the parts one after another, each answered before\nthe next, and the app puts them back together ([`LinksPart`]) into one list for\nLink grabber. None when the links went in a single message, as before."
         },
         "mime": {
           "default": null,

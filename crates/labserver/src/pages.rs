@@ -57,6 +57,95 @@ fn video_tag(id: &str, src: &str, (w, h): (u32, u32), muted_loop: bool) -> Strin
     )
 }
 
+/// The most links `files=N` lists, and the longest path `pathlen` gives each.
+const MAX_FILES: u32 = 200_000;
+const MAX_PATH: u32 = 8_000;
+
+/// `files=N`: N links to small generated files, one per line in a list, after a line of text
+/// with no link (`#blank`: where a right-click is on the page, not on a link).
+///
+/// Without `pathlen`, as a big page's "Download all links" gives Link grabber (#1063): two in
+/// five a split archive's volumes (`setK.part1.rar`, `setK.part2.rar`: a package each), the
+/// others zips, videos and documents. With `pathlen`, `/gen/1K/<folder>/fileK.zip?seed=K`, each
+/// path at least `pathlen` characters long (the folder's name made long enough): a list too big
+/// for one message to the host, sent in parts (#1063).
+fn file_links(n: u32, pathlen: usize) -> String {
+    use std::fmt::Write;
+    let mut out = format!("<p id=blank>{n} files</p><ul id=files>");
+    for k in 0..n {
+        let (folder, name, seed) = if pathlen == 0 {
+            let name = match k % 5 {
+                0 | 1 => format!("set{}.part{}.rar", k / 5, k % 5 + 1),
+                2 => format!("file{k}.zip"),
+                3 => format!("clip{k}.mp4"),
+                _ => format!("doc{k}.pdf"),
+            };
+            (String::new(), name, k)
+        } else {
+            let name = format!("file{}.zip", k + 1);
+            let fixed = "/gen/1K//".len() + name.len();
+            let folder = "d".repeat(pathlen.saturating_sub(fixed).max(1));
+            (format!("{folder}/"), name, k + 1)
+        };
+        let _ = write!(
+            out,
+            "<li><a href=\"/gen/1K/{folder}{name}?seed={seed}\">{name}</a>"
+        );
+    }
+    out + "</ul>"
+}
+
+/// `images=1` (#1781): a gallery for the add-on's Find images, each picture generated at its
+/// size (`?image=WxH`, a file big enough for it): an icon; a photo whose srcset lists a larger
+/// size (1600w); a `<picture>` whose WebP source lists two sizes; the larger photo shown again
+/// and linked (one address, found once); a thumbnail linking to its full size; a 1x/2x pair; a
+/// lazy loader's `data-src` under a `data:` placeholder; and neither to send: a `data:` picture
+/// and a link to a PDF. Then CSS background pictures, which aren't pictures located on the page
+/// and are never sent (Find images and Download all links take `<img>` only): `#bg1` by the
+/// `background` shorthand over a gradient, `#bg2` an `image-set()` (1x, 2x), `#bg3` a gradient,
+/// `#bg4` the large photo again, `#bg5` a `data:` picture, `#bg6` under `display: none`. With
+/// `seed=N`, every picture's address carries it.
+// The data: picture: a GIF of one pixel.
+const GALLERY: &str = concat!(
+    "<p id=blank>images</p>",
+    "<img id=icon src=\"/gen/1K/icon.png?image=48x48\" width=24 height=24 alt=\"\">",
+    "<img id=photo1 src=\"/gen/16K/photo1-small.jpg?image=400x300\" ",
+    "srcset=\"/gen/16K/photo1-small.jpg?image=400x300 400w, ",
+    "/gen/256K/photo1.jpg?image=1600x1200 1600w\" sizes=400px width=400 height=300 alt=\"\">",
+    "<picture><source type=image/webp srcset=\"/gen/32K/photo2-600.webp?image=600x400 600w, ",
+    "/gen/128K/photo2.webp?image=1200x800 1200w\" sizes=300px>",
+    "<img id=photo2 src=\"/gen/32K/photo2.jpg?image=600x400\" width=300 height=200 alt=\"\">",
+    "</picture>",
+    "<img id=again src=\"/gen/256K/photo1.jpg?image=1600x1200\" width=160 height=120 alt=\"\">",
+    "<p><a id=full1 href=\"/gen/256K/photo1.jpg?image=1600x1200\">photo1</a></p>",
+    "<a id=full3 href=\"/gen/512K/photo3.png?image=2000x1500\">",
+    "<img id=thumb3 src=\"/gen/8K/photo3-thumb.png?image=200x150\" width=200 height=150 alt=\"\">",
+    "</a>",
+    "<img id=photo4 src=\"/gen/8K/photo4.gif?image=300x200\" ",
+    "srcset=\"/gen/32K/photo4@2x.gif?image=600x400 2x\" width=300 height=200 alt=\"\">",
+    "<img id=photo5 src=\"",
+    "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=",
+    "\" data-src=\"/gen/64K/photo5.avif?image=800x600\" width=200 height=150 alt=\"\">",
+    "<img id=inline src=\"",
+    "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=",
+    "\" alt=\"\">",
+    "<p><a id=notes href=\"/gen/1K/notes.pdf\">notes.pdf</a></p>",
+    "<div id=bg1 style=\"width:240px;height:160px;background:",
+    "url('/gen/192K/bg1.jpg?image=1200x900') center/cover no-repeat,",
+    "linear-gradient(#36c,#9cf)\"></div>",
+    "<div id=bg2 style=\"width:400px;height:300px;background-image:",
+    "image-set(url('/gen/16K/bg2.png?image=400x300') 1x,",
+    "url('/gen/64K/bg2@2x.png?image=800x600') 2x)\"></div>",
+    "<div id=bg3 style=\"width:300px;height:300px;background:linear-gradient(#f80,#fc0)\"></div>",
+    "<div id=bg4 style=\"width:160px;height:120px;background-image:",
+    "url('/gen/256K/photo1.jpg?image=1600x1200');background-size:cover\"></div>",
+    "<div id=bg5 style=\"width:20px;height:20px;background-image:url('",
+    "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=",
+    "')\"></div>",
+    "<div id=bg6 style=\"display:none;width:300px;height:300px;background-image:",
+    "url('/gen/64K/bg6.webp?image=600x600')\"></div>",
+);
+
 /// `/page?link=PATH&video=PATH|1&w=&h=&muted_loop=1&iframe=1&shadow=1&several=N&audio=PATH|1&
 /// hls=1&dash=1&drm=1&hls2=1&dash2=1&csp=strict`: a web page with what the browser extension acts on (see
 /// `HELP`).
@@ -72,6 +161,8 @@ pub(crate) async fn page(RawQuery(q): RawQuery) -> Response {
     let (muted_loop, iframe, shadow) = (flag("muted_loop"), flag("iframe"), flag("shadow"));
     let several = num("several", 0).min(16);
     let csp = m.get("csp") == Some(&"strict");
+    let images = flag("images");
+    let files = num("files", 0).min(MAX_FILES);
     // A player for each stream asked for, in this order.
     let streams: Vec<(&str, &str)> = [
         ("hls", "/hls/master.m3u8"),
@@ -104,14 +195,19 @@ pub(crate) async fn page(RawQuery(q): RawQuery) -> Response {
         None if muted_loop
             || iframe
             || shadow
-            || (link.is_none() && audio.is_none() && several == 0 && streams.is_empty()) =>
+            || (link.is_none()
+                && files == 0
+                && !images
+                && audio.is_none()
+                && several == 0
+                && streams.is_empty()) =>
         {
             Some(DEFAULT_VIDEO)
         }
         None => None,
     };
 
-    let mut body = head("labserver page");
+    let mut body = head(m.get("title").copied().unwrap_or("labserver page"));
     for (k, link) in links.iter().enumerate() {
         let id = if k == 0 {
             "link".to_owned()
@@ -121,6 +217,17 @@ pub(crate) async fn page(RawQuery(q): RawQuery) -> Response {
         let name = link.rsplit('/').next().unwrap_or("download");
         let text = if k == 0 { "download" } else { name };
         body += &format!("<p><a id={id} href=\"{}\">{}</a></p>", esc(link), esc(text));
+    }
+    if files > 0 {
+        body += &file_links(files, num("pathlen", 0).min(MAX_PATH) as usize);
+    }
+    if images {
+        // `seed=N`: the same gallery at other addresses (each picture's own seed), for a list
+        // that already has the first ones (Link grabber adds an address once).
+        match m.get("seed").and_then(|v| v.parse::<u64>().ok()) {
+            Some(seed) => body += &GALLERY.replace("?image=", &format!("?seed={seed}&image=")),
+            None => body += GALLERY,
+        }
     }
     if let Some(src) = video {
         if iframe {

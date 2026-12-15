@@ -130,6 +130,9 @@ struct Message {
     include_site: Option<String>,
     /// Those of `links` that are pictures located on the page (its `<img>`s).
     page_images: Vec<String>,
+    /// `links` in parts of at most [`aio_ipc::MAX_MESSAGE`] bytes (a list too long for one
+    /// message): which part this is of the batch the app puts back together.
+    links_part: Option<aio_ipc::LinksPart>,
     /// The toolbar button's list of downloads (#1496): the newest the running app has. Under
     /// its own key, with no `url`: an older host refuses it without effect.
     recent: Option<aio_ipc::RecentAsk>,
@@ -864,6 +867,9 @@ fn answer(m: Message, rules: &aio_ipc::capture::CaptureRules) -> Reply {
             ..Default::default()
         })
     } else if !m.links.is_empty() {
+        if m.links_part.as_ref().is_some_and(|p| !p.valid()) {
+            return Reply::failed("refused", "a part of the page's links is out of shape");
+        }
         let links: Vec<String> = m
             .links
             .iter()
@@ -883,6 +889,7 @@ fn answer(m: Message, rules: &aio_ipc::capture::CaptureRules) -> Reply {
             .collect();
         Some(aio_ipc::Command {
             links,
+            links_part: m.links_part.clone(),
             page_images,
             page_title: m.page_title.clone().filter(|t| !t.trim().is_empty()),
             referer: m.referrer.clone().filter(|r| !r.is_empty()),

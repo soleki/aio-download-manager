@@ -1406,6 +1406,136 @@ pub(crate) async fn fetch_page_links(
     Ok((links_in(&html, &base), page_heading(&html)))
 }
 
+/// A bare address pasted into Link grabber, expanded to its files: an http(s) page (or
+/// folder index) to its links, an FTP folder to its files, a Google Drive folder to its
+/// entries. The page's heading comes with http(s) pages and Drive folders.
+pub(crate) async fn expand_address(
+    page: &url::Url,
+    net: &aio_engine::Options,
+) -> Result<(Vec<crate::transfer::Imported>, Option<String>), String> {
+    if aio_engine::ftp::is_ftp(page) {
+        let files = aio_engine::ftp::list_folder(page, &Default::default(), net)
+            .await
+            .map_err(|e| e.to_string())?;
+        return Ok((
+            files
+                .into_iter()
+                .map(|(u, _)| crate::transfer::Imported {
+                    url: u.to_string(),
+                    referer: Some(page.to_string()),
+                    ..Default::default()
+                })
+                .collect(),
+            None,
+        ));
+    }
+    if drive_folder_id(page).is_some() {
+        return fetch_drive_folder(page, net).await;
+    }
+    fetch_page_links(page, net).await
+}
+
+/// The folder id of a Google Drive folder address (`/drive/folders/<id>`,
+/// `/folders/<id>`, or `?id=<id>` on the embedded view), if it is one.
+fn drive_folder_id(url: &url::Url) -> Option<String> {
+    if !matches!(url.host_str(), Some("drive.google.com")) {
+        return None;
+    }
+    let segs: Vec<&str> = url.path_segments()?.collect();
+    for w in segs.windows(2) {
+        if w[0] == "folders" && !w[1].is_empty() {
+            return Some(w[1].to_owned());
+        }
+    }
+    url.query_pairs()
+        .find(|(k, _)| k == "id")
+        .map(|(_, v)| v.into_owned())
+        .filter(|v| !v.is_empty())
+}
+
+/// A Drive folder's entries (Link grabber folder expansion): the folder view's cards
+/// (`data-id` per entry; its title beside it), as `uc?id=` download addresses the
+/// engine's Drive handling resolves to the files. Subfolders come along as entries
+/// too (their address resolves to nothing downloadable; untick them).
+async fn fetch_drive_folder(
+    page: &url::Url,
+    net: &aio_engine::Options,
+) -> Result<(Vec<crate::transfer::Imported>, Option<String>), String> {
+    let id = drive_folder_id(page).ok_or_else(|| "not a Drive folder address".to_owned())?;
+    let view = url::Url::parse(&format!(
+        "https://drive.google.com/embeddedfolderview?id={id}#grid"
+    ))
+    .map_err(|e| e.to_string())?;
+    let client = aio_engine::net::client_builder(&net.dns, &net.route, view.as_str())
+        .map_err(|e| e.to_string())?
+        .user_agent(PAGE_UA)
+        .build()
+        .map_err(|e| e.to_string())?;
+    let resp = client.get(view).send().await.map_err(|e| e.to_string())?;
+    let resp = resp.error_for_status().map_err(|e| e.to_string())?;
+    let mut bytes = resp.bytes().await.map_err(|e| e.to_string())?.to_vec();
+    bytes.truncate(8 << 20);
+    let html = String::from_utf8_lossy(&bytes);
+    let found = drive_entries(&html)
+        .into_iter()
+        .map(|(entry, _title)| crate::transfer::Imported {
+            url: format!("https://drive.google.com/uc?id={entry}&export=download"),
+            referer: Some(page.to_string()),
+            ..Default::default()
+        })
+        .collect();
+    Ok((found, page_heading(&html)))
+}
+
+/// A Drive folder view's entries: each card's `data-id` and the title in its title div
+/// (when it follows within the card). Order kept, duplicates out.
+fn drive_entries(html: &str) -> Vec<(String, String)> {
+    let mut seen: std::collections::HashSet<String> = Default::default();
+    let mut out: Vec<(String, String)> = Vec::new();
+    let mut at = 0;
+    while let Some(rel) = html[at..].find("data-id=") {
+        let start = at + rel + "data-id=".len();
+        let rest = html[start..].trim_start_matches(['"', '\'']);
+        let Some(q) = rest.find(['"', '\'', ' ', '>', '\n', '\t']) else {
+            break;
+        };
+        let id = &rest[..q];
+        at = start + q;
+        if id.len() < 10
+            || !id
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+            || !seen.insert(id.to_owned())
+        {
+            continue;
+        }
+        // The card's title follows its id within a few hundred bytes.
+        let window = &html[at..html.len().min(at + 800)];
+        let title = (|| {
+            let ti = window.find("drive-viewer-folder-card-title")?;
+            let gt = ti + window[ti..].find('>')? + 1;
+            let lt = gt + window[gt..].find('<')?;
+            let raw = &window[gt..lt];
+            Some(
+                raw.replace("&amp;", "&")
+                    .replace("&lt;", "<")
+                    .replace("&gt;", ">")
+                    .replace("&quot;", "\"")
+                    .replace("&#39;", "'")
+                    .split_whitespace()
+                    .collect::<Vec<_>>()
+                    .join(" "),
+            )
+        })()
+        .unwrap_or_default();
+        out.push((id.to_owned(), title));
+        if out.len() >= 5000 {
+            break;
+        }
+    }
+    out
+}
+
 /// Every downloadable link a page's HTML names: `<a href>` addresses (resolved against the
 /// page, magnet links kept whole) and the pictures located on it.
 fn links_in(html: &str, base: &url::Url) -> Vec<crate::transfer::Imported> {
@@ -1709,6 +1839,32 @@ mod tests {
                 ("https://s.org/files/sub/".into(), false),
                 ("https://s.org/files/pic.jpg".into(), true),
             ]
+        );
+    }
+
+    #[test]
+    fn drive_folder_cards_give_their_entries() {
+        let html = "<div class=drive-viewer-folder-card data-id=\"1AbCdefGhIjk\">            <div class=\"drive-viewer-folder-card-title\">clip &amp; cut.mp4</div></div>            <div class=drive-viewer-folder-card data-id=\"2ZyXwVuTsRq\">            <div class=\"drive-viewer-folder-card-title\">notes.txt</div></div>            <div data-id=\"tiny\">short ids are not entries</div>            <div class=drive-viewer-folder-card data-id=\"1AbCdefGhIjk\">dup</div>";
+        assert_eq!(
+            drive_entries(html),
+            [
+                ("1AbCdefGhIjk".into(), "clip & cut.mp4".into()),
+                ("2ZyXwVuTsRq".into(), "notes.txt".into()),
+            ]
+        );
+        assert_eq!(
+            drive_folder_id(
+                &url::Url::parse("https://drive.google.com/drive/folders/1AbCdefGhIjk?usp=sharing")
+                    .unwrap()
+            )
+            .as_deref(),
+            Some("1AbCdefGhIjk")
+        );
+        assert_eq!(
+            drive_folder_id(
+                &url::Url::parse("https://drive.google.com/file/d/1AbCdefGhIjk/view").unwrap()
+            ),
+            None
         );
     }
 }

@@ -74,6 +74,158 @@ pub(crate) struct Facts {
     pub rest: bool,
 }
 
+/// The files in the folder at `url` (Link grabber's folder expansion): their addresses and
+/// sizes when the listing says them. MLSD first (machine-readable, files marked), then the
+/// human LIST every server speaks, then NLST's bare names. One level: subfolders are not
+/// recursed into (each expands on its own when pasted). At most 10,000 entries.
+pub async fn list_folder(
+    url: &Url,
+    headers: &HeaderMap,
+    opts: &Options,
+) -> Result<Vec<(Url, Option<u64>)>, Error> {
+    let site = Site::new(url, headers, opts)?;
+    let mut s = site.connect().await?;
+    let path = site.path.clone();
+    let timeout = site.read_timeout;
+    // MLSD where the server offers it: `type=file;size=…; name` per line.
+    match within(timeout, async {
+        s.mlsd(Some(&path))
+            .await
+            .map_err(|e| failure(e, NetKind::Lost))
+    })
+    .await
+    {
+        Ok(lines) => {
+            let entries = parse_mlsd(&lines);
+            if !entries.is_empty() || lines.iter().all(|l| l.trim().is_empty()) {
+                return Ok(entries
+                    .into_iter()
+                    .filter_map(|(name, size)| child_url(url, &name).map(|u| (u, size)))
+                    .collect());
+            }
+        }
+        // No MLSD (or none we could read): LIST below says the same folder.
+        Err(_) => {}
+    }
+    // LIST: the unix `ls -l` lines (and the DOS shape) every server speaks.
+    match within(timeout, async {
+        s.list(Some(&path))
+            .await
+            .map_err(|e| failure(e, NetKind::Lost))
+    })
+    .await
+    {
+        Ok(lines) => {
+            return Ok(parse_list(&lines)
+                .into_iter()
+                .filter_map(|(name, size)| child_url(url, &name).map(|u| (u, size)))
+                .collect());
+        }
+        Err(list_err) => {
+            // NLST's bare names: no sizes, no way to tell a folder from a file.
+            let names = match within(timeout, async {
+                s.nlst(Some(&path))
+                    .await
+                    .map_err(|e| failure(e, NetKind::Lost))
+            })
+            .await
+            {
+                Ok(names) => names,
+                Err(_) => return Err(list_err),
+            };
+            return Ok(names
+                .into_iter()
+                .map(|n| n.trim().trim_end_matches('/').to_owned())
+                .filter(|n| !n.is_empty() && n != "." && n != "..")
+                .filter_map(|n| child_url(url, &n).map(|u| (u, None)))
+                .take(10_000)
+                .collect());
+        }
+    }
+}
+
+/// `base` with `name` as its next path part (percent-encoded), query and fragment dropped.
+fn child_url(base: &Url, name: &str) -> Option<Url> {
+    let mut path = base.path().to_owned();
+    if !path.ends_with('/') {
+        path.push('/');
+    }
+    // Unreserved characters stay as they are; the rest of the name is percent-encoded.
+    const SEGMENT: &percent_encoding::AsciiSet = &percent_encoding::NON_ALPHANUMERIC
+        .remove(b'-')
+        .remove(b'.')
+        .remove(b'_')
+        .remove(b'~');
+    path.push_str(&percent_encoding::utf8_percent_encode(name, SEGMENT).to_string());
+    let mut u = base.clone();
+    u.set_path(&path);
+    u.set_query(None);
+    u.set_fragment(None);
+    Some(u)
+}
+
+/// MLSD lines (`type=file;size=123; name`) as (name, size): files only.
+fn parse_mlsd(lines: &[String]) -> Vec<(String, Option<u64>)> {
+    let mut out = Vec::new();
+    for line in lines {
+        let Some(sp) = line.find(' ') else { continue };
+        let (facts, name) = (&line[..sp], line[sp + 1..].trim());
+        if name.is_empty() {
+            continue;
+        }
+        let mut file = false;
+        let mut size = None;
+        for pair in facts.split(';') {
+            let Some((k, v)) = pair.split_once('=') else {
+                continue;
+            };
+            match k.trim().to_ascii_lowercase().as_str() {
+                "type" => file = v.trim().eq_ignore_ascii_case("file"),
+                "size" => size = v.trim().parse().ok(),
+                _ => {}
+            }
+        }
+        if file {
+            out.push((name.to_owned(), size));
+        }
+        if out.len() >= 10_000 {
+            break;
+        }
+    }
+    out
+}
+
+/// LIST lines (unix `ls -l`, or DOS `01-01-24 10:00AM <DIR> name`) as (name, size): files only.
+fn parse_list(lines: &[String]) -> Vec<(String, Option<u64>)> {
+    let mut out = Vec::new();
+    for line in lines {
+        let toks: Vec<&str> = line.split_whitespace().collect();
+        // DOS: date, time, <DIR>|size, name… (four fields, unlike unix's nine)
+        let dos = toks.len() >= 4
+            && toks[0].chars().next().is_some_and(|c| c.is_ascii_digit())
+            && (toks[0].contains('-') || toks[0].contains('/'));
+        if dos {
+            if toks[2] == "<DIR>" {
+                continue;
+            }
+            let size = toks[2].parse().ok();
+            out.push((toks[3..].join(" "), size));
+        } else if toks.len() >= 9 {
+            // Unix: type+perms, links, owner, group, size, month, day, year/time, name…
+            let kind = toks[0].chars().next().unwrap_or('?');
+            if kind != '-' {
+                continue; // a folder, link or device: not a file to download
+            }
+            let size = toks[4].parse().ok();
+            out.push((toks[8..].join(" "), size));
+        }
+        if out.len() >= 10_000 {
+            break;
+        }
+    }
+    out
+}
+
 /// One server and file: how to reach and log in, and the sessions not in use.
 pub(crate) struct Site {
     host: String,
@@ -592,5 +744,54 @@ mod tests {
         assert_eq!((s.user.as_str(), s.pass.as_str()), ("ann", "pw"));
         let u: Url = "ftp://ann:pw@host/x".parse().unwrap();
         assert_eq!(without_password(&u).as_str(), "ftp://ann@host/x");
+    }
+
+    #[test]
+    fn mlsd_and_list_lines_give_the_files() {
+        let mlsd: Vec<String> = [
+            "Type=file;Size=123;Perm=rw; name with spaces.txt",
+            "Type=dir; name=sub",
+            "type=cdir; name=.",
+            "Size=7;Type=FILE; x.bin",
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+        assert_eq!(
+            parse_mlsd(&mlsd),
+            [
+                ("name with spaces.txt".into(), Some(123)),
+                ("x.bin".into(), Some(7)),
+            ]
+        );
+        let list: Vec<String> = [
+            "-rw-r--r-- 1 o g 456 Jan 02 2024 report final.pdf",
+            "drwxr-xr-x 2 o g 4096 Jan 02 2024 subdir",
+            "lrwxrwxrwx 1 o g 9 Jan 02 2024 link -> target",
+            "01-02-24  10:00AM       789 dosfile.zip",
+            "01-02-24  10:00AM       <DIR>          dosdir",
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+        assert_eq!(
+            parse_list(&list),
+            [
+                ("report final.pdf".into(), Some(456)),
+                ("dosfile.zip".into(), Some(789)),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_folder_child_address_encodes_its_name() {
+        let base: Url = "ftp://user@x.org/pub/".parse().unwrap();
+        let u = child_url(&base, "a b&c.txt").unwrap();
+        assert_eq!(u.as_str(), "ftp://user@x.org/pub/a%20b%26c.txt");
+        let base: Url = "ftp://x.org/pub".parse().unwrap();
+        assert_eq!(
+            child_url(&base, "f.bin").unwrap().as_str(),
+            "ftp://x.org/pub/f.bin"
+        );
     }
 }
