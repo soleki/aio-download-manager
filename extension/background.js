@@ -1707,26 +1707,34 @@ function createMenus() {
   });
 }
 
-// The links in the page (all of them, or those in the selection), collected in the page.
+// The links in the page (all of them, or those in the selection), collected in the page:
+// anchors, the pictures themselves (a forum's post pictures are usually plain <img>, no
+// anchor around them; a lazy one's address waits in data-src until it loads), and players.
 function pageLinks(selectedOnly) {
   const ok = (h) => /^(https?|ftps?|ftpes):/i.test(h);
-  let anchors = [...document.querySelectorAll("a[href]")];
-  if (selectedOnly) {
-    const sel = getSelection();
-    anchors = sel.rangeCount ? anchors.filter((a) => sel.containsNode(a, true)) : [];
-  }
+  const sel = selectedOnly ? getSelection() : null;
+  const inSelection = (el) => !sel || (sel.rangeCount && sel.containsNode(el, true));
   const seen = new Set();
   const links = [];
-  for (const a of anchors) {
-    if (ok(a.href) && !seen.has(a.href)) {
-      seen.add(a.href);
-      links.push(a.href);
+  const add = (h) => {
+    if (ok(h) && !seen.has(h)) {
+      seen.add(h);
+      links.push(h);
     }
+  };
+  for (const a of document.querySelectorAll("a[href]")) {
+    if (inSelection(a)) add(a.href);
   }
-  for (const m of document.querySelectorAll("video[src], audio[src], source[src]")) {
-    if (ok(m.src) && !seen.has(m.src) && !selectedOnly) {
-      seen.add(m.src);
-      links.push(m.src);
+  for (const m of document.querySelectorAll("img[src], img[data-src]")) {
+    if (!inSelection(m)) continue;
+    // The picture the browser shows (currentSrc follows srcset); a lazy one still stops
+    // at a placeholder address (data:), whose real address is in data-src.
+    const shown = m.currentSrc || m.src;
+    add(ok(shown) ? shown : m.dataset && m.dataset.src);
+  }
+  if (!selectedOnly) {
+    for (const m of document.querySelectorAll("video[src], audio[src], source[src]")) {
+      add(m.src);
     }
   }
   return links;
