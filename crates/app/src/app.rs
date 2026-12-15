@@ -417,6 +417,122 @@ enum Branch {
     Queues,
 }
 
+/// One browser quality-menu look-up in flight or answered (its pick lives 10 minutes).
+struct MenuLookup {
+    slot: std::sync::Arc<std::sync::Mutex<Option<Result<aio_tools::resolve::Looked, String>>>>,
+    page: String,
+    context: ipc::Command,
+    store_id: Option<String>,
+    silent: bool,
+    started: std::time::Instant,
+}
+
+/// The quality menu's lines for a looked-up video: each choice as the menu lists it
+/// (height, type, codec, frame rate, range), with `SDR` filled in beside an HDR choice of
+/// the same height. Audio lines keep the Download video window's own labels.
+fn menu_choices(
+    v: &aio_tools::resolve::Video,
+    can_merge: bool,
+    silent: bool,
+) -> Vec<ipc::api::VideoChoice> {
+    let choices = aio_tools::resolve::choices(v, can_merge);
+    let mut out: Vec<ipc::api::VideoChoice> = choices.iter().map(|c| menu_choice(c)).collect();
+    if silent {
+        out.extend(
+            menu_silent_choices(v, &choices)
+                .iter()
+                .map(|c| menu_choice(c)),
+        );
+    }
+    // SDR beside an HDR choice of the same height (upstream #755).
+    let hdr_heights: std::collections::HashSet<u32> = out
+        .iter()
+        .filter(|c| c.range.is_some())
+        .filter_map(|c| c.height)
+        .collect();
+    for c in &mut out {
+        if c.range.is_none()
+            && let Some(h) = c.height
+            && hdr_heights.contains(&h)
+        {
+            c.range = Some("SDR".into());
+        }
+    }
+    out
+}
+
+/// The picture-alone variants of `choices` ("Video only, no sound", #1735): the best video
+/// stream of each height on its own. Only merged lists have one to take (a combined format
+/// already is picture and sound in one file, nothing to drop).
+fn menu_silent_choices(
+    _v: &aio_tools::resolve::Video,
+    choices: &[aio_tools::resolve::Choice],
+) -> Vec<aio_tools::resolve::Choice> {
+    let mut out = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for c in choices {
+        if c.audio || c.silent {
+            continue;
+        }
+        let Some(h) = c.height else { continue };
+        if !seen.insert(h) {
+            continue;
+        }
+        // Only where the choice merges a separate sound (its selector joins two streams):
+        // the picture alone is the first half of it.
+        let Some((video, _)) = c.selector.split_once('+') else {
+            continue;
+        };
+        let mut s = c.clone();
+        s.selector = video.to_owned();
+        s.silent = true;
+        s.size = None;
+        out.push(s);
+    }
+    out
+}
+
+/// One choice as the browser's quality menu lists it.
+fn menu_choice(c: &aio_tools::resolve::Choice) -> ipc::api::VideoChoice {
+    let label = if c.audio {
+        c.label.clone()
+    } else {
+        let mut parts: Vec<String> = Vec::new();
+        if let Some(h) = c.height {
+            parts.push(format!("{h}p"));
+            parts.push(c.ext.to_uppercase());
+        } else {
+            parts.push(c.ext.to_uppercase());
+        }
+        if let Some(codec) = &c.codec {
+            parts.push(codec.clone());
+        }
+        if let Some(fps) = c.fps {
+            parts.push(format!("{fps} fps"));
+        }
+        if let Some(range) = &c.range {
+            parts.push(range.clone());
+        }
+        parts.join(" · ")
+    };
+    ipc::api::VideoChoice {
+        label,
+        ext: c.ext.clone(),
+        size: c.size,
+        audio: c.audio,
+        height: c.height,
+        fps: c.fps,
+        kbps: c.kbps,
+        original: c.original,
+        codec: c.codec.clone(),
+        range: c.range.clone(),
+        approx: c.approx,
+        compatible: c.compatible,
+        language: c.language.clone(),
+        silent: c.silent,
+    }
+}
+
 pub struct App {
     rt: tokio::runtime::Handle,
     items: Vec<Item>,
@@ -497,6 +613,8 @@ pub struct App {
     grabber: Option<crate::grabber::Grabber>,
     /// The browser popup's list (#1496): whether finished downloads' files are still there.
     on_disk: crate::recent::OnDisk,
+    /// The browser quality menu's look-ups in flight or answered, by token.
+    video_menus: std::collections::HashMap<String, MenuLookup>,
     /// When `follow_assistive_technology` last asked (#131).
     assistive_checked: Option<Instant>,
     /// Archives extracted when their download completes (#37).
@@ -1192,6 +1310,7 @@ impl App {
             category_for_file_info: false,
             grabber: None,
             on_disk: Default::default(),
+            video_menus: std::collections::HashMap::new(),
             assistive_checked: None,
             extracts: Default::default(),
             queue_pick: None,
@@ -4688,7 +4807,7 @@ impl App {
     ///
     /// A paired device's command (the remote control, #141) is answered while Options → Remote
     /// is on, whatever the automation API's switch: it may list, add and act, nothing else.
-    fn answer(&mut self, cmd: &ipc::Command) -> String {
+    fn answer(&mut self, cmd: &ipc::Command, ctx: &egui::Context) -> String {
         use ipc::api::{ApiAnswer, DownloadInfo, ErrorAnswer, ListAnswer, line};
         if cmd.pair && !cmd.remote {
             return self.pair_answer();
@@ -4707,6 +4826,11 @@ impl App {
             self.settings.automation_api = on;
             self.dirty = true;
             return line(&ApiAnswer { api: on });
+        } else if cmd.video_lookup.is_some() || cmd.video_poll.is_some() || cmd.video_pick.is_some()
+        {
+            // The browser's quality menu (its native host asks): whatever the automation
+            // API's switch, and never for a paired device (handled above).
+            return line(&self.quality_menu(cmd, ctx));
         } else if let Some(ask) = &cmd.recent {
             // The browser popup's list (#1496): answered whatever the automation API's
             // switch, never for a paired device (handled above).
@@ -5179,6 +5303,287 @@ impl App {
             }
             _ => Answer::not(why::UNKNOWN),
         }
+    }
+
+    /// The browser's quality menu over a video (the extension's button, its native host asks):
+    /// a look-up started (answered at once, yt-dlp on a thread of its own), a question about
+    /// one, or the choice made there. With "Show start download dialog", the choice opens
+    /// Download video's native dialog; otherwise it is added according to Options. Ported
+    /// minimal from upstream 0.6.0 (no manifest fast-path, no look-up sharing, no external
+    /// subtitle download into the file yet: such a pick opens the window instead).
+    fn quality_menu(
+        &mut self,
+        cmd: &ipc::Command,
+        ctx: &egui::Context,
+    ) -> ipc::api::VideoLookupAnswer {
+        use ipc::api::{VideoLookupAnswer, lookup};
+        let headless = self.headless;
+        let needs_window = headless
+            || cmd.video_lookup.as_ref().is_some_and(|ask| {
+                !(ask.address.starts_with("http://") || ask.address.starts_with("https://"))
+            });
+        if needs_window {
+            return VideoLookupAnswer::of(lookup::USE_WINDOW);
+        }
+        if let Some(ask) = &cmd.video_lookup {
+            return self.menu_lookup(cmd, ask);
+        }
+        if let Some(token) = &cmd.video_poll {
+            return self.menu_poll(token);
+        }
+        let Some(pick) = &cmd.video_pick else {
+            return VideoLookupAnswer::of(lookup::USE_WINDOW);
+        };
+        self.menu_pick(cmd, pick, ctx)
+    }
+
+    /// Start a quality-menu look-up: token at once, yt-dlp on its own thread.
+    fn menu_lookup(
+        &mut self,
+        cmd: &ipc::Command,
+        ask: &ipc::VideoLookup,
+    ) -> ipc::api::VideoLookupAnswer {
+        use ipc::api::{VideoLookupAnswer, lookup};
+        let dir = aio_tools::tools_dir();
+        let Some(tool) = dir.as_deref().and_then(aio_tools::installed) else {
+            return VideoLookupAnswer::failed(lookup::NO_YTDLP, None);
+        };
+        let exe = tool.exe;
+        let now = std::time::Instant::now();
+        self.video_menus
+            .retain(|_, e| now.duration_since(e.started) < std::time::Duration::from_secs(600));
+        if self
+            .video_menus
+            .values()
+            .filter(|e| e.slot.lock().unwrap().is_none())
+            .count()
+            >= 2
+        {
+            return VideoLookupAnswer::of(lookup::BUSY);
+        }
+        static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos() as u64)
+            .unwrap_or(0);
+        let token = format!(
+            "{:016x}{:016x}",
+            nanos,
+            SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        );
+        let slot: std::sync::Arc<
+            std::sync::Mutex<Option<Result<aio_tools::resolve::Looked, String>>>,
+        > = std::sync::Arc::new(std::sync::Mutex::new(None));
+        let (out, page, browser) = (
+            slot.clone(),
+            ask.address.clone(),
+            crate::videodlg::from_browser(cmd),
+        );
+        std::thread::spawn(move || {
+            let res = aio_tools::resolve::look_up(&exe, &page, &browser).map_err(|e| e.to_string());
+            *out.lock().unwrap() = Some(res);
+        });
+        self.video_menus.insert(
+            token.clone(),
+            MenuLookup {
+                slot,
+                page: cmd.page_url.clone().unwrap_or_else(|| ask.address.clone()),
+                context: cmd.clone(),
+                store_id: ask.store_id.clone(),
+                silent: ask.silent,
+                started: now,
+            },
+        );
+        VideoLookupAnswer::pending(&token)
+    }
+
+    /// How a quality-menu look-up is going.
+    fn menu_poll(&mut self, token: &str) -> ipc::api::VideoLookupAnswer {
+        use ipc::api::{VideoLookupAnswer, lookup};
+        let now = std::time::Instant::now();
+        self.video_menus
+            .retain(|_, e| now.duration_since(e.started) < std::time::Duration::from_secs(600));
+        let Some(entry) = self.video_menus.get(token) else {
+            return VideoLookupAnswer::of(lookup::GONE);
+        };
+        let slot = entry.slot.clone();
+        let page = entry.page.clone();
+        let title = entry.context.video_title.clone();
+        let silent = entry.silent;
+        let subs = entry.context.external_subs.clone();
+        let ffmpeg = aio_tools::tools_dir()
+            .as_deref()
+            .is_some_and(|d| aio_tools::ffmpeg::installed(d).is_some());
+        let got = slot.lock().unwrap().clone();
+        match got {
+            None => VideoLookupAnswer::pending(token),
+            Some(Err(e)) => VideoLookupAnswer::failed(lookup::ERROR, Some(e)),
+            Some(Ok(aio_tools::resolve::Looked::List(_))) => VideoLookupAnswer::of(lookup::LIST),
+            Some(Ok(aio_tools::resolve::Looked::Video(v))) => {
+                let choices = menu_choices(&v, ffmpeg, silent);
+                if choices.is_empty() {
+                    return VideoLookupAnswer::failed(lookup::NO_CHOICES, None);
+                }
+                let name = if aio_tools::resolve::named_after_address(&v.title, &page) {
+                    title
+                        .filter(|t| !t.trim().is_empty())
+                        .unwrap_or(v.title.clone())
+                } else {
+                    v.title.clone()
+                };
+                let wanted = self.settings.language.as_deref().unwrap_or("").to_owned();
+                let mut subtitles: Vec<ipc::api::VideoSubtitle> =
+                    aio_tools::resolve::sub_choices(&v, &wanted)
+                        .into_iter()
+                        .map(|s| ipc::api::VideoSubtitle {
+                            code: s.code,
+                            label: s.name,
+                            automatic: s.automatic,
+                        })
+                        .collect();
+                for (i, s) in subs.iter().enumerate() {
+                    let base = s
+                        .name
+                        .clone()
+                        .filter(|n| !n.trim().is_empty())
+                        .or_else(|| s.lang.clone())
+                        .unwrap_or_else(|| "External".into());
+                    let label = match &s.ext {
+                        Some(e) if !e.is_empty() => format!("{base} ({})", e.to_uppercase()),
+                        _ => base,
+                    };
+                    subtitles.push(ipc::api::VideoSubtitle {
+                        code: format!("ext:{i}"),
+                        label,
+                        automatic: false,
+                    });
+                }
+                let default_sub = self
+                    .settings
+                    .video_subs
+                    .langs
+                    .first()
+                    .filter(|c| subtitles.iter().any(|s| &s.code == *c))
+                    .cloned();
+                VideoLookupAnswer {
+                    token: Some(token.to_owned()),
+                    title: Some(name.split_whitespace().collect::<Vec<_>>().join(" ")),
+                    choices,
+                    subtitles,
+                    default_sub,
+                    ..VideoLookupAnswer::of(lookup::READY)
+                }
+            }
+        }
+    }
+
+    /// The choice made in the quality menu: download it, or open Download video with it
+    /// chosen (Options' "Show start download dialog").
+    fn menu_pick(
+        &mut self,
+        cmd: &ipc::Command,
+        pick: &ipc::VideoPick,
+        ctx: &egui::Context,
+    ) -> ipc::api::VideoLookupAnswer {
+        use ipc::api::{VideoLookupAnswer, lookup};
+        let now = std::time::Instant::now();
+        self.video_menus
+            .retain(|_, e| now.duration_since(e.started) < std::time::Duration::from_secs(600));
+        let Some(entry) = self.video_menus.get(&pick.token) else {
+            return VideoLookupAnswer::of(lookup::USE_WINDOW);
+        };
+        if entry.context.private != cmd.private || entry.store_id != pick.store_id {
+            return VideoLookupAnswer::of(lookup::USE_WINDOW);
+        }
+        let got = entry.slot.lock().unwrap().clone();
+        let (v, can_merge) = match got {
+            Some(Ok(aio_tools::resolve::Looked::Video(v))) => {
+                let ffmpeg = aio_tools::tools_dir()
+                    .as_deref()
+                    .is_some_and(|d| aio_tools::ffmpeg::installed(d).is_some());
+                (v, ffmpeg)
+            }
+            _ => return VideoLookupAnswer::of(lookup::USE_WINDOW),
+        };
+        let choices = aio_tools::resolve::choices(&v, can_merge);
+        let silent_choices = if entry.silent {
+            menu_silent_choices(&v, &choices)
+        } else {
+            Vec::new()
+        };
+        let total = choices.len() + silent_choices.len();
+        if pick.choice >= total {
+            return VideoLookupAnswer::of(lookup::USE_WINDOW);
+        }
+        let chosen = if pick.choice < choices.len() {
+            choices[pick.choice].clone()
+        } else {
+            silent_choices[pick.choice - choices.len()].clone()
+        };
+        // An external subtitle pick opens the window (it has no external-subs download yet).
+        let external_sub = pick
+            .sub_lang
+            .as_deref()
+            .is_some_and(|c| c.trim().starts_with("ext:"));
+        let confirm =
+            self.settings.show_start_dialog && !cmd.silent && !external_sub && !chosen.silent;
+        if confirm {
+            if self.video_dlg.is_some() {
+                dialogs::raise(ctx, dialogs::dialog_viewport("video-page"));
+                return VideoLookupAnswer::of(lookup::BUSY);
+            }
+            let folder = self.settings.category_dir(Category::Video, &self.downloads);
+            let dialog =
+                crate::videodlg::VideoDialog::for_page(folder, &entry.page, entry.context.clone())
+                    .with_subs(self.settings.video_subs.clone())
+                    .with_lookup(v, choices, pick.choice);
+            self.show_window(ctx);
+            self.video_dlg = Some(dialog);
+            return VideoLookupAnswer::of(lookup::SENT);
+        }
+        let folder = self.settings.category_dir(
+            if chosen.audio {
+                Category::Music
+            } else {
+                Category::Video
+            },
+            &self.downloads,
+        );
+        let title = entry
+            .context
+            .video_title
+            .clone()
+            .filter(|t| !t.trim().is_empty())
+            .unwrap_or_else(|| v.title.clone());
+        let name = format!("{}.{}", aio_engine::naming::sanitize(&title), chosen.ext);
+        let dest = aio_engine::naming::destination(&folder, &name);
+        let subs = match pick.sub_lang.as_deref().map(str::trim) {
+            Some(code) if !code.is_empty() && !code.starts_with("ext:") => aio_tools::video::Subs {
+                langs: vec![code.to_owned()],
+                automatic: pick.sub_auto.unwrap_or(false),
+                embed: self.settings.video_subs.embed,
+            },
+            _ => Default::default(),
+        };
+        let start_now = !self.settings.only_add_to_queue;
+        let page = url::Url::parse(&entry.page)
+            .or_else(|_| url::Url::parse(&entry.context.url.clone().unwrap_or_default()))
+            .unwrap_or_else(|_| url::Url::parse("https://example.com/").unwrap());
+        self.add_video(crate::videodlg::VideoAdd {
+            page,
+            selector: chosen.selector.clone(),
+            dest,
+            size: chosen.size,
+            start_now,
+            context: entry.context.clone(),
+            subs,
+            remember: None,
+        });
+        VideoLookupAnswer::of(if start_now {
+            lookup::STARTED
+        } else {
+            lookup::QUEUED
+        })
     }
 
     /// Options → OK: keep the new settings and act on what changed.
@@ -9212,7 +9617,7 @@ impl App {
             handled = true;
             match inc.reply {
                 Some(reply) => {
-                    let _ = reply.send(self.answer(&inc.cmd));
+                    let _ = reply.send(self.answer(&inc.cmd, ctx));
                 }
                 None => self.handle_command(inc.cmd, ctx),
             }

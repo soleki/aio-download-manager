@@ -253,6 +253,46 @@
       ],
       "type": "object"
     },
+    "ExternalSub": {
+      "description": "An external subtitle track captured from the browser (network request or DOM `<track>`),\ncarried with a video page lookup or download.",
+      "properties": {
+        "ext": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lang": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "origin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "referer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "ListAnswer": {
       "description": "`{\"query\": \"list\"}`: every download, and the total speed.",
       "properties": {
@@ -577,6 +617,13 @@
           "description": "`/exit` (beyond IDM): the running app saves and quits (the installer, before an upgrade\nor an uninstall). Starts nothing when no app runs.",
           "type": "boolean"
         },
+        "external_subs": {
+          "description": "External subtitle tracks captured by the browser extension (`<track>` elements or\nsubtitle network responses) for `video_page` or `video_lookup`.",
+          "items": {
+            "$ref": "#/$defs/ExternalSub"
+          },
+          "type": "array"
+        },
         "final_url": {
           "default": null,
           "description": "From the browser: where its redirects from `url` ended (`url` stays the address asked\nfor, so an expired signed link can be renewed from it).",
@@ -628,6 +675,13 @@
             "null"
           ]
         },
+        "origin": {
+          "description": "The `Origin` its page's player sent with a video's stream or file (`video_page`,\n`video_lookup`), sent again with it, its playlists and each of its pieces.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "page_images": {
           "description": "From the browser: those of `links` that are pictures located on the page (its\n`<img>`s, not links to pictures): Link grabber can hide them as a group.",
           "items": {
@@ -638,6 +692,13 @@
         "page_title": {
           "default": null,
           "description": "From the browser: the title of the page `links` were taken from (its heading, else\nits tab title): the Link Grabber names that page's package by it and saves into a\nfolder of that name, so a thread's pictures land together.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page_url": {
+          "description": "The page a download was started from, as the browser gives it (its tab's address):\nkept with the download, for File Properties and for refreshing an expired link.",
           "type": [
             "string",
             "null"
@@ -794,9 +855,38 @@
             "null"
           ]
         },
+        "video_lookup": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VideoLookup"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "From the browser's quality menu over a video (the button's click): look this video up\nwith yt-dlp, off the window, and answer at once with a token to ask about it\n([`api::VideoLookupAnswer`], `pending`). The browser's request context (`referer`,\n`cookies`, `cookie_jar`, `user_agent`, `private`) goes with it and stays the look-up's."
+        },
         "video_page": {
           "default": null,
           "description": "From the browser's download button over a video: open the Download video window for this\npage (its address; an embedded player's own).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "video_pick": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VideoPick"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The quality menu: download the choice made there, with the look-up's own selector and\ncontext (`private` must be the look-up's); answered `started` or `queued`, or\n`use-window` when it can't be (the Download video window then does it)."
+        },
+        "video_poll": {
+          "description": "The quality menu: how is the look-up of this token going (`pending`, `ready` with the\nchoices, `failed`, `list`, `gone`)?",
           "type": [
             "string",
             "null"
@@ -832,6 +922,284 @@
         "id",
         "why"
       ],
+      "type": "object"
+    },
+    "VideoChoice": {
+      "description": "One quality the browser's quality menu offers.",
+      "properties": {
+        "approx": {
+          "description": "`size` is an estimate (a stream's bitrate times its length, a conversion's), shown as\nabout (\"~532 MB\"); otherwise it is the bytes of exactly the streams this downloads (#801).",
+          "type": "boolean"
+        },
+        "audio": {
+          "default": false,
+          "description": "Only the sound (an audio file, a conversion to MP3, Opus or FLAC): the menu lists these\napart from the videos. False from an app older than the field.",
+          "type": "boolean"
+        },
+        "codec": {
+          "description": "The picture's codec as people name it: `AV1`, `VP9`, `H.264`, `H.265`… (#755). None\nfrom an app older than the field.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "compatible": {
+          "description": "The most compatible choice (#1439): an H.264 picture with AAC sound in an MP4, which\nevery video editor, TV and phone plays; the menu says so beside its height. False from\nan app older than the field.",
+          "type": "boolean"
+        },
+        "ext": {
+          "default": "",
+          "description": "The file's type (`mp4`, `mp3`).",
+          "type": "string"
+        },
+        "fps": {
+          "description": "Frames a second, rounded (an app older than #755 said it only above 31).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "height": {
+          "description": "The picture's height in pixels (the button's chip: 1080p, 4K); none for the sound, or a\nfile known only by its type.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "kbps": {
+          "description": "The sound's bitrate in kbit/s, for the sound as the site has it.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "label": {
+          "default": "",
+          "description": "What the menu shows (\"720p mp4\"), in AIO's language.",
+          "type": "string"
+        },
+        "language": {
+          "description": "The language of its sound, in AIO's words (#1961: \"Deutsch · German\", \"English,\noriginal\"), when the video's sound comes in several; none for one language, and from an\napp older than the field.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "original": {
+          "description": "The sound as the site sends it (not converted): the button's list says \"original\".",
+          "type": "boolean"
+        },
+        "range": {
+          "description": "The picture's dynamic range when worth saying: `HDR`, `Dolby Vision`, or `SDR` beside an\nHDR choice of the same height (#755).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "silent": {
+          "description": "The picture alone, without its sound (#1735: \"Video only, no sound\"), in its own file\n(`ext`). Sent only to a menu that asked for them ([`crate::VideoLookup::silent`]), after\nevery other choice.",
+          "type": "boolean"
+        },
+        "size": {
+          "default": null,
+          "description": "Bytes, exact or estimated (`approx`); null when unknown.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "VideoLookup": {
+      "description": "The video the browser's quality menu asks about ([`Command::video_lookup`]).",
+      "properties": {
+        "address": {
+          "default": "",
+          "description": "What yt-dlp looks up: the video's own file or its stream's manifest when the page plays\none, else the page.",
+          "type": "string"
+        },
+        "silent": {
+          "description": "The asking menu lists the picture without its sound (#1735, \"Video only, no sound\"): its\nlines follow the others in the answer's `choices` ([`api::VideoChoice::silent`]). An older\nextension doesn't ask, and gets the list it always had.",
+          "type": "boolean"
+        },
+        "store_id": {
+          "default": null,
+          "description": "The browser's cookie store the page is in (Firefox's containers): a choice is only taken\nfrom the same one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "default": null,
+          "description": "The title of the page the button was clicked on, as [`Command::video_title`] has it: a\nvideo yt-dlp knows only by its address is named by it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "VideoLookupAnswer": {
+      "description": "The browser's quality menu (`video_lookup`, `video_poll`, `video_pick`): where a look-up is,\nor what became of a choice. Answered whatever the automation API's switch (the browser's\nhost asks, not a program).",
+      "properties": {
+        "choices": {
+          "description": "`ready`: the qualities to choose from, labelled in AIO's language; `video_pick` takes a\nplace in this list.",
+          "items": {
+            "$ref": "#/$defs/VideoChoice"
+          },
+          "type": "array"
+        },
+        "default_sub": {
+          "description": "`ready`: preselected subtitle code matching the user's previous choice, if present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message": {
+          "description": "`failed` with [`lookup::ERROR`]: why, in AIO's words and language.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VideoNotice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`ready` (and `failed` with [`lookup::NO_CHOICES`]): what the look-up lacked and how to\nmend it, shown with the choices (#852: YouTube's qualities need a JavaScript runtime).\nNone from an app older than the field."
+        },
+        "reason": {
+          "description": "`failed`: [`lookup::NO_YTDLP`], [`lookup::NO_CHOICES`] or [`lookup::ERROR`].",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "default": "",
+          "description": "One of [`lookup`]'s states.",
+          "type": "string"
+        },
+        "subtitles": {
+          "description": "`ready`: subtitle tracks offered for this video (uploader, browser-captured external,\nand automatic captions).",
+          "items": {
+            "$ref": "#/$defs/VideoSubtitle"
+          },
+          "type": "array"
+        },
+        "title": {
+          "description": "`ready`: the video's title, the file's name: the page's when yt-dlp knows the video only\nby its address, as the Download video window names it ([`crate::Command::video_title`]).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "token": {
+          "description": "`pending` and `ready`: the look-up's token, to ask about it and to pick from it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "VideoNotice": {
+      "description": "A word in the browser's quality menu on what the look-up lacked (#852), in AIO's language.",
+      "properties": {
+        "link": {
+          "default": "",
+          "description": "The link's words (\"How to install one\").",
+          "type": "string"
+        },
+        "text": {
+          "default": "",
+          "description": "What is wrong and what to do (\"YouTube needs a JavaScript runtime…\").",
+          "type": "string"
+        },
+        "url": {
+          "default": "",
+          "description": "The help page it opens, on AIO's website.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "VideoPick": {
+      "description": "A choice made in the browser's quality menu ([`Command::video_pick`]).",
+      "properties": {
+        "choice": {
+          "default": 0,
+          "description": "The choice's place in the look-up's `choices`.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "store_id": {
+          "default": null,
+          "description": "The cookie store the choice was made in: the look-up's, or it isn't taken.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sub_auto": {
+          "description": "Whether the selected subtitle is an automatic caption track.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sub_lang": {
+          "description": "Selected subtitle code from [`api::VideoLookupAnswer::subtitles`] (`\"\"` or None for default/none).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "token": {
+          "default": "",
+          "description": "The look-up's token.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "VideoSubtitle": {
+      "description": "One subtitle track offered by the browser's quality menu.",
+      "properties": {
+        "automatic": {
+          "description": "Site-generated automatic captions rather than uploader/external subtitles.",
+          "type": "boolean"
+        },
+        "code": {
+          "default": "",
+          "description": "Language or synthetic external subtitle code (`en`, `tr`, `ext:0`).",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "description": "Human-readable label (`English`, `Türkçe (VTT)`).",
+          "type": "string"
+        }
+      },
       "type": "object"
     }
   },

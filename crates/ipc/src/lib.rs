@@ -108,6 +108,33 @@ pub struct Command {
     pub video_title: Option<String>,
     /// From that button's menu: never show it on this site (a host name) again.
     pub panel_hide_site: Option<String>,
+    /// From the browser's quality menu over a video (the button's click): look this video up
+    /// with yt-dlp, off the window, and answer at once with a token to ask about it
+    /// ([`api::VideoLookupAnswer`], `pending`). The browser's request context (`referer`,
+    /// `cookies`, `cookie_jar`, `user_agent`, `private`) goes with it and stays the look-up's.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub video_lookup: Option<VideoLookup>,
+    /// The quality menu: how is the look-up of this token going (`pending`, `ready` with the
+    /// choices, `failed`, `list`, `gone`)?
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub video_poll: Option<String>,
+    /// The quality menu: download the choice made there, with the look-up's own selector and
+    /// context (`private` must be the look-up's); answered `started` or `queued`, or
+    /// `use-window` when it can't be (the Download video window then does it).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub video_pick: Option<VideoPick>,
+    /// External subtitle tracks captured by the browser extension (`<track>` elements or
+    /// subtitle network responses) for `video_page` or `video_lookup`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub external_subs: Vec<ExternalSub>,
+    /// The page a download was started from, as the browser gives it (its tab's address):
+    /// kept with the download, for File Properties and for refreshing an expired link.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page_url: Option<String>,
+    /// The `Origin` its page's player sent with a video's stream or file (`video_page`,
+    /// `video_lookup`), sent again with it, its playlists and each of its pieces.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub origin: Option<String>,
     /// From the browser's right-click menu: the links of a page or a selection, offered in the
     /// list window to pick from (the browser's `referer` and `cookies` go with them).
     pub links: Vec<String>,
@@ -189,6 +216,62 @@ pub const RECENT_ACTS: [&str; 10] = [
     "clear-done",
 ];
 
+/// The video the browser's quality menu asks about ([`Command::video_lookup`]).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default)]
+pub struct VideoLookup {
+    /// What yt-dlp looks up: the video's own file or its stream's manifest when the page plays
+    /// one, else the page.
+    pub address: String,
+    /// The title of the page the button was clicked on, as [`Command::video_title`] has it: a
+    /// video yt-dlp knows only by its address is named by it.
+    pub title: Option<String>,
+    /// The browser's cookie store the page is in (Firefox's containers): a choice is only taken
+    /// from the same one.
+    pub store_id: Option<String>,
+    /// The asking menu lists the picture without its sound (#1735, "Video only, no sound"): its
+    /// lines follow the others in the answer's `choices` ([`api::VideoChoice::silent`]). An older
+    /// extension doesn't ask, and gets the list it always had.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub silent: bool,
+}
+
+/// An external subtitle track captured from the browser (network request or DOM `<track>`),
+/// carried with a video page lookup or download.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default)]
+pub struct ExternalSub {
+    pub url: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lang: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ext: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub referer: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub origin: Option<String>,
+}
+
+/// A choice made in the browser's quality menu ([`Command::video_pick`]).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default)]
+pub struct VideoPick {
+    /// The look-up's token.
+    pub token: String,
+    /// The choice's place in the look-up's `choices`.
+    pub choice: usize,
+    /// The cookie store the choice was made in: the look-up's, or it isn't taken.
+    pub store_id: Option<String>,
+    /// Selected subtitle code from [`api::VideoLookupAnswer::subtitles`] (`""` or None for default/none).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sub_lang: Option<String>,
+    /// Whether the selected subtitle is an automatic caption track.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sub_auto: Option<bool>,
+}
+
 /// One cookie as the browser keeps it (`cookies.getAll`'s fields, under the extension's names
 /// too: `hostOnly`, `expirationDate`).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
@@ -216,6 +299,9 @@ impl Command {
             || self.api.is_some()
             || self.action.is_some()
             || self.pair
+            || self.video_lookup.is_some()
+            || self.video_poll.is_some()
+            || self.video_pick.is_some()
             || self.recent.is_some()
             || self.recent_act.is_some()
     }

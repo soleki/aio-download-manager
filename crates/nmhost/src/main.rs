@@ -135,6 +135,19 @@ struct Message {
     recent: Option<aio_ipc::RecentAsk>,
     /// That list's buttons: one download acted on.
     download_act: Option<aio_ipc::RecentAct>,
+    /// The video button's quality menu: look this video up (with the message's `cookies`,
+    /// `cookieJar`, `userAgent` and `private`), ask how it goes, download the choice made. Under
+    /// their own keys, with no `url`: an older host refuses them without effect.
+    video_lookup: Option<LookupAsk>,
+    video_poll: Option<PollAsk>,
+    video_pick: Option<PickAsk>,
+    /// With `video` and `videoLookup`: what the browser sent with `src` as its page's player
+    /// asked for it (#900), sent again with it and each of its pieces. An older extension sends
+    /// none: the page is the stream's Referer then, as before.
+    fetched_with: FetchedWith,
+    /// External subtitle tracks captured by the extension (network requests and `<track>` elements)
+    /// for `video` and `videoLookup`.
+    subs: Vec<SubIn>,
     /// The toolbar button: leave this site (a host name) to the browser.
     exclude_site: Option<String>,
     /// The toolbar button: bring AIO Download Manager's window up.
@@ -143,6 +156,129 @@ struct Message {
     /// `rules`) without asking about it: for AIO's log. Under its own key, with no `url`: an
     /// older host takes it for an address it can't download, and hands nothing over.
     declined: Option<Notice>,
+}
+
+/// The headers the browser sent with a stream (`Message::fetched_with`): its Referer and Origin.
+#[derive(Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+struct FetchedWith {
+    referer: Option<String>,
+    origin: Option<String>,
+}
+
+impl FetchedWith {
+    /// The Referer for `src` (some) fetched from `page`: the one the browser sent, else the page.
+    /// None without `src` (the page itself is looked up).
+    fn referer(&self, src: Option<&str>, page: &str) -> Option<String> {
+        src?;
+        Some(
+            web_header(self.referer.as_deref())
+                .unwrap_or(page)
+                .to_owned(),
+        )
+    }
+
+    /// The Origin the browser sent with `src`, if any (only with `src`).
+    fn origin(&self, src: Option<&str>) -> Option<String> {
+        src?;
+        web_header(self.origin.as_deref()).map(str::to_owned)
+    }
+}
+
+/// `v` when it is a web address fit for a header (http or https, no space or control character,
+/// at most 8 KB): what the extension takes from the browser's own request.
+fn web_header(v: Option<&str>) -> Option<&str> {
+    v.map(str::trim).filter(|v| {
+        (v.starts_with("http://") || v.starts_with("https://"))
+            && v.len() <= 8192
+            && !v.chars().any(|c| c.is_whitespace() || c.is_control())
+    })
+}
+
+/// An external subtitle track sent by the extension (`Message::subs`).
+#[derive(Debug, Default, Deserialize, PartialEq)]
+#[serde(default, rename_all = "camelCase")]
+struct SubIn {
+    url: String,
+    lang: Option<String>,
+    name: Option<String>,
+    ext: Option<String>,
+    referer: Option<String>,
+    origin: Option<String>,
+}
+
+/// Validates and bounds browser-captured external subtitles (`http(s)` URLs only, keeping
+/// local/network addresses allowed only when the page itself is local, capped at 32 entries).
+fn clean_subs(subs: &[SubIn], page: &str) -> Vec<aio_ipc::ExternalSub> {
+    let field = |s: &Option<String>, max: usize| {
+        s.as_deref()
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+            .map(|v| clean(v, max))
+    };
+    let local = |u: &str| -> bool {
+        let h = aio_ipc::capture::host_of(u);
+        h.eq_ignore_ascii_case("localhost")
+            || h.parse::<std::net::IpAddr>().is_ok_and(|ip| match ip {
+                std::net::IpAddr::V4(v4) => {
+                    v4.is_loopback() || v4.is_private() || v4.is_unspecified()
+                }
+                std::net::IpAddr::V6(v6) => {
+                    v6.is_loopback() || v6.is_unique_local() || v6.is_unspecified()
+                }
+            })
+    };
+    subs.iter()
+        .filter_map(|s| {
+            let url = web_header(Some(&s.url))?;
+            if local(url) && !local(page) {
+                return None;
+            }
+            Some(aio_ipc::ExternalSub {
+                url: url.to_owned(),
+                lang: field(&s.lang, 32),
+                name: field(&s.name, 120),
+                ext: field(&s.ext, 12).map(|e| e.to_ascii_lowercase()),
+                referer: web_header(s.referer.as_deref()).map(str::to_owned),
+                origin: web_header(s.origin.as_deref()).map(str::to_owned),
+            })
+        })
+        .take(32)
+        .collect()
+}
+
+/// The quality menu's look-up: the video's page (as the button's click sends it), the video's
+/// own file or its stream's manifest when the page plays one (`src`), the page's title, the
+/// page's referrer, and the cookie store the tab is in (Firefox's containers).
+#[derive(Debug, Default, Deserialize, PartialEq)]
+#[serde(default, rename_all = "camelCase")]
+struct LookupAsk {
+    page: String,
+    src: Option<String>,
+    title: Option<String>,
+    referrer: Option<String>,
+    store_id: Option<String>,
+    /// The menu lists the picture without its sound too (#1735).
+    silent: bool,
+}
+
+/// The quality menu: how is the look-up of `token` going?
+#[derive(Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+struct PollAsk {
+    token: String,
+}
+
+/// The quality menu: the choice at `choice` of look-up `token`, made in a tab of cookie store
+/// `store_id` (the message's `private` says whether in a private window).
+#[derive(Debug, Default, Deserialize, PartialEq)]
+#[serde(default, rename_all = "camelCase")]
+struct PickAsk {
+    token: String,
+    choice: usize,
+    store_id: Option<String>,
+    sub_lang: Option<String>,
+    sub_auto: Option<bool>,
 }
 
 /// A download the extension left to the browser: why (a `Declined` code, or `site-access`:
@@ -212,12 +348,29 @@ struct Reply {
     /// (it didn't answer in time).
     #[serde(skip_serializing_if = "Option::is_none")]
     app_state: Option<&'static str>,
+    /// For `hello` and `rules`: this host and its app have the button's quality menu (they are
+    /// installed together); without it the extension never asks for one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    video_lookup: Option<bool>,
+    /// The quality menu's answer: where the look-up is, or what became of the choice. Its
+    /// states are never a `why`: they say nothing of whether AIO is reachable.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    lookup: Option<aio_ipc::api::VideoLookupAnswer>,
 }
 
 impl Reply {
     fn done() -> Reply {
         Reply {
             ok: true,
+            ..Default::default()
+        }
+    }
+
+    /// The quality menu's answer.
+    fn lookup(answer: aio_ipc::api::VideoLookupAnswer) -> Reply {
+        Reply {
+            ok: true,
+            lookup: Some(answer),
             ..Default::default()
         }
     }
@@ -258,6 +411,244 @@ fn browser(m: &Message) -> &'static str {
 }
 
 /// The answer to one message, under `rules` (the app's saved Options).
+/// Which part of the quality menu a message is, if it is one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum MenuAsk {
+    Lookup,
+    Poll,
+    Pick,
+}
+
+/// The quality menu's message `m` is, if it is one.
+fn menu_ask(m: &Message) -> Option<MenuAsk> {
+    if m.video_lookup.is_some() {
+        Some(MenuAsk::Lookup)
+    } else if m.video_poll.is_some() {
+        Some(MenuAsk::Poll)
+    } else if m.video_pick.is_some() {
+        Some(MenuAsk::Pick)
+    } else {
+        None
+    }
+}
+
+/// The longest page title passed on (the extension cuts it there too).
+const TITLE_MAX: usize = 300;
+/// The longest look-up token taken (the app's are 64 hex digits).
+const TOKEN_MAX: usize = 128;
+/// The longest page address kept with a download.
+const PAGE_MAX: usize = 8192;
+
+/// The app's command for one of the quality menu's messages, or, without asking the app, its
+/// answer's state: `use-window` for a page not on the web (or a choice without a token), `off`
+/// where the button is off (Options' rules, as `panel` asks), `gone` for a question without a
+/// token. Each command says `startup` too: an older app, which knows none of them, takes it for
+/// its startup entry's and opens nothing (a bare command would bring its window up).
+fn menu_command(
+    ask: MenuAsk,
+    m: &Message,
+    rules: &aio_ipc::capture::CaptureRules,
+    browser: &str,
+) -> Result<aio_ipc::Command, &'static str> {
+    use aio_ipc::api::lookup;
+    let token =
+        |t: &str| Some(t.trim().to_owned()).filter(|t| !t.is_empty() && t.len() <= TOKEN_MAX);
+    let store = |s: &Option<String>| s.clone().filter(|s| !s.trim().is_empty());
+    let cmd = match ask {
+        MenuAsk::Lookup => {
+            let l = m.video_lookup.as_ref().ok_or(lookup::USE_WINDOW)?;
+            let web = |s: &str| s.starts_with("http://") || s.starts_with("https://");
+            if !web(&l.page) {
+                return Err(lookup::USE_WINDOW);
+            }
+            if !rules.panel_on(&l.page, browser) {
+                return Err(lookup::OFF);
+            }
+            // As the button's click (`video_command`): the video clicked, its own file when
+            // there is one, fetched as from its page, with the page's title (a video yt-dlp
+            // knows only by its address is named by it, #345).
+            let src = l.src.clone().filter(|s| web(s));
+            let referer = match &src {
+                Some(s) => m.fetched_with.referer(Some(s), &l.page),
+                None => l.referrer.clone().filter(|r| !r.is_empty()),
+            };
+            let origin = m.fetched_with.origin(src.as_deref());
+            let title = l
+                .title
+                .as_deref()
+                .map(str::trim)
+                .filter(|t| !t.is_empty())
+                .map(|t| t.chars().take(TITLE_MAX).collect());
+            aio_ipc::Command {
+                video_lookup: Some(aio_ipc::VideoLookup {
+                    address: src.unwrap_or_else(|| l.page.clone()),
+                    title,
+                    store_id: store(&l.store_id),
+                    silent: l.silent,
+                }),
+                // The page it was picked on (#607): a stream's address is often signed for each
+                // load of it, so the app knows the same video picked again by its page.
+                page_url: Some(l.page.clone()).filter(|p| p.len() <= PAGE_MAX),
+                referer,
+                origin,
+                cookies: m.cookies.clone().filter(|c| !c.is_empty()),
+                cookie_jar: m.cookie_jar.clone(),
+                user_agent: m.user_agent.clone(),
+                private: m.private,
+                external_subs: clean_subs(&m.subs, &l.page),
+                ..Default::default()
+            }
+        }
+        MenuAsk::Poll => {
+            let p = m.video_poll.as_ref().ok_or(lookup::GONE)?;
+            aio_ipc::Command {
+                video_poll: Some(token(&p.token).ok_or(lookup::GONE)?),
+                ..Default::default()
+            }
+        }
+        MenuAsk::Pick => {
+            let p = m.video_pick.as_ref().ok_or(lookup::USE_WINDOW)?;
+            aio_ipc::Command {
+                video_pick: Some(aio_ipc::VideoPick {
+                    token: token(&p.token).ok_or(lookup::USE_WINDOW)?,
+                    choice: p.choice,
+                    store_id: store(&p.store_id),
+                    sub_lang: p
+                        .sub_lang
+                        .as_deref()
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty() && s.len() <= 64)
+                        .map(str::to_owned),
+                    sub_auto: p.sub_auto,
+                }),
+                private: m.private,
+                ..Default::default()
+            }
+        }
+    };
+    Ok(aio_ipc::Command {
+        startup: true,
+        ..cmd
+    })
+}
+
+/// The log line for a look-up the quality menu asked for: the video's site (not its address,
+/// which may carry a signed link's keys) and how it went. A private window's site is left out,
+/// as in [`left_line`]: the log outlives the window.
+fn lookup_line(browser: &str, page: &str, private: bool, state: &str) -> String {
+    let site = if private {
+        "a private window's video".to_owned()
+    } else {
+        let h = aio_ipc::capture::host_of(page);
+        if h.is_empty() {
+            "a video".to_owned()
+        } else {
+            h
+        }
+    };
+    format!("browser integration: {browser}'s download video menu: {site}: {state}")
+}
+
+/// One of the quality menu's messages, asked of the running app (never started for it: a menu
+/// over a video isn't worth starting AIO unseen; the button's click does that).
+fn quality_menu(
+    ask: MenuAsk,
+    m: &Message,
+    rules: &aio_ipc::capture::CaptureRules,
+    browser: &str,
+) -> Reply {
+    let cmd = match menu_command(ask, m, rules, browser) {
+        Ok(cmd) => cmd,
+        Err(state) => return Reply::lookup(aio_ipc::api::VideoLookupAnswer::of(state)),
+    };
+    // The choice brings its download's progress window up: the app may bring it to the front
+    // (Windows only, as in `deliver`: Linux and macOS have no foreground lock for a host to
+    // lift). A look-up and the questions about it open nothing.
+    #[cfg(windows)]
+    if ask == MenuAsk::Pick
+        && let Some(pid) = aio_ipc::app_pid()
+    {
+        win32::allow_foreground(pid);
+    }
+    let token = cmd.video_poll.clone().unwrap_or_default();
+    let ask_app = || menu_answer(ask, aio_ipc::request_checked(&cmd), &token);
+    let answer = match ask {
+        MenuAsk::Poll => until_settled(ask_app, POLL_WAIT, POLL_EVERY),
+        MenuAsk::Lookup | MenuAsk::Pick => ask_app(),
+    };
+    if let Some(l) = &cmd.video_lookup {
+        log_line(&lookup_line(browser, &l.address, m.private, &answer.state));
+    }
+    Reply::lookup(answer)
+}
+
+/// How long a question about a look-up waits here while it runs, asking the app again every
+/// [`POLL_EVERY`]: the browser then asks about once every 1.5 s while yt-dlp works (a host
+/// started for each question), and hears of the answer within a tenth of a second of it.
+const POLL_WAIT: std::time::Duration = std::time::Duration::from_millis(1500);
+const POLL_EVERY: std::time::Duration = std::time::Duration::from_millis(100);
+
+/// `ask`'s answer once it is no longer `pending`, asked again every `every`, for `wait` at most
+/// (then `pending` as it is).
+fn until_settled(
+    ask_app: impl FnMut() -> aio_ipc::api::VideoLookupAnswer,
+    wait: std::time::Duration,
+    every: std::time::Duration,
+) -> aio_ipc::api::VideoLookupAnswer {
+    let start = std::time::Instant::now();
+    until_settled_on(ask_app, wait, every, || start.elapsed(), std::thread::sleep)
+}
+
+/// [`until_settled`] on any clock: `elapsed` is the time since the first question, `sleep` waits.
+/// The tests run it on a clock of their own, so how often it asks doesn't depend on how
+/// busy the machine is (a loaded CI runner oversleeps and asks less often).
+fn until_settled_on(
+    mut ask: impl FnMut() -> aio_ipc::api::VideoLookupAnswer,
+    wait: std::time::Duration,
+    every: std::time::Duration,
+    elapsed: impl Fn() -> std::time::Duration,
+    mut sleep: impl FnMut(std::time::Duration),
+) -> aio_ipc::api::VideoLookupAnswer {
+    loop {
+        let answer = ask();
+        if answer.state != aio_ipc::api::lookup::PENDING || elapsed() + every > wait {
+            return answer;
+        }
+        sleep(every);
+    }
+}
+
+/// The app's answer to the quality menu's `ask` (`token`: the look-up a question is about), or
+/// what its absence means. No app running, no answer, a refusal (`denied`, `gone`,
+/// `too-large`), or `ok` (an older app, which knows no quality menu): a look-up or a choice is
+/// left to the Download video window (`use-window`). `timeout` is different: the app's port
+/// says it only after handing the command over (`aio_ipc`'s server queues it, then waits for
+/// the answer), so the app has it and will act on it. A choice is then `sent` (downloading
+/// soon; the Download video window would download it twice), a look-up `busy` (its yt-dlp is
+/// running; another window would start another), and a question `pending` again. Anything
+/// else a question gets is `gone`.
+fn menu_answer(
+    ask: MenuAsk,
+    got: Result<String, aio_ipc::SendError>,
+    token: &str,
+) -> aio_ipc::api::VideoLookupAnswer {
+    use aio_ipc::api::{VideoLookupAnswer, lookup};
+    if let Ok(line) = &got
+        && let Ok(answer) = serde_json::from_str::<VideoLookupAnswer>(line)
+        && !answer.state.is_empty()
+    {
+        return answer;
+    }
+    let timeout = matches!(&got, Ok(l) if l.trim() == "timeout");
+    match ask {
+        MenuAsk::Poll if timeout => VideoLookupAnswer::pending(token),
+        MenuAsk::Poll => VideoLookupAnswer::of(lookup::GONE),
+        MenuAsk::Pick if timeout => VideoLookupAnswer::of(lookup::SENT),
+        MenuAsk::Lookup if timeout => VideoLookupAnswer::of(lookup::BUSY),
+        MenuAsk::Lookup | MenuAsk::Pick => VideoLookupAnswer::of(lookup::USE_WINDOW),
+    }
+}
+
 /// The toolbar button's question as the app gets it: its search, limit and icon size within
 /// bounds. `startup` too, as the quality menu's commands say it: an older app, which knows no
 /// list, takes the command for its startup entry's and opens nothing (a bare command would
@@ -401,6 +792,7 @@ fn answer(m: Message, rules: &aio_ipc::capture::CaptureRules) -> Reply {
             min_kb: Some(rules.capture_min_kb),
             torrents: Some(rules.takes_torrents()),
             magnets: Some(rules.takes_magnets()),
+            video_lookup: Some(true),
             capture_off: rules.capture_off(browser).map(|d| d.code()),
             ..Default::default()
         };
@@ -416,6 +808,10 @@ fn answer(m: Message, rules: &aio_ipc::capture::CaptureRules) -> Reply {
     }
     if let Some(act) = &m.download_act {
         return recent_act(act, browser);
+    }
+    // The video button's quality menu: asked of a running app only, answered in `lookup`.
+    if let Some(ask) = menu_ask(&m) {
+        return quality_menu(ask, &m, rules, browser);
     }
     // The video button: asked about, clicked, its menu. What it sends goes to the app (started
     // if need be), which opens its window or keeps the setting.

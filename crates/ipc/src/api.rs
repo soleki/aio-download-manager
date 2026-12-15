@@ -270,6 +270,190 @@ pub mod recent_why {
     pub const UNKNOWN: &str = "unknown";
 }
 
+/// The browser's quality menu (`video_lookup`, `video_poll`, `video_pick`): where a look-up is,
+/// or what became of a choice. Answered whatever the automation API's switch (the browser's
+/// host asks, not a program).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(default)]
+pub struct VideoLookupAnswer {
+    /// One of [`lookup`]'s states.
+    pub state: String,
+    /// `pending` and `ready`: the look-up's token, to ask about it and to pick from it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub token: Option<String>,
+    /// `ready`: the video's title, the file's name: the page's when yt-dlp knows the video only
+    /// by its address, as the Download video window names it ([`crate::Command::video_title`]).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    /// `ready`: the qualities to choose from, labelled in AIO's language; `video_pick` takes a
+    /// place in this list.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub choices: Vec<VideoChoice>,
+    /// `failed`: [`lookup::NO_YTDLP`], [`lookup::NO_CHOICES`] or [`lookup::ERROR`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    /// `failed` with [`lookup::ERROR`]: why, in AIO's words and language.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+    /// `ready` (and `failed` with [`lookup::NO_CHOICES`]): what the look-up lacked and how to
+    /// mend it, shown with the choices (#852: YouTube's qualities need a JavaScript runtime).
+    /// None from an app older than the field.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notice: Option<VideoNotice>,
+    /// `ready`: subtitle tracks offered for this video (uploader, browser-captured external,
+    /// and automatic captions).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub subtitles: Vec<VideoSubtitle>,
+    /// `ready`: preselected subtitle code matching the user's previous choice, if present.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_sub: Option<String>,
+}
+
+/// One subtitle track offered by the browser's quality menu.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(default)]
+pub struct VideoSubtitle {
+    /// Language or synthetic external subtitle code (`en`, `tr`, `ext:0`).
+    pub code: String,
+    /// Human-readable label (`English`, `Türkçe (VTT)`).
+    pub label: String,
+    /// Site-generated automatic captions rather than uploader/external subtitles.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub automatic: bool,
+}
+
+/// A word in the browser's quality menu on what the look-up lacked (#852), in AIO's language.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(default)]
+pub struct VideoNotice {
+    /// What is wrong and what to do ("YouTube needs a JavaScript runtime…").
+    pub text: String,
+    /// The link's words ("How to install one").
+    pub link: String,
+    /// The help page it opens, on AIO's website.
+    pub url: String,
+}
+
+/// One quality the browser's quality menu offers.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(default)]
+pub struct VideoChoice {
+    /// What the menu shows ("720p mp4"), in AIO's language.
+    pub label: String,
+    /// The file's type (`mp4`, `mp3`).
+    pub ext: String,
+    /// Bytes, exact or estimated (`approx`); null when unknown.
+    pub size: Option<u64>,
+    /// Only the sound (an audio file, a conversion to MP3, Opus or FLAC): the menu lists these
+    /// apart from the videos. False from an app older than the field.
+    pub audio: bool,
+    /// The picture's height in pixels (the button's chip: 1080p, 4K); none for the sound, or a
+    /// file known only by its type.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub height: Option<u32>,
+    /// Frames a second, rounded (an app older than #755 said it only above 31).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fps: Option<u32>,
+    /// The sound's bitrate in kbit/s, for the sound as the site has it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kbps: Option<u32>,
+    /// The sound as the site sends it (not converted): the button's list says "original".
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub original: bool,
+    /// The picture's codec as people name it: `AV1`, `VP9`, `H.264`, `H.265`… (#755). None
+    /// from an app older than the field.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub codec: Option<String>,
+    /// The picture's dynamic range when worth saying: `HDR`, `Dolby Vision`, or `SDR` beside an
+    /// HDR choice of the same height (#755).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub range: Option<String>,
+    /// `size` is an estimate (a stream's bitrate times its length, a conversion's), shown as
+    /// about ("~532 MB"); otherwise it is the bytes of exactly the streams this downloads (#801).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub approx: bool,
+    /// The most compatible choice (#1439): an H.264 picture with AAC sound in an MP4, which
+    /// every video editor, TV and phone plays; the menu says so beside its height. False from
+    /// an app older than the field.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub compatible: bool,
+    /// The language of its sound, in AIO's words (#1961: "Deutsch · German", "English,
+    /// original"), when the video's sound comes in several; none for one language, and from an
+    /// app older than the field.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
+    /// The picture alone, without its sound (#1735: "Video only, no sound"), in its own file
+    /// (`ext`). Sent only to a menu that asked for them ([`crate::VideoLookup::silent`]), after
+    /// every other choice.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub silent: bool,
+}
+
+/// [`VideoLookupAnswer::state`]'s values, and [`VideoLookupAnswer::reason`]'s.
+pub mod lookup {
+    /// Still looking (`token` to ask again).
+    pub const PENDING: &str = "pending";
+    /// Found: `title` and `choices`.
+    pub const READY: &str = "ready";
+    /// Not found: `reason`, with `message` for an error.
+    pub const FAILED: &str = "failed";
+    /// The page is a list of videos (a playlist, a channel): chosen in AIO's window.
+    pub const LIST: &str = "list";
+    /// Two look-ups are running already.
+    pub const BUSY: &str = "busy";
+    /// The video button is off on this site (Options' rules).
+    pub const OFF: &str = "off";
+    /// No such token (never given, or forgotten after 10 minutes).
+    pub const GONE: &str = "gone";
+    /// The Download video window does it instead (AIO not running, an older AIO, a Google Drive
+    /// file, AIO without a window, a choice that doesn't fit its look-up).
+    pub const USE_WINDOW: &str = "use-window";
+    /// The choice is downloading.
+    pub const STARTED: &str = "started";
+    /// The choice was added to the queue (Options: "only add to the queue").
+    pub const QUEUED: &str = "queued";
+    /// AIO took the choice, and it isn't a new download: it is in the list already in that
+    /// quality (Options' "If a duplicate download link is added": that one was opened or
+    /// resumed, or AIO asks what to do in its own window). From the browser's host: AIO didn't
+    /// say in time what became of it (`timeout`); the command is in its queue and will run.
+    /// Either way the Download video window mustn't do it a second time; the extension takes it
+    /// for `started`.
+    pub const SENT: &str = "sent";
+    /// `failed`: yt-dlp isn't installed.
+    pub const NO_YTDLP: &str = "no-ytdlp";
+    /// `failed`: the page has nothing this can download.
+    pub const NO_CHOICES: &str = "no-choices";
+    /// `failed`: yt-dlp couldn't look it up (`message` says why).
+    pub const ERROR: &str = "error";
+}
+
+impl VideoLookupAnswer {
+    /// An answer that is only a state.
+    pub fn of(state: &str) -> VideoLookupAnswer {
+        VideoLookupAnswer {
+            state: state.into(),
+            ..Default::default()
+        }
+    }
+
+    /// Still looking up `token`.
+    pub fn pending(token: &str) -> VideoLookupAnswer {
+        VideoLookupAnswer {
+            token: Some(token.into()),
+            ..VideoLookupAnswer::of(lookup::PENDING)
+        }
+    }
+
+    /// Not found, for `reason` (with `message` for an error).
+    pub fn failed(reason: &str, message: Option<String>) -> VideoLookupAnswer {
+        VideoLookupAnswer {
+            reason: Some(reason.into()),
+            message,
+            ..VideoLookupAnswer::of(lookup::FAILED)
+        }
+    }
+}
+
 /// `{"action": …, "ids": […]}`: what was done, and what was skipped and why.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, JsonSchema)]
 pub struct ActAnswer {
@@ -343,6 +527,7 @@ pub fn schema() -> serde_json::Value {
     let _ = generator.subschema_for::<AddAnswer>();
     let _ = generator.subschema_for::<RecentAnswer>();
     let _ = generator.subschema_for::<RecentActAnswer>();
+    let _ = generator.subschema_for::<VideoLookupAnswer>();
     let _ = generator.subschema_for::<PairAnswer>();
     let _ = generator.subschema_for::<ErrorAnswer>();
     let defs = generator.take_definitions(true);

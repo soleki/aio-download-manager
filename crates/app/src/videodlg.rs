@@ -166,6 +166,17 @@ impl VideoDialog {
         self
     }
 
+    /// A look-up already done elsewhere (the browser quality menu's pick with "Show start
+    /// download dialog" on): the choices as offered there, this one chosen.
+    pub fn with_lookup(mut self, video: Video, choices: Vec<Choice>, chosen: usize) -> Self {
+        self.video = Some((video, choices));
+        self.chosen = chosen;
+        self.looked_up = self.page.trim().to_owned();
+        self.auto_look = false;
+        self.name_from_choice();
+        self
+    }
+
     /// Opened for `page` (Add URL was given a video's page, or the browser's button was
     /// clicked with `context`): looks it up at once.
     pub fn for_page(folder: PathBuf, page: &str, context: aio_ipc::Command) -> Self {

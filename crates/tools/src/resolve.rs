@@ -48,7 +48,7 @@ pub struct Track {
     pub name: String,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Format {
     pub id: String,
     pub ext: String,
@@ -58,12 +58,22 @@ pub struct Format {
     pub audio: bool,
     /// Bytes, exact or estimated.
     pub size: Option<u64>,
+    /// `size` is an estimate only (`filesize_approx`, no exact `filesize`).
+    pub approx: bool,
     /// Kbit/s, when the site says (a stream's variants differ by it alone).
     pub tbr: Option<f64>,
+    /// The video codec as yt-dlp names it (`av01.…`, `vp09.…`, `none`), when it says.
+    pub vcodec: Option<String>,
+    /// The sound codec as yt-dlp names it (`mp4a.…`, `opus`, `none`), when it says.
+    pub acodec: Option<String>,
+    /// The picture's dynamic range as yt-dlp names it (`HDR10`, `Dolby Vision`), when it says.
+    pub dynamic_range: Option<String>,
+    /// The sound's language code, when the site says (`en`, `pt-BR`).
+    pub language: Option<String>,
 }
 
 /// One line of the choice list: what to show and what to ask yt-dlp for.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Choice {
     pub label: String,
     /// yt-dlp's `-f` selector.
@@ -71,6 +81,28 @@ pub struct Choice {
     /// The container of the result (for the file name).
     pub ext: String,
     pub size: Option<u64>,
+    /// The picture's height in pixels; none for the sound, or a file known only by its type.
+    pub height: Option<u32>,
+    /// Frames a second, rounded, when more than 31.
+    pub fps: Option<u32>,
+    /// The sound's bitrate in kbit/s, for the sound as the site has it.
+    pub kbps: Option<u32>,
+    /// The picture's codec as people name it: `AV1`, `VP9`, `H.264`, `H.265`…
+    pub codec: Option<String>,
+    /// The picture's dynamic range when worth saying: `HDR`, `Dolby Vision`.
+    pub range: Option<String>,
+    /// `size` is an estimate, shown as about.
+    pub approx: bool,
+    /// The most compatible choice: an H.264 picture with AAC sound in an MP4.
+    pub compatible: bool,
+    /// The language of its sound, when the video's sound comes in several.
+    pub language: Option<String>,
+    /// Only the sound (an audio file, a conversion to MP3, Opus or FLAC).
+    pub audio: bool,
+    /// The sound as the site has it (not converted).
+    pub original: bool,
+    /// The picture alone, without its sound (built by the caller on request, #1735).
+    pub silent: bool,
 }
 
 #[derive(Deserialize)]
@@ -129,6 +161,8 @@ struct RawFormat {
     filesize: Option<u64>,
     filesize_approx: Option<u64>,
     tbr: Option<f64>,
+    dynamic_range: Option<String>,
+    language: Option<String>,
 }
 
 /// Whether `title` is only the last part of `page`'s address, which is what yt-dlp calls a video
@@ -165,7 +199,12 @@ pub fn parse(json: &[u8]) -> Option<Video> {
                 height: f.height,
                 fps: f.fps,
                 size: f.filesize.or(f.filesize_approx),
+                approx: f.filesize.is_none() && f.filesize_approx.is_some(),
                 tbr: f.tbr,
+                vcodec: f.vcodec,
+                acodec: f.acodec,
+                dynamic_range: f.dynamic_range,
+                language: f.language,
             })
             .collect(),
         subtitles: tracks(raw.subtitles),
@@ -393,6 +432,39 @@ pub fn needs_merging(v: &Video) -> bool {
     best(true) > best(false)
 }
 
+/// A video codec as people name it (`av01.…` is AV1, `vp09.…` VP9, `avc1.…` H.264).
+fn codec_name(vcodec: Option<&str>) -> Option<String> {
+    let c = vcodec?.to_ascii_lowercase();
+    let name = match c.split('.').next().unwrap_or_default() {
+        "av01" | "av1" => "AV1",
+        "vp9" | "vp09" => "VP9",
+        "vp8" | "vp08" => "VP8",
+        "avc1" | "avc" | "h264" => "H.264",
+        "hev1" | "hvc1" | "h265" => "H.265",
+        other => return Some(other.to_ascii_uppercase()),
+    };
+    Some(name.to_owned())
+}
+
+/// A dynamic range worth saying (`HDR`, `Dolby Vision`); SDR is the menu's to add beside HDR.
+fn range_name(dynamic_range: Option<&str>) -> Option<String> {
+    let r = dynamic_range?;
+    if r.to_ascii_lowercase().contains("dolby") {
+        Some("Dolby Vision".into())
+    } else if r.to_ascii_lowercase().contains("hdr") {
+        Some("HDR".into())
+    } else {
+        None
+    }
+}
+
+/// Whether the sound's codec is AAC (`mp4a.…`), beside proxy helpers for the compatible line.
+fn is_aac(acodec: Option<&str>) -> bool {
+    acodec
+        .map(str::to_ascii_lowercase)
+        .is_some_and(|c| c.starts_with("mp4a") || c == "aac")
+}
+
 /// The choices, best first: each resolution (merged with the best audio when ffmpeg is there,
 /// else only formats that carry both), then audio only.
 pub fn choices(v: &Video, can_merge: bool) -> Vec<Choice> {
@@ -438,11 +510,35 @@ pub fn choices(v: &Video, can_merge: bool) -> Vec<Choice> {
                     best.and_then(|f| f.size),
                 )
             };
+            let codec = best.and_then(|f| codec_name(f.vcodec.as_deref()));
+            let compatible = codec.as_deref() == Some("H.264")
+                && (best.is_some_and(|f| is_aac(f.acodec.as_deref()))
+                    || best_audio.is_some_and(|a| is_aac(a.acodec.as_deref())));
             Choice {
                 label: format!("{}p{fps} {}", h, ext.to_uppercase()),
                 selector,
                 ext,
                 size,
+                height: Some(h),
+                fps: best
+                    .and_then(|f| f.fps)
+                    .filter(|f| *f > 31.0)
+                    .map(|f| f.round() as u32),
+                kbps: best_audio
+                    .filter(|_| can_merge)
+                    .and_then(|a| a.tbr)
+                    .map(|t| t.round() as u32),
+                range: best.and_then(|f| range_name(f.dynamic_range.as_deref())),
+                approx: best.is_some_and(|f| f.approx),
+                compatible,
+                language: best_audio
+                    .filter(|_| can_merge)
+                    .and_then(|a| a.language.clone())
+                    .or_else(|| best.and_then(|f| f.language.clone())),
+                codec,
+                audio: false,
+                original: false,
+                silent: false,
             }
         })
         .collect();
@@ -471,6 +567,18 @@ pub fn choices(v: &Video, can_merge: bool) -> Vec<Choice> {
             selector: f.id.clone(),
             ext: f.ext.clone(),
             size: f.size,
+            height: None,
+            fps: f.fps.filter(|v| *v > 31.0).map(|v| v.round() as u32),
+            kbps: f.tbr.map(|t| t.round() as u32),
+            codec: codec_name(f.vcodec.as_deref()),
+            range: range_name(f.dynamic_range.as_deref()),
+            approx: f.approx,
+            compatible: codec_name(f.vcodec.as_deref()).as_deref() == Some("H.264")
+                && is_aac(f.acodec.as_deref()),
+            language: f.language.clone(),
+            audio: false,
+            original: false,
+            silent: false,
         });
     }
     if let Some(a) = best_audio {
@@ -481,6 +589,17 @@ pub fn choices(v: &Video, can_merge: bool) -> Vec<Choice> {
             selector: "ba".into(),
             ext: a.ext.clone(),
             size: a.size,
+            height: None,
+            fps: None,
+            kbps: a.tbr.map(|t| t.round() as u32),
+            codec: None,
+            range: None,
+            approx: a.approx,
+            compatible: false,
+            language: a.language.clone(),
+            audio: true,
+            original: true,
+            silent: false,
         });
     }
     // MP3, converted by ffmpeg from the best sound (#32): its best variable bitrate, then each
@@ -493,6 +612,17 @@ pub fn choices(v: &Video, can_merge: bool) -> Vec<Choice> {
             selector: format!("{MP3}0"),
             ext: "mp3".into(),
             size: size(245),
+            height: None,
+            fps: None,
+            kbps: Some(245),
+            codec: None,
+            range: None,
+            approx: true,
+            compatible: false,
+            language: None,
+            audio: true,
+            original: false,
+            silent: false,
         });
         for kbps in MP3_RATES {
             out.push(Choice {
@@ -500,6 +630,17 @@ pub fn choices(v: &Video, can_merge: bool) -> Vec<Choice> {
                 selector: format!("{MP3}{kbps}"),
                 ext: "mp3".into(),
                 size: size(kbps),
+                height: None,
+                fps: None,
+                kbps: Some(kbps),
+                codec: None,
+                range: None,
+                approx: true,
+                compatible: false,
+                language: None,
+                audio: true,
+                original: false,
+                silent: false,
             });
         }
         // Opus (#70): about the size of the best sound when that is Opus already (it is only
@@ -513,6 +654,17 @@ pub fn choices(v: &Video, can_merge: bool) -> Vec<Choice> {
             selector: OPUS.into(),
             ext: "opus".into(),
             size: opus_size,
+            height: None,
+            fps: None,
+            kbps: None,
+            codec: None,
+            range: None,
+            approx: true,
+            compatible: false,
+            language: None,
+            audio: true,
+            original: false,
+            silent: false,
         });
         // FLAC (#70): lossless from a lossy source, about 900 kbit/s for 48 kHz stereo.
         out.push(Choice {
@@ -520,6 +672,17 @@ pub fn choices(v: &Video, can_merge: bool) -> Vec<Choice> {
             selector: FLAC.into(),
             ext: "flac".into(),
             size: size(900),
+            height: None,
+            fps: None,
+            kbps: Some(900),
+            codec: None,
+            range: None,
+            approx: true,
+            compatible: false,
+            language: None,
+            audio: true,
+            original: false,
+            silent: false,
         });
     }
     out
@@ -547,12 +710,10 @@ mod tests {
         let fmt = |id: &str, tbr: f64| Format {
             id: id.into(),
             ext: "mp4".into(),
-            height: None,
-            fps: None,
             video: true,
             audio: true,
-            size: None,
             tbr: Some(tbr),
+            ..Default::default()
         };
         let v = Video {
             title: "t".into(),
@@ -725,6 +886,7 @@ mod tests {
             selector: FLAC.into(),
             ext: "flac".into(),
             size: None,
+            ..Default::default()
         };
         assert!(is_audio(&flac));
     }
