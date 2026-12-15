@@ -4707,6 +4707,12 @@ impl App {
             self.settings.automation_api = on;
             self.dirty = true;
             return line(&ApiAnswer { api: on });
+        } else if let Some(ask) = &cmd.recent {
+            // The browser popup's list (#1496): answered whatever the automation API's
+            // switch, never for a paired device (handled above).
+            return line(&self.recent_answer(ask));
+        } else if let Some(act) = &cmd.recent_act {
+            return line(&self.recent_act(act));
         } else if !self.settings.automation_api {
             return line(&ErrorAnswer {
                 error: "the automation API is off (aio-download-manager-cli api on)".into(),
@@ -4737,12 +4743,6 @@ impl App {
                 Ok(done) => line(&done),
                 Err(e) => line(&e),
             };
-        }
-        if let Some(ask) = &cmd.recent {
-            return line(&self.recent_answer(ask));
-        }
-        if let Some(act) = &cmd.recent_act {
-            return line(&self.recent_act(act));
         }
         match cmd.query.as_deref() {
             Some("list") => {

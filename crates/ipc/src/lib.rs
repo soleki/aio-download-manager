@@ -212,7 +212,12 @@ pub struct BrowserCookie {
 impl Command {
     /// Asks for an answer (a JSON line) rather than "ok".
     pub fn wants_reply(&self) -> bool {
-        self.query.is_some() || self.api.is_some() || self.action.is_some() || self.pair
+        self.query.is_some()
+            || self.api.is_some()
+            || self.action.is_some()
+            || self.pair
+            || self.recent.is_some()
+            || self.recent_act.is_some()
     }
 }
 
