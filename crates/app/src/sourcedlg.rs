@@ -1330,6 +1330,92 @@ async fn fetch_pictures(
     Ok((pictures_in(&html, &base), page_heading(&html)))
 }
 
+/// A page address's links (Link grabber page expansion): every downloadable `<a href>` in
+/// the page (a folder index's files included, so an http(s) folder address expands to its
+/// files), plus the pictures located on it, each with the page as its referer, and the
+/// page's heading. Order kept, duplicates out, at most 5000.
+pub(crate) async fn fetch_page_links(
+    page: &url::Url,
+    net: &aio_engine::Options,
+) -> Result<(Vec<crate::transfer::Imported>, Option<String>), String> {
+    let client = aio_engine::net::client_builder(&net.dns, &net.route, page.as_str())
+        .map_err(|e| e.to_string())?
+        .user_agent(PAGE_UA)
+        .build()
+        .map_err(|e| e.to_string())?;
+    let resp = client
+        .get(page.clone())
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
+    let base = resp.url().clone();
+    let resp = resp.error_for_status().map_err(|e| e.to_string())?;
+    let mut bytes = resp.bytes().await.map_err(|e| e.to_string())?.to_vec();
+    bytes.truncate(8 << 20);
+    let html = String::from_utf8_lossy(&bytes);
+    Ok((links_in(&html, &base), page_heading(&html)))
+}
+
+/// Every downloadable link a page's HTML names: `<a href>` addresses (resolved against the
+/// page, magnet links kept whole) and the pictures located on it.
+fn links_in(html: &str, base: &url::Url) -> Vec<crate::transfer::Imported> {
+    let lower = html.to_ascii_lowercase();
+    let mut seen: std::collections::HashSet<String> = Default::default();
+    let mut out: Vec<crate::transfer::Imported> = Vec::new();
+    let mut push = |url: String, located: bool, out: &mut Vec<crate::transfer::Imported>| {
+        if out.len() >= 5000 || !seen.insert(url.clone()) {
+            return;
+        }
+        out.push(crate::transfer::Imported {
+            url,
+            referer: Some(base.to_string()),
+            located,
+            ..Default::default()
+        });
+    };
+    let mut at = 0;
+    while let Some(rel) = lower[at..].find('<') {
+        let start = at + rel + 1;
+        let name_len = lower[start..]
+            .bytes()
+            .take_while(|b| b.is_ascii_alphanumeric())
+            .count();
+        let name = &lower[start..start + name_len];
+        at = start + name_len;
+        if name != "a" {
+            continue;
+        }
+        let Some(end) = lower[at..].find('>').map(|e| at + e) else {
+            break;
+        };
+        let tag = &html[at..end];
+        at = end + 1;
+        let Some(href) = attr(tag, "href") else {
+            continue;
+        };
+        let href = href.trim();
+        if href.starts_with('#') {
+            continue; // a fragment on this page itself, not a download
+        }
+        if href.to_ascii_lowercase().starts_with("magnet:") {
+            if aio_torrent::Source::magnet(href).is_some() {
+                let u = href.to_owned();
+                push(u, false, &mut out);
+            }
+            continue;
+        }
+        let Ok(u) = base.join(href) else { continue };
+        if aio_engine::supported(&u) {
+            push(u.to_string(), false, &mut out);
+        }
+    }
+    for u in pictures_in(html, base) {
+        let s = u.to_string();
+        push(s, true, &mut out);
+    }
+    out
+}
+
 /// A page's heading (`<h1>`), else its `<title>`: plain text (inner tags out, the common
 /// entities decoded, whitespace folded), empty as `None`. A forum thread's heading is
 /// the thread's name; a tab's title carries the site's suffix after it.
@@ -1545,5 +1631,34 @@ mod tests {
             Some("Some inner heading")
         );
         assert_eq!(page_heading("<p>nothing</p>"), None);
+    }
+
+    #[test]
+    fn a_pages_links_include_files_magnets_and_pictures() {
+        let base = url::Url::parse("https://s.org/files/").unwrap();
+        let html = "<a href=\"a.zip\">a</a> <a href=\"/b.rar\">b</a> \
+            <a href=\"magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567\">m</a> \
+            <a href=\"mailto:x@y.z\">mail</a> <a href=\"#frag\">frag</a> \
+            <a href=\"a.zip\">again</a> <img src=\"pic.jpg\"> \
+            <a href=\"sub/\">folder</a>";
+        let got: Vec<(String, bool)> = links_in(html, &base)
+            .into_iter()
+            .map(|d| (d.url, d.located))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                ("https://s.org/files/a.zip".into(), false),
+                ("https://s.org/b.rar".into(), false),
+                (
+                    "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567".into(),
+                    false
+                ),
+                // A folder index's subfolder link is a link like any other; the
+                // pictures located on the page come last, marked located.
+                ("https://s.org/files/sub/".into(), false),
+                ("https://s.org/files/pic.jpg".into(), true),
+            ]
+        );
     }
 }

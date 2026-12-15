@@ -6,20 +6,21 @@
 //! archive's volumes are one package, the other links of one page another, the rest "Various
 //! files". A package has its folder, an archive password and "Extract when done".
 
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use egui::{Pos2, Rect, Ui, pos2, vec2};
 use url::Url;
 
-use crate::dialogs::{Outcome, window};
+use crate::dialogs::{Outcome, window_resizable};
 use crate::model::{Category, category_folder};
 use crate::transfer::Imported;
 use crate::winui::{self, ButtonKind, LIGHT_BG, LIGHT_TEXT, fill_l as fill, r, text};
 
 const ROW: f32 = 18.0;
-/// The top of the window's last row of buttons (Add to queue, Start, Cancel).
-const BUTTONS_Y: f32 = 470.0;
+/// The grabber window's opening size (a remembered size replaces it).
+pub(crate) const DEFAULT_SIZE: [f32; 2] = [720.0, 500.0];
 /// Links looked up at once, and at once from one host.
 const CHECKS: usize = 8;
 const CHECKS_PER_HOST: usize = 4;
@@ -163,6 +164,9 @@ pub struct Link {
 
 type Check = Arc<Mutex<Option<Result<aio_engine::ProbeInfo, LinkState>>>>;
 
+/// A page expansion in flight: the page's links (with its heading) or why not.
+type PageCheck = Arc<Mutex<Option<Result<(Vec<Imported>, Option<String>), String>>>>;
+
 /// A package's ticked links, as the window hands them over.
 pub struct Picked {
     pub name: String,
@@ -196,14 +200,44 @@ pub struct Grabber {
     current: usize,
     /// One of that box's text boxes had the keys (last frame).
     editing: bool,
+    /// Rows picked together (Ctrl / Shift clicks, Ctrl+A): Space and the row check box
+    /// then tick or untick them all, and a right-click menu acts on them.
+    sel: Vec<usize>,
+    /// The row a Shift-click ranges from.
+    anchor: Option<usize>,
+    /// The right-click menu on a row: where it opened, and the row.
+    menu: Option<(Pos2, usize)>,
     /// Hide the pictures located on the page (`Link::located`): ticked again whenever
     /// such a list arrives (Download all links), unticked to pick them with the links.
     hide_located: bool,
+    /// The window's current client size (kept for the next opening).
+    client: [f32; 2],
     /// Extensions to keep, as typed under the list ("jpg, png"); empty keeps all.
     ext_filter: String,
     /// A minimum size to keep, as typed, and its unit (`size_mb`: MB, else KB).
     min_size: String,
     size_mb: bool,
+    /// The Batch tab is up (a `*` pattern expanded into the list, instead of the list).
+    batch_tab: bool,
+    batch_address: String,
+    batch_letters: bool,
+    batch_from: String,
+    batch_to: String,
+    batch_size: String,
+    /// The Batch tab's pattern as last expanded and its addresses (or why none).
+    batch_cached: Option<(
+        (String, bool, String, String, String),
+        Result<Vec<Url>, String>,
+    )>,
+    /// Queue names the picker offers (a snapshot when links arrive), and the chosen one.
+    queues: Vec<String>,
+    queue_idx: usize,
+    /// Page addresses pasted without a referer, queued to expand into their links.
+    expand_queue: Vec<Url>,
+    /// Page expansions in flight, by page.
+    expanding: Vec<(Url, PageCheck)>,
+    /// Page addresses expanded or queued already (each expands once).
+    expanded: HashSet<String>,
 }
 
 impl Grabber {
@@ -212,7 +246,11 @@ impl Grabber {
         dirs: Vec<(String, String)>,
         hide_pages: bool,
         delete_default: bool,
+        size: [f32; 2],
+        queues: Vec<String>,
+        queue: &str,
     ) -> Self {
+        let queue_idx = queues.iter().position(|q| q == queue).unwrap_or(0);
         Grabber {
             packages: Vec::new(),
             links: Vec::new(),
@@ -224,11 +262,93 @@ impl Grabber {
             delete_default,
             current: 0,
             editing: false,
+            sel: Vec::new(),
+            anchor: None,
+            menu: None,
             hide_located: true,
+            client: [
+                if size[0] >= 560.0 {
+                    size[0]
+                } else {
+                    DEFAULT_SIZE[0]
+                },
+                if size[1] >= 420.0 {
+                    size[1]
+                } else {
+                    DEFAULT_SIZE[1]
+                },
+            ],
             ext_filter: String::new(),
             min_size: String::new(),
             size_mb: false,
+            batch_tab: false,
+            batch_address: String::new(),
+            batch_letters: false,
+            batch_from: "0".into(),
+            batch_to: "10".into(),
+            batch_size: "1".into(),
+            batch_cached: None,
+            queues,
+            queue_idx,
+            expand_queue: Vec::new(),
+            expanding: Vec::new(),
+            expanded: HashSet::new(),
         }
+    }
+
+    /// Refresh the queue picker's names (queues renamed or added since the window opened):
+    /// the choice made in the window stays when its name is still there, else the remembered
+    /// queue (`remembered`, a name) is chosen.
+    pub fn set_queues(&mut self, names: Vec<String>, remembered: &str) {
+        let chosen = self.queue_name();
+        self.queues = names;
+        self.queue_idx = self
+            .queues
+            .iter()
+            .position(|q| q == &chosen)
+            .or_else(|| self.queues.iter().position(|q| q == remembered))
+            .unwrap_or(0);
+    }
+
+    /// The chosen queue's name (empty: none offered).
+    pub fn queue_name(&self) -> String {
+        self.queues.get(self.queue_idx).cloned().unwrap_or_default()
+    }
+
+    /// Page addresses queued to expand now (at most two at once); the caller fetches each
+    /// and hands the slot back with [`expanding`](Self::expanding).
+    pub fn pages_to_expand(&mut self) -> Vec<Url> {
+        let room = 2usize.saturating_sub(self.expanding.len());
+        self.expand_queue
+            .drain(..room.min(self.expand_queue.len()))
+            .collect()
+    }
+
+    /// Page `url` is being expanded; its answer comes in `slot`.
+    pub fn expanding(&mut self, url: Url, slot: PageCheck) {
+        self.expanding.push((url, slot));
+    }
+
+    /// Expansions that came back: the page and its links (and heading), or why not.
+    pub fn take_expansions(
+        &mut self,
+    ) -> Vec<(Url, Result<(Vec<Imported>, Option<String>), String>)> {
+        let mut done = Vec::new();
+        let mut left = Vec::new();
+        for (url, slot) in std::mem::take(&mut self.expanding) {
+            let taken = slot.lock().unwrap().take();
+            match taken {
+                Some(res) => done.push((url, res)),
+                None => left.push((url, slot)),
+            }
+        }
+        self.expanding = left;
+        done
+    }
+
+    /// The window's current client size, for the app to remember.
+    pub fn client_size(&self) -> [f32; 2] {
+        self.client
     }
 
     /// More links, from `source` ("Links from the browser", a file's name): each in its
@@ -248,6 +368,20 @@ impl Grabber {
         source: String,
         known: impl Fn(&Url) -> bool,
         title: Option<&str>,
+    ) {
+        self.add_titled_x(found, source, known, title, true);
+    }
+
+    /// [`add_titled`](Self::add_titled) with page expansion on or off: a Batch pattern's
+    /// addresses are files by construction, never pages to fetch (a pattern without an
+    /// extension would queue a fetch for every file).
+    fn add_titled_x(
+        &mut self,
+        found: Vec<Imported>,
+        source: String,
+        known: impl Fn(&Url) -> bool,
+        title: Option<&str>,
+        expand_pages: bool,
     ) {
         let mut touched: Vec<usize> = Vec::new();
         let mut located_any = false;
@@ -275,13 +409,28 @@ impl Grabber {
             if !touched.contains(&pkg) {
                 touched.push(pkg);
             }
+            let state = if url.scheme() == "magnet" {
+                // A magnet link is itself the download: nothing to look up.
+                LinkState::Online
+            } else {
+                LinkState::Unchecked
+            };
+            // A page address pasted bare (no referer: not a link a page gave): fetched for
+            // its links, as a folder index is for its files. The address itself stays too.
+            if expand_pages
+                && d.referer.is_none()
+                && looks_like_page(&url)
+                && self.expanded.insert(url.to_string())
+            {
+                self.expand_queue.push(url.clone());
+            }
             self.links.push(Link {
                 found: d,
                 url,
                 pkg,
                 name,
                 size: None,
-                state: LinkState::Unchecked,
+                state,
                 on: !known,
                 known,
                 located,
@@ -530,6 +679,7 @@ impl Grabber {
             }
             let host = l.url.host_str().unwrap_or_default();
             if l.state != LinkState::Unchecked
+                || l.url.scheme() == "magnet"
                 || l.known
                 || hosts.iter().filter(|h| **h == host).count() >= CHECKS_PER_HOST
             {
@@ -630,16 +780,16 @@ impl Grabber {
 
     /// `Done((start, packages))`: Start (`true`) or Add to queue (`false`) with the ticked
     /// links of each package.
-    pub fn show(&mut self, ctx: &egui::Context) -> Outcome<(bool, Vec<Picked>)> {
+    pub fn show(&mut self, ctx: &egui::Context) -> Outcome<(bool, Vec<Picked>, String)> {
         self.take_answers();
-        if self.links.iter().any(|l| l.state == LinkState::Checking) {
+        if self.links.iter().any(|l| l.state == LinkState::Checking) || !self.expanding.is_empty() {
             ctx.request_repaint_after(std::time::Duration::from_millis(250));
         }
-        let out = window(
+        let out = window_resizable(
             ctx,
             "grabber",
             "Link grabber",
-            [720.0, BUTTONS_Y + 30.0],
+            self.client,
             true,
             LIGHT_BG(),
             |ui, o| self.body(ui, o),
@@ -647,11 +797,21 @@ impl Grabber {
         match out {
             Outcome::Open => Outcome::Open,
             Outcome::Closed => Outcome::Closed,
-            Outcome::Done(start) => Outcome::Done((start, self.picked())),
+            Outcome::Done(start) => Outcome::Done((start, self.picked(), self.queue_name())),
         }
     }
 
     fn body(&mut self, ui: &mut Ui, o: Pos2) -> Outcome<bool> {
+        // The window's size now (it can be resized): the list takes the room it gains,
+        // the package box and buttons stay at the bottom, the filter row above them.
+        let w = ui.max_rect().width().max(560.0);
+        let h = ui.max_rect().height().max(420.0);
+        self.client = [w, h];
+        let right = w - 11.0;
+        let buttons_y = h - 30.0;
+        let package_y = buttons_y - 116.0;
+        let filter_y = package_y - 58.0;
+        let list_h = (filter_y - 54.0).max(80.0);
         let p = ui.painter().clone();
         // Ctrl+V: the addresses in the pasted text, as Import finds them in a file.
         let pasted: Option<String> = ui.input(|i| {
@@ -681,29 +841,67 @@ impl Grabber {
             o.y + 20.0,
             &line,
             LIGHT_TEXT(),
-            o.x + 709.0,
+            o.x + right,
             "grabber-source",
         );
-        self.list(
-            ui,
-            Rect::from_min_size(o + vec2(11.0, 30.0), vec2(698.0, 258.0)),
-        );
+        // Tabs over the list area: Links (the list) and Batch (a pattern expanded into it).
+        let tab = |ui: &mut Ui, x: f32, label: &str, active: bool| {
+            winui::button_light(
+                ui,
+                r(o, x, 28.0, 76.0, 21.0),
+                label,
+                if active {
+                    ButtonKind::Default
+                } else {
+                    ButtonKind::Normal
+                },
+                false,
+            )
+            .clicked()
+        };
+        // i18n: Link grabber tab: the gathered links themselves
+        if tab(ui, 11.0, crate::i18n::t("Links"), !self.batch_tab) {
+            self.batch_tab = false;
+        }
+        // i18n: Link grabber tab: a *-pattern (Batch download's) expanded into links
+        if tab(ui, 91.0, crate::i18n::t("Batch"), self.batch_tab) {
+            self.batch_tab = true;
+        }
+        let list_rect = Rect::from_min_size(o + vec2(11.0, 54.0), vec2(w - 22.0, list_h));
+        if self.batch_tab {
+            self.batch_body(ui, o, list_rect);
+        } else {
+            self.list(ui, list_rect);
+            self.row_menu(ui);
+        }
 
         // Under the list: Hide web pages, the extension and minimum-size filters beside
         // it, the count, Check all / Uncheck all.
         let mut hide = self.hide_pages;
         // i18n: Link grabber check box (IDM's "Hide HTML files"): links to web pages are not shown
-        winui::checkbox_light(ui, o + vec2(11.0, 299.0), &mut hide, "Hide web pages", true);
+        winui::checkbox_light(
+            ui,
+            o + vec2(11.0, filter_y + 3.0),
+            &mut hide,
+            "Hide web pages",
+            true,
+        );
         self.hide_pages = hide;
         // After the check box's caption, however long it is in this language.
         let mut fx = 11.0 + 18.0 + winui::text_width(&p, crate::i18n::t("Hide web pages")) + 16.0;
         // i18n: Link grabber: label of the box filtering links by file extension
         let ext_label = crate::i18n::t("Extension:");
-        text(&p, o.x + fx, o.y + 310.0, &ext_label, LIGHT_TEXT());
+        text(
+            &p,
+            o.x + fx,
+            o.y + filter_y + 14.0,
+            &ext_label,
+            LIGHT_TEXT(),
+        );
         fx += winui::text_width(&p, &ext_label) + 6.0;
         let ext_edit = winui::edit_light(
             ui,
-            r(o, fx, 296.0, 104.0, 23.0),
+            r(o, fx, filter_y, 104.0, 23.0),
             &mut self.ext_filter,
             true,
             false,
@@ -714,11 +912,17 @@ impl Grabber {
         fx += 104.0 + 12.0;
         // i18n: Link grabber: label of the box filtering links by a minimum size
         let min_label = crate::i18n::t("Min size:");
-        text(&p, o.x + fx, o.y + 310.0, &min_label, LIGHT_TEXT());
+        text(
+            &p,
+            o.x + fx,
+            o.y + filter_y + 14.0,
+            &min_label,
+            LIGHT_TEXT(),
+        );
         fx += winui::text_width(&p, &min_label) + 6.0;
         let size_edit = winui::edit_light(
             ui,
-            r(o, fx, 296.0, 48.0, 23.0),
+            r(o, fx, filter_y, 48.0, 23.0),
             &mut self.min_size,
             true,
             false,
@@ -729,7 +933,7 @@ impl Grabber {
         fx += 48.0 + 6.0;
         let kb = winui::button_light(
             ui,
-            r(o, fx, 297.0, 30.0, 21.0),
+            r(o, fx, filter_y + 1.0, 30.0, 21.0),
             "KB",
             if self.size_mb {
                 ButtonKind::Normal
@@ -741,7 +945,7 @@ impl Grabber {
         .clicked();
         let mb = winui::button_light(
             ui,
-            r(o, fx + 34.0, 297.0, 30.0, 21.0),
+            r(o, fx + 34.0, filter_y + 1.0, 30.0, 21.0),
             "MB",
             if self.size_mb {
                 ButtonKind::Default
@@ -769,12 +973,18 @@ impl Grabber {
                 ("total", &crate::i18n::integer(shown.len() as u64)),
             ],
         );
-        text(&p, o.x + fx + 72.0, o.y + 310.0, &count, LIGHT_TEXT());
+        text(
+            &p,
+            o.x + fx + 72.0,
+            o.y + filter_y + 14.0,
+            &count,
+            LIGHT_TEXT(),
+        );
         let picks = winui::buttons_light_right(
             ui,
             o,
-            709.0,
-            296.0,
+            right,
+            filter_y,
             &[
                 // i18n: Link grabber button (IDM's): tick every link
                 (crate::i18n::mark("Check all"), ButtonKind::Normal),
@@ -800,16 +1010,51 @@ impl Grabber {
         // i18n: Link grabber check box: pictures located on the page (not links to them) are not shown
         winui::checkbox_light(
             ui,
-            o + vec2(11.0, 324.0),
+            o + vec2(11.0, filter_y + 28.0),
             &mut hide_located,
             "Hide images located on this web page",
             true,
         );
         self.hide_located = hide_located;
 
-        self.package_box(ui, o);
+        self.package_box(ui, o, package_y - 354.0, w);
         // The filter boxes hold no paste-import while they have the keys either.
         self.editing = self.editing || filter_focus;
+
+        // The queue the ticked links join (remembered between openings).
+        let queue_label = crate::i18n::t("Queue:");
+        let qw = winui::text_width(&p, &queue_label);
+        text(
+            &p,
+            o.x + 11.0,
+            o.y + buttons_y + 14.0,
+            &queue_label,
+            LIGHT_TEXT(),
+        );
+        let queue_names: Vec<&str> = self.queues.iter().map(String::as_str).collect();
+        if !queue_names.is_empty()
+            && let Some(i) = winui::combo_light(
+                ui,
+                r(o, 17.0 + qw, buttons_y, 180.0, 21.0),
+                &queue_names,
+                self.queue_idx.min(queue_names.len() - 1),
+                true,
+                "grabber-queue",
+            )
+        {
+            self.queue_idx = i;
+        }
+        if !self.expanding.is_empty() || !self.expand_queue.is_empty() {
+            // i18n: Link grabber: a pasted page address is being fetched for its links
+            let fetching = crate::i18n::t("Reading the page's links…");
+            text(
+                &p,
+                o.x + 17.0 + qw + 188.0,
+                o.y + buttons_y + 14.0,
+                &fetching,
+                LIGHT_TEXT(),
+            );
+        }
 
         let any = ticked > 0;
         let kind = |default: bool| match (any, default) {
@@ -820,8 +1065,8 @@ impl Grabber {
         let row = winui::buttons_light_right(
             ui,
             o,
-            709.0,
-            BUTTONS_Y,
+            right,
+            buttons_y,
             &[
                 // i18n: Link grabber button: add the ticked links to the download queue without starting them (IDM's OK)
                 (crate::i18n::mark("Add to queue"), kind(false)),
@@ -840,6 +1085,148 @@ impl Grabber {
         } else {
             Outcome::Open
         }
+    }
+
+    /// The Batch tab: an address with a `*`, its numbers or letters, expanded into the
+    /// list (Batch download's pattern, `crate::batch`), previewed as it is typed.
+    fn batch_body(&mut self, ui: &mut Ui, o: Pos2, area: Rect) {
+        let p = ui.painter().clone();
+        winui::solid(&p, winui::rect(area), winui::FIELD_EDGE());
+        p.rect_filled(winui::rect(area.shrink(1.0)), 0.0, winui::FIELD());
+        let x = area.left() + 12.0;
+        let mut y = area.top() + 30.0;
+        // i18n: noun: the web address (URL) pattern, as Batch download calls it
+        text(&p, x, y, crate::i18n::t("Address"), LIGHT_TEXT());
+        let edit = winui::edit_light(
+            ui,
+            Rect::from_min_size(
+                pos2(x + 70.0, y - 18.0),
+                vec2((area.width() - 94.0).max(80.0), 23.0),
+            ),
+            &mut self.batch_address,
+            true,
+            false,
+        );
+        self.editing = self.editing || edit.has_focus();
+        y += 30.0;
+        winui::checkbox_light(
+            ui,
+            pos2(x, y - 16.0),
+            &mut self.batch_letters,
+            "Letters",
+            true,
+        );
+        y += 26.0;
+        for (label, value, _letters_only) in [
+            // i18n: label before the first value of a range (an input box follows)
+            (crate::i18n::t("From:"), &mut self.batch_from, false),
+            // i18n: label before the last value of a range (an input box follows)
+            (crate::i18n::t("To:"), &mut self.batch_to, false),
+            // i18n: label of the box giving the *'s digits (its value follows), as Batch download
+            (crate::i18n::t("Wildcard size"), &mut self.batch_size, false),
+        ] {
+            text(&p, x, y, label, LIGHT_TEXT());
+            winui::edit_light(
+                ui,
+                Rect::from_min_size(pos2(x + 120.0, y - 18.0), vec2(90.0, 23.0)),
+                value,
+                true,
+                false,
+            );
+            y += 28.0;
+        }
+        // The pattern as it stands (cached: 100,000 addresses are not rebuilt each frame).
+        let key = (
+            self.batch_address.clone(),
+            self.batch_letters,
+            self.batch_from.clone(),
+            self.batch_to.clone(),
+            self.batch_size.clone(),
+        );
+        if self.batch_cached.as_ref().is_none_or(|(k, _)| *k != key) {
+            let made = crate::batch::Batch::expand_pattern(&key.0, key.1, &key.2, &key.3, &key.4)
+                .map_err(|e| e.to_owned());
+            self.batch_cached = Some((key, made));
+        }
+        let (urls, why): (&[Url], Option<String>) = match &self.batch_cached.as_ref().unwrap().1 {
+            Ok(u) => (u.as_slice(), None),
+            Err(e) => (&[], Some(e.clone())),
+        };
+        let name = |i: Option<&Url>| {
+            i.map(|u| aio_engine::naming::file_name(None, u))
+                .unwrap_or_default()
+        };
+        for (label, value) in [
+            (crate::i18n::t("First file:"), name(urls.first())),
+            (crate::i18n::t("Second file:"), name(urls.get(1))),
+            (
+                crate::i18n::t("Last file:"),
+                if urls.len() > 1 {
+                    name(urls.last())
+                } else {
+                    String::new()
+                },
+            ),
+        ] {
+            text(&p, x, y, &label, LIGHT_TEXT());
+            winui::readonly_file(
+                ui,
+                Rect::from_min_size(
+                    pos2(x + 120.0, y - 14.0),
+                    vec2((area.width() - 150.0).max(80.0), 18.0),
+                ),
+                &value,
+                ("grabber-batch-preview", y as i32),
+            );
+            y += 24.0;
+        }
+        if urls.len() > 2 {
+            let more = crate::i18n::tn(urls.len() as u64, "{n} file", "{n} files");
+            text(&p, x, y, &more, LIGHT_TEXT());
+            y += 22.0;
+        }
+        if let Some(why) = &why {
+            winui::fit(
+                ui,
+                &p,
+                x,
+                y,
+                why,
+                winui::ERROR(),
+                area.right() - 12.0,
+                "grabber-batch-error",
+            );
+            y += 22.0;
+        }
+        let valid = !urls.is_empty();
+        let add = winui::button_light(
+            ui,
+            Rect::from_min_size(pos2(x, y - 16.0), vec2(150.0, 23.0)),
+            // i18n: Link grabber Batch tab button: put the pattern's files in the list
+            crate::i18n::mark("Add batch links"),
+            if valid {
+                ButtonKind::Default
+            } else {
+                ButtonKind::Disabled
+            },
+            false,
+        );
+        let add = winui::why_disabled(add, !valid, why.as_deref().unwrap_or("")).clicked();
+        if add && valid {
+            let found: Vec<Imported> = urls
+                .iter()
+                .map(|u| Imported {
+                    url: u.to_string(),
+                    ..Default::default()
+                })
+                .collect();
+            // i18n: where Batch-tab links came from in the Source line
+            let from = crate::i18n::t("Batch").to_owned();
+            self.add_titled_x(found, from, |_| false, None, false);
+            self.batch_tab = false;
+            ui.ctx().request_repaint();
+        }
+        let _ = o;
     }
 
     /// The packages and their links, as a tree: a package's box ticks all its links (mixed
@@ -1003,6 +1390,15 @@ impl Grabber {
                             );
                         }
                         Row::Link(i) => {
+                            // Picked with the others (Ctrl / Shift): tinted behind the row's
+                            // own selection (the one row the list itself highlights).
+                            if this.sel.contains(&k) && !look.selected {
+                                clip.rect_filled(
+                                    row,
+                                    0.0,
+                                    winui::SELECTED_INACTIVE().gamma_multiply(0.55),
+                                );
+                            }
                             let l = &links[i];
                             let glyph = pos2(row.left() + 40.0, top + 2.0);
                             let mut on = l.on;
@@ -1071,10 +1467,58 @@ impl Grabber {
         };
         let (ev, st) = ev;
         self.rows = st;
-        if let Some(k) = ev.space.or(ev.double_clicked) {
+        // Picking several rows: Ctrl toggles one, Shift ranges from the anchor row,
+        // Ctrl+A picks every row; a plain pick replaces (Explorer-like).
+        self.sel.retain(|k| *k < rows.len());
+        let mods = ui.input(|i| i.modifiers);
+        if ev.focused && (mods.ctrl || mods.command) && winui::take_key(ui, egui::Key::A) {
+            self.sel = (0..rows.len()).collect();
+            self.anchor = None;
+            ui.ctx().request_repaint();
+        } else if let Some(k) = ev.picked {
+            if mods.ctrl || mods.command {
+                match self.sel.iter().position(|r| *r == k) {
+                    Some(at) => {
+                        self.sel.remove(at);
+                    }
+                    None => self.sel.push(k),
+                }
+                self.anchor = Some(k);
+            } else if mods.shift {
+                let a = self.anchor.unwrap_or(k);
+                self.sel = (a.min(k)..=a.max(k)).collect();
+            } else {
+                self.sel = vec![k];
+                self.anchor = Some(k);
+            }
+            ui.ctx().request_repaint();
+        }
+        if let Some(k) = ev.space {
+            if self.sel.len() > 1 && self.sel.contains(&k) {
+                // Space on one of several picked rows: tick or untick them together.
+                let targets: Vec<usize> = self
+                    .sel
+                    .iter()
+                    .filter_map(|r| match rows[*r] {
+                        Row::Link(i) => Some(i),
+                        _ => None,
+                    })
+                    .collect();
+                if !targets.is_empty() {
+                    let any_off = targets.iter().any(|i| !self.links[*i].on);
+                    for i in targets {
+                        self.links[i].on = any_off;
+                    }
+                }
+            } else {
+                match rows[k] {
+                    Row::Pkg(n) => toggle_pkg = Some(n),
+                    Row::Link(i) => toggle_link = Some(i),
+                }
+            }
+        } else if let Some(k) = ev.double_clicked {
             match rows[k] {
-                Row::Pkg(n) if ev.double_clicked == Some(k) => flip = Some(n),
-                Row::Pkg(n) => toggle_pkg = Some(n),
+                Row::Pkg(n) => flip = Some(n),
                 Row::Link(i) => toggle_link = Some(i),
             }
         }
@@ -1112,12 +1556,74 @@ impl Grabber {
             self.tick_package(n);
         }
         if let Some(i) = toggle_link {
-            self.links[i].on = !self.links[i].on;
+            // A picked link's own box ticks or unticks the picked rows together.
+            let row_k = rows.iter().position(|r| *r == Row::Link(i));
+            if self.sel.len() > 1 && row_k.is_some_and(|k| self.sel.contains(&k)) {
+                let to = !self.links[i].on;
+                for r in &self.sel {
+                    if let Row::Link(j) = rows[*r] {
+                        self.links[j].on = to;
+                    }
+                }
+            } else {
+                self.links[i].on = !self.links[i].on;
+            }
+        }
+        if let Some((k, at)) = ev.context {
+            if !self.sel.contains(&k) {
+                self.sel = vec![k];
+                self.anchor = Some(k);
+            }
+            self.menu = Some((at, k));
+        }
+    }
+
+    /// The right-click menu on a row: Check / Uncheck the picked rows together.
+    fn row_menu(&mut self, ui: &mut Ui) {
+        let Some((at, row)) = self.menu else { return };
+        let mut act: Option<bool> = None;
+        let area = egui::Area::new(egui::Id::unique("grabber-row-menu"))
+            .fixed_pos(at)
+            .order(egui::Order::Foreground)
+            .show(ui.ctx(), |ui| {
+                egui::Frame::popup(ui.style()).show(ui, |ui| {
+                    ui.set_min_width(150.0);
+                    // i18n: Link grabber row menu: tick the picked links
+                    if ui.button(crate::i18n::t("Check")).clicked() {
+                        act = Some(true);
+                    }
+                    // i18n: Link grabber row menu: untick the picked links
+                    if ui.button(crate::i18n::t("Uncheck")).clicked() {
+                        act = Some(false);
+                    }
+                });
+            });
+        let outside = ui.input(|i| {
+            i.pointer.primary_clicked()
+                && i.pointer
+                    .interact_pos()
+                    .is_some_and(|p| !area.response.rect.contains(p))
+        });
+        if let Some(on) = act {
+            let rows = self.visible_rows();
+            let mut any = false;
+            for r in &self.sel {
+                if let Some(Row::Link(i)) = rows.get(*r) {
+                    self.links[*i].on = on;
+                    any = true;
+                }
+            }
+            if !any && let Some(Row::Link(i)) = rows.get(row) {
+                self.links[*i].on = on;
+            }
+        }
+        if act.is_some() || outside {
+            self.menu = None;
         }
     }
 
     /// The selected package's name, folder, password and what happens to its archives.
-    fn package_box(&mut self, ui: &mut Ui, o: Pos2) {
+    fn package_box(&mut self, ui: &mut Ui, o: Pos2, dy: f32, w: f32) {
         let p = ui.painter().clone();
         let shown = self.visible_rows();
         let has = |k: usize| shown.contains(&Row::Pkg(k));
@@ -1130,10 +1636,10 @@ impl Grabber {
         let cw = winui::text_width(&p, caption);
         winui::group_box(
             &p,
-            r(o, 11.0, 354.0, 698.0, 106.0),
+            r(o, 11.0, 354.0 + dy, w - 22.0, 106.0),
             Some((o.x + 18.0, o.x + 22.0 + cw)),
         );
-        text(&p, o.x + 20.0, o.y + 358.0, caption, LIGHT_TEXT());
+        text(&p, o.x + 20.0, o.y + 358.0 + dy, caption, LIGHT_TEXT());
         let mut blank = (String::new(), String::new(), String::new(), false, false);
         let pk = self.packages.get_mut(self.current).filter(|_| enabled);
         let (name, folder, password, extract, delete) = match pk {
@@ -1190,7 +1696,12 @@ impl Grabber {
             false,
         );
         label(ui, pw_x, 360.0, pw_label, pbx - 4.0);
-        let pw = winui::password_light(ui, r(o, pbx, 345.0, 701.0 - pbx, 23.0), password, enabled);
+        let pw = winui::password_light(
+            ui,
+            r(o, pbx, 345.0, w - 19.0 - pbx, 23.0),
+            password,
+            enabled,
+        );
         // i18n: what a screen reader calls Link grabber's password box
         let pw_name = crate::i18n::t("Archive password");
         ui.ctx().accesskit_node_builder(pw.id, |n| {
@@ -1205,7 +1716,7 @@ impl Grabber {
         let bw = winui::button_width(&p, "Browse", 73.0);
         let typed = winui::edit_light(
             ui,
-            r(o, bx, 376.0, 701.0 - bw - 8.0 - bx, 23.0),
+            r(o, bx, 376.0, w - 19.0 - bw - 8.0 - bx, 23.0),
             folder,
             enabled,
             false,
@@ -1217,16 +1728,16 @@ impl Grabber {
                 ui,
                 &p,
                 o.x + bx + 5.0,
-                o.y + 415.0,
+                o.y + 415.0 + dy,
                 each,
                 winui::MUTED(),
-                o.x + 701.0 - bw - 12.0,
+                o.x + w - 19.0 - bw - 12.0,
                 "grabber-each",
             );
         }
         let browse = winui::button_light(
             ui,
-            r(o, 701.0 - bw, 377.0, bw, 21.0),
+            r(o, w - 19.0 - bw, 377.0, bw, 21.0),
             "Browse",
             if enabled {
                 ButtonKind::Normal
@@ -1269,6 +1780,21 @@ impl Grabber {
             pk.extract_set |= was != extract_now;
         }
     }
+}
+
+/// A bare address that is a page (or a folder index) rather than a file: an http(s)
+/// address whose path ends in `/` or whose last part has no extension. A pasted page's
+/// links are fetched for it; an address a page gave (`d.referer` set) never is.
+fn looks_like_page(url: &Url) -> bool {
+    if !matches!(url.scheme(), "http" | "https") {
+        return false;
+    }
+    let path = url.path();
+    if path.ends_with('/') {
+        return true;
+    }
+    let last = path.rsplit('/').next().unwrap_or_default();
+    !last.contains('.')
 }
 
 /// A magnet link's display name: its `dn` (the torrent's name), else a short form of its
@@ -1351,7 +1877,15 @@ mod tests {
     }
 
     fn grabber() -> Grabber {
-        Grabber::new(PathBuf::from("D:\\dl"), Vec::new(), true, false)
+        Grabber::new(
+            PathBuf::from("D:\\dl"),
+            Vec::new(),
+            true,
+            false,
+            DEFAULT_SIZE,
+            Vec::new(),
+            "",
+        )
     }
 
     #[test]
@@ -1615,5 +2149,83 @@ mod tests {
             g.checking(i, Arc::default());
         }
         assert!(g.to_check().is_empty());
+    }
+
+    #[test]
+    fn magnets_are_online_never_checked_and_kept() {
+        let mut g = grabber();
+        g.add(
+            vec![link(
+                "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Some+Movie",
+                None,
+            )],
+            String::new(),
+            |_| false,
+        );
+        assert_eq!(g.links.len(), 1);
+        assert_eq!(g.links[0].name, "Some Movie");
+        assert_eq!(g.links[0].state, LinkState::Online);
+        assert!(g.links[0].on);
+        assert!(
+            g.to_check().is_empty(),
+            "a magnet is never probed over http"
+        );
+        assert!(
+            g.pages_to_expand().is_empty(),
+            "and never fetched as a page"
+        );
+    }
+
+    #[test]
+    fn a_bare_page_address_queues_one_expansion() {
+        let mut g = grabber();
+        g.add(
+            vec![
+                link("https://site.org/thread/123", None),
+                link("https://site.org/files/", None),
+                link("https://site.org/a.jpg", None),
+                // A link a page gave is never re-fetched, page-shaped or not.
+                link(
+                    "https://site.org/other",
+                    Some("https://site.org/thread/123"),
+                ),
+            ],
+            String::new(),
+            |_| false,
+        );
+        let pages = g.pages_to_expand();
+        assert_eq!(pages.len(), 2);
+        assert_eq!(pages[0].path(), "/thread/123");
+        assert_eq!(pages[1].path(), "/files/");
+        // Adding the same page again does not queue it twice.
+        g.add(
+            vec![link("https://site.org/thread/123", None)],
+            String::new(),
+            |_| false,
+        );
+        assert!(g.pages_to_expand().is_empty());
+    }
+
+    #[test]
+    fn the_queue_choice_is_remembered_by_name() {
+        let mut g = Grabber::new(
+            PathBuf::from("D:\\dl"),
+            Vec::new(),
+            true,
+            false,
+            DEFAULT_SIZE,
+            vec!["Main".into(), "Later".into()],
+            "Later",
+        );
+        assert_eq!(g.queue_name(), "Later");
+        // A refreshed list keeps the window's choice; a vanished one falls back to remembered.
+        g.set_queues(vec!["Main".into(), "Later".into(), "New".into()], "Main");
+        assert_eq!(g.queue_name(), "Later");
+        g.set_queues(vec!["Main".into(), "New".into()], "New");
+        assert_eq!(g.queue_name(), "New");
+        assert!(looks_like_page(&Url::parse("https://x.org/dir/").unwrap()));
+        assert!(!looks_like_page(
+            &Url::parse("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567").unwrap()
+        ));
     }
 }

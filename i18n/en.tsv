@@ -205,6 +205,9 @@
 	Add an account	Add an account
 #. text in the tray icon's menu
 	Add batch download	Add batch download
+#. text in the Link grabber window
+#. Link grabber Batch tab button: put the pattern's files in the list
+	Add batch links	Add batch links
 #. text in the Options window
 #. the trailing ... means it is still going on: keep it
 	Add browser...	Add browser...
@@ -270,7 +273,8 @@
 #. text in remote.rs
 #. remote control page (on a phone): a magnet link or .torrent file was added; AIO reads the torrent's files first
 	Added. AIO is reading the torrent: it joins the list in a moment.	Added. AIO is reading the torrent: it joins the list in a moment.
-#. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window
+#. text in the Batch download window; text in a dialog box; text in the Link grabber window; label in the Options window; text in a download's progress window
+#. noun: the web address (URL) pattern, as Batch download calls it
 #. noun: the web address (URL)
 #. column title: the web address (URL)
 	Address	Address
@@ -521,6 +525,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Barbados	Barbados
+#. text in the Link grabber window
+#. Link grabber tab: a *-pattern (Batch download's) expanded into links
+#. where Batch-tab links came from in the Source line
+	Batch	Batch
 #. window title in the Batch download window
 	Batch download	Batch download
 #. text in countries.rs
@@ -667,6 +675,9 @@
 #. text in the Options window
 #. {category} = a category name such as "Music" (keep the braces as they are)
 	Change folder for "{category}" category on last selected	Change folder for "{category}" category on last selected
+#. text in the Link grabber window
+#. Link grabber row menu: tick the picked links
+	Check	Check
 #. text in the Link grabber window
 #. Link grabber button (IDM's): tick every link
 	Check all	Check all
@@ -1312,7 +1323,7 @@
 	Finland	Finland
 #. text in the Options window
 	First day of the week:	First day of the week:
-#. text in the Batch download window
+#. text in the Batch download window; text in the Link grabber window
 	First file:	First file:
 #. text in the Download video window
 #. a note in Download video while FLAC is chosen: FLAC keeps the site's (already lossy) sound exactly, it can't make it better, the file is only bigger
@@ -1389,7 +1400,8 @@
 	from the browser	from the browser
 #. message or event log entry in the main window
 	from the command line	from the command line
-#. text in the Batch download window
+#. text in the Batch download window; text in the Link grabber window
+#. label before the first value of a range (an input box follows)
 	From:	From:
 #. checkbox in the Options window
 	ftp	ftp
@@ -1742,7 +1754,7 @@
 #. message or event log entry in the main window
 #. RSS: a feed bigger than AIO reads (5 MB)
 	larger than a feed can be	larger than a feed can be
-#. text in the Batch download window
+#. text in the Batch download window; text in the Link grabber window
 	Last file:	Last file:
 #. text in the Options window
 #. column title: when the device last reached AIO
@@ -1771,7 +1783,7 @@
 #. checkbox in the Options window
 #. Options → Remote check box (off by default)
 	Let phones and computers on the local network control AIO	Let phones and computers on the local network control AIO
-#. option (radio button) in the Batch download window
+#. option (radio button) in the Batch download window; checkbox in the Link grabber window
 #. the * in the address runs through letters
 	Letters	Letters
 #. text in countries.rs
@@ -1793,16 +1805,20 @@
 #. text in the Add torrent window
 #. Torrent settings: an upload speed limit for all torrents together, followed by a box with the speed and "KBytes/sec"
 	Limit uploading for all torrents to	Limit uploading for all torrents to
-#. window title in the Link grabber window; group box title in the Options window
+#. text in the Link grabber window; group box title in the Options window
 #. Options → Archives: group box title
 	Link grabber	Link grabber
 #. text in the Link grabber window
+#. Link grabber tab: the gathered links themselves
 #. what a screen reader calls Link grabber's list
 	Links	Links
 #. message or event log entry in the main window; text in the Link grabber window
 #. in Import, where the addresses came from: a page in the browser
 #. in Link grabber, where the addresses came from: a page in the browser
 	Links from the browser	Links from the browser
+#. message or event log entry in the main window
+#. Link grabber: {page} is where expanded links came from (a page address pasted in)
+	Links from {page}	Links from {page}
 #. text in playlistdlg.rs
 #. button in Download video: go on listing a playlist from where it stopped
 	List the rest	List the rest
@@ -2556,6 +2572,8 @@
 	Queue processing started	Queue processing started
 #. text in the Options window
 	Queue processing stopped/finished	Queue processing stopped/finished
+#. text in the Link grabber window
+	Queue:	Queue:
 #. text in remote.rs
 #. remote control page (on a phone): a download's state: added, waiting to start
 	Queued	Queued
@@ -2571,6 +2589,9 @@
 #. text in the Add torrent window
 #. the trailing ... means it is still going on: keep it
 	Reading the file list...	Reading the file list...
+#. text in the Link grabber window
+#. Link grabber: a pasted page address is being fetched for its links
+	Reading the page's links…	Reading the page's links…
 #. text in the Add torrent window
 #. the trailing ... means it is still going on: keep it
 	Reading the torrent...	Reading the torrent...
@@ -2746,7 +2767,7 @@
 	Scheduler	Scheduler
 #. text in langpick.rs
 	Search:	Search:
-#. text in the Batch download window
+#. text in the Batch download window; text in the Link grabber window
 	Second file:	Second file:
 #. text in a dialog box
 #. title of the folder picker
@@ -3529,7 +3550,8 @@
 #. text in unix.rs
 #. Linux, after a missing library's name: {command} = the terminal command that installs it ("sudo apt install libxkbcommon-x11-0"), left as it is
 	To install what's missing: {command}	To install what's missing: {command}
-#. text in the Batch download window
+#. text in the Batch download window; text in the Link grabber window
+#. label before the last value of a range (an input box follows)
 	To:	To:
 #. text in the Scheduler window
 #. link under the calendar: {date} = today's date
@@ -3673,6 +3695,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Ukraine	Ukraine
+#. text in the Link grabber window
+#. Link grabber row menu: untick the picked links
+	Uncheck	Uncheck
 #. text in the Link grabber window
 #. Link grabber button (IDM's): untick every link
 	Uncheck all	Uncheck all
@@ -3867,7 +3892,8 @@
 #. text in remote.rs
 #. remote control page (on a phone): label of the choice: start the new download now, or let it wait in a queue
 	When	When
-#. text in the Batch download window
+#. text in the Batch download window; text in the Link grabber window
+#. label of the box giving the *'s digits (its value follows), as Batch download
 	Wildcard size	Wildcard size
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue" (Windows): "Allow wake timers" is on when plugged in, off on battery

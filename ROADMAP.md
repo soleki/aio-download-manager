@@ -293,6 +293,12 @@ Everything below ships together, in version 0.5.0.
   built in; 7z and RAR need 7-Zip) extracted when they are downloaded
   ([#37](https://github.com/soleki/aio-download-manager/issues/37)); collecting copied links
   comes later
+- ✅ Link grabber: a resizable window that remembers its size; several rows picked at once
+  (Ctrl / Shift / Ctrl+A, Space and the check boxes act together, right-click Check/Uncheck);
+  magnet links and `.torrent` files open their Add torrent dialogs one after another; the
+  queue the links join is chosen in the window and remembered; a Batch tab expands a `*`
+  pattern into the list; a bare page or folder address pasted in is fetched and expanded to
+  its links (an http(s) folder index to its files; FTP folders and Drive folders not yet)
 - ✅ Image galleries with gallery-dl: Wikimedia Commons, Flickr, DeviantArt and many more,
   verified like yt-dlp, or your own copy ([#58](https://github.com/soleki/aio-download-manager/issues/58))
 - ✅ Torrents: seeding limits (a share ratio, or a time), off by default, and a finished torrent's

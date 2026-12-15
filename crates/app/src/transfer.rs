@@ -96,12 +96,14 @@ fn ef2_blocks(text: &str) -> Vec<Imported> {
 }
 
 fn downloadable(url: &str) -> bool {
-    url::Url::parse(url).is_ok_and(|u| aio_engine::supported(&u))
+    url::Url::parse(url)
+        .is_ok_and(|u| aio_engine::supported(&u) || aio_torrent::Source::magnet(url).is_some())
 }
 
-/// Every http(s) and ftp(s) address in free text (a page saved as text, a list, a mail).
+/// Every http(s), ftp(s) and magnet address in free text (a page saved as text, a list, a
+/// mail, a pasted torrent list).
 fn addresses(text: &str) -> Vec<String> {
-    let mut out = Vec::new();
+    let mut found: Vec<(usize, String)> = Vec::new();
     let mut at = 0;
     while let Some(rel) = text[at..].find("://") {
         let sep = at + rel;
@@ -117,11 +119,27 @@ fn addresses(text: &str) -> Vec<String> {
             .unwrap_or(rest.len());
         let cand = rest[..end].trim_end_matches(['.', ',', ';', ')', ']', '}']);
         if downloadable(cand) {
-            out.push(cand.to_owned());
+            found.push((start, cand.to_owned()));
         }
         at = (start + end).max(sep + 3);
     }
-    out
+    // Magnet links have no "//": `magnet:?xt=urn:btih:…` out to the next blank or quote.
+    let lower = text.to_ascii_lowercase();
+    let mut at = 0;
+    while let Some(rel) = lower[at..].find("magnet:?") {
+        let start = at + rel;
+        let rest = &text[start..];
+        let end = rest
+            .find(|c: char| c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>' | '`'))
+            .unwrap_or(rest.len());
+        let cand = rest[..end].trim_end_matches(['.', ',', ';', ')', ']', '}']);
+        if downloadable(cand) {
+            found.push((start, cand.to_owned()));
+        }
+        at = (start + end).max(start + 8);
+    }
+    found.sort_by_key(|(at, _)| *at);
+    found.into_iter().map(|(_, u)| u).collect()
 }
 
 #[cfg(test)]
@@ -179,5 +197,21 @@ mod tests {
             ]
         );
         assert_eq!(export_text(&[]), "");
+    }
+
+    #[test]
+    fn magnet_links_are_found_in_text() {
+        let text = "Get https://a.org/x.zip then \
+                    magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Film ---\n\
+                    <magnet:?xt=urn:btih:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa> and magnet:not-a-link";
+        let urls: Vec<String> = import(text).into_iter().map(|d| d.url).collect();
+        assert_eq!(
+            urls,
+            [
+                "https://a.org/x.zip",
+                "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Film",
+                "magnet:?xt=urn:btih:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            ]
+        );
     }
 }

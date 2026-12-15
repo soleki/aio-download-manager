@@ -324,6 +324,12 @@ pub struct Settings {
     pub grabber_check: bool,
     /// Link grabber: web pages hidden (IDM's "Hide HTML files"). On.
     pub grabber_hide_pages: bool,
+    /// Link grabber window size last left at, in points (0: the default size).
+    pub grabber_width: u32,
+    pub grabber_height: u32,
+    /// Link grabber's queue choice (a queue name; empty: the main queue).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub grabber_queue: String,
 }
 
 /// Options → File types defaults (IDM 6.42), shared with the browser host (aio_ipc::capture).
@@ -482,6 +488,9 @@ impl Default for Settings {
             extract_subfolder: 0,
             grabber_check: true,
             grabber_hide_pages: true,
+            grabber_width: 0,
+            grabber_height: 0,
+            grabber_queue: String::new(),
         }
     }
 }

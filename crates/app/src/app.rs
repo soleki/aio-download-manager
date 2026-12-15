@@ -634,6 +634,9 @@ pub struct App {
     /// Download a gallery (#58).
     gallery_dlg: Option<crate::gallerydlg::GalleryDialog>,
     torrent_dlg: Option<crate::torrentdlg::TorrentDialog>,
+    /// Magnet / .torrent links waiting for the Add torrent dialog, one at a time (a
+    /// grabber Start with several opens them in turn, none dropped).
+    torrent_pending: std::collections::VecDeque<(String, Option<crate::torrents::Remote>)>,
     /// Add Mega / Add Telegram dialogs (sourcedlg.rs).
     mega_dlg: Option<crate::sourcedlg::MegaDialog>,
     telegram_dlg: Option<crate::sourcedlg::TelegramDialog>,
@@ -1324,6 +1327,7 @@ impl App {
             video_dlg: None,
             gallery_dlg: None,
             torrent_dlg: None,
+            torrent_pending: Default::default(),
             mega_dlg: None,
             telegram_dlg: None,
             pictures_dlg: None,
@@ -4174,6 +4178,10 @@ impl App {
             return;
         }
         if self.torrent_dlg.is_some() {
+            // One dialog at a time: the next waits its turn instead of being dropped.
+            if let Some(s) = source {
+                self.torrent_pending.push_back((s, remote));
+            }
             return;
         }
         self.torrent_dlg = Some(crate::torrentdlg::TorrentDialog::new(
@@ -4186,6 +4194,20 @@ impl App {
             &self.rt,
             ctx,
         ));
+    }
+
+    /// Open the next waiting torrent dialog, if none is up (a magnet that goes straight
+    /// to the debrid account opens none, and the next follows at once).
+    fn drain_torrent_pending(&mut self, ctx: &egui::Context) {
+        if self.torrent_dlg.is_some() {
+            return;
+        }
+        if let Some((source, remote)) = self.torrent_pending.pop_front() {
+            self.open_torrent_dialog_with(Some(source), remote, ctx);
+            if self.torrent_dlg.is_none() {
+                self.drain_torrent_pending(ctx);
+            }
+        }
     }
 
     /// The debrid account torrents go to (#44): Options → Accounts' "Torrents and magnet links
@@ -8492,21 +8514,53 @@ impl App {
         let known: std::collections::HashSet<String> =
             self.items.iter().map(|i| i.url.to_string()).collect();
         let (downloads, s) = (&self.downloads, &self.settings);
+        let size = if s.grabber_width >= 560 && s.grabber_height >= 420 {
+            [s.grabber_width as f32, s.grabber_height as f32]
+        } else {
+            crate::grabber::DEFAULT_SIZE
+        };
+        let queue_names: Vec<String> = self.queues.iter().map(|q| q.name.clone()).collect();
+        let remembered = s.grabber_queue.clone();
+        let for_new = queue_names.clone();
         let grabber = self.grabber.get_or_insert_with(|| {
             crate::grabber::Grabber::new(
                 downloads.clone(),
                 s.category_dirs.clone(),
                 s.grabber_hide_pages,
                 s.extract_delete,
+                size,
+                for_new,
+                &remembered,
             )
         });
+        grabber.set_queues(queue_names, &remembered);
         grabber.add_titled(found, source, |u| known.contains(u.as_str()), title);
     }
 
     /// Link grabber's ticked links: each package's to its folder, tagged with the package (its
     /// archives are extracted when all are in), into the main queue; started too on Start (else
     /// only queued, as IDM's import).
-    fn add_grabbed(&mut self, start: bool, packages: Vec<crate::grabber::Picked>) {
+    fn add_grabbed(
+        &mut self,
+        start: bool,
+        packages: Vec<crate::grabber::Picked>,
+        queue_name: &str,
+        ctx: &egui::Context,
+    ) {
+        // The queue the picker chose (its name still there, else the main queue); remembered.
+        let qi = self
+            .queues
+            .iter()
+            .position(|q| q.name == queue_name)
+            .unwrap_or(0);
+        self.settings.grabber_queue = if qi == 0 {
+            String::new()
+        } else {
+            self.queues[qi].name.clone()
+        };
+        // Magnets and .torrent files are not file downloads: each waits for its own Add
+        // torrent dialog (opened one after another, none dropped).
+        let mut torrents: Vec<(String, Option<crate::torrents::Remote>)> = Vec::new();
         // Package numbers after those in the list.
         let last = self
             .items
@@ -8527,6 +8581,24 @@ impl App {
                 let Ok(url) = url::Url::parse(&d.url) else {
                     continue;
                 };
+                if url.scheme() == "magnet" || name.to_ascii_lowercase().ends_with(".torrent") {
+                    let remote = (url.scheme() != "magnet").then(|| {
+                        let context = ipc::Command {
+                            referer: d.referer.clone(),
+                            cookies: d.cookies.clone(),
+                            user_agent: d.user_agent.clone(),
+                            private: d.private,
+                            ..Default::default()
+                        };
+                        let parts = self.request_parts(&url, None, &context, false);
+                        crate::torrents::Remote {
+                            parts,
+                            url: url.clone(),
+                        }
+                    });
+                    torrents.push((d.url.clone(), remote));
+                    continue;
+                }
                 let category = Category::of(&name);
                 let dir = if pk.folder.as_os_str().is_empty() {
                     self.settings.category_dir(category, &self.downloads)
@@ -8558,14 +8630,68 @@ impl App {
                 if size.is_none() {
                     self.name_guessed(id, true);
                 }
-                self.queues[0].items.push(id);
+                self.queues[qi].items.push(id);
                 added.push(id);
             }
         }
         self.dirty = true;
-        // Start runs the main queue (its files at once, as Options → Queue sets).
+        // Start runs the chosen queue (its files at once, as Options → Queue sets).
         if start && !added.is_empty() {
-            self.start_queue(0);
+            self.start_queue(qi);
+        }
+        for one in torrents {
+            self.torrent_pending.push_back(one);
+        }
+        self.drain_torrent_pending(ctx);
+    }
+
+    /// Link grabber page expansion: a bare page or folder address pasted into the grabber
+    /// is fetched for its links (a folder index expands to its files), on the runtime; each
+    /// answer lands in the grabber, titled by the page's heading like a browser list.
+    fn grabber_expand(&mut self, ctx: &egui::Context) {
+        // Answers first: their links join the list.
+        let done = match self.grabber.as_mut() {
+            Some(g) => g.take_expansions(),
+            None => Vec::new(),
+        };
+        if !done.is_empty() {
+            let known: std::collections::HashSet<String> =
+                self.items.iter().map(|i| i.url.to_string()).collect();
+            for (page, res) in done {
+                if let Ok((found, title)) = res
+                    && let Some(g) = &mut self.grabber
+                {
+                    let src = crate::i18n::fmt(
+                        // i18n: Link grabber: {page} is where expanded links came from (a page address pasted in)
+                        crate::i18n::t("Links from {page}"),
+                        &[("page", &page.to_string())],
+                    );
+                    g.add_titled(found, src, |u| known.contains(u.as_str()), title.as_deref());
+                }
+            }
+        }
+        // Then the next pages to fetch (two at once, as link look-ups are paced).
+        let starts = match self.grabber.as_mut() {
+            Some(g) => g.pages_to_expand(),
+            None => Vec::new(),
+        };
+        for url in starts {
+            let slot: std::sync::Arc<
+                std::sync::Mutex<
+                    Option<Result<(Vec<crate::transfer::Imported>, Option<String>), String>>,
+                >,
+            > = Default::default();
+            let (out, repaint) = (slot.clone(), ctx.clone());
+            let net = crate::settings::own_net();
+            let fetch_url = url.clone();
+            self.rt.spawn(async move {
+                let res = crate::sourcedlg::fetch_page_links(&fetch_url, &net).await;
+                *out.lock().unwrap() = Some(res);
+                repaint.request_repaint();
+            });
+            if let Some(g) = &mut self.grabber {
+                g.expanding(url, slot);
+            }
         }
     }
 
@@ -8924,14 +9050,22 @@ impl App {
             }
         }
         self.grabber_checks(ctx);
+        self.grabber_expand(ctx);
         if let Some(d) = &mut self.grabber {
-            match d.show(ctx) {
+            let out = d.show(ctx);
+            let size = d.client_size();
+            match out {
                 Outcome::Open => {}
                 Outcome::Closed => self.grabber = None,
-                Outcome::Done((start, packages)) => {
+                Outcome::Done((start, packages, queue)) => {
                     self.grabber = None;
-                    self.add_grabbed(start, packages);
+                    self.add_grabbed(start, packages, &queue, ctx);
                 }
+            }
+            let want = [size[0].round() as u32, size[1].round() as u32];
+            if want != [self.settings.grabber_width, self.settings.grabber_height] {
+                [self.settings.grabber_width, self.settings.grabber_height] = want;
+                self.dirty = true;
             }
         }
         if let Some(d) = &mut self.extracts.needs_7zip
@@ -9333,15 +9467,23 @@ impl App {
         if let Some((id, (files, all, size))) = torrent_files_selection {
             self.choose_files(id, files, all, size);
         }
+        let mut torrent_done = false;
         if let Some(t) = &mut self.torrent_dlg {
             match t.show(ctx, &self.rt) {
                 Outcome::Open => {}
-                Outcome::Closed => self.torrent_dlg = None,
+                Outcome::Closed => {
+                    self.torrent_dlg = None;
+                    torrent_done = true;
+                }
                 Outcome::Done(add) => {
                     self.torrent_dlg = None;
                     self.add_torrent(add);
+                    torrent_done = true;
                 }
             }
+        }
+        if torrent_done {
+            self.drain_torrent_pending(ctx);
         }
         if let Some(d) = &mut self.mega_dlg {
             match d.show(ctx, &self.rt) {

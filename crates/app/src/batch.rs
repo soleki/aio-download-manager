@@ -60,6 +60,26 @@ impl Batch {
         self.pattern().unwrap_or_default()
     }
 
+    /// The addresses a pattern stands for, or why there are none: the Link grabber's Batch
+    /// tab expands its pattern through here, into the list to tick.
+    pub fn expand_pattern(
+        address: &str,
+        letters: bool,
+        from: &str,
+        to: &str,
+        size: &str,
+    ) -> Result<Vec<url::Url>, &'static str> {
+        Batch {
+            address: address.into(),
+            letters,
+            from: from.into(),
+            to: to.into(),
+            size: size.into(),
+            ..Batch::new(false)
+        }
+        .pattern()
+    }
+
     /// The addresses the pattern stands for, or why there are none (English, marked).
     fn pattern(&self) -> Result<Vec<url::Url>, &'static str> {
         let Some((head, tail)) = self.address.trim().split_once('*') else {
