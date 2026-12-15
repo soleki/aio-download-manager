@@ -194,6 +194,11 @@ pub struct Grabber {
     current: usize,
     /// One of that box's text boxes had the keys (last frame).
     editing: bool,
+    /// Extensions to keep, as typed under the list ("jpg, png"); empty keeps all.
+    ext_filter: String,
+    /// A minimum size to keep, as typed, and its unit (`size_mb`: MB, else KB).
+    min_size: String,
+    size_mb: bool,
 }
 
 impl Grabber {
@@ -214,6 +219,9 @@ impl Grabber {
             delete_default,
             current: 0,
             editing: false,
+            ext_filter: String::new(),
+            min_size: String::new(),
+            size_mb: false,
         }
     }
 
@@ -379,9 +387,78 @@ impl Grabber {
         }
     }
 
-    /// Shown (not a hidden web page)?
+    /// Extensions typed in the filter box: each without its dot, lower-case.
+    fn exts_wanted(&self) -> Vec<String> {
+        self.ext_filter
+            .split(|c: char| c.is_whitespace() || c == ',')
+            .map(|s| s.trim().trim_start_matches('.').to_ascii_lowercase())
+            .filter(|s| !s.is_empty())
+            .collect()
+    }
+
+    /// The minimum size typed, in bytes: a number (decimals allowed) in KB or MB.
+    fn min_bytes(&self) -> Option<u64> {
+        let v: f64 = self.min_size.trim().parse().ok()?;
+        if v <= 0.0 {
+            return None;
+        }
+        let unit = if self.size_mb {
+            1024.0 * 1024.0
+        } else {
+            1024.0
+        };
+        Some((v * unit) as u64)
+    }
+
+    /// Whether a typed filter is at work (an extension list, or a minimum size).
+    fn filters_active(&self) -> bool {
+        !self.exts_wanted().is_empty() || self.min_bytes().is_some()
+    }
+
+    /// Whether `name`'s extension is one of `exts` (all kept when `exts` is empty).
+    fn ext_matches(exts: &[String], name: &str) -> bool {
+        exts.is_empty()
+            || name
+                .rsplit_once('.')
+                .is_some_and(|(_, e)| exts.iter().any(|w| w == &e.to_ascii_lowercase()))
+    }
+
+    /// The typed filters applied to the ticks: matching links ticked, others not
+    /// (already-in-list links stay unticked). Called as they are typed and as look-ups
+    /// answer (a renamed, sized link may start or stop matching).
+    pub fn apply_filters(&mut self) {
+        let exts = self.exts_wanted();
+        let min = self.min_bytes();
+        if exts.is_empty() && min.is_none() {
+            return;
+        }
+        for l in &mut self.links {
+            if l.known {
+                l.on = false;
+            } else if !Self::ext_matches(&exts, &l.name) {
+                l.on = false;
+            } else if let (Some(min), Some(size)) = (min, l.size) {
+                l.on = size >= min;
+            } else {
+                l.on = true;
+            }
+        }
+    }
+
+    /// Shown (not a hidden web page, and matching the typed filters when they are set)?
     fn shows(&self, l: &Link) -> bool {
-        !(self.hide_pages && page_like(l))
+        if self.hide_pages && page_like(l) {
+            return false;
+        }
+        let exts = self.exts_wanted();
+        if !Self::ext_matches(&exts, &l.name) {
+            return false;
+        }
+        // A size not known yet (still looking up) stays shown; a known too-small goes.
+        if let (Some(min), Some(size)) = (self.min_bytes(), l.size) {
+            return size >= min;
+        }
+        true
     }
 
     fn visible_rows(&self) -> Vec<Row> {
@@ -470,6 +547,8 @@ impl Grabber {
                 }
             }
         }
+        // Renamed and sized links may start or stop matching the typed filters.
+        self.apply_filters();
         for k in moved {
             self.settle(k);
         }
@@ -526,7 +605,7 @@ impl Grabber {
             ctx,
             "grabber",
             "Link grabber",
-            [640.0, BUTTONS_Y + 30.0],
+            [720.0, BUTTONS_Y + 30.0],
             true,
             LIGHT_BG(),
             |ui, o| self.body(ui, o),
@@ -547,8 +626,10 @@ impl Grabber {
                 _ => None,
             })
         });
-        // Not while a box of the package has the keys: the text goes there.
-        if let Some(t) = pasted.filter(|_| !self.editing) {
+        // Not while a box of the package (or a filter box) has the keys: the text goes
+        // there. The focus check covers a box focused since the last frame's flag.
+        let editing = self.editing || ui.ctx().memory(|m| m.focused().is_some());
+        if let Some(t) = pasted.filter(|_| !editing) {
             let found = crate::transfer::import(&t);
             // i18n: Link grabber: where links came from: the clipboard (pasted with Ctrl+V)
             let from = crate::i18n::t("Pasted").to_owned();
@@ -566,19 +647,85 @@ impl Grabber {
             o.y + 20.0,
             &line,
             LIGHT_TEXT(),
-            o.x + 629.0,
+            o.x + 709.0,
             "grabber-source",
         );
         self.list(
             ui,
-            Rect::from_min_size(o + vec2(11.0, 30.0), vec2(618.0, 258.0)),
+            Rect::from_min_size(o + vec2(11.0, 30.0), vec2(698.0, 258.0)),
         );
 
-        // Under the list: Hide web pages, the count, Check all / Uncheck all.
+        // Under the list: Hide web pages, the extension and minimum-size filters beside
+        // it, the count, Check all / Uncheck all.
         let mut hide = self.hide_pages;
         // i18n: Link grabber check box (IDM's "Hide HTML files"): links to web pages are not shown
         winui::checkbox_light(ui, o + vec2(11.0, 299.0), &mut hide, "Hide web pages", true);
         self.hide_pages = hide;
+        // After the check box's caption, however long it is in this language.
+        let mut fx = 11.0 + 18.0 + winui::text_width(&p, crate::i18n::t("Hide web pages")) + 16.0;
+        // i18n: Link grabber: label of the box filtering links by file extension
+        let ext_label = crate::i18n::t("Extension:");
+        text(&p, o.x + fx, o.y + 310.0, &ext_label, LIGHT_TEXT());
+        fx += winui::text_width(&p, &ext_label) + 6.0;
+        let ext_edit = winui::edit_light(
+            ui,
+            r(o, fx, 296.0, 104.0, 23.0),
+            &mut self.ext_filter,
+            true,
+            false,
+        );
+        if ext_edit.changed() {
+            self.apply_filters();
+        }
+        fx += 104.0 + 12.0;
+        // i18n: Link grabber: label of the box filtering links by a minimum size
+        let min_label = crate::i18n::t("Min size:");
+        text(&p, o.x + fx, o.y + 310.0, &min_label, LIGHT_TEXT());
+        fx += winui::text_width(&p, &min_label) + 6.0;
+        let size_edit = winui::edit_light(
+            ui,
+            r(o, fx, 296.0, 48.0, 23.0),
+            &mut self.min_size,
+            true,
+            false,
+        );
+        if size_edit.changed() {
+            self.apply_filters();
+        }
+        fx += 48.0 + 6.0;
+        let kb = winui::button_light(
+            ui,
+            r(o, fx, 297.0, 30.0, 21.0),
+            "KB",
+            if self.size_mb {
+                ButtonKind::Normal
+            } else {
+                ButtonKind::Default
+            },
+            false,
+        )
+        .clicked();
+        let mb = winui::button_light(
+            ui,
+            r(o, fx + 34.0, 297.0, 30.0, 21.0),
+            "MB",
+            if self.size_mb {
+                ButtonKind::Default
+            } else {
+                ButtonKind::Normal
+            },
+            false,
+        )
+        .clicked();
+        if kb && self.size_mb {
+            self.size_mb = false;
+            self.apply_filters();
+        }
+        if mb && !self.size_mb {
+            self.size_mb = true;
+            self.apply_filters();
+        }
+        let filter_focus = ext_edit.has_focus() || size_edit.has_focus();
         let shown: Vec<&Link> = self.links.iter().filter(|l| self.shows(l)).collect();
         let ticked = shown.iter().filter(|l| l.on).count();
         let count = crate::i18n::fmt(
@@ -588,13 +735,11 @@ impl Grabber {
                 ("total", &crate::i18n::integer(shown.len() as u64)),
             ],
         );
-        // After the check box's caption, however long it is in this language.
-        let after = 11.0 + 18.0 + winui::text_width(&p, crate::i18n::t("Hide web pages")) + 24.0;
-        text(&p, o.x + after, o.y + 310.0, &count, LIGHT_TEXT());
+        text(&p, o.x + fx + 72.0, o.y + 310.0, &count, LIGHT_TEXT());
         let picks = winui::buttons_light_right(
             ui,
             o,
-            629.0,
+            709.0,
             296.0,
             &[
                 // i18n: Link grabber button (IDM's): tick every link
@@ -604,9 +749,14 @@ impl Grabber {
             ],
         );
         if picks[0].clicked() {
-            let hide = self.hide_pages;
-            for l in &mut self.links {
-                l.on = !(hide && web_page(&l.name));
+            if self.filters_active() {
+                // With a filter typed, Check all ticks what matches it.
+                self.apply_filters();
+            } else {
+                let hide = self.hide_pages;
+                for l in &mut self.links {
+                    l.on = !(hide && page_like(l));
+                }
             }
         }
         if picks[1].clicked() {
@@ -614,6 +764,8 @@ impl Grabber {
         }
 
         self.package_box(ui, o);
+        // The filter boxes hold no paste-import while they have the keys either.
+        self.editing = self.editing || filter_focus;
 
         let any = ticked > 0;
         let kind = |default: bool| match (any, default) {
@@ -624,7 +776,7 @@ impl Grabber {
         let row = winui::buttons_light_right(
             ui,
             o,
-            629.0,
+            709.0,
             BUTTONS_Y,
             &[
                 // i18n: Link grabber button: add the ticked links to the download queue without starting them (IDM's OK)
@@ -934,7 +1086,7 @@ impl Grabber {
         let cw = winui::text_width(&p, caption);
         winui::group_box(
             &p,
-            r(o, 11.0, 330.0, 618.0, 106.0),
+            r(o, 11.0, 330.0, 698.0, 106.0),
             Some((o.x + 18.0, o.x + 22.0 + cw)),
         );
         text(&p, o.x + 20.0, o.y + 334.0, caption, LIGHT_TEXT());
@@ -994,7 +1146,7 @@ impl Grabber {
             false,
         );
         label(ui, pw_x, 360.0, pw_label, pbx - 4.0);
-        let pw = winui::password_light(ui, r(o, pbx, 345.0, 621.0 - pbx, 23.0), password, enabled);
+        let pw = winui::password_light(ui, r(o, pbx, 345.0, 701.0 - pbx, 23.0), password, enabled);
         // i18n: what a screen reader calls Link grabber's password box
         let pw_name = crate::i18n::t("Archive password");
         ui.ctx().accesskit_node_builder(pw.id, |n| {
@@ -1009,7 +1161,7 @@ impl Grabber {
         let bw = winui::button_width(&p, "Browse", 73.0);
         let typed = winui::edit_light(
             ui,
-            r(o, bx, 376.0, 621.0 - bw - 8.0 - bx, 23.0),
+            r(o, bx, 376.0, 701.0 - bw - 8.0 - bx, 23.0),
             folder,
             enabled,
             false,
@@ -1024,13 +1176,13 @@ impl Grabber {
                 o.y + 391.0,
                 each,
                 winui::MUTED(),
-                o.x + 621.0 - bw - 12.0,
+                o.x + 701.0 - bw - 12.0,
                 "grabber-each",
             );
         }
         let browse = winui::button_light(
             ui,
-            r(o, 621.0 - bw, 377.0, bw, 21.0),
+            r(o, 701.0 - bw, 377.0, bw, 21.0),
             "Browse",
             if enabled {
                 ButtonKind::Normal
@@ -1311,6 +1463,46 @@ mod tests {
         );
         assert_eq!(g.picked()[0].name, "[中國]minhanna0914 - Burnice White");
         assert_eq!(g.picked()[0].links.len(), 3);
+    }
+
+    #[test]
+    fn filters_by_extension_then_by_size() {
+        let mut g = grabber();
+        let page = Some("https://s.org/");
+        g.add(
+            vec![
+                link("https://s.org/a.jpg", page),
+                link("https://s.org/b.png", page),
+                link("https://s.org/c.zip", page),
+            ],
+            String::new(),
+            |_| false,
+        );
+        g.links[0].size = Some(2000);
+        g.links[1].size = Some(500);
+        g.links[2].size = Some(9000);
+        // The extension box: only the named extensions stay ticked (and picked).
+        g.ext_filter = ".JPG, png".to_owned();
+        g.apply_filters();
+        assert_eq!(
+            g.links.iter().map(|l| l.on).collect::<Vec<_>>(),
+            [true, true, false]
+        );
+        assert_eq!(g.picked()[0].links.len(), 2);
+        // The size box (KB here): only at-least-that links stay.
+        g.ext_filter.clear();
+        g.min_size = "1".to_owned();
+        g.apply_filters();
+        assert_eq!(
+            g.links.iter().map(|l| l.on).collect::<Vec<_>>(),
+            [true, false, true]
+        );
+        assert_eq!(g.picked()[0].links.len(), 2);
+        // In MB, 1 is past all three.
+        g.size_mb = true;
+        g.apply_filters();
+        assert!(g.links.iter().all(|l| !l.on));
+        assert!(g.picked().is_empty());
     }
 
     #[test]

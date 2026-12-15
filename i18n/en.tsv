@@ -1198,6 +1198,9 @@
 	Export	Export
 #. text in the Options window
 	Extend the availability of Manifest 2 Chrome extensions	Extend the availability of Manifest 2 Chrome extensions
+#. text in the Link grabber window
+#. Link grabber: label of the box filtering links by file extension
+	Extension:	Extension:
 #. text in categories.rs
 	Extensions separated by spaces, for example MP4 MKV R0*	Extensions separated by spaces, for example MP4 MKV R0*
 #. button in extracting archives (a download's log, the Archive password window)
@@ -1689,6 +1692,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Kazakhstan	Kazakhstan
+#. button in the Link grabber window
+	KB	KB
 #. text in a dialog box; text in a download's progress window; text in the Add torrent window
 	KBytes/sec	KBytes/sec
 #. text in the Options window
@@ -1925,6 +1930,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Mayotte	Mayotte
+#. button in the Link grabber window
+	MB	MB
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 	medium	medium
@@ -1940,6 +1947,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Micronesia	Micronesia
+#. text in the Link grabber window
+#. Link grabber: label of the box filtering links by a minimum size
+	Min size:	Min size:
 #. text in standard windows
 #. a window's title-bar button: minimizes the window
 	Minimize	Minimize
