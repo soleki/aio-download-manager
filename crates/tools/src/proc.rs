@@ -191,7 +191,30 @@ pub fn look_up(
     timeout: Duration,
 ) -> Result<LookedUp, ProcError> {
     let run = |args: &[String]| output(ytdlp(exe, &[], args, url)?, "yt-dlp", timeout);
-    match run(ours) {
+    let first = run(ours);
+    // A site that refuses this browser identity (#2559): another one, once each. yt-dlp
+    // takes the last `--user-agent` given.
+    if let Err(e) = &first
+        && !ours.iter().any(|a| a == "--user-agent")
+    {
+        let text = e.to_string().to_ascii_lowercase();
+        if text.contains("403") || text.contains("blocked") || text.contains("bot") {
+            for alt in [
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0",
+            ] {
+                let mut args = ours.to_vec();
+                args.extend(["--user-agent".to_owned(), alt.to_owned()]);
+                if let Ok(json) = run(&args) {
+                    return Ok(LookedUp {
+                        json,
+                        without_cookies: false,
+                    });
+                }
+            }
+        }
+    }
+    match first {
         Ok(json) => Ok(LookedUp {
             json,
             without_cookies: false,

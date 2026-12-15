@@ -319,6 +319,9 @@ pub struct Settings {
     /// in the background (#1544). On.
     #[serde(default = "default_true")]
     pub helpers_autoupdate: bool,
+    /// Options → Connection: how many times a download that failed for a passing reason
+    /// (the network, a busy or unreachable server) starts again by itself (#2694). 0: off.
+    pub retry_failed: u32,
     /// Options → Sites Logins → Cookies for video sites (#229): the browser whose cookies
     /// yt-dlp reads on this computer when the extension passed none (yt-dlp's name: `firefox`,
     /// `chrome`...; empty: off, the default), and its profile (a name or a folder; empty: the
@@ -498,6 +501,7 @@ impl Default for Settings {
             video_chapters: true,
             video_split_chapters: false,
             helpers_autoupdate: true,
+            retry_failed: 0,
             video_cookies: String::new(),
             video_cookies_profile: String::new(),
             extract_auto: false,

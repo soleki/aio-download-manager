@@ -178,6 +178,9 @@ fn set_dns_index(s: &mut Settings, i: usize) {
     }
 }
 
+/// The most tries Connection's "Retries when a download fails" allows (#2694).
+const RETRIES_MAX: u32 = 20;
+
 pub struct OptionsDialog {
     s: Settings,
     /// The settings it opened with: OK applies only what changed from them.
@@ -189,6 +192,8 @@ pub struct OptionsDialog {
     cat_dir: String,
     /// Connection → "Default max. conn. number", as typed.
     conns: String,
+    /// Connection → "Retries when a download fails" (#2694), as typed.
+    retries: String,
     mb: String,
     /// File types → "Don't take files smaller than", as typed (KB).
     min_kb: String,
@@ -275,6 +280,7 @@ impl OptionsDialog {
             browser_rows: Default::default(),
             cat_dir: display_dir(&s.category_dir(Category::General, downloads)),
             conns: s.max_connections.clamp(1, s.connection_limit()).to_string(),
+            retries: s.retry_failed.min(RETRIES_MAX).to_string(),
             mb: s.limits_mb.to_string(),
             min_kb: s.capture_min_kb.to_string(),
             hours: s.limits_hours.to_string(),
@@ -404,6 +410,12 @@ impl OptionsDialog {
                     .parse()
                     .unwrap_or(8)
                     .clamp(1, s.connection_limit());
+                s.retry_failed = self
+                    .retries
+                    .trim()
+                    .parse()
+                    .unwrap_or(s.retry_failed)
+                    .min(RETRIES_MAX);
                 s.limits_mb = self.mb.parse().unwrap_or(200).max(1);
                 s.capture_min_kb = self.min_kb.parse().unwrap_or(0);
                 s.limits_hours = self.hours.parse().unwrap_or(5).max(1);
@@ -1364,6 +1376,25 @@ impl OptionsDialog {
         {
             self.sub = Some(Sub::Dns(DnsEdit::from(&self.s)));
         }
+        // Retries when a download fails (#2694): how many times a download that failed for
+        // a passing reason starts again by itself.
+        // i18n: label before the retries box (a number of tries follows)
+        text(
+            &p,
+            o.x + 21.0,
+            o.y + 461.0,
+            crate::i18n::t("Retries when a download fails:"),
+            LIGHT_TEXT(),
+        );
+        winui::spin_box(
+            ui,
+            r(o, 190.0, 447.0, 70.0, 21.0),
+            &mut self.retries,
+            0,
+            u64::from(RETRIES_MAX),
+            true,
+            "opt-retries",
+        );
     }
 
     fn proxy(&mut self, ui: &mut Ui, o: Pos2) {

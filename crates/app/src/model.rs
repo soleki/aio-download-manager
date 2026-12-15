@@ -366,6 +366,14 @@ pub struct Item {
     /// A video from a page, downloaded by yt-dlp (its `url` is the page).
     #[serde(default)]
     pub video: Option<VideoSpec>,
+    /// How many times this download already started again by itself after a failure
+    /// (Options → Connection's retries, #2694).
+    #[serde(default)]
+    pub retried: u32,
+    /// Starting again by itself when this wait is over (not saved: a restart leaves the
+    /// download failed, as a stopped one).
+    #[serde(skip)]
+    pub retry: Option<RetrySoon>,
     /// A torrent or magnet (M15): its `url` is a magnet link, `dest` its folder or one file.
     #[serde(default)]
     pub torrent: Option<crate::torrents::TorrentSpec>,
@@ -685,6 +693,14 @@ pub fn sub_notice(p: &aio_tools::video::SubProblem, site: &str) -> String {
     }
 }
 
+/// A download that failed and starts again by itself when its wait is over (#2694).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RetrySoon {
+    pub at: std::time::Instant,
+    pub try_no: u32,
+    pub of: u32,
+}
+
 /// A video download's choice (from "Download video from a page"): the page and yt-dlp's
 /// format selector.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -808,6 +824,8 @@ impl Item {
             added: Some(now_stamp()),
             own_limit: None,
             video: None,
+            retried: 0,
+            retry: None,
             torrent: None,
             gallery: None,
             mega: None,

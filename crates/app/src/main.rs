@@ -53,6 +53,7 @@ mod scrollbar;
 mod secrets;
 mod selection;
 mod settings;
+mod sitewait;
 mod sourcedlg;
 mod store;
 mod telegram;

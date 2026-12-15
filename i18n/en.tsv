@@ -2702,6 +2702,8 @@
 #. message or event log entry in the main window
 #. event log entry, past tense: the download resumed (just now)
 	Resumed	Resumed
+#. text in the Options window
+	Retries when a download fails:	Retries when a download fails:
 #. button in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: check for updates again
 	Retry	Retry

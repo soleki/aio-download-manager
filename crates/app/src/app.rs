@@ -775,6 +775,8 @@ pub struct App {
     )>,
     /// A page's links arriving in parts (too long for one message), held until whole.
     link_parts: LinkParts,
+    /// Sites resting after their bot check refused a download (`crate::sitewait`).
+    site_waits: crate::sitewait::SiteWaits,
     /// A helper update check in flight (its state when it lands).
     helpers_slot: Option<std::sync::Arc<std::sync::Mutex<Option<aio_tools::autoupdate::State>>>>,
     /// When the next scheduled helper check is considered.
@@ -1501,6 +1503,7 @@ impl App {
             video_menus: std::collections::HashMap::new(),
             pending_external_subs: Vec::new(),
             link_parts: Default::default(),
+            site_waits: Default::default(),
             helpers_slot: None,
             helpers_next_at: std::time::Instant::now() + std::time::Duration::from_secs(5),
             healed: Default::default(),
@@ -3945,6 +3948,77 @@ impl App {
         self.dirty = true;
     }
 
+    /// A download that just failed: when Options → Connection's "Retries when a download
+    /// fails" allows another try and its reason may pass (`Error::transient`: the network, a
+    /// busy or unreachable server, a timeout; never a missing file, a refused sign-in or a
+    /// full disk), it starts again by itself after the engine's own wait
+    /// (`download_retry_wait`), keeping what it downloaded. Only for downloads in no queue
+    /// (a queue has its own retries per queue). Whether it does: then it isn't counted as
+    /// failed yet.
+    fn retry_later(&mut self, id: u64) -> bool {
+        let limit = self.settings.retry_failed;
+        if limit == 0 || self.stopped_by_hand.contains(&id) {
+            if let Some(item) = self.item(id) {
+                item.retried = 0;
+            }
+            return false;
+        }
+        if self.queues.iter().any(|q| q.items.contains(&id)) {
+            return false;
+        }
+        let Some(item) = self.item(id) else {
+            return false;
+        };
+        let Some(failure) = item.snap.as_ref().and_then(|s| s.failure.as_ref()) else {
+            item.retried = 0;
+            return false;
+        };
+        if !failure.transient() {
+            item.retried = 0;
+            return false;
+        }
+        if item.retried >= limit {
+            return false;
+        }
+        let try_no = item.retried + 1;
+        let wait = aio_engine::download::download_retry_wait(failure, try_no);
+        item.retried = try_no;
+        item.retry = Some(model::RetrySoon {
+            at: std::time::Instant::now() + wait,
+            try_no,
+            of: limit,
+        });
+        tracing::info!(
+            "download {id}: the failure may pass; trying again in {} s ({try_no} of {limit})",
+            wait.as_secs()
+        );
+        self.dirty = true;
+        true
+    }
+
+    /// The failed downloads whose wait to start again by themselves is over start (#2694).
+    fn retry_due(&mut self) {
+        let now = std::time::Instant::now();
+        let due: Vec<u64> = self
+            .items
+            .iter()
+            .filter(|i| i.retry.is_some_and(|r| r.at <= now))
+            .map(|i| i.id)
+            .collect();
+        let any = !due.is_empty();
+        for id in due {
+            if let Some(item) = self.item(id) {
+                item.retry = None;
+            }
+            self.start(id, false);
+        }
+        if any {
+            // A resting site's queue wakes at the rest's end too (tick_queues runs each
+            // frame; this only keeps the window repainting while waits are pending).
+            self.dirty = true;
+        }
+    }
+
     /// Keeping the helpers up to date (#1544): a check a few seconds after AIO starts and
     /// then hourly (each helper's own interval is kept in `updates.json`, so most of these
     /// ask nothing), and at once when a video or gallery fails with words that mean the
@@ -6240,7 +6314,10 @@ impl App {
         let id = i.id;
         match i.status {
             Status::Stopped if self.stopped_by_hand.contains(&id) => Member::Held,
-            Status::Queued | Status::Stopped => Member::Waiting,
+            Status::Queued | Status::Stopped => match crate::sitewait::site_of(&i.url) {
+                Some(site) if self.site_waits.resting(&site, now) => Member::Held,
+                _ => Member::Waiting,
+            },
             Status::Downloading => Member::Running,
             Status::Complete => Member::Complete,
             Status::Error => {
@@ -6912,12 +6989,44 @@ impl App {
         for id in failed {
             let e = self.failures.entry(id).or_insert((now, 0));
             *e = (now, e.1 + 1);
-            for q in &mut self.queues {
-                queue::requeue_failed(q, id);
+            // The site's bot check refused it: the whole site rests (`crate::sitewait`), so
+            // a queue's other files of that site don't walk into the same refusal.
+            let botched = self
+                .item(id)
+                .and_then(|i| i.snap.as_ref())
+                .and_then(|s| s.failure.as_ref())
+                .is_some_and(|f| matches!(f, aio_engine::Error::BotCheck));
+            if botched
+                && let Some(site) = self.item(id).and_then(|i| crate::sitewait::site_of(&i.url))
+            {
+                let rest = self.site_waits.refused(&site, now);
+                if rest.as_secs() >= 120 {
+                    tracing::info!(
+                        "{site}: its bot check refused a download; its downloads wait {} s",
+                        rest.as_secs()
+                    );
+                }
+            }
+            // A passing failure starts again by itself (Options → Connection's retries):
+            // then it isn't counted as failed by its queue, nor moved to its end.
+            if !botched && !self.retry_later(id) {
+                for q in &mut self.queues {
+                    queue::requeue_failed(q, id);
+                }
             }
         }
         for id in &finished {
             self.failures.remove(id);
+            if let Some(item) = self.item(*id) {
+                item.retried = 0;
+                item.retry = None;
+            }
+            if let Some(site) = self
+                .item(*id)
+                .and_then(|i| crate::sitewait::site_of(&i.url))
+            {
+                self.site_waits.worked(&site);
+            }
             // Its archive, when it is to be extracted and its last volume is in (#37).
             self.extracts.finished(*id, &self.items, &self.settings);
             // Finished files leave download queues (synchronization queues keep them).
@@ -6929,6 +7038,7 @@ impl App {
             self.dirty = true;
         }
         self.tick_queues();
+        self.retry_due();
         // A download started early behind Download File Info stays quiet until the dialog's
         // answer (Start shows its box then; Cancel drops it).
         let early = self.file_info.as_ref().and_then(|f| f.early);
