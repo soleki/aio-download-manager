@@ -738,6 +738,9 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
                     None,
                     &Default::default(),
                     &Default::default(),
+                    false,
+                    false,
+                    None,
                 )?;
                 let state = loop {
                     tokio::time::sleep(std::time::Duration::from_millis(500)).await;
@@ -936,6 +939,9 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
                 None,
                 &Default::default(),
                 &subs,
+                false,
+                false,
+                None,
             )?;
             loop {
                 tokio::time::sleep(std::time::Duration::from_millis(500)).await;

@@ -459,6 +459,10 @@ mod tests {
                     selector: "bv*[height<=1080]+ba/b[height<=1080]".into(),
                     subs: Default::default(),
                     external_sub: None,
+                    chapters: true,
+                    split_chapters: false,
+                    own_url: None,
+                    own_protocol: None,
                 });
                 i
             })

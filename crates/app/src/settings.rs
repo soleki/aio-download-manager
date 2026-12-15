@@ -58,6 +58,11 @@ impl DebridAccount {
     }
 }
 
+/// A `true` default for a field a settings file from before doesn't have.
+fn default_true() -> bool {
+    true
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -305,6 +310,15 @@ pub struct Settings {
     /// Download video from a page: the subtitles last chosen (#68), offered again for the
     /// next video when it has that language (none at first).
     pub video_subs: aio_tools::video::Subs,
+    /// Download video: put the page's chapters into the file (#827). On.
+    #[serde(default = "default_true")]
+    pub video_chapters: bool,
+    /// Download video: save one file per chapter instead of one file. Off.
+    pub video_split_chapters: bool,
+    /// Keep AIO's own helpers (yt-dlp, gallery-dl, ffmpeg, Node.js) up to date, checking
+    /// in the background (#1544). On.
+    #[serde(default = "default_true")]
+    pub helpers_autoupdate: bool,
     /// Options → Sites Logins → Cookies for video sites (#229): the browser whose cookies
     /// yt-dlp reads on this computer when the extension passed none (yt-dlp's name: `firefox`,
     /// `chrome`...; empty: off, the default), and its profile (a name or a folder; empty: the
@@ -481,6 +495,9 @@ impl Default for Settings {
             drop_target: false,
             drop_target_pos: None,
             video_subs: Default::default(),
+            video_chapters: true,
+            video_split_chapters: false,
+            helpers_autoupdate: true,
             video_cookies: String::new(),
             video_cookies_profile: String::new(),
             extract_auto: false,

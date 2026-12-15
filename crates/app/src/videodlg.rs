@@ -36,6 +36,16 @@ pub struct VideoAdd {
     /// One browser-captured external subtitle track the quality menu picked (`ext:N`):
     /// saved beside the video when it is added. None from Download video's own window.
     pub external_sub: Option<aio_ipc::ExternalSub>,
+    /// Put the page's chapters into the file (#827; settings.video_chapters).
+    pub chapters: bool,
+    /// Save one file per chapter instead of one file (settings.video_split_chapters).
+    pub split_chapters: bool,
+    /// The one stream AIO's engine downloads itself first (its format's address and how it
+    /// comes), when the choice is a single stream; None for pieces or a conversion.
+    pub stream_url: Option<String>,
+    pub stream_protocol: Option<String>,
+    /// The Helpers window's auto-update switch, flipped there (settings.helpers_autoupdate).
+    pub helpers_autoupdate: Option<bool>,
     /// The Subtitles choice to remember for the next video (settings.video_subs); none when
     /// the page had no subtitles to choose from (the last real choice stays).
     pub remember: Option<Subs>,
@@ -88,6 +98,13 @@ pub struct VideoDialog {
     sub_pick: usize,
     /// Put the subtitles into the video rather than beside it.
     embed: bool,
+    /// Put the page's chapters into the file (#827; settings.video_chapters).
+    chapters: bool,
+    /// Save one file per chapter instead of one file (settings.video_split_chapters).
+    split_chapters: bool,
+    /// Keep the helpers up to date (settings.helpers_autoupdate), as Helpers last left it.
+    helpers_autoupdate: bool,
+    helpers_autoupdate_changed: Option<bool>,
     /// The last video's choice (settings.video_subs), applied to each video looked up.
     pref: Subs,
 }
@@ -158,6 +175,10 @@ impl VideoDialog {
             subs: Vec::new(),
             sub_pick: 0,
             embed: false,
+            chapters: true,
+            split_chapters: false,
+            helpers_autoupdate: true,
+            helpers_autoupdate_changed: None,
             pref: Subs::default(),
         }
     }
@@ -166,6 +187,24 @@ impl VideoDialog {
     pub fn with_subs(mut self, pref: Subs) -> Self {
         self.embed = pref.embed;
         self.pref = pref;
+        self
+    }
+
+    /// Embed chapters ticked or not (settings.video_chapters, #827).
+    pub fn with_chapters(mut self, on: bool) -> Self {
+        self.chapters = on;
+        self
+    }
+
+    /// Split into chapters ticked or not (settings.video_split_chapters).
+    pub fn with_split_chapters(mut self, on: bool) -> Self {
+        self.split_chapters = on;
+        self
+    }
+
+    /// Keep the helpers up to date or not (settings.helpers_autoupdate), for Helpers.
+    pub fn with_helpers_autoupdate(mut self, on: bool) -> Self {
+        self.helpers_autoupdate = on;
         self
     }
 
@@ -321,7 +360,9 @@ impl VideoDialog {
     /// Helpers..., as its button does (`/show video-helpers`).
     pub fn open_helpers(&mut self) {
         if self.helpers.is_none() {
-            self.helpers = Some(crate::helpers::Programs::new());
+            self.helpers = Some(crate::helpers::Programs::with_autoupdate(
+                self.helpers_autoupdate,
+            ));
         }
     }
 
@@ -393,7 +434,7 @@ impl VideoDialog {
             ctx,
             "video-page",
             "Download video from a page",
-            [500.0, 391.0],
+            [500.0, 415.0],
             false,
             winui::BG(),
             |ui, o| self.body(ui, o, rt),
@@ -402,6 +443,10 @@ impl VideoDialog {
         if let Some(h) = &mut self.helpers
             && !matches!(h.show(ctx), Outcome::Open)
         {
+            if let Some(on) = h.autoupdate_changed() {
+                self.helpers_autoupdate = on;
+                self.helpers_autoupdate_changed = Some(on);
+            }
             self.helpers = None;
             self.tools = None;
             if let Some((v, _)) = self.video.take() {
@@ -425,7 +470,7 @@ impl VideoDialog {
             Outcome::Open => Outcome::Open,
             Outcome::Closed => Outcome::Closed,
             Outcome::Done(()) => {
-                let (Some((_, choices)), Ok(page)) =
+                let (Some((video, choices)), Ok(page)) =
                     (&self.video, url::Url::parse(self.page.trim()))
                 else {
                     return Outcome::Closed;
@@ -450,7 +495,33 @@ impl VideoDialog {
                             ..chosen.clone()
                         }
                     },
+                    chapters: self.chapters
+                        && video.chapters > 0
+                        && !aio_tools::resolve::is_audio(c),
+                    split_chapters: self.split_chapters
+                        && video.chapters > 0
+                        && !aio_tools::resolve::is_audio(c),
+                    stream_url: (!c.selector.contains('+') && !aio_tools::resolve::is_audio(c))
+                        .then(|| {
+                            video
+                                .formats
+                                .iter()
+                                .find(|f| f.id == c.selector)
+                                .and_then(|f| f.url.clone())
+                        })
+                        .flatten(),
+                    stream_protocol: (!c.selector.contains('+')
+                        && !aio_tools::resolve::is_audio(c))
+                    .then(|| {
+                        video
+                            .formats
+                            .iter()
+                            .find(|f| f.id == c.selector)
+                            .and_then(|f| f.protocol.clone())
+                    })
+                    .flatten(),
                     external_sub: None,
+                    helpers_autoupdate: self.helpers_autoupdate_changed,
                     remember: (!self.subs.is_empty()).then_some(chosen),
                 }))
             }
@@ -858,6 +929,7 @@ impl VideoDialog {
                 winui::TEXT_DISABLED()
             };
             label(ui, 328.0, labels[2], shade);
+            self.chapters_row(ui, o, bx, ffmpeg.is_some());
         }
 
         // The choices belong to the address looked up: an edited address is looked up first
@@ -899,7 +971,7 @@ impl VideoDialog {
         // Where yt-dlp and ffmpeg come from: AIO's own copies or the person's (#51).
         if winui::button(
             ui,
-            r(o, helpers_at.0, 358.0, helpers_at.1, 21.0),
+            r(o, helpers_at.0, 382.0, helpers_at.1, 21.0),
             // i18n: button in Download video: where AIO takes yt-dlp and ffmpeg from
             "Helpers...",
             ButtonKind::Normal,
@@ -912,7 +984,7 @@ impl VideoDialog {
         }
         let now = winui::button(
             ui,
-            r(o, now_at.0, 358.0, now_at.1, 21.0),
+            r(o, now_at.0, 382.0, now_at.1, 21.0),
             "Download Now",
             kind(true),
             false,
@@ -925,7 +997,7 @@ impl VideoDialog {
             || (ready && winui::enter_pressed(ui));
         let later = winui::button(
             ui,
-            r(o, later_at.0, 358.0, later_at.1, 21.0),
+            r(o, later_at.0, 382.0, later_at.1, 21.0),
             // i18n: button: add it now, start downloading later
             "Later",
             kind(false),
@@ -935,7 +1007,7 @@ impl VideoDialog {
         .clicked();
         let cancel = winui::button(
             ui,
-            r(o, cancel_at.0, 358.0, cancel_at.1, 21.0),
+            r(o, cancel_at.0, 382.0, cancel_at.1, 21.0),
             "Cancel",
             ButtonKind::Normal,
             false,
@@ -1023,6 +1095,61 @@ impl VideoDialog {
             self.embed = embed;
         }
         on
+    }
+
+    /// Embed chapters (#827) and Split into chapters, under Subtitles: the chapters a video's
+    /// page lists go into the file where players show them, or the video is saved as one file
+    /// per chapter. Both need ffmpeg; neither applies to a sound alone.
+    fn chapters_row(&mut self, ui: &mut Ui, o: Pos2, bx: f32, ffmpeg: bool) {
+        let (listed, audio) = match &self.video {
+            Some((v, c)) => (
+                v.chapters > 0,
+                c.get(self.chosen).is_some_and(aio_tools::resolve::is_audio),
+            ),
+            None => (false, false),
+        };
+        let can = listed && !audio;
+        let p = ui.painter().clone();
+        let mut on = self.chapters && can;
+        let resp = winui::checkbox_until(
+            ui,
+            pos2(o.x + bx, o.y + 343.0),
+            &mut on,
+            // i18n: checkbox in Download video: the chapters a video's page lists (YouTube's, for one) go into the video file, where players show them (seek by chapter)
+            "Embed chapters",
+            can && ffmpeg,
+            Some(o.x + 489.0),
+        );
+        let resp = winui::why_disabled(
+            resp,
+            can && !ffmpeg,
+            // i18n: why "Embed chapters" is greyed: ffmpeg (a helper program) is not installed
+            "This needs ffmpeg",
+        );
+        let _ = resp;
+        if can && ffmpeg {
+            self.chapters = on;
+        }
+        let embed_w = winui::text_width(&p, crate::i18n::t("Embed chapters"));
+        let mut split = self.split_chapters && can;
+        let resp = winui::checkbox_until(
+            ui,
+            pos2(o.x + bx + 18.0 + embed_w + 24.0, o.y + 343.0),
+            &mut split,
+            // i18n: checkbox in Download video: save the video as one file per chapter (its chapters become separate files)
+            "Split into chapters",
+            can && ffmpeg,
+            Some(o.x + 489.0),
+        );
+        let _ = winui::why_disabled(
+            resp,
+            can && !ffmpeg,
+            // i18n: why "Split into chapters" is greyed: ffmpeg (a helper program) is not installed
+            "This needs ffmpeg",
+        );
+        if can && ffmpeg {
+            self.split_chapters = split;
+        }
     }
 }
 

@@ -327,6 +327,36 @@ mod tests {
         assert_eq!(read(&dir.path().join("missing")), State::default());
     }
 
+    /// Live (network): `cargo test -p aio-tools live_check -- --ignored --nocapture`.
+    #[tokio::test]
+    #[ignore]
+    async fn live_check_finds_the_latest_versions() {
+        let dir = tempfile::tempdir().unwrap();
+        let net = aio_engine::Options::default();
+        let mut state = State::default();
+        let now = unix_now();
+        for tool in [Tool::YtDlp, Tool::GalleryDl, Tool::Node] {
+            let got = check_one(dir.path(), tool, &net, &mut state, now).await;
+            println!("{tool:?}: {got:?}");
+            assert!(
+                got.expect("checked").is_some(),
+                "{tool:?} offered (nothing installed)"
+            );
+        }
+        assert!(!due(
+            Tool::YtDlp,
+            &read(dir.path()),
+            now + TOOL_INTERVAL_FOR_TEST
+        ));
+        assert!(due(
+            Tool::YtDlp,
+            &read(dir.path()),
+            now + Tool::YtDlp.interval()
+        ));
+    }
+
+    const TOOL_INTERVAL_FOR_TEST: i64 = 6 * 3600 - 1;
+
     #[test]
     fn outdated_words_are_caught() {
         assert!(outdated("Please update yt-dlp to the latest version"));

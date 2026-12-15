@@ -697,6 +697,18 @@ pub struct VideoSpec {
     /// beside the video (#68; none in a list saved before them).
     #[serde(default)]
     pub external_sub: Option<aio_ipc::ExternalSub>,
+    /// Put the page's chapters into the file (#827; off in a list saved before them).
+    #[serde(default)]
+    pub chapters: bool,
+    /// Save one file per chapter instead of one file (#827).
+    #[serde(default)]
+    pub split_chapters: bool,
+    /// The one stream AIO's engine downloads itself first (its address and how it comes),
+    /// when the choice was a single http(s) stream; yt-dlp finishes it.
+    #[serde(default)]
+    pub own_url: Option<String>,
+    #[serde(default)]
+    pub own_protocol: Option<String>,
 }
 
 /// A running download and its speed measurement.

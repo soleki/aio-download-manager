@@ -23,6 +23,8 @@ pub struct GalleryAdd {
     pub name: String,
     pub limit: Option<u64>,
     pub start_now: bool,
+    /// The Helpers window's auto-update switch, flipped there (settings.helpers_autoupdate).
+    pub helpers_autoupdate: Option<bool>,
 }
 
 pub struct GalleryDialog {
@@ -37,6 +39,9 @@ pub struct GalleryDialog {
     start_now: Option<bool>,
     asking: Option<(crate::dialogs::CreateFolder, ())>,
     helpers: Option<crate::helpers::Programs>,
+    /// Keep the helpers up to date (settings.helpers_autoupdate), as Helpers last left it.
+    helpers_autoupdate: bool,
+    helpers_autoupdate_changed: Option<bool>,
     /// The helper as found (read again after an install or Helpers, not every frame).
     tool: Option<Option<aio_tools::Installed>>,
 }
@@ -48,6 +53,12 @@ fn tool() -> Option<aio_tools::Installed> {
 }
 
 impl GalleryDialog {
+    /// Keep the helpers up to date or not (settings.helpers_autoupdate), for Helpers.
+    pub fn with_helpers_autoupdate(mut self, on: bool) -> Self {
+        self.helpers_autoupdate = on;
+        self
+    }
+
     pub fn new(folder: PathBuf, page: &str) -> Self {
         GalleryDialog {
             page: page.to_owned(),
@@ -60,6 +71,8 @@ impl GalleryDialog {
             start_now: None,
             asking: None,
             helpers: None,
+            helpers_autoupdate: true,
+            helpers_autoupdate_changed: None,
             tool: None,
         }
     }
@@ -101,6 +114,10 @@ impl GalleryDialog {
         if let Some(h) = &mut self.helpers
             && !matches!(h.show(ctx), Outcome::Open)
         {
+            if let Some(on) = h.autoupdate_changed() {
+                self.helpers_autoupdate = on;
+                self.helpers_autoupdate_changed = Some(on);
+            }
             self.helpers = None;
             self.tool = None;
             self.checked = None;
@@ -120,6 +137,7 @@ impl GalleryDialog {
                     page,
                     limit: self.limit.trim().parse().ok().filter(|n| *n > 0),
                     start_now: self.start_now.unwrap_or(true),
+                    helpers_autoupdate: self.helpers_autoupdate_changed,
                 })
             }
         }
@@ -373,7 +391,9 @@ impl GalleryDialog {
         .clicked()
             && self.helpers.is_none()
         {
-            self.helpers = Some(crate::helpers::Programs::new());
+            self.helpers = Some(crate::helpers::Programs::with_autoupdate(
+                self.helpers_autoupdate,
+            ));
         }
         let ready = readable && self.install.is_none() && self.check.is_none();
         let kind = |default: bool| match (ready, default) {

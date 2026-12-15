@@ -304,6 +304,13 @@ Everything below ships together, in version 0.5.0.
 - ✅ The browser video button's quality menu: external subtitle tracks the browser captured
   (`<track>` elements and subtitle responses) are listed with the site's own, and picking one
   downloads it beside the video, fetched as the browser fetched it
+- ✅ Video pack: Embed/Split chapters in Download video (remembered between videos);
+  a JavaScript runtime for yt-dlp (the person's choice, the computer's Deno/Node/QuickJS/Bun
+  new enough and still supported, else AIO's own Node.js installed checked from nodejs.org,
+  told to yt-dlp with `--js-runtimes`); helper auto-update (yt-dlp/gallery-dl every 6 h,
+  Node.js daily, ffmpeg weekly: check, Update and Go back in Helpers, self-heal when a
+  download fails on an outdated helper); a single http(s) stream is downloaded by AIO's own
+  engine into yt-dlp's file first, yt-dlp finishing it (HLS/DASH pieces stay yt-dlp's)
 - ✅ Image galleries with gallery-dl: Wikimedia Commons, Flickr, DeviantArt and many more,
   verified like yt-dlp, or your own copy ([#58](https://github.com/soleki/aio-download-manager/issues/58))
 - ✅ Torrents: seeding limits (a share ratio, or a time), off by default, and a finished torrent's

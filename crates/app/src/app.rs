@@ -775,6 +775,14 @@ pub struct App {
     )>,
     /// A page's links arriving in parts (too long for one message), held until whole.
     link_parts: LinkParts,
+    /// A helper update check in flight (its state when it lands).
+    helpers_slot: Option<std::sync::Arc<std::sync::Mutex<Option<aio_tools::autoupdate::State>>>>,
+    /// When the next scheduled helper check is considered.
+    helpers_next_at: std::time::Instant,
+    /// Downloads already healed once (their failure looked like an outdated helper).
+    healed: std::collections::HashSet<u64>,
+    /// When a self-heal check last ran (at most one every ten minutes).
+    healed_at: Option<std::time::Instant>,
     /// When `follow_assistive_technology` last asked (#131).
     assistive_checked: Option<Instant>,
     /// Archives extracted when their download completes (#37).
@@ -1493,6 +1501,10 @@ impl App {
             video_menus: std::collections::HashMap::new(),
             pending_external_subs: Vec::new(),
             link_parts: Default::default(),
+            helpers_slot: None,
+            helpers_next_at: std::time::Instant::now() + std::time::Duration::from_secs(5),
+            healed: Default::default(),
+            healed_at: None,
             assistive_checked: None,
             extracts: Default::default(),
             queue_pick: None,
@@ -2540,10 +2552,13 @@ impl App {
                 let dir = self
                     .settings
                     .category_dir(Category::General, &self.downloads);
-                self.gallery_dlg = Some(crate::gallerydlg::GalleryDialog::new(
-                    dir,
-                    "https://commons.wikimedia.org/wiki/Category:Sunsets",
-                ));
+                self.gallery_dlg = Some(
+                    crate::gallerydlg::GalleryDialog::new(
+                        dir,
+                        "https://commons.wikimedia.org/wiki/Category:Sunsets",
+                    )
+                    .with_helpers_autoupdate(self.settings.helpers_autoupdate),
+                );
             }
             "speedlimit" => self.run(Cmd::LimiterSettings, None, ctx),
             "properties" if first.is_some() => self.run(Cmd::Properties, first, ctx),
@@ -2706,7 +2721,10 @@ impl App {
             let page = page.to_owned();
             self.video_dlg = Some(
                 crate::videodlg::VideoDialog::for_page(dir, &page, cmd)
-                    .with_subs(self.settings.video_subs.clone()),
+                    .with_subs(self.settings.video_subs.clone())
+                    .with_chapters(self.settings.video_chapters)
+                    .with_split_chapters(self.settings.video_split_chapters)
+                    .with_helpers_autoupdate(self.settings.helpers_autoupdate),
             );
             return;
         }
@@ -3871,7 +3889,17 @@ impl App {
                 selector: add.selector,
                 subs: add.subs,
                 external_sub: external_sub.clone(),
+                chapters: add.chapters,
+                split_chapters: add.split_chapters,
+                own_url: add.stream_url.clone(),
+                own_protocol: add.stream_protocol.clone(),
             });
+        }
+        // The chapters choices are offered again for the next video (settings).
+        self.settings.video_chapters = add.chapters;
+        self.settings.video_split_chapters = add.split_chapters;
+        if let Some(on) = add.helpers_autoupdate {
+            self.settings.helpers_autoupdate = on;
         }
         // The picked external subtitle (a browser quality-menu pick) goes beside the video
         // now, while its address is fresh: fetched as the browser fetched it.
@@ -3915,6 +3943,110 @@ impl App {
             self.queue_later(vec![id], self.settings.queue_panel_later);
         }
         self.dirty = true;
+    }
+
+    /// Keeping the helpers up to date (#1544): a check a few seconds after AIO starts and
+    /// then hourly (each helper's own interval is kept in `updates.json`, so most of these
+    /// ask nothing), and at once when a video or gallery fails with words that mean the
+    /// helper is out of date (a newer copy is then installed by itself).
+    fn helpers_tick(&mut self, ctx: &egui::Context) {
+        if let Some(slot) = &self.helpers_slot {
+            if slot.lock().unwrap().take().is_some() {
+                self.helpers_slot = None;
+                self.helpers_next_at =
+                    std::time::Instant::now() + std::time::Duration::from_secs(3600);
+            }
+            return;
+        }
+        if !self.settings.helpers_autoupdate {
+            return;
+        }
+        // Self-heal first: a failed video/gallery whose words mean an outdated helper.
+        let heal: Vec<(u64, bool)> = self
+            .items
+            .iter()
+            .filter(|i| i.status == Status::Error && !self.healed.contains(&i.id))
+            .filter_map(|i| {
+                let text = i.error.as_deref().unwrap_or("");
+                let runtime = aio_tools::autoupdate::wants_runtime(text);
+                (aio_tools::autoupdate::outdated(text) || runtime).then_some((i.id, runtime))
+            })
+            .collect();
+        let cooled = self
+            .healed_at
+            .is_none_or(|at| at.elapsed() >= std::time::Duration::from_secs(600));
+        if !heal.is_empty() && cooled {
+            self.healed_at = Some(std::time::Instant::now());
+            let wants_node = heal.iter().any(|(_, runtime)| *runtime);
+            for (id, _) in &heal {
+                self.healed.insert(*id);
+            }
+            self.helpers_spawn(ctx, move |dir, net, state, now| async move {
+                let mut state = state;
+                for tool in [aio_tools::autoupdate::Tool::YtDlp]
+                    .into_iter()
+                    .chain(if wants_node {
+                        Some(aio_tools::autoupdate::Tool::Node)
+                    } else {
+                        None
+                    })
+                {
+                    if let Ok(Some(_)) =
+                        aio_tools::autoupdate::check_one(&dir, tool, &net, &mut state, now).await
+                    {
+                        let progress = aio_tools::update::Progress::default();
+                        if let Err(e) =
+                            aio_tools::autoupdate::install(&dir, tool, &net, &progress).await
+                        {
+                            tracing::warn!("helper self-heal install failed: {e}");
+                        }
+                    }
+                }
+                state
+            });
+            return;
+        }
+        if std::time::Instant::now() < self.helpers_next_at {
+            return;
+        }
+        self.helpers_spawn(ctx, move |dir, net, _state, now| async move {
+            aio_tools::autoupdate::check_due(&dir, &net, now).await
+        });
+    }
+
+    /// A helper check on its own thread (the network, with Options' proxy): `run` gets the
+    /// tools folder, the network options, the state as read and now, and answers the state
+    /// to keep.
+    fn helpers_spawn<F, Fut>(&mut self, ctx: &egui::Context, run: F)
+    where
+        F: FnOnce(
+                std::path::PathBuf,
+                aio_engine::Options,
+                aio_tools::autoupdate::State,
+                i64,
+            ) -> Fut
+            + Send
+            + 'static,
+        Fut: std::future::Future<Output = aio_tools::autoupdate::State> + Send + 'static,
+    {
+        let Some(dir) = aio_tools::tools_dir() else {
+            return;
+        };
+        let slot = std::sync::Arc::new(std::sync::Mutex::new(None));
+        let (out, wake) = (slot.clone(), ctx.clone());
+        let net = crate::settings::own_net();
+        std::thread::spawn(move || {
+            let state = aio_tools::autoupdate::read(&dir);
+            let rt = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .expect("runtime");
+            let done = rt.block_on(run(dir, net, state, aio_tools::autoupdate::unix_now()));
+            *out.lock().unwrap() = Some(done);
+            wake.request_repaint();
+        });
+        self.helpers_slot = Some(slot);
+        self.helpers_next_at = std::time::Instant::now() + std::time::Duration::from_secs(3600);
     }
 
     /// External subtitles saved beside their videos: each answer noted on its download (the
@@ -3994,6 +4126,10 @@ impl App {
                     selector: add.selector.clone(),
                     subs: Default::default(),
                     external_sub: None,
+                    chapters: self.settings.video_chapters,
+                    split_chapters: self.settings.video_split_chapters,
+                    own_url: None,
+                    own_protocol: None,
                 });
             }
             ids.push(id);
@@ -4021,6 +4157,50 @@ impl App {
         let tool = tools.as_deref().and_then(aio_tools::installed);
         let ffmpeg = tools.as_deref().and_then(aio_tools::ffmpeg::installed);
         let rate = self.settings.speed_limit();
+        // A single http(s) stream AIO's engine downloads itself first (into yt-dlp's file):
+        // built here, before the item is borrowed to start the job.
+        let own_stream = {
+            let found = self.items.iter().find(|i| i.id == id);
+            let spec = found.and_then(|i| i.video.clone());
+            match (spec, found) {
+                (Some(spec), Some(item)) if spec.own_url.is_some() => {
+                    let protocol_ok = spec
+                        .own_protocol
+                        .as_deref()
+                        .is_some_and(|p| matches!(p, "http" | "https"));
+                    if protocol_ok
+                        && !spec.selector.contains('+')
+                        && aio_tools::resolve::audio_conversion(&spec.selector).is_none()
+                    {
+                        let parts = self.request_parts(&item.url, None, &item.context, false);
+                        let mut net = parts.opts;
+                        net.speed_limit = item.own_limit.or(rate);
+                        let headers = parts
+                            .headers
+                            .iter()
+                            .filter_map(|(k, v)| {
+                                v.to_str()
+                                    .ok()
+                                    .map(|v| (k.as_str().to_owned(), v.to_owned()))
+                            })
+                            .collect();
+                        Some(aio_tools::video::OwnStream {
+                            url: spec.own_url.clone().unwrap(),
+                            ext: item
+                                .dest
+                                .extension()
+                                .map(|e| e.to_string_lossy().into_owned())
+                                .unwrap_or_else(|| "mp4".into()),
+                            headers,
+                            net,
+                        })
+                    } else {
+                        None
+                    }
+                }
+                _ => None,
+            }
+        };
         let Some(item) = self.item(id) else { return };
         let Some(spec) = item.video.clone() else {
             return;
@@ -4054,6 +4234,9 @@ impl App {
             item.size,
             &crate::videodlg::from_browser(&item.context),
             &spec.subs,
+            spec.chapters,
+            spec.split_chapters,
+            own_stream,
         );
         match started {
             Ok(job) => {
@@ -4082,6 +4265,9 @@ impl App {
     /// Download a gallery → Download Now / Later (#58): one row for the gallery, its folder its
     /// own.
     fn add_gallery(&mut self, add: crate::gallerydlg::GalleryAdd) {
+        if let Some(on) = add.helpers_autoupdate {
+            self.settings.helpers_autoupdate = on;
+        }
         let id = self.push_item(
             add.page,
             add.folder,
@@ -5707,6 +5893,24 @@ impl App {
         VideoLookupAnswer::pending(&token)
     }
 
+    /// A word in the quality menu when no JavaScript runtime was found for yt-dlp (#852:
+    /// YouTube's qualities need one): shown with the choices, or with no choices at all.
+    fn js_runtime_notice(&self) -> Option<ipc::api::VideoNotice> {
+        let dir = aio_tools::tools_dir()?;
+        aio_tools::jsruntime::current(Some(&dir), None)?;
+        Some(ipc::api::VideoNotice {
+            // i18n: the quality menu's notice when AIO found no JavaScript runtime for YouTube (Node.js and Deno are program names)
+            text: crate::i18n::t(
+                "YouTube needs a JavaScript runtime (Node.js or Deno) to list every quality. AIO found none on this computer.",
+            )
+            .to_owned(),
+            // i18n: the notice's link: how to install a JavaScript runtime (Node.js)
+            link: crate::i18n::t("How to install one").to_owned(),
+            url: "https://github.com/soleki/aio-download-manager/blob/main/docs/video-helpers.md"
+                .into(),
+        })
+    }
+
     /// How a quality-menu look-up is going.
     fn menu_poll(&mut self, token: &str) -> ipc::api::VideoLookupAnswer {
         use ipc::api::{VideoLookupAnswer, lookup};
@@ -5732,7 +5936,9 @@ impl App {
             Some(Ok(aio_tools::resolve::Looked::Video(v))) => {
                 let choices = menu_choices(&v, ffmpeg, silent);
                 if choices.is_empty() {
-                    return VideoLookupAnswer::failed(lookup::NO_CHOICES, None);
+                    let mut failed = VideoLookupAnswer::failed(lookup::NO_CHOICES, None);
+                    failed.notice = self.js_runtime_notice();
+                    return failed;
                 }
                 let name = if aio_tools::resolve::named_after_address(&v.title, &page) {
                     title
@@ -5781,6 +5987,7 @@ impl App {
                     choices,
                     subtitles,
                     default_sub,
+                    notice: self.js_runtime_notice(),
                     ..VideoLookupAnswer::of(lookup::READY)
                 }
             }
@@ -5854,6 +6061,9 @@ impl App {
             let dialog =
                 crate::videodlg::VideoDialog::for_page(folder, &entry.page, entry.context.clone())
                     .with_subs(self.settings.video_subs.clone())
+                    .with_chapters(self.settings.video_chapters)
+                    .with_split_chapters(self.settings.video_split_chapters)
+                    .with_helpers_autoupdate(self.settings.helpers_autoupdate)
                     .with_lookup(v, choices, pick.choice);
             self.show_window(ctx);
             self.video_dlg = Some(dialog);
@@ -5887,6 +6097,8 @@ impl App {
         let page = url::Url::parse(&entry.page)
             .or_else(|_| url::Url::parse(&entry.context.url.clone().unwrap_or_default()))
             .unwrap_or_else(|_| url::Url::parse("https://example.com/").unwrap());
+        let stream_format = (!chosen.selector.contains('+'))
+            .then(|| v.formats.iter().find(|f| f.id == chosen.selector));
         self.add_video(crate::videodlg::VideoAdd {
             page,
             selector: chosen.selector.clone(),
@@ -5895,7 +6107,12 @@ impl App {
             start_now,
             context: entry.context.clone(),
             subs,
+            chapters: self.settings.video_chapters,
+            split_chapters: self.settings.video_split_chapters,
+            stream_url: stream_format.and_then(|f| f.and_then(|f| f.url.clone())),
+            stream_protocol: stream_format.and_then(|f| f.and_then(|f| f.protocol.clone())),
             external_sub: picked_external,
+            helpers_autoupdate: None,
             remember: None,
         });
         VideoLookupAnswer::of(if start_now {
@@ -6460,7 +6677,10 @@ impl App {
                     crate::videodlg::refresh_ytdlp(&self.rt);
                     self.video_dlg = Some(
                         crate::videodlg::VideoDialog::new(dir)
-                            .with_subs(self.settings.video_subs.clone()),
+                            .with_subs(self.settings.video_subs.clone())
+                            .with_chapters(self.settings.video_chapters)
+                            .with_split_chapters(self.settings.video_split_chapters)
+                            .with_helpers_autoupdate(self.settings.helpers_autoupdate),
                     );
                 }
             }
@@ -9349,6 +9569,7 @@ impl App {
         self.grabber_checks(ctx);
         self.grabber_expand(ctx);
         self.external_subs_tick();
+        self.helpers_tick(ctx);
         if let Some(d) = &mut self.grabber {
             let out = d.show(ctx);
             let size = d.client_size();
@@ -9486,7 +9707,10 @@ impl App {
                             new.url.as_str(),
                             Default::default(),
                         )
-                        .with_subs(self.settings.video_subs.clone()),
+                        .with_subs(self.settings.video_subs.clone())
+                        .with_chapters(self.settings.video_chapters)
+                        .with_split_chapters(self.settings.video_split_chapters)
+                        .with_helpers_autoupdate(self.settings.helpers_autoupdate),
                     );
                 }
                 // An image gallery's page (Wikimedia Commons, Flickr…): gallery-dl (#58).
@@ -9495,8 +9719,10 @@ impl App {
                     let dir = self
                         .settings
                         .category_dir(Category::General, &self.downloads);
-                    self.gallery_dlg =
-                        Some(crate::gallerydlg::GalleryDialog::new(dir, new.url.as_str()));
+                    self.gallery_dlg = Some(
+                        crate::gallerydlg::GalleryDialog::new(dir, new.url.as_str())
+                            .with_helpers_autoupdate(self.settings.helpers_autoupdate),
+                    );
                 }
                 Outcome::Done(new) => {
                     self.add_url = None;
@@ -10422,6 +10648,10 @@ mod same_name_tests {
             selector: "b".into(),
             subs: Default::default(),
             external_sub: None,
+            chapters: false,
+            split_chapters: false,
+            own_url: None,
+            own_protocol: None,
         });
         let items = [row(1, &d.join("Master.webm"), Status::Stopped, 9), video];
         assert_eq!(

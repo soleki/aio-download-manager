@@ -15,7 +15,7 @@
 //!   into `tools/node/<version>/`, and switched to atomically beside the previous version
 //!   (`crate::put`), which is kept to go back to. Never an older version.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use crate::{Error, Installed, newer, sum_for};
 
@@ -310,6 +310,26 @@ mod tests {
         // A list with no release at or after OLDEST for this build: refused.
         let old = br#"[{"version":"v24.1.0","files":["win-x64-zip"],"lts":"Krypton"}]"#;
         assert!(newest_lts(old, &build).is_err());
+    }
+
+    /// Live (network): `cargo test -p aio-tools live_install -- --ignored --nocapture`.
+    /// Installs the newest LTS into a temp folder (signed checksums verified) and runs it.
+    #[tokio::test]
+    #[ignore]
+    async fn live_install_newest_lts() {
+        let dir = tempfile::tempdir().unwrap();
+        let net = aio_engine::Options::default();
+        let installed = install_latest(dir.path(), &net, None)
+            .await
+            .expect("installed");
+        assert!(installed.exe.is_file(), "{}", installed.exe.display());
+        let out = std::process::Command::new(&installed.exe)
+            .arg("--version")
+            .output()
+            .expect("node runs");
+        let text = String::from_utf8_lossy(&out.stdout);
+        assert!(text.trim().starts_with('v'), "{text}");
+        assert_eq!(text.trim().trim_start_matches('v'), installed.version);
     }
 
     #[test]

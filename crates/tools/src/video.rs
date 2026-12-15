@@ -1241,6 +1241,69 @@ mod tests {
         );
     }
 
+    /// Live (network, yt-dlp or AIO's own install): `AIO_LIVE_YTDLP=<yt-dlp.exe>
+    /// cargo test -p aio-tools live_own_stream -- --ignored --nocapture`. AIO's engine
+    /// downloads the one stream first (into yt-dlp's file); yt-dlp then finishes it.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    #[ignore]
+    async fn live_own_stream_downloads_first() {
+        let exe = std::env::var("AIO_LIVE_YTDLP")
+            .map(PathBuf::from)
+            .ok()
+            .or_else(|| crate::tools_dir().and_then(|d| crate::installed(&d).map(|i| i.exe)))
+            .expect("AIO_LIVE_YTDLP or an installed yt-dlp");
+        let lab = aio_labserver::LabServer::start(aio_labserver::Config::default())
+            .await
+            .expect("lab server");
+        let url = lab.url("/gen/1M/clip.mp4?seed=3");
+        let dir = tempfile::tempdir().unwrap();
+        let own = OwnStream {
+            url: url.clone(),
+            ext: "mp4".into(),
+            headers: Vec::new(),
+            net: aio_engine::Options::default(),
+        };
+        let job = VideoJob::start(
+            &exe,
+            &url,
+            "b",
+            dir.path(),
+            "clip",
+            None,
+            None,
+            None,
+            &Default::default(),
+            &Subs::default(),
+            false,
+            false,
+            Some(own),
+        )
+        .unwrap();
+        let end = std::time::Instant::now() + std::time::Duration::from_secs(180);
+        let p = loop {
+            let p = job.progress();
+            if p.state != State::Running || std::time::Instant::now() > end {
+                break p;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(200));
+        };
+        for (_, e) in &p.events {
+            println!("event: {e}");
+        }
+        assert!(
+            p.events.iter().any(|(_, e)| e.contains("AIO's engine")),
+            "no own-engine note: {:?}",
+            p.events
+        );
+        assert!(
+            matches!(p.state, State::Done(ref f) if f.exists()),
+            "{:?}",
+            p.state
+        );
+        let data = std::fs::read(dir.path().join("clip.mp4")).unwrap();
+        assert_eq!(data.len(), 1 << 20);
+    }
+
     /// Live (#61): `AIO_LIVE_YTDLP=<yt-dlp.exe> AIO_LIVE_SLOW=<a slow file's address>
     /// cargo test -p aio-tools live_stop -- --ignored --nocapture` (the lab server:
     /// `/gen/20M/clip.mp4?rate=50K`). Stopping a video download ends every yt-dlp process it
@@ -1469,8 +1532,6 @@ mod tests {
         assert_eq!(sub_name(&info, "ru"), "ru");
     }
 
-    /// The files found beside a finished video are its own subtitles only.
-    #[test]
     #[test]
     fn chapters_embed_only_with_ffmpeg_and_unconverted() {
         assert_eq!(chapter_args(true, true, false), ["--embed-chapters"]);
@@ -1497,6 +1558,7 @@ mod tests {
         assert!(split_chapter_args(false, true, Path::new("D:\\v"), "x").is_empty());
     }
 
+    /// The files found beside a finished video are its own subtitles only.
     #[test]
     fn side_files_are_the_videos_subtitles() {
         let dir = tempfile::tempdir().unwrap();

@@ -355,6 +355,10 @@
 #. Video helpers: {version} = the version of AIO's own copy
 #. {version} = a version number (keep the braces as they are)
 	AIO Download Manager's own copy, version {version}	AIO Download Manager's own copy, version {version}
+#. text in helpers.rs
+#. Video helpers: {version} = AIO's own Node.js version
+#. {version} = a version number (keep the braces as they are)
+	AIO Download Manager's own Node.js {version}	AIO Download Manager's own Node.js {version}
 #. text in unix.rs
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 	AIO Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	AIO Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.
@@ -735,6 +739,9 @@
 #. text in remote.rs
 #. remote control page (on a phone): what the ".torrent file" button does (screen readers)
 	Choose a .torrent file	Choose a .torrent file
+#. text in helpers.rs
+#. file picker title: choose a JavaScript runtime program for yt-dlp
+	Choose a JavaScript runtime	Choose a JavaScript runtime
 #. text in langpick.rs
 	Choose a language	Choose a language
 #. text in langpick.rs
@@ -1129,6 +1136,9 @@
 	El Salvador	El Salvador
 #. button in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Email	Email
+#. text in the Download video window
+#. checkbox in Download video: the chapters a video's page lists (YouTube's, for one) go into the video file, where players show them (seek by chapter)
+	Embed chapters	Embed chapters
 #. text in gallerydlg.rs
 #. in Download a gallery, after the "Files at most" box
 	Empty: all of them. On most sites the newest come first.	Empty: all of them. On most sites the newest come first.
@@ -1465,6 +1475,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Gibraltar	Gibraltar
+#. button in helpers.rs
+#. Video helpers button: go back to the previous version of AIO's own copy
+	Go back	Go back
 #. text in a download's progress window
 #. a torrent's sharing, when Torrent settings keep it on
 	Goes on after the download finishes	Goes on after the download finishes
@@ -1561,6 +1574,9 @@
 #. button in the Options window
 #. button in Test browser integration: open the help page's section for the problem
 	How to fix it	How to fix it
+#. message or event log entry in the main window
+#. the notice's link: how to install a JavaScript runtime (Node.js)
+	How to install one	How to install one
 #. checkbox in the Options window
 	http	http
 #. checkbox in the Options window
@@ -1696,6 +1712,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Japan	Japan
+#. text in helpers.rs
+#. Video helpers: the row of the JavaScript runtime (Node.js, Deno...) yt-dlp needs for YouTube's videos
+	JavaScript runtime (for YouTube)	JavaScript runtime (for YouTube)
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Jersey	Jersey
@@ -1720,6 +1739,9 @@
 	Keep running when closing the window	Keep running when closing the window
 #. checkbox in the Add torrent window
 	Keep sharing torrents after they finish	Keep sharing torrents after they finish
+#. checkbox in helpers.rs
+#. Video helpers check box: AIO looks for newer copies of its helpers by itself (yt-dlp, gallery-dl, ffmpeg, Node.js)
+	Keep the helper programs up to date	Keep the helper programs up to date
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Kenya	Kenya
@@ -2246,6 +2268,9 @@
 #. text in rssdlg.rs
 #. RSS feeds window: the selected feed hasn't been fetched yet
 	Not fetched yet	Not fetched yet
+#. text in helpers.rs
+#. Video helpers: no JavaScript runtime was found for yt-dlp
+	Not found on this computer: YouTube needs one to list every quality	Not found on this computer: YouTube needs one to list every quality
 #. value in a column's filter list in the download list
 	Not in a queue	Not in a queue
 #. text in helpers.rs
@@ -3020,6 +3045,9 @@
 	Speed Limiter	Speed Limiter
 #. window title in a dialog box
 	Speed Limiter settings	Speed Limiter settings
+#. checkbox in the Download video window
+#. checkbox in Download video: save the video as one file per chapter (its chapters become separate files)
+	Split into chapters	Split into chapters
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Sri Lanka	Sri Lanka
@@ -3467,6 +3495,9 @@
 #. text in the Options window
 #. Options → Remote → Listen on: only programs on this computer can connect (127.0.0.1)
 	This computer only (127.0.0.1)	This computer only (127.0.0.1)
+#. text in helpers.rs
+#. Video helpers: {path} = the runtime found on this computer, {runtime} = its name and version
+	This computer's: {runtime} ({path})	This computer's: {runtime} ({path})
 #. text in the Scheduler window
 #. tooltip on the Scheduler's date when it is in the past
 	This date has passed: the queue will not start	This date has passed: the queue will not start
@@ -3504,6 +3535,8 @@
 	This magnet link names no trackers and the DHT is off, so no peer can be found.	This magnet link names no trackers and the DHT is off, so no peer can be found.
 #. tooltip (why a control is greyed) in the Download video window
 #. why "Put them into the video" is greyed: ffmpeg (a helper program) is not installed
+#. why "Embed chapters" is greyed: ffmpeg (a helper program) is not installed
+#. why "Split into chapters" is greyed: ffmpeg (a helper program) is not installed
 	This needs ffmpeg	This needs ffmpeg
 #. text in the Options window
 #. Options → Accounts: a portable copy (it writes nothing outside its folder) keeps the sign-ins in its own settings, encrypted so that only this Windows account can read them
@@ -3738,6 +3771,9 @@
 #. text in playlistdlg.rs
 #. a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
 	Up to {height}p	Up to {height}p
+#. button in helpers.rs
+#. Video helpers button: install the newer version of AIO's own copy
+	Update	Update
 #. button in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: download and install the new version, then restart
 	Update now	Update now
@@ -3754,8 +3790,9 @@
 #. button in helpers.rs
 #. Video helpers: button: go back to the copy AIO downloads and checks itself
 	Use AIO's own copy	Use AIO's own copy
-#. button in helpers.rs
+#. button in helpers.rs; text in helpers.rs
 #. Video helpers: button: pick a program (yt-dlp or ffmpeg) already on the computer
+#. Video helpers button: pick a JavaScript runtime program (Node.js, Deno...) already on the computer
 #. the trailing ... means it opens a window: keep it
 	Use another program...	Use another program...
 #. text in the Batch download window; checkbox in the Batch download window; text in a dialog box; checkbox in a dialog box
@@ -3774,6 +3811,9 @@
 	Use Speed Limiter	Use Speed Limiter
 #. text in the Options window
 	Use system settings	Use system settings
+#. text in helpers.rs
+#. Video helpers button: go back to the runtime found on this computer (or AIO's own Node.js)
+	Use the computer's runtime	Use the computer's runtime
 #. checkbox in the Add torrent window
 #. Torrent settings: use the SOCKS5 proxy set in Options → Proxy / Socks
 	Use the proxy (Options → Proxy / Socks, SOCKS5)	Use the proxy (Options → Proxy / Socks, SOCKS5)
@@ -3977,12 +4017,18 @@
 #. {version} = a version number (keep the braces as they are)
 	Your own program ({version}) is too old: AIO needs {oldest} or newer	Your own program ({version}) is too old: AIO needs {oldest} or newer
 #. text in helpers.rs
+#. Video helpers: {path} = the runtime the person chose, {runtime} = its name and version ("Node.js 24.11.0")
+	Your own program: {path} ({runtime})	Your own program: {path} ({runtime})
+#. text in helpers.rs
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
 	Your own program: {path} ({version})	Your own program: {path} ({version})
 #. text in helpers.rs
 #. Video helpers (macOS, Linux): {path} = the system's ffmpeg
 	Your system's: {path}	Your system's: {path}
+#. message or event log entry in the main window
+#. the quality menu's notice when AIO found no JavaScript runtime for YouTube (Node.js and Deno are program names)
+	YouTube needs a JavaScript runtime (Node.js or Deno) to list every quality. AIO found none on this computer.	YouTube needs a JavaScript runtime (Node.js or Deno) to list every quality. AIO found none on this computer.
 #. text in the Download video window
 #. the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options (Chrome, Edge...), which holds them while it runs; {browser} = its name
 	yt-dlp can't read {browser}'s cookies while {browser} is open. Close {browser} and look the page up again, or choose Firefox in Options → Sites Logins.	yt-dlp can't read {browser}'s cookies while {browser} is open. Close {browser} and look the page up again, or choose Firefox in Options → Sites Logins.
@@ -4085,6 +4131,12 @@
 #. text in errors.rs
 #. an error: the server's address is IPv6 (or IPv4) and the chosen network adapter has none of that kind; {ip} the address, {adapter} the adapter's name
 	{ip} can't be reached through {adapter}: it has no address of that kind (IPv4 or IPv6)	{ip} can't be reached through {adapter}: it has no address of that kind (IPv4 or IPv6)
+#. text in helpers.rs
+#. Video helpers: {label} = what is happening (Updating, Going back, Installing Node.js)
+	{label}…	{label}…
+#. text in helpers.rs
+#. Video helpers: {label} = what is happening (Updating…), {done} and {total} = bytes so far and in all (the download's own counter)
+	{label}… {done} of {total}	{label}… {done} of {total}
 #. text in the Download video window
 #. in the Subtitles list of Download video: {language} = a language's name; the site made these subtitles automatically (speech recognition)
 	{language}, automatic	{language}, automatic
@@ -4195,6 +4247,10 @@
 #. text in errors.rs
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 	{size} is too big for this {file_system} drive (files up to 4 GB)	{size} is too big for this {file_system} drive (files up to 4 GB)
+#. text in helpers.rs
+#. Video helpers: an update of AIO's own copy is available; {status} = the copy's line above, {version} = the new version
+#. {version} = a version number (keep the braces as they are)
+	{status} — update available: {version}	{status} — update available: {version}
 #. text in the download list (sizes, speeds, status)
 #. {s} = seconds (keep the braces as they are)
 	{s} sec	{s} sec
