@@ -424,15 +424,25 @@ impl Grabber {
     }
 
     /// The typed filters applied to the ticks: matching links ticked, others not
-    /// (already-in-list links stay unticked). Called as they are typed and as look-ups
-    /// answer (a renamed, sized link may start or stop matching).
+    /// (already-in-list links stay unticked). Called as they are typed.
     pub fn apply_filters(&mut self) {
+        let all: Vec<usize> = (0..self.links.len()).collect();
+        self.apply_filters_to(&all);
+    }
+
+    /// [`apply_filters`](Self::apply_filters) on just `idxs`: a look-up's answer filters
+    /// the link it renamed and sized, and leaves the rest alone — a link the person
+    /// unticked by hand stays unticked while other links are still being looked up.
+    fn apply_filters_to(&mut self, idxs: &[usize]) {
         let exts = self.exts_wanted();
         let min = self.min_bytes();
         if exts.is_empty() && min.is_none() {
             return;
         }
-        for l in &mut self.links {
+        for &i in idxs {
+            let Some(l) = self.links.get_mut(i) else {
+                continue;
+            };
             if l.known {
                 l.on = false;
             } else if !Self::ext_matches(&exts, &l.name) {
@@ -522,7 +532,8 @@ impl Grabber {
     /// Answers that came: the server's name and size, or why the link is no good.
     fn take_answers(&mut self) {
         let mut moved = Vec::new();
-        for l in &mut self.links {
+        let mut answered = Vec::new();
+        for (i, l) in self.links.iter_mut().enumerate() {
             let Some(slot) = &l.check else { continue };
             let Some(answer) = slot.lock().unwrap().take() else {
                 continue;
@@ -537,6 +548,7 @@ impl Grabber {
                         l.name = named;
                         moved.push(l.pkg);
                     }
+                    answered.push(i);
                 }
                 Err(state) => {
                     // Not there: unticked, as IDM leaves a broken link out.
@@ -547,8 +559,9 @@ impl Grabber {
                 }
             }
         }
-        // Renamed and sized links may start or stop matching the typed filters.
-        self.apply_filters();
+        // Each renamed, sized link starts or stops matching the typed filters; the
+        // rest keep the ticks they have (a hand-unticked matching link stays unticked).
+        self.apply_filters_to(&answered);
         for k in moved {
             self.settle(k);
         }
@@ -1503,6 +1516,29 @@ mod tests {
         g.apply_filters();
         assert!(g.links.iter().all(|l| !l.on));
         assert!(g.picked().is_empty());
+        // A hand untick sticks: another link's answer re-filters only that link.
+        g.size_mb = false;
+        g.min_size.clear();
+        g.ext_filter = "jpg".to_owned();
+        g.apply_filters();
+        assert_eq!(
+            g.links.iter().map(|l| l.on).collect::<Vec<_>>(),
+            [true, false, false]
+        );
+        g.links[0].on = false; // the person unticks the jpg
+        let slot: Check = Arc::new(Mutex::new(Some(Ok(aio_engine::ProbeInfo {
+            final_url: Url::parse("https://s.org/c.jpg").unwrap(),
+            size: Some(3000),
+            file_name: "c.jpg".to_owned(),
+            server: None,
+        }))));
+        g.checking(2, slot);
+        g.take_answers();
+        assert!(!g.links[0].on, "unticked by hand, stays unticked");
+        assert!(
+            g.links[2].on && g.links[2].name == "c.jpg",
+            "the answered link matches now"
+        );
     }
 
     #[test]
