@@ -452,6 +452,10 @@ mod tests {
         bare.push(b'e');
         assert_eq!(filter_torrent(&t, true, &[]).unwrap(), bare);
         assert_eq!(filter_torrent(b"not bencode", false, &[]), None);
-        assert_eq!(filter_torrent(b"d4:infoi1e", false, &[]), None, "unterminated");
+        assert_eq!(
+            filter_torrent(b"d4:infoi1e", false, &[]),
+            None,
+            "unterminated"
+        );
     }
 }

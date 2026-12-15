@@ -15,6 +15,10 @@ pub struct TorrentFiles {
     pending: Option<(Vec<usize>, bool, u64)>,
     /// The torrent's name, and how many files and bytes it holds (the window's first line).
     heading: String,
+    /// Searching the files (#2738): the text and how it matches (0: contains, 1: pattern,
+    /// 2: regular expression).
+    search: String,
+    search_mode: u8,
 }
 
 /// Rows the list shows at once.
@@ -81,6 +85,8 @@ impl TorrentFiles {
             base: root,
             complete,
             pending: None,
+            search: String::new(),
+            search_mode: 0,
         })
     }
 
@@ -115,6 +121,43 @@ impl TorrentFiles {
                     &self.heading,
                     head_cut,
                 );
+                // Searching the files (#2738): by name (or path), pattern or expression.
+                let modes = [
+                    // i18n: choosing how a torrent's files are searched: the text is contained in the name
+                    crate::i18n::t("Contains"),
+                    // i18n: choosing how a torrent's files are searched: a pattern with * wildcards
+                    crate::i18n::t("Pattern"),
+                    // i18n: choosing how a torrent's files are searched: a regular expression
+                    crate::i18n::t("Regular expression"),
+                ];
+                winui::edit(
+                    ui,
+                    r(o, 18.0, 34.0, 300.0, 22.0),
+                    &mut self.search,
+                    true,
+                    false,
+                );
+                let mut mx = 324.0;
+                for (i, label) in modes.iter().enumerate() {
+                    let w = winui::text_width(&p, label) + 24.0;
+                    if winui::button(
+                        ui,
+                        r(o, mx, 34.0, w, 22.0),
+                        label,
+                        if self.search_mode as usize == i {
+                            ButtonKind::Default
+                        } else {
+                            ButtonKind::Normal
+                        },
+                        true,
+                        None,
+                    )
+                    .clicked()
+                    {
+                        self.search_mode = i as u8;
+                    }
+                    mx += w + 6.0;
+                }
                 let table_o = o + egui::vec2(0.0, TABLE_DY);
                 let body_top = table_o.y + 299.0;
                 let body_bottom = body_top + crate::progress::table_body_height(SHOWN);
@@ -135,9 +178,22 @@ impl TorrentFiles {
                         last.2 = true;
                     }
                 }
-                let table_rows: Vec<Vec<String>> = self
+                let visible: Vec<usize> = self
                     .rows
                     .iter()
+                    .enumerate()
+                    .filter(|(_, (_, f, _, _))| {
+                        crate::torrentdlg::file_matches(
+                            &f.path.to_string_lossy().replace('\\', "/"),
+                            &self.search,
+                            self.search_mode,
+                        )
+                    })
+                    .map(|(i, _)| i)
+                    .collect();
+                let table_rows: Vec<Vec<String>> = visible
+                    .iter()
+                    .map(|i| &self.rows[*i])
                     .map(|(_, f, on, done)| {
                         vec![
                             f.path.display().to_string(),
@@ -158,7 +214,7 @@ impl TorrentFiles {
                         ]
                     })
                     .collect();
-                let ticks: Vec<bool> = self.rows.iter().map(|r| r.2).collect();
+                let ticks: Vec<bool> = visible.iter().map(|i| self.rows[*i].2).collect();
                 if let Some(row) = crate::progress::files_table(
                     ui,
                     &p,
@@ -168,9 +224,10 @@ impl TorrentFiles {
                     &ticks,
                     SHOWN,
                 ) {
-                    self.rows[row].2 = !self.rows[row].2;
+                    let at = visible[row];
+                    self.rows[at].2 = !self.rows[at].2;
                     if !self.rows.iter().any(|row| row.2) {
-                        self.rows[row].2 = true;
+                        self.rows[at].2 = true;
                     }
                 }
                 let double = ui.input(|i| {
@@ -195,7 +252,10 @@ impl TorrentFiles {
                         && pos.y >= body_top
                         && pos.y < body_bottom
                         && row >= 0
-                        && let Some((_, file, _, _)) = self.rows.get(row as usize)
+                        && let Some((_, file, _, _)) = usize::try_from(row)
+                            .ok()
+                            .and_then(|r| visible.get(r))
+                            .and_then(|i| self.rows.get(*i))
                     {
                         dialogs::open_file(&self.base.join(&file.path));
                     }
@@ -248,7 +308,10 @@ impl TorrentFiles {
                 if winui::escape_pressed(ui) || close {
                     Outcome::Closed
                 } else if response.changed()
-                    || !ticks.iter().zip(&self.rows).all(|(a, b)| *a == b.2)
+                    || !ticks
+                        .iter()
+                        .zip(visible.iter())
+                        .all(|(a, i)| *a == self.rows[*i].2)
                 {
                     let chosen = self.rows.iter().filter(|r| r.2);
                     let files = chosen.clone().map(|r| r.0).collect::<Vec<_>>();

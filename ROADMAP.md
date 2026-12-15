@@ -304,6 +304,12 @@ Everything below ships together, in version 0.5.0.
 - ✅ The browser video button's quality menu: external subtitle tracks the browser captured
   (`<track>` elements and subtitle responses) are listed with the site's own, and picking one
   downloads it beside the video, fetched as the browser fetched it
+- ✅ Torrents: search a torrent's files by name, pattern or regular expression (Add torrent
+  and Torrent → Files...); Save .torrent file as...; a share limit of its own per torrent
+  (ratio/minutes, then stop sharing or remove it and its files); your own trackers for new
+  public torrents (Torrent settings, with a public-list fetch); a watched folder for
+  .torrent files (opened in Add torrent in turn, or added straight away, started); a torrent
+  without peers for 5 minutes no longer holds its queue's place
 - ✅ Video pack: Embed/Split chapters in Download video (remembered between videos);
   a JavaScript runtime for yt-dlp (the person's choice, the computer's Deno/Node/QuickJS/Bun
   new enough and still supported, else AIO's own Node.js installed checked from nodejs.org,

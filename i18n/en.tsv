@@ -428,6 +428,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	American Samoa	American Samoa
+#. text in the Add torrent window
+#. Share limit: an empty box means this torrent has no limit of its own there (Torrent settings' stand)
+	An empty box: no limit of its own there.	An empty box: no limit of its own there.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Andorra	Andorra
@@ -835,6 +838,9 @@
 	Connections and Limits	Connections and Limits
 #. text in the Options window
 	Connections:	Connections:
+#. text in the Add torrent window; text in torrentfiles.rs
+#. choosing how a torrent's files are searched: the text is contained in the name
+	Contains	Contains
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Cook Islands	Cook Islands
@@ -2027,6 +2033,9 @@
 #. RSS feeds window: the unit after the minutes box
 #. Torrent settings: the unit after the minutes box
 	minutes	minutes
+#. text in the Add torrent window
+#. label before the sharing minutes box in Share limit (empty: no limit of its own)
+	Minutes:	Minutes:
 #. message or event log entry in the main window
 #. a download's log: a mirror (another address of the same file) couldn't be used (it didn't answer as the same file); {host} its server
 #. {host} = a server name such as "example.com" (keep the braces as they are)
@@ -2519,6 +2528,9 @@
 #. text in the Link grabber window
 #. Link grabber: where links came from: the clipboard (pasted with Ctrl+V)
 	Pasted	Pasted
+#. text in the Add torrent window; text in torrentfiles.rs
+#. choosing how a torrent's files are searched: a pattern with * wildcards
+	Pattern	Pattern
 #. text in a download's progress window; text in remote.rs
 #. verb: pause the download
 #. remote control page (on a phone): button: pause a download
@@ -2689,6 +2701,9 @@
 #. text in the Options window
 #. tab title: how dates and times are written (date order, 12- or 24-hour clock)
 	Regional	Regional
+#. text in the Add torrent window; text in torrentfiles.rs
+#. choosing how a torrent's files are searched: a regular expression
+	Regular expression	Regular expression
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: the two boxes above hold regular expressions
 	Regular expressions	Regular expressions
@@ -2713,6 +2728,9 @@
 #. text in a dialog box
 #. choice in Delete category: its downloads leave the list (not their files; running ones move to General)
 	Remove its downloads from the list (running ones move to General)	Remove its downloads from the list (running ones move to General)
+#. text in the Add torrent window
+#. Share limit choice: remove the torrent and its files
+	Remove the torrent and its files	Remove the torrent and its files
 #. text in remote.rs
 #. remote control page (on a phone): question before removing a download; {name} its file name
 #. {name} = a file name (keep the braces as they are)
@@ -2804,6 +2822,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Saudi Arabia	Saudi Arabia
+#. message or event log entry in the main window
+#. file picker title: where to save a copy of the .torrent file
+#. the trailing ... means it is still going on: keep it
+	Save .torrent file as...	Save .torrent file as...
 #. checkbox in the Add torrent window
 #. Torrent settings: .torrent links from the browser download as files
 	Save .torrent links as a normal download	Save .torrent links as a normal download
@@ -2821,6 +2843,10 @@
 #. Link grabber: the folder the package's files go to (a label before its box)
 #. RSS feeds window, Download rules: the folder the rule's torrents go to
 	Save to:	Save to:
+#. message or event log entry in the main window
+#. a download's log: a copy of its .torrent file was saved; {name} the file saved as
+#. {name} = a file name (keep the braces as they are)
+	Saved a copy of its .torrent file ({name})	Saved a copy of its .torrent file ({name})
 #. text in a download's progress window
 #. label before the folder the torrent is saved in
 	Saved in	Saved in
@@ -2927,9 +2953,15 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Seychelles	Seychelles
+#. window title in the Add torrent window
+#. window title: one torrent's own share limit (Torrent → Share limit...)
+	Share limit	Share limit
 #. text in a download's progress window
 #. sent divided by received
 	Share ratio	Share ratio
+#. text in the Add torrent window
+#. label before the share ratio box in Share limit (empty: no limit of its own)
+	Share ratio:	Share ratio:
 #. text in a download's progress window
 #. a torrent's General tab: how long it has been shared once finished, in all
 	Shared for	Shared for
@@ -3169,6 +3201,9 @@
 #. text in the tray icon's menu
 	Stop main download queue	Stop main download queue
 #. text in the Add torrent window
+#. Share limit choice: stop sharing the torrent (it stays in the list)
+	Stop sharing	Stop sharing
+#. text in the Add torrent window
 #. Torrent settings, under "Keep sharing": or stop sharing a finished torrent after sharing it for the number of minutes in the box after it
 	Stop sharing after sharing for	Stop sharing after sharing for
 #. text in the Add torrent window
@@ -3286,6 +3321,8 @@
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 	That is more than 100,000 files: make the range smaller	That is more than 100,000 files: make the range smaller
+#. message or event log entry in the main window
+	The .torrent file AIO kept for it is gone.	The .torrent file AIO kept for it is gone.
 #. text in torrent downloads
 #. an error: the copy of the .torrent file the app keeps is missing
 	the .torrent file kept for it is gone	the .torrent file kept for it is gone
@@ -3516,6 +3553,9 @@
 #. text in the Options window
 #. Options → Archives check box (Linux and macOS)
 	Then move the archives to the Trash	Then move the archives to the Trash
+#. text in the Add torrent window
+#. label before the choice of what happens at the share limit
+	Then:	Then:
 #. text in categories.rs
 	There is already a category with this name	There is already a category with this name
 #. text in the Scheduler window
@@ -5535,11 +5575,19 @@ menu	S&ettings...	S&ettings...
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	S&top queue	S&top queue
 #. menu command in the main window
+#. right-click → Torrent: save a copy of its .torrent file
+#. the trailing ... means it opens a window: keep it
+menu	Save .torrent file as...	Save .torrent file as...
+#. menu command in the main window
 #. command: opens this queue's schedule (when it starts and stops)
 menu	Schedule	Schedule
 #. menu command in the main window; menu command in standard windows
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Select &all	Select &all
+#. menu command in the main window
+#. right-click → Torrent: this torrent's own share limit (ratio and time sharing, and what happens then)
+#. the trailing ... means it opens a window: keep it
+menu	Share limit...	Share limit...
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Show &drop target	Show &drop target

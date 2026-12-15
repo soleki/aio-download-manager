@@ -44,6 +44,16 @@ pub struct TorrentSpec {
     /// the swarm, and no slower). Torrents kept from before have it off.
     #[serde(default)]
     pub in_order: bool,
+    /// This torrent's own share limit (#2738): stop sharing at this ratio (hundredths),
+    /// after this many minutes, else Options' Torrent settings limits.
+    #[serde(default)]
+    pub share_ratio: Option<u32>,
+    #[serde(default)]
+    pub share_minutes: Option<u32>,
+    /// At its own share limit: remove the torrent and its files instead of stopping
+    /// sharing (Options' limits only stop sharing).
+    #[serde(default)]
+    pub share_remove: bool,
     /// In order: each file's first and last pieces first (a video's index is often at its
     /// end, and a player reads it before anything plays).
     #[serde(default = "first_and_last_first")]
@@ -86,6 +96,21 @@ pub enum Reached {
 }
 
 /// Whether `spec`, with `done` bytes there, has reached a seeding limit (the ratio first).
+/// A torrent's own share limit over the global one, per setting (#2738): each of its
+/// own that is set replaces the global one, the rest stand.
+pub fn effective_limits(spec: &TorrentSpec, global: SharingLimits) -> SharingLimits {
+    SharingLimits {
+        ratio: spec
+            .share_ratio
+            .map(|r| f64::from(r.max(1)) / 100.0)
+            .or(global.ratio),
+        secs: spec
+            .share_minutes
+            .map(|m| u64::from(m.max(1)) * 60)
+            .or(global.secs),
+    }
+}
+
 pub fn sharing_limit_reached(
     spec: &TorrentSpec,
     done: u64,
@@ -1079,6 +1104,9 @@ mod tests {
             seeded_secs: 0,
             peers: 0,
             upload_limit: None,
+            share_ratio: None,
+            share_minutes: None,
+            share_remove: false,
             in_order: false,
             ends_first: true,
         }
@@ -1184,6 +1212,9 @@ mod tests {
             seeded_secs,
             peers: 0,
             upload_limit: None,
+            share_ratio: None,
+            share_minutes: None,
+            share_remove: false,
             in_order: false,
             ends_first: true,
         };
@@ -1219,6 +1250,18 @@ mod tests {
             sharing_limit_reached(&spec(500, 0), 0, ratio2),
             None,
             "nothing there yet"
+        );
+        // Its own limit over the global one, per setting (#2738).
+        let mut own = spec(0, 0);
+        own.share_ratio = Some(150);
+        let eff = effective_limits(&own, both);
+        assert_eq!(eff.ratio, Some(1.5));
+        assert_eq!(eff.secs, Some(3600), "minutes unset: the global stands");
+        own.share_minutes = Some(30);
+        assert_eq!(effective_limits(&own, ratio2).secs, Some(1800));
+        assert_eq!(
+            sharing_limit_reached(&spec(150, 0), 100, effective_limits(&own, off)),
+            Some(Reached::Ratio(1.5))
         );
     }
 

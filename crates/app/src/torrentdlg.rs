@@ -66,6 +66,10 @@ pub struct TorrentDialog {
     progress: Option<Arc<Lookup>>,
     meta: Option<Meta>,
     chosen: Vec<bool>,
+    /// Searching the file list (#2738): the text and how it matches (0: contains, 1:
+    /// pattern, 2: regular expression). Empty text: the whole tree as it was.
+    search: String,
+    search_mode: u8,
     /// The file tree's scroll and selection.
     rows: winui::RowList,
     /// The file tree (built when the list arrives) and which folders are open.
@@ -234,6 +238,8 @@ impl TorrentDialog {
             progress: None,
             meta: None,
             chosen: Vec::new(),
+            search: String::new(),
+            search_mode: 0,
             rows: Default::default(),
             tree: Vec::new(),
             open: Vec::new(),
@@ -545,7 +551,45 @@ impl TorrentDialog {
             }
         }
 
-        self.file_list(ui, r(o, 11.0, 58.0, 578.0, 262.0));
+        // Searching the files (#2738): by name (or path), pattern or regular expression.
+        let searching = self.meta.is_some() && self.lookup.is_none();
+        let modes = [
+            // i18n: choosing how a torrent's files are searched: the text is contained in the name
+            crate::i18n::t("Contains"),
+            // i18n: choosing how a torrent's files are searched: a pattern with * wildcards
+            crate::i18n::t("Pattern"),
+            // i18n: choosing how a torrent's files are searched: a regular expression
+            crate::i18n::t("Regular expression"),
+        ];
+        winui::edit(
+            ui,
+            r(o, 11.0, 60.0, 300.0, 22.0),
+            &mut self.search,
+            searching,
+            false,
+        );
+        let mut mx = 317.0;
+        for (i, label) in modes.iter().enumerate() {
+            let w = winui::text_width(&p, label) + 24.0;
+            if winui::button(
+                ui,
+                r(o, mx, 60.0, w, 21.0),
+                label,
+                if self.search_mode as usize == i {
+                    ButtonKind::Default
+                } else {
+                    ButtonKind::Normal
+                },
+                searching,
+                None,
+            )
+            .clicked()
+            {
+                self.search_mode = i as u8;
+            }
+            mx += w + 6.0;
+        }
+        self.file_list(ui, r(o, 11.0, 86.0, 578.0, 234.0));
 
         // Select all / none, each as wide as its label in this language (#192), and what is chosen.
         let has = self.meta.is_some();
@@ -810,7 +854,16 @@ impl TorrentDialog {
             );
             return;
         }
-        let rows = visible_rows(&self.tree, &self.open);
+        let rows = if self.search.trim().is_empty() {
+            visible_rows(&self.tree, &self.open)
+        } else {
+            search_rows(
+                &self.tree,
+                self.meta.as_ref(),
+                &self.search,
+                self.search_mode,
+            )
+        };
         // What a screen reader calls the tree (its rows carry each file's name).
         self.rows.name = crate::i18n::t("Files");
         // The shared row list over the body (its frame on the list's): a click selects, the
@@ -928,6 +981,148 @@ impl TorrentDialog {
             for &f in &self.tree[n].files {
                 self.chosen[f] = on;
             }
+        }
+    }
+}
+
+/// Right-click → Torrent → Share limit... (#2738): this torrent's own seeding limits (the
+/// ratio and minutes boxes empty: no limit of its own, Torrent settings' stand), and what
+/// happens at them: stop sharing, or remove the torrent and its files.
+pub struct ShareLimit {
+    pub id: u64,
+    ratio: String,
+    minutes: String,
+    /// 0: stop sharing, 1: remove the torrent and its files.
+    remove: usize,
+}
+
+impl ShareLimit {
+    pub fn new(id: u64, spec: &crate::torrents::TorrentSpec) -> Self {
+        ShareLimit {
+            id,
+            ratio: spec
+                .share_ratio
+                .map(|r| format!("{:.2}", f64::from(r.max(1)) / 100.0))
+                .unwrap_or_default(),
+            minutes: spec
+                .share_minutes
+                .map(|m| m.to_string())
+                .unwrap_or_default(),
+            remove: usize::from(spec.share_remove),
+        }
+    }
+
+    pub fn show(&mut self, ctx: &egui::Context) -> Outcome<(Option<u32>, Option<u32>, bool)> {
+        let out = window(
+            ctx,
+            "torrent-share-limit",
+            // i18n: window title: one torrent's own share limit (Torrent → Share limit...)
+            "Share limit",
+            [380.0, 196.0],
+            false,
+            winui::BG(),
+            |ui, o| {
+                let p = ui.painter().clone();
+                let field = |ui: &mut Ui, y: f32, label: &str, value: &mut String| {
+                    winui::text_right(
+                        &p,
+                        o.x + 110.0,
+                        o.y + y + 14.0,
+                        crate::i18n::t(label),
+                        winui::TEXT(),
+                    );
+                    winui::edit(ui, r(o, 118.0, y, 90.0, 22.0), value, true, false);
+                };
+                // i18n: label before the share ratio box in Share limit (empty: no limit of its own)
+                field(ui, 16.0, "Share ratio:", &mut self.ratio);
+                self.ratio
+                    .retain(|c| c.is_ascii_digit() || c == '.' || c == ',');
+                self.ratio.truncate(6);
+                // i18n: label before the sharing minutes box in Share limit (empty: no limit of its own)
+                field(ui, 46.0, "Minutes:", &mut self.minutes);
+                self.minutes.retain(|c| c.is_ascii_digit());
+                self.minutes.truncate(6);
+                winui::text_right(
+                    &p,
+                    o.x + 110.0,
+                    o.y + 90.0,
+                    // i18n: label before the choice of what happens at the share limit
+                    crate::i18n::t("Then:"),
+                    winui::TEXT(),
+                );
+                let actions = [
+                    // i18n: Share limit choice: stop sharing the torrent (it stays in the list)
+                    crate::i18n::t("Stop sharing"),
+                    // i18n: Share limit choice: remove the torrent and its files
+                    crate::i18n::t("Remove the torrent and its files"),
+                ];
+                let mut ax = 118.0;
+                for (i, label) in actions.iter().enumerate() {
+                    let w = winui::text_width(&p, label) + 24.0;
+                    if winui::button(
+                        ui,
+                        r(o, ax, 76.0, w, 21.0),
+                        label,
+                        if self.remove == i {
+                            ButtonKind::Default
+                        } else {
+                            ButtonKind::Normal
+                        },
+                        true,
+                        None,
+                    )
+                    .clicked()
+                    {
+                        self.remove = i;
+                    }
+                    ax += w + 6.0;
+                }
+                winui::fit(
+                    ui,
+                    &p,
+                    o.x + 14.0,
+                    o.y + 124.0,
+                    // i18n: Share limit: an empty box means this torrent has no limit of its own there (Torrent settings' stand)
+                    crate::i18n::t("An empty box: no limit of its own there."),
+                    winui::MUTED(),
+                    o.x + 366.0,
+                    "share-limit-hint",
+                );
+                let ok = winui::button(
+                    ui,
+                    r(o, 214.0, 150.0, 77.0, 21.0),
+                    "OK",
+                    ButtonKind::Default,
+                    false,
+                    None,
+                )
+                .clicked();
+                let cancel = winui::button(
+                    ui,
+                    r(o, 297.0, 150.0, 77.0, 21.0),
+                    "Cancel",
+                    ButtonKind::Normal,
+                    false,
+                    None,
+                )
+                .clicked();
+                if cancel || winui::escape_pressed(ui) {
+                    Outcome::Closed
+                } else if ok || winui::enter_pressed(ui) {
+                    Outcome::Done(())
+                } else {
+                    Outcome::Open
+                }
+            },
+        );
+        match out {
+            Outcome::Done(()) => Outcome::Done((
+                ratio_hundredths(&self.ratio),
+                self.minutes.trim().parse::<u32>().ok().filter(|m| *m > 0),
+                self.remove == 1,
+            )),
+            Outcome::Closed => Outcome::Closed,
+            Outcome::Open => Outcome::Open,
         }
     }
 }
@@ -1844,10 +2039,108 @@ fn visible_rows(tree: &[Node], open: &[bool]) -> Vec<usize> {
     out
 }
 
+/// Whether a file's path matches a search text (#2738): contained in it, a `*`/`?`
+/// pattern, or a regular expression, modes 0, 1 and 2.
+pub(crate) fn file_matches(path: &str, query: &str, mode: u8) -> bool {
+    let query = query.trim();
+    if query.is_empty() {
+        return true;
+    }
+    match mode {
+        1 => glob_match(&query.to_ascii_lowercase(), &path.to_ascii_lowercase()),
+        2 => regex::Regex::new(query).is_ok_and(|re| re.is_match(path)),
+        _ => path
+            .to_ascii_lowercase()
+            .contains(&query.to_ascii_lowercase()),
+    }
+}
+
+/// The rows a search shows (#2738): every matching file and the folders above it, as if
+/// those folders were open, depth first.
+fn search_rows(tree: &[Node], meta: Option<&Meta>, query: &str, mode: u8) -> Vec<usize> {
+    let Some(meta) = meta else {
+        return Vec::new();
+    };
+    let mut parent = vec![usize::MAX; tree.len()];
+    for (n, node) in tree.iter().enumerate() {
+        for c in &node.children {
+            parent[*c] = n;
+        }
+    }
+    let mut keep: std::collections::HashSet<usize> = Default::default();
+    for (n, node) in tree.iter().enumerate() {
+        let Some(f) = node.file else { continue };
+        let path = meta.files[f].path.to_string_lossy().replace('\\', "/");
+        if !file_matches(&path, query, mode) {
+            continue;
+        }
+        let mut at = n;
+        while at != usize::MAX {
+            if !keep.insert(at) {
+                break;
+            }
+            at = parent[at];
+        }
+    }
+    let mut out = Vec::new();
+    let mut stack = vec![0usize];
+    while let Some(n) = stack.pop() {
+        if !keep.contains(&n) {
+            continue;
+        }
+        out.push(n);
+        stack.extend(tree[n].children.iter().rev().copied());
+    }
+    out
+}
+
+/// A `*`/`?` pattern match (the whole text, case already folded by the caller).
+fn glob_match(pattern: &str, text: &str) -> bool {
+    let (pb, tb) = (pattern.as_bytes(), text.as_bytes());
+    let (mut pi, mut ti) = (0usize, 0usize);
+    let (mut star, mut retry) = (usize::MAX, 0usize);
+    while ti < tb.len() {
+        if pi < pb.len() && (pb[pi] == b'?' || pb[pi] == tb[ti]) {
+            pi += 1;
+            ti += 1;
+        } else if pi < pb.len() && pb[pi] == b'*' {
+            star = pi;
+            retry = ti;
+            pi += 1;
+        } else if star != usize::MAX {
+            pi = star + 1;
+            retry += 1;
+            ti = retry;
+        } else {
+            return false;
+        }
+    }
+    while pi < pb.len() && pb[pi] == b'*' {
+        pi += 1;
+    }
+    pi == pb.len()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use aio_torrent::FileEntry;
+
+    #[test]
+    fn file_search_matches_by_contains_pattern_and_regex() {
+        assert!(file_matches("Movies/Clip One.mp4", "clip", 0));
+        assert!(!file_matches("Movies/Clip One.mp4", "song", 0));
+        assert!(file_matches("a/b.mkv", "*.mkv", 1));
+        assert!(file_matches("a/b1.mkv", "*/b?.mkv", 1));
+        assert!(!file_matches("a/b.mkv", "*.mp4", 1));
+        assert!(file_matches("Show.S01E02.mkv", r"S\d+E\d+", 2));
+        assert!(!file_matches("Show.mkv", r"S\d+E\d+", 2));
+        assert!(
+            !file_matches("anything", "[unclosed", 2),
+            "a broken regex matches nothing"
+        );
+        assert!(file_matches("anything", "", 2));
+    }
 
     /// #92: a magnet's wait says what is happening and where the peers came from; after
     /// `HINT_AFTER` without an answer, what may be wrong.
