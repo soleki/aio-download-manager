@@ -147,6 +147,45 @@ pub const ALL_UPLOADERS: &str = "all";
 /// The files subtitles are saved as.
 const SUB_EXTS: [&str; 4] = ["srt", "vtt", "ass", "ttml"];
 
+/// The chapters a video's page lists, put into the file (#827): `--embed-chapters` on yt-dlp's
+/// run. Only with ffmpeg, which writes them, and for a video or the sound as the site has it,
+/// not a conversion to MP3, Opus or FLAC. A video without chapters is left as it is.
+fn chapter_args(chapters: bool, ffmpeg: bool, converted: bool) -> Vec<String> {
+    if chapters && ffmpeg && !converted {
+        vec!["--embed-chapters".into()]
+    } else {
+        Vec::new()
+    }
+}
+
+/// Split video into multiple files based on internal chapters: `--split-chapters` on yt-dlp's
+/// run, with ffmpeg, without re-encoding, naming each chapter as `<stem> - <NN> - <title>.<ext>`
+/// (zero-padded chapter number, then the title), or `<stem> - <NN>.<ext>` when untitled. The
+/// title is cut to what a file name can hold beside the folder and the stem.
+fn split_chapter_args(split: bool, ffmpeg: bool, folder: &Path, stem: &str) -> Vec<String> {
+    if !split || !ffmpeg {
+        return Vec::new();
+    }
+    let stem_esc = template_text(stem);
+    let room = 200usize
+        .saturating_sub(stem.len() + folder.to_string_lossy().len())
+        .min(200);
+    // No room for a title (a deep folder): the number alone.
+    let title = if room < 10 {
+        String::new()
+    } else {
+        format!("%(section_title& - {{}}|).{room}B")
+    };
+    let chapter_template = format!("chapter:{stem_esc} - %(section_number)02d{title}.%(ext)s");
+    vec![
+        "--split-chapters".into(),
+        "-P".into(),
+        format!("chapter:{}", folder.to_string_lossy()),
+        "-o".into(),
+        chapter_template,
+    ]
+}
+
 /// yt-dlp's arguments for `subs`: written beside the video as `<stem>.<lang>.srt` (converted to
 /// SRT by ffmpeg, which every player reads; without ffmpeg SRT when the site has it, else its
 /// own format, usually WebVTT), or embedded into the video with ffmpeg (yt-dlp removes the
@@ -253,9 +292,9 @@ type Child = Arc<Mutex<Option<proc::Spawned>>>;
 
 /// How one run of yt-dlp ended.
 enum Attempt {
-    /// The video saved, the subtitles that didn't come with it, and the quality yt-dlp chose
-    /// (`137+251 1920x1080`).
-    Done(PathBuf, Vec<SubProblem>, Option<String>),
+    /// The video saved, the subtitles that didn't come with it, the quality yt-dlp chose
+    /// (`137+251 1920x1080`), and the other files it saved (split chapters' files).
+    Done(PathBuf, Vec<SubProblem>, Option<String>, Vec<PathBuf>),
     Stopped,
     /// `rerouted`: links were moved to other servers for this run.
     Failed {
@@ -335,7 +374,7 @@ fn supervise(
             exe, url, &ours, browser, progress, child, expected, retry, &dead, reroute,
         ) {
             Attempt::Stopped => return,
-            Attempt::Done(f, problems, quality) => {
+            Attempt::Done(f, problems, quality, extras) => {
                 end(child);
                 if relaxed_to.is_some()
                     && let Some(q) = quality
@@ -345,7 +384,12 @@ fn supervise(
                 // The saved file's own size: a merged video or a converted MP3 isn't the size
                 // of what came down.
                 let saved = std::fs::metadata(&f).ok().map(|m| m.len());
-                let side = side_files(&f);
+                let mut side = side_files(&f);
+                for e in &extras {
+                    if *e != f && !side.contains(e) {
+                        side.push(e.clone());
+                    }
+                }
                 let mut p = progress.lock().unwrap();
                 if p.state != State::Stopped {
                     p.speed = 0.0;
@@ -500,8 +544,10 @@ impl Meter {
 /// How one yt-dlp run on the looked-up page ended.
 struct Ran {
     status: std::io::Result<std::process::ExitStatus>,
-    /// Where it said it saved the file (`MDMF`).
+    /// Where it said it saved the file (`MDMF`), the last one it named.
     saved: Option<PathBuf>,
+    /// Every file it named (`MDMF` lines): with chapters split, each chapter's file.
+    saved_all: Vec<PathBuf>,
     /// The quality it chose (`MDMQ`).
     quality: Option<String>,
     warnings: Vec<String>,
@@ -538,6 +584,7 @@ fn run(
         }
     };
     let mut saved = None;
+    let mut saved_all: Vec<PathBuf> = Vec::new();
     let mut quality = None;
     // Every line to the end, read as bytes (#79): a line that isn't UTF-8 (a title in a legacy
     // code page) used to end the reading there, while yt-dlp went on; it is read leniently now,
@@ -553,7 +600,9 @@ fn run(
         let text = String::from_utf8_lossy(&buf);
         let line = text.trim_end_matches(['\r', '\n']);
         if let Some(rest) = line.strip_prefix("MDMF ") {
-            saved = Some(PathBuf::from(rest.trim()));
+            let path = PathBuf::from(rest.trim());
+            saved_all.push(path.clone());
+            saved = Some(path);
         } else if let Some(rest) = line.strip_prefix("MDMQ ") {
             quality = Some(rest.trim().to_owned());
         } else if let Some(rest) = line.strip_prefix("MDMP ")
@@ -588,6 +637,7 @@ fn run(
     Ok(Some(Ran {
         status,
         saved,
+        saved_all,
         quality,
         warnings,
         failure,
@@ -719,9 +769,15 @@ fn attempt(
         }
         _ => return failed(ran.failure, rerouted),
     };
+    let extras: Vec<PathBuf> = ran
+        .saved_all
+        .iter()
+        .filter(|p| **p != video)
+        .cloned()
+        .collect();
     let refused = subtitle_failures(&ran.warnings);
     if refused.is_empty() {
-        return Attempt::Done(video, Vec::new(), quality);
+        return Attempt::Done(video, Vec::new(), quality, extras);
     }
     for (code, why) in &refused {
         note(
@@ -742,14 +798,14 @@ fn attempt(
             format!("Asking for the subtitles again in {} s", delay.as_secs()),
         );
         if !pause(delay, progress) {
-            return Attempt::Done(video, Vec::new(), quality);
+            return Attempt::Done(video, Vec::new(), quality, extras);
         }
         let codes: Vec<String> = refused.iter().map(|(c, _)| c.clone()).collect();
         match run(exe, &r.args(&codes), &file, progress, child, None) {
             Ok(Some(again)) if again.status.as_ref().is_ok_and(|s| s.success()) => {
                 still = subtitle_failures(&again.warnings);
             }
-            Ok(None) => return Attempt::Done(video, Vec::new(), quality.clone()),
+            Ok(None) => return Attempt::Done(video, Vec::new(), quality.clone(), extras),
             _ => {}
         }
     }
@@ -780,7 +836,7 @@ fn attempt(
             }
         }
     }
-    Attempt::Done(video, problems, quality)
+    Attempt::Done(video, problems, quality, extras)
 }
 
 /// A line for the download's log (English, as yt-dlp's own).
@@ -822,13 +878,142 @@ const FINAL: &str = "after_move:MDMF %(filepath)s";
 /// it when it isn't the one asked for, #94).
 const QUALITY: &str = "video:MDMQ %(format_id)s %(resolution)s";
 
+/// One stream AIO's own engine downloads itself, into the very file yt-dlp would have
+/// written (`<stem>.<ext>`): yt-dlp then finds it there ("has already been downloaded") and
+/// does its post-processing (merging nothing here: a single stream; subtitles, metadata,
+/// chapters) as always. Only a single http(s) stream, never pieces (HLS/DASH stay yt-dlp's)
+/// and never a conversion. Its address is signed and expires: if the engine's download
+/// dies, the partial is removed and yt-dlp downloads it itself, as before.
+pub struct OwnStream {
+    /// The stream's own address (from the look-up's format).
+    pub url: String,
+    /// The file's type (`mp4`): the name yt-dlp would write.
+    pub ext: String,
+    /// Extra request headers (the browser's Referer, cookies and user agent).
+    pub headers: Vec<(String, String)>,
+    /// How the engine asks (Options' connections, proxy, DNS, adapter).
+    pub net: aio_engine::Options,
+}
+
+/// How AIO's engine's own download of one stream ended.
+enum Own {
+    /// The file is whole beside where yt-dlp will write it.
+    Done,
+    /// It couldn't: yt-dlp downloads it itself (the partial is gone).
+    Failed,
+    /// Stopped while it ran.
+    Stopped,
+}
+
+/// Download `own`'s stream to `dir/<stem>.<ext>` with AIO's engine, following it into
+/// `progress` (the same meter the app shows for yt-dlp's own downloads).
+fn own_download(dir: &Path, stem: &str, own: &OwnStream, progress: &Arc<Mutex<Progress>>) -> Own {
+    use aio_engine::download::State as DlState;
+    let path = dir.join(format!("{stem}.{}", own.ext));
+    let cleanup = |path: &Path| {
+        let _ = std::fs::remove_file(path);
+        let _ = std::fs::remove_file(aio_engine::naming::part_path(path));
+        let _ = std::fs::remove_file(aio_engine::state::state_path(path));
+    };
+    let url = match url::Url::parse(&own.url) {
+        Ok(u) => u,
+        Err(_) => {
+            cleanup(&path);
+            return Own::Failed;
+        }
+    };
+    let mut headers = reqwest::header::HeaderMap::new();
+    for (k, v) in &own.headers {
+        if let (Ok(name), Ok(value)) = (
+            reqwest::header::HeaderName::from_bytes(k.as_bytes()),
+            reqwest::header::HeaderValue::from_str(v),
+        ) {
+            headers.insert(name, value);
+        }
+    }
+    let net = own.net.clone();
+    let stopped = {
+        let progress = progress.clone();
+        let path = path.clone();
+        let run = std::panic::AssertUnwindSafe(|| {
+            let rt = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .expect("runtime");
+            rt.block_on(async move {
+                let dl = aio_engine::Download::start(
+                    aio_engine::Request {
+                        url,
+                        headers,
+                        dest: aio_engine::Destination::File(path),
+                    },
+                    net,
+                );
+                let mut last = (std::time::Instant::now(), 0u64);
+                loop {
+                    if progress.lock().unwrap().state == State::Stopped {
+                        dl.cancel();
+                        let _ = dl.wait().await;
+                        return Own::Stopped;
+                    }
+                    let snap = dl.snapshot();
+                    let now = std::time::Instant::now();
+                    let speed = {
+                        let secs = now.duration_since(last.0).as_secs_f64();
+                        let bytes = snap.downloaded.saturating_sub(last.1);
+                        if secs > 0.0 { bytes as f64 / secs } else { 0.0 }
+                    };
+                    last = (now, snap.downloaded);
+                    {
+                        let mut p = progress.lock().unwrap();
+                        if p.state == State::Running {
+                            p.downloaded = snap.downloaded;
+                            p.total = snap.size;
+                            p.speed = speed;
+                        }
+                    }
+                    match snap.state {
+                        DlState::Done => return Own::Done,
+                        DlState::Failed | DlState::Cancelled => {
+                            return Own::Failed;
+                        }
+                        _ => {}
+                    }
+                    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+                }
+            })
+        });
+        std::panic::catch_unwind(run).unwrap_or(Own::Failed)
+    };
+    match stopped {
+        Own::Done => {
+            note(
+                progress,
+                "Downloaded by AIO's engine; yt-dlp will finish it".into(),
+            );
+            Own::Done
+        }
+        Own::Stopped => Own::Stopped,
+        Own::Failed => {
+            cleanup(&path);
+            note(
+                progress,
+                "AIO's engine couldn't download the stream; downloading with yt-dlp instead".into(),
+            );
+            Own::Failed
+        }
+    }
+}
+
 impl VideoJob {
     /// Download `url` in format `selector` to `dir/<stem>.<ext>`, at most `rate` bytes/s;
     /// `ffmpeg` (its exe) merges separate video and audio into an MP4. `expected`: the size the
     /// choice was shown with (every stream), so the progress starts from the whole. `browser`:
     /// what the browser's request for the page carried (proc::FromBrowser). `subs`: the
     /// subtitles to save with it (#68; none for a sound alone, which has no picture to put them
-    /// on).
+    /// on). `chapters`: put the page's chapters into the file; `split_chapters`: save one
+    /// file per chapter instead. `own`: a single http(s) stream AIO's engine downloads
+    /// itself first (see [`OwnStream`]).
     #[allow(clippy::too_many_arguments)]
     pub fn start(
         exe: &Path,
@@ -841,6 +1026,9 @@ impl VideoJob {
         expected: Option<u64>,
         browser: &proc::FromBrowser,
         subs: &Subs,
+        chapters: bool,
+        split_chapters: bool,
+        own: Option<OwnStream>,
     ) -> Result<VideoJob, ProcError> {
         proc::safe(url)?;
         let output = dir.join(format!("{}.%(ext)s", template_text(stem)));
@@ -886,7 +1074,16 @@ impl VideoJob {
                     ours.extend(["--audio-quality".into(), q]);
                 }
             }
-            None => ours.extend(subtitle_args(subs, ffmpeg.is_some())),
+            None => {
+                ours.extend(subtitle_args(subs, ffmpeg.is_some()));
+                ours.extend(chapter_args(chapters, ffmpeg.is_some(), false));
+                ours.extend(split_chapter_args(
+                    split_chapters,
+                    ffmpeg.is_some(),
+                    dir,
+                    stem,
+                ));
+            }
         }
         let (theirs, cookies) = browser.args(url)?;
         retry_base.extend(theirs.iter().cloned());
@@ -940,9 +1137,19 @@ impl VideoJob {
         {
             let (progress, child) = (progress.clone(), child.clone());
             let (exe, url) = (exe.to_owned(), url.to_owned());
+            let (dir_owned, stem_owned) = (dir.to_owned(), stem.to_owned());
             std::thread::spawn(move || {
                 // The cookie file lives as long as the run.
                 let _cookies = cookies;
+                // AIO's engine first, where it can (a single stream): into yt-dlp's file.
+                if let Some(own) = &own
+                    && matches!(
+                        own_download(&dir_owned, &stem_owned, own, &progress),
+                        Own::Stopped
+                    )
+                {
+                    return;
+                }
                 // A panic in here must not leave the download "running" forever.
                 let run = std::panic::AssertUnwindSafe(|| {
                     supervise(
@@ -1010,6 +1217,9 @@ mod tests {
             None,
             &Default::default(),
             &Default::default(),
+            false,
+            false,
+            None,
         )
         .unwrap();
         let end = std::time::Instant::now() + std::time::Duration::from_secs(180);
@@ -1052,6 +1262,9 @@ mod tests {
             None,
             &Default::default(),
             &Default::default(),
+            false,
+            false,
+            None,
         )
         .unwrap();
         let size = || {
@@ -1081,6 +1294,9 @@ mod tests {
             None,
             &Default::default(),
             &Default::default(),
+            false,
+            false,
+            None,
         )
         .unwrap();
         std::thread::sleep(std::time::Duration::from_secs(8));
@@ -1254,6 +1470,33 @@ mod tests {
     }
 
     /// The files found beside a finished video are its own subtitles only.
+    #[test]
+    #[test]
+    fn chapters_embed_only_with_ffmpeg_and_unconverted() {
+        assert_eq!(chapter_args(true, true, false), ["--embed-chapters"]);
+        assert!(chapter_args(true, false, false).is_empty(), "no ffmpeg");
+        assert!(
+            chapter_args(true, true, true).is_empty(),
+            "a conversion keeps none"
+        );
+        assert!(chapter_args(false, true, false).is_empty(), "not asked");
+    }
+
+    #[test]
+    fn split_chapters_names_each_part() {
+        let args = split_chapter_args(true, true, Path::new("D:\\vids"), "My Movie");
+        assert_eq!(args[0], "--split-chapters");
+        assert!(args.contains(&"-P".to_owned()));
+        assert!(args.iter().any(|a| a.starts_with("chapter:D:")));
+        assert!(
+            args.iter()
+                .any(|a| a.starts_with("chapter:My Movie - %(section_number)02d")),
+            "{args:?}"
+        );
+        assert!(split_chapter_args(true, false, Path::new("D:\\v"), "x").is_empty());
+        assert!(split_chapter_args(false, true, Path::new("D:\\v"), "x").is_empty());
+    }
+
     #[test]
     fn side_files_are_the_videos_subtitles() {
         let dir = tempfile::tempdir().unwrap();

@@ -278,6 +278,9 @@ fn download_as(
         None,
         &Default::default(),
         subs,
+        false,
+        false,
+        None,
     )
     .expect("started");
     let end = Instant::now() + Duration::from_secs(120);

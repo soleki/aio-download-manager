@@ -193,6 +193,17 @@ pub async fn install_latest(
     crate::put(dir, "gallery-dl", &version, asset, &program, &exe_url)
 }
 
+/// The newest gallery-dl release's version (for the auto-update check; downloads nothing).
+pub async fn latest_version(net: &aio_engine::Options) -> Result<String, Error> {
+    let client = aio_engine::net::client_builder(&net.dns, &net.route, RELEASES)?
+        .user_agent(crate::USER_AGENT)
+        .build()?;
+    let body = crate::get_bytes(&client, RELEASES).await?;
+    let release: Release =
+        serde_json::from_slice(&body).map_err(|e| Error::BadRelease(e.to_string()))?;
+    Ok(release.tag_name.trim_start_matches('v').to_owned())
+}
+
 /// Whether gallery-dl has a way to read `url` (a gallery, a user's page, a post…). Asked
 /// offline: its extractors are matched against the address, nothing is fetched (`-E`, about a
 /// second, most of it the program starting).

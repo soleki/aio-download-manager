@@ -4,10 +4,13 @@
 //! list, install it next to earlier versions (`tools/yt-dlp/<version>/`), switch to it
 //! atomically, never downgrade, and keep the previous version for rollback.
 
+pub mod autoupdate;
 pub mod chosen;
 pub mod ffmpeg;
 pub mod gallery;
+pub mod jsruntime;
 mod macos;
+pub mod node;
 mod openpgp;
 pub mod pages;
 pub mod playlist;
@@ -416,12 +419,29 @@ pub(crate) fn put(
     )
 }
 
+/// The newest yt-dlp release's version (for the auto-update check; downloads nothing).
+pub async fn latest_version(net: &aio_engine::Options) -> Result<String, Error> {
+    let client = aio_engine::net::client_builder(&net.dns, &net.route, RELEASES)?
+        .user_agent(USER_AGENT)
+        .build()?;
+    Ok(latest_ytdlp(&client).await?.0)
+}
+
 /// Make `now` (installed in `root/<version>/`) the current version of a tool: `current.json`
 /// switched atomically, the previous version kept for rollback, older ones removed.
 pub(crate) fn make_current(root: &Path, now: Installed) -> Result<Installed, Error> {
     let previous = std::fs::read(root.join("current.json"))
         .ok()
         .and_then(|t| serde_json::from_slice::<Installed>(&t).ok());
+    // The version being replaced, named for `autoupdate::go_back` (a switch back records
+    // the version it leaves the same way, so going back and forth works).
+    if let Some(p) = &previous
+        && p.version != now.version
+        && p.exe.is_file()
+    {
+        let json = serde_json::to_vec_pretty(p).map_err(std::io::Error::other)?;
+        let _ = craft_atomic::atomic_write(&root.join("previous.json"), &json);
+    }
     let json = serde_json::to_vec_pretty(&now).map_err(std::io::Error::other)?;
     craft_atomic::atomic_write(&root.join("current.json"), &json)?;
     // Keep the new and the previous version; older ones go.

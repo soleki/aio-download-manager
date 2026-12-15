@@ -159,6 +159,21 @@ async fn pick_latest(client: &reqwest::Client) -> Result<Pick, Error> {
     })
 }
 
+/// The newest stable build's version (for the auto-update check; downloads nothing but the
+/// release's checksum list).
+pub async fn latest_version(net: &aio_engine::Options) -> Result<String, Error> {
+    let client = aio_engine::net::client_builder(&net.dns, &net.route, RELEASES)?
+        .user_agent(crate::USER_AGENT)
+        .build()?;
+    match pick_build(&client).await {
+        Ok(pick) => Ok(pick.version),
+        Err(api_err) => pick_latest(&client)
+            .await
+            .map(|p| p.version)
+            .map_err(|_| api_err),
+    }
+}
+
 /// The ffmpeg to use: the person's own (`chosen`, #51), else AIO's install in `dir`
 /// (`dir/ffmpeg/current.json`), if any and still there; on Linux and macOS, else the system's
 /// own. Its `exe` is `ffmpeg(.exe)`; yt-dlp is given its folder.

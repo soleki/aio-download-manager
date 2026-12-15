@@ -23,6 +23,8 @@ pub struct Video {
     /// A plain file at this address, not a page or a stream (yt-dlp's `direct`). yt-dlp says
     /// nothing of its size then: the server is asked (`needs_size`, #320).
     pub direct: bool,
+    /// The chapters the page lists (0 when it lists none).
+    pub chapters: usize,
 }
 
 impl Video {
@@ -70,9 +72,14 @@ pub struct Format {
     pub dynamic_range: Option<String>,
     /// The sound's language code, when the site says (`en`, `pt-BR`).
     pub language: Option<String>,
+    /// The stream's own address, when yt-dlp lists one (for AIO's engine to download it
+    /// itself: a single http(s) stream; pieces need yt-dlp's downloaders).
+    pub url: Option<String>,
+    /// How the stream comes (yt-dlp's `protocol`: `https`, `m3u8_native`,
+    /// `http_dash_segments`...), when it says.
+    pub protocol: Option<String>,
 }
 
-/// One line of the choice list: what to show and what to ask yt-dlp for.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Choice {
     pub label: String,
@@ -118,6 +125,14 @@ struct RawVideo {
     language: Option<String>,
     #[serde(default)]
     direct: bool,
+    #[serde(default)]
+    chapters: Option<Vec<RawChapter>>,
+}
+
+#[derive(Deserialize)]
+struct RawChapter {
+    #[allow(dead_code)]
+    title: Option<String>,
 }
 
 /// One file of a subtitle language (its formats: srt, vtt, json3…); only the name is read.
@@ -163,6 +178,8 @@ struct RawFormat {
     tbr: Option<f64>,
     dynamic_range: Option<String>,
     language: Option<String>,
+    url: Option<String>,
+    protocol: Option<String>,
 }
 
 /// Whether `title` is only the last part of `page`'s address, which is what yt-dlp calls a video
@@ -205,12 +222,15 @@ pub fn parse(json: &[u8]) -> Option<Video> {
                 acodec: f.acodec,
                 dynamic_range: f.dynamic_range,
                 language: f.language,
+                url: f.url,
+                protocol: f.protocol,
             })
             .collect(),
         subtitles: tracks(raw.subtitles),
         automatic: tracks(raw.automatic_captions),
         language: raw.language,
         direct: raw.direct,
+        chapters: raw.chapters.map(|v| v.len()).unwrap_or(0),
     })
 }
 
@@ -727,6 +747,7 @@ mod tests {
             automatic: Vec::new(),
             language: None,
             direct: false,
+            chapters: 0,
         };
         let labels: Vec<String> = choices(&v, true)
             .into_iter()

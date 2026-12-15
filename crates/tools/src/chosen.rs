@@ -4,7 +4,7 @@
 //! updates leave a chosen program alone (`install_latest`). The app's Video helpers window
 //! writes it.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 
@@ -31,10 +31,27 @@ impl Helper {
     }
 }
 
+/// The JavaScript runtime the person chose for yt-dlp (in Helpers), as `jsruntime` reads it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChosenRuntime {
+    /// yt-dlp's name for it (`node`, `deno`, `quickjs`, `bun`).
+    pub kind: String,
+    pub exe: PathBuf,
+    /// As it answered when chosen (empty for QuickJS, which isn't asked).
+    #[serde(default)]
+    pub version: String,
+}
+
 #[derive(Default, Serialize, Deserialize)]
 struct Programs {
     #[serde(rename = "yt-dlp", default, skip_serializing_if = "Option::is_none")]
     ytdlp: Option<Installed>,
+    #[serde(
+        rename = "js-runtime",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    js_runtime: Option<ChosenRuntime>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     ffmpeg: Option<Installed>,
     #[serde(
@@ -95,6 +112,38 @@ pub fn choose(dir: &Path, h: Helper, exe: &Path) -> Result<Installed, Error> {
     *slot(&mut p, h) = Some(installed.clone());
     write(dir, &p)?;
     Ok(installed)
+}
+
+/// The JavaScript runtime the person chose, if any and still there.
+pub fn chosen_runtime(dir: &Path) -> Option<ChosenRuntime> {
+    read(dir).js_runtime.filter(|c| c.exe.is_file())
+}
+
+/// Use `exe` (as `kind`, having answered `version`) as the JavaScript runtime from now on.
+pub fn choose_runtime(
+    dir: &Path,
+    kind: &str,
+    exe: &Path,
+    version: &str,
+) -> Result<ChosenRuntime, Error> {
+    let c = ChosenRuntime {
+        kind: kind.to_owned(),
+        exe: exe.to_owned(),
+        version: version.to_owned(),
+    };
+    let mut p = read(dir);
+    p.js_runtime = Some(c.clone());
+    write(dir, &p)?;
+    Ok(c)
+}
+
+/// No chosen JavaScript runtime (the computer's own or AIO's own copy is used).
+pub fn forget_runtime(dir: &Path) -> Result<(), Error> {
+    let mut p = read(dir);
+    if p.js_runtime.take().is_some() {
+        write(dir, &p)?;
+    }
+    Ok(())
 }
 
 /// Back to AIO's own copy of `h`.
@@ -199,6 +248,7 @@ mod tests {
             dir.path(),
             &Programs {
                 ytdlp: Some(mine.clone()),
+                js_runtime: None,
                 ffmpeg: Some(mine.clone()),
                 gallery_dl: Some(mine.clone()),
             },
@@ -255,6 +305,7 @@ mod tests {
         std::fs::write(&exe, b"x").unwrap();
         let p = Programs {
             ytdlp: None,
+            js_runtime: None,
             ffmpeg: Some(Installed {
                 version: "8.0".into(),
                 exe: exe.clone(),

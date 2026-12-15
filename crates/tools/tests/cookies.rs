@@ -75,6 +75,9 @@ fn download(exe: &std::path::Path, url: &str, browser: &FromBrowser) -> (State, 
         None,
         browser,
         &Subs::default(),
+        false,
+        false,
+        None,
     )
     .unwrap();
     let end = Instant::now() + Duration::from_secs(120);

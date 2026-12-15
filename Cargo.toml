@@ -43,6 +43,8 @@ image = { version = "0.25.10", default-features = false, features = ["png"] }
 dirs = "7.0.0"
 # Gzipped IP blocklists, read to convert them for librqbit (crates/torrent blocklist.rs).
 flate2 = "1.1.10"
+# Reading Node.js's tar.gz builds (crates/tools node.rs).
+tar = "0.4"
 arboard ={ version = "3.7.0", default-features = false }
 windows-sys = { version = "0.61.2", features = [
     "Win32_Foundation",
