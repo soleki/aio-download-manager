@@ -53,7 +53,7 @@ glibc=$(for p in "${programs[@]}"; do objdump -T "$tree/usr/bin/$p"; done \
 [ -n "$glibc" ] || { echo "no glibc version found in the programs" >&2; exit 1; }
 echo "the programs need glibc $glibc or newer"
 cp -r "$root/target/extension/chromium" "$tree/usr/share/aio-download-manager/extension-chromium"
-cp "$root/target/extension/aio-firefox.xpi" "$tree/usr/share/aio-download-manager/"
+cp "$root/target/extension/mdm-firefox.xpi" "$tree/usr/share/aio-download-manager/"
 cp "$root/LICENSE" "$root/ATTRIBUTION.md" "$tree/usr/share/doc/aio-download-manager/"
 python3 - "$root/art/AIO Download Manager.png" \
   "$tree/usr/share/icons/hicolor/256x256/apps/aio-download-manager.png" <<'EOF'
@@ -78,7 +78,7 @@ plain="$stage/$name"
 mkdir -p "$plain"
 for p in "${programs[@]}"; do cp "$tree/usr/bin/$p" "$plain/"; done
 cp -r "$tree/usr/share/aio-download-manager/extension-chromium" "$plain/extension-chromium"
-cp "$tree/usr/share/aio-download-manager/aio-firefox.xpi" "$plain/"
+cp "$tree/usr/share/aio-download-manager/mdm-firefox.xpi" "$plain/"
 cp "$root/LICENSE" "$root/ATTRIBUTION.md" "$plain/"
 tar -C "$stage" -czf "$dist/$name.tar.gz" "$name"
 

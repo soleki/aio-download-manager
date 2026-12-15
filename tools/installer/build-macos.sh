@@ -73,7 +73,7 @@ for pair in "${targets[@]}"; do
     strip -S -x "$app/Contents/MacOS/$p"
   done
   cp -r "$root/target/extension/chromium" "$app/Contents/Resources/extension-chromium"
-  cp "$root/target/extension/aio-firefox.xpi" "$root/LICENSE" "$root/ATTRIBUTION.md" "$app/Contents/Resources/"
+  cp "$root/target/extension/mdm-firefox.xpi" "$root/LICENSE" "$root/ATTRIBUTION.md" "$app/Contents/Resources/"
   cp "$stage/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
 
   cat > "$app/Contents/Info.plist" <<EOF
