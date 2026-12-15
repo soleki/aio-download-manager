@@ -20,6 +20,8 @@ pub struct Changes {
     pub address: Option<url::Url>,
     /// Move the file (finished) or its destination (not started) into this folder.
     pub move_to: Option<PathBuf>,
+    /// The other addresses of the same file (mirrors, the first being its address).
+    pub mirrors: Vec<url::Url>,
     /// "Through …" changed (#44): downloaded directly (true) or through the account again.
     pub direct: Option<bool>,
 }
@@ -27,6 +29,8 @@ pub struct Changes {
 pub struct Properties {
     pub id: u64,
     address: String,
+    /// The mirrors as typed, separated by spaces (the first is the address itself).
+    mirrors: String,
     description: String,
     referer: String,
     login: String,
@@ -45,6 +49,12 @@ impl Properties {
         Properties {
             id: item.id,
             address: item.url.to_string(),
+            mirrors: item
+                .mirrors
+                .iter()
+                .map(|u| u.to_string())
+                .collect::<Vec<_>>()
+                .join(" "),
             description: item.description.clone(),
             referer: item.context.referer.clone().unwrap_or_default(),
             login,
@@ -72,7 +82,7 @@ impl Properties {
             ctx,
             &format!("properties-{}", self.id),
             "File Properties",
-            [477.0, 420.0],
+            [477.0, 446.0],
             false,
             LIGHT_BG(),
             |ui, o| self.body(ui, o, icons, item),
@@ -90,6 +100,7 @@ impl Properties {
                     login: (!self.login.is_empty())
                         .then(|| (self.login.clone(), self.password.clone())),
                     address,
+                    mirrors: parse_mirrors(&self.mirrors),
                     move_to: self.move_to.take(),
                     direct: (self.direct != item.direct).then_some(self.direct),
                 })
@@ -278,22 +289,40 @@ impl Properties {
         text(
             &p,
             o.x + 11.0,
-            o.y + 217.0,
+            o.y + 212.0,
+            // i18n: noun: label before the box of a download's mirrors (other addresses of the same file, separated by spaces)
+            crate::i18n::t("Mirrors:"),
+            LIGHT_TEXT(),
+        );
+        let mirrors_edit = winui::edit_light(
+            ui,
+            r(o, col, 199.0, 467.0 - col, 23.0),
+            &mut self.mirrors,
+            editable,
+            false,
+        );
+        if mirrors_edit.changed() {
+            self.error = None;
+        }
+        text(
+            &p,
+            o.x + 11.0,
+            o.y + 243.0,
             crate::i18n::t("Description:"),
             LIGHT_TEXT(),
         );
         winui::edit_light(
             ui,
-            r(o, col, 202.0, 467.0 - col, 23.0),
+            r(o, col, 228.0, 467.0 - col, 23.0),
             &mut self.description,
             true,
             false,
         );
-        winui::etched_h(&p, o.x + 11.0, o.y + 233.0, 456.0);
+        winui::etched_h(&p, o.x + 11.0, o.y + 259.0, 456.0);
         text(
             &p,
             o.x + 11.0,
-            o.y + 251.0,
+            o.y + 277.0,
             crate::i18n::t("The web page from which this file was obtained:"),
             LIGHT_TEXT(),
         );
@@ -303,19 +332,19 @@ impl Properties {
             .referer
             .as_deref()
             .unwrap_or(crate::i18n::t("Unknown"));
-        fit(ui, 11.0, 272.0, page);
-        winui::etched_h(&p, o.x + 11.0, o.y + 282.0, 456.0);
+        fit(ui, 11.0, 298.0, page);
+        winui::etched_h(&p, o.x + 11.0, o.y + 308.0, 456.0);
         // i18n: HTTP term (sic): the page the download was started from
         text(
             &p,
             o.x + 11.0,
-            o.y + 308.0,
+            o.y + 334.0,
             crate::i18n::t("Referer:"),
             LIGHT_TEXT(),
         );
         winui::edit_light(
             ui,
-            r(o, col, 291.0, 467.0 - col, 23.0),
+            r(o, col, 317.0, 467.0 - col, 23.0),
             &mut self.referer,
             editable,
             false,
@@ -324,13 +353,13 @@ impl Properties {
         winui::text_right(
             &p,
             o.x + 110.0,
-            o.y + 336.0,
+            o.y + 362.0,
             crate::i18n::t("Login"),
             LIGHT_TEXT(),
         );
         winui::edit_light(
             ui,
-            r(o, 120.0, 321.0, 189.0, 21.0),
+            r(o, 120.0, 347.0, 189.0, 21.0),
             &mut self.login,
             editable,
             false,
@@ -338,13 +367,13 @@ impl Properties {
         winui::text_right(
             &p,
             o.x + 110.0,
-            o.y + 363.0,
+            o.y + 389.0,
             crate::i18n::t("Password"),
             LIGHT_TEXT(),
         );
         password(
             ui,
-            r(o, 120.0, 350.0, 189.0, 21.0),
+            r(o, 120.0, 376.0, 189.0, 21.0),
             &mut self.password,
             editable,
         );
@@ -359,7 +388,7 @@ impl Properties {
             );
             winui::checkbox_light_until(
                 ui,
-                o + vec2(322.0, 329.0),
+                o + vec2(322.0, 355.0),
                 &mut on,
                 &caption,
                 editable,
@@ -367,7 +396,7 @@ impl Properties {
             );
             self.direct = !on;
         }
-        winui::etched_h(&p, o.x + 11.0, o.y + 378.0, 456.0);
+        winui::etched_h(&p, o.x + 11.0, o.y + 404.0, 456.0);
         if !complete {
             let last = item.last_try.clone().unwrap_or_default();
             let last_try = crate::i18n::fmt(
@@ -375,7 +404,7 @@ impl Properties {
                 crate::i18n::t("Last try  {last}"),
                 &[("last", &last)],
             );
-            fit(ui, 11.0, 396.0, &last_try);
+            fit(ui, 11.0, 422.0, &last_try);
         }
         // The dialog's own error (a bad address) takes the Result line's place while it lasts.
         if let Some(e) = &self.error {
@@ -383,7 +412,7 @@ impl Properties {
                 ui,
                 &p,
                 o.x + 11.0,
-                o.y + 415.0,
+                o.y + 441.0,
                 e,
                 winui::ERROR(),
                 o.x + 250.0,
@@ -395,7 +424,7 @@ impl Properties {
             let (rect, cut) = winui::text_fit(
                 &p,
                 o.x + 11.0,
-                o.y + 415.0,
+                o.y + 441.0,
                 &crate::i18n::fmt(
                     // i18n: {result} = how the last attempt ended (a status or an error message)
                     crate::i18n::t("Result: {result}"),
@@ -418,7 +447,7 @@ impl Properties {
         )[0];
         let open = winui::button_light(
             ui,
-            r(o, open_x, 390.0, open_w, 21.0),
+            r(o, open_x, 416.0, open_w, 21.0),
             // i18n: verb: opens the file
             "Open",
             if complete {
@@ -441,7 +470,7 @@ impl Properties {
         if item.torrent.is_some()
             && winui::button_light(
                 ui,
-                r(o, 170.0, 390.0, 78.0, 21.0),
+                r(o, 170.0, 416.0, 78.0, 21.0),
                 // i18n: File Properties button that opens the selected torrent's file list
                 "Files...",
                 ButtonKind::Normal,
@@ -453,7 +482,7 @@ impl Properties {
         }
         let ok = winui::button_light(
             ui,
-            r(o, 393.0, 390.0, 73.0, 21.0),
+            r(o, 393.0, 416.0, 73.0, 21.0),
             "OK",
             ButtonKind::Default,
             false,
@@ -461,14 +490,23 @@ impl Properties {
         .clicked();
         let address_ok = !editable
             || url::Url::parse(self.address.trim()).is_ok_and(|u| aio_engine::supported(&u));
+        let mirrors_ok = !editable || mirrors_valid(&self.mirrors);
         if winui::escape_pressed(ui) {
             Outcome::Closed
         } else if ok || winui::enter_pressed(ui) {
-            if address_ok {
+            if address_ok && mirrors_ok {
                 Outcome::Done(())
             } else {
-                self.error =
-                    Some(crate::i18n::t("The address must be an http(s) or ftp(s) address").into());
+                self.error = Some(
+                    if mirrors_ok {
+                        // i18n: File Properties error: the address typed is not an http(s) or ftp(s) address
+                        crate::i18n::t("The address must be an http(s) or ftp(s) address")
+                    } else {
+                        // i18n: File Properties error: a mirror typed is not an http(s) or ftp(s) address
+                        crate::i18n::t("A mirror must be an http(s) or ftp(s) address")
+                    }
+                    .into(),
+                );
                 Outcome::Open
             }
         } else {
@@ -504,4 +542,18 @@ fn readonly(ui: &mut Ui, rc: egui::Rect, value: &str) {
 
 fn password(ui: &mut Ui, rc: egui::Rect, value: &mut String, enabled: bool) {
     winui::password_light_on(ui, rc, value, enabled, LIGHT_BG());
+}
+
+/// A download's mirrors as typed (separated by spaces): each an address the engine takes.
+fn parse_mirrors(text: &str) -> Vec<url::Url> {
+    text.split_whitespace()
+        .filter_map(|s| url::Url::parse(s).ok())
+        .filter(aio_engine::supported)
+        .collect()
+}
+
+/// Whether every mirror as typed is an address the engine takes.
+fn mirrors_valid(text: &str) -> bool {
+    text.split_whitespace()
+        .all(|s| url::Url::parse(s).is_ok_and(|u| aio_engine::supported(&u)))
 }

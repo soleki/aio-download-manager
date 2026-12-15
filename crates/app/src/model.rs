@@ -363,6 +363,12 @@ pub struct Item {
     /// settings for this file on download stop/resume"): used again whenever it starts.
     #[serde(default)]
     pub own_limit: Option<u64>,
+    /// The other addresses of this same file (mirrors), the first being the address it
+    /// has now (`mirror_idx` into this list); a failed download goes to the next.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mirrors: Vec<Url>,
+    #[serde(default)]
+    pub mirror_idx: usize,
     /// A video from a page, downloaded by yt-dlp (its `url` is the page).
     #[serde(default)]
     pub video: Option<VideoSpec>,
@@ -804,6 +810,7 @@ impl Item {
 
     /// A new, not yet started download (queued state, nothing on disk).
     pub fn new(id: u64, url: Url, dest: PathBuf, category: Category) -> Self {
+        let mirrors = vec![url.clone()];
         Item {
             id,
             url,
@@ -823,6 +830,8 @@ impl Item {
             checksum: None,
             added: Some(now_stamp()),
             own_limit: None,
+            mirrors,
+            mirror_idx: 0,
             video: None,
             retried: 0,
             retry: None,

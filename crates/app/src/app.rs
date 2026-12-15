@@ -777,6 +777,16 @@ pub struct App {
     link_parts: LinkParts,
     /// Sites resting after their bot check refused a download (`crate::sitewait`).
     site_waits: crate::sitewait::SiteWaits,
+    /// Mirror probes in flight: the download, its candidate's place in its mirrors, the
+    /// candidate, whether it is in a queue, attempts left, and the probe's answer.
+    mirror_probes: Vec<(
+        u64,
+        usize,
+        url::Url,
+        bool,
+        usize,
+        std::sync::Arc<std::sync::Mutex<Option<Result<aio_engine::ProbeInfo, String>>>>,
+    )>,
     /// A helper update check in flight (its state when it lands).
     helpers_slot: Option<std::sync::Arc<std::sync::Mutex<Option<aio_tools::autoupdate::State>>>>,
     /// When the next scheduled helper check is considered.
@@ -1504,6 +1514,7 @@ impl App {
             pending_external_subs: Vec::new(),
             link_parts: Default::default(),
             site_waits: Default::default(),
+            mirror_probes: Vec::new(),
             helpers_slot: None,
             helpers_next_at: std::time::Instant::now() + std::time::Duration::from_secs(5),
             healed: Default::default(),
@@ -3786,6 +3797,23 @@ impl App {
                 item.status = Status::Stopped;
             }
         }
+        // Its mirrors (#1693): the list as typed, with the address it has now kept in it
+        // (first, when it isn't one of them): where it stands in the list is where a
+        // failure goes on to the next mirror from.
+        {
+            let current = item.url.clone();
+            let mut mirrors = c.mirrors;
+            match mirrors.iter().position(|u| *u == current) {
+                Some(pos) => item.mirror_idx = pos,
+                None => {
+                    mirrors.insert(0, current);
+                    item.mirror_idx = 0;
+                }
+            }
+            if mirrors != item.mirrors {
+                item.mirrors = mirrors;
+            }
+        }
         // Moved into the folder it is already in: nothing to do (it became "a (1).zip").
         let move_to = c
             .move_to
@@ -4031,6 +4059,143 @@ impl App {
         );
         self.dirty = true;
         true
+    }
+
+    /// A failed file download's next mirror (#1693): probed first (the same file? its size
+    /// must match when both say), and only then switched to. `after` is the mirror already
+    /// tried (its place), `left` the tries remaining after this one. Whether a probe is
+    /// now running for it (then it isn't counted as failed by its queue yet).
+    fn mirror_later(&mut self, id: u64, after: Option<usize>, left: usize) -> bool {
+        if self.mirror_probes.iter().any(|(i, ..)| *i == id) {
+            return true;
+        }
+        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+            return false;
+        };
+        // File downloads only: a video's page, a torrent's magnet and the helpers' own
+        // addresses have no same-file mirrors to swap in.
+        if item.video.is_some()
+            || item.torrent.is_some()
+            || item.gallery.is_some()
+            || item.mega.is_some()
+            || item.telegram.is_some()
+            || item.mirrors.len() <= 1
+        {
+            return false;
+        }
+        let start = after.unwrap_or(item.mirror_idx);
+        let mut candidate: Option<(usize, url::Url)> = None;
+        for step in 1..item.mirrors.len() {
+            let at = (start + step) % item.mirrors.len();
+            if item.mirrors[at] != item.url {
+                candidate = Some((at, item.mirrors[at].clone()));
+                break;
+            }
+        }
+        let Some((at, url)) = candidate else {
+            return false;
+        };
+        let in_queue = self.queues.iter().any(|q| q.items.contains(&id));
+        let parts = self.request_parts(&url, None, &item.context, false);
+        let slot: std::sync::Arc<std::sync::Mutex<Option<Result<aio_engine::ProbeInfo, String>>>> =
+            Default::default();
+        let (out, probe_url, headers, net) = (slot.clone(), url.clone(), parts.headers, parts.opts);
+        self.rt.spawn(async move {
+            let res = aio_engine::probe(probe_url, headers, &net)
+                .await
+                .map_err(|e| e.to_string());
+            *out.lock().unwrap() = Some(res);
+        });
+        self.mirror_probes.push((id, at, url, in_queue, left, slot));
+        true
+    }
+
+    /// Mirror probes that came back: a mirror that answers as the same file takes over
+    /// (and the download starts again, by its queue or by hand); one that doesn't (or
+    /// can't be reached) goes to the next, and when none do the failure stands.
+    fn mirror_tick(&mut self) {
+        if self.mirror_probes.is_empty() {
+            return;
+        }
+        let pending = std::mem::take(&mut self.mirror_probes);
+        let mut leftovers = Vec::new();
+        for (id, at, url, in_queue, left, slot) in pending {
+            let Some(res) = slot.lock().unwrap().take() else {
+                leftovers.push((id, at, url, in_queue, left, slot));
+                continue;
+            };
+            let host = url.host_str().unwrap_or("?").to_owned();
+            let accepted = match &res {
+                Ok(info) => {
+                    let known = self
+                        .item(id)
+                        .and_then(|i| i.size)
+                        .zip(info.size)
+                        .is_some_and(|(want, got)| want == got);
+                    let sizes_unknown = self.item(id).and_then(|i| i.size).is_none()
+                        || res.as_ref().map(|i| i.size).is_ok_and(|s| s.is_none());
+                    known || sizes_unknown
+                }
+                Err(_) => false,
+            };
+            if accepted {
+                let total = self.item(id).map(|i| i.mirrors.len()).unwrap_or(0);
+                if let Some(item) = self.item(id) {
+                    item.url = url.clone();
+                    item.mirror_idx = at;
+                    item.error = None;
+                    item.retry = None;
+                    item.retried = 0;
+                    item.status = Status::Stopped;
+                    item.note(crate::i18n::fmt(
+                        // i18n: a download's log: its address failed and the next mirror (another address of the same file) took over; {host} its server, {n} of {total} which mirror
+                        crate::i18n::t("Trying mirror {host} ({n} of {total})"),
+                        &[
+                            ("host", &crate::i18n::ltr(&host)),
+                            ("n", &crate::i18n::integer((at + 1) as u64)),
+                            ("total", &crate::i18n::integer(total as u64)),
+                        ],
+                    ));
+                }
+                self.failures.remove(&id);
+                self.dirty = true;
+                if !in_queue {
+                    self.start(id, false);
+                }
+                continue;
+            }
+            if let Some(item) = self.item(id) {
+                item.note(crate::i18n::fmt(
+                    // i18n: a download's log: a mirror (another address of the same file) couldn't be used (it didn't answer as the same file); {host} its server
+                    crate::i18n::t("Mirror {host} couldn't be used; trying the next"),
+                    &[("host", &crate::i18n::ltr(&host))],
+                ));
+            }
+            let tries_left = if left == 0 {
+                self.item(id).map(|i| i.mirrors.len().saturating_sub(1))
+            } else {
+                Some(left)
+            };
+            match tries_left {
+                Some(0) | None => {
+                    for q in &mut self.queues {
+                        queue::requeue_failed(q, id);
+                    }
+                }
+                Some(more) => {
+                    if !self.mirror_later(id, Some(at), more.saturating_sub(1)) {
+                        for q in &mut self.queues {
+                            queue::requeue_failed(q, id);
+                        }
+                    }
+                }
+            }
+        }
+        // Probes spawned above while iterating are already in the field (mirror_later
+        // pushed them); keep the still-running ones from this round.
+        let mut probes = std::mem::take(&mut self.mirror_probes);
+        probes.extend(leftovers);
+        self.mirror_probes = probes;
     }
 
     /// The failed downloads whose wait to start again by themselves is over start (#2694).
@@ -7045,8 +7210,12 @@ impl App {
                 }
             }
             // A passing failure starts again by itself (Options → Connection's retries):
-            // then it isn't counted as failed by its queue, nor moved to its end.
-            if !botched && !self.retry_later(id) {
+            // then it isn't counted as failed by its queue, nor moved to its end. Failing
+            // that, its mirrors: the next address is probed (the same file?), and only a
+            // mirror that answers as this file takes over.
+            let scheduled = !botched && self.retry_later(id);
+            let mirrored = !scheduled && !botched && self.mirror_later(id, None, 0);
+            if !scheduled && !mirrored {
                 for q in &mut self.queues {
                     queue::requeue_failed(q, id);
                 }
@@ -7076,6 +7245,7 @@ impl App {
         }
         self.tick_queues();
         self.retry_due();
+        self.mirror_tick();
         // A download started early behind Download File Info stays quiet until the dialog's
         // answer (Start shows its box then; Cancel drops it).
         let early = self.file_info.as_ref().and_then(|f| f.early);

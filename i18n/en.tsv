@@ -150,6 +150,9 @@
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
 	A file of this torrent can't be saved safely: {name}	A file of this torrent can't be saved safely: {name}
+#. text in a download's Properties window
+#. File Properties error: a mirror typed is not an http(s) or ftp(s) address
+	A mirror must be an http(s) or ftp(s) address	A mirror must be an http(s) or ftp(s) address
 #. text in the settings
 #. Options → DNS: the NextDNS configuration ID typed isn't one
 	A NextDNS configuration ID is six letters and digits (0-9, a-f).	A NextDNS configuration ID is six letters and digits (0-9, a-f).
@@ -2014,6 +2017,13 @@
 #. RSS feeds window: the unit after the minutes box
 #. Torrent settings: the unit after the minutes box
 	minutes	minutes
+#. message or event log entry in the main window
+#. a download's log: a mirror (another address of the same file) couldn't be used (it didn't answer as the same file); {host} its server
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+	Mirror {host} couldn't be used; trying the next	Mirror {host} couldn't be used; trying the next
+#. text in a download's Properties window
+#. noun: label before the box of a download's mirrors (other addresses of the same file, separated by spaces)
+	Mirrors:	Mirrors:
 #. text in a download's progress window
 #. legend: pieces not downloaded yet
 	Missing	Missing
@@ -3270,6 +3280,7 @@
 #. an error: the copy of the .torrent file the app keeps is missing
 	the .torrent file kept for it is gone	the .torrent file kept for it is gone
 #. text in a download's Properties window
+#. File Properties error: the address typed is not an http(s) or ftp(s) address
 	The address must be an http(s) or ftp(s) address	The address must be an http(s) or ftp(s) address
 #. text in extracting archives (a download's log, the Archive password window)
 	The archive could not be moved to the Recycle Bin: it was kept	The archive could not be moved to the Recycle Bin: it was kept
@@ -3681,6 +3692,10 @@
 	Trinidad and Tobago	Trinidad and Tobago
 #. button in helpers.rs
 	Try again	Try again
+#. message or event log entry in the main window
+#. a download's log: its address failed and the next mirror (another address of the same file) took over; {host} its server, {n} of {total} which mirror
+#. {host} = a server name such as "example.com"; {n} = a number (keep the braces as they are)
+	Trying mirror {host} ({n} of {total})	Trying mirror {host} ({n} of {total})
 #. text in the Scheduler window
 #. Tuesday, as short as a calendar's column head (two letters in English)
 	Tu	Tu
