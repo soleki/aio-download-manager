@@ -953,6 +953,14 @@ pub struct TorrentSettings {
     stop_ratio: String,
     stop_min_on: bool,
     stop_min: String,
+    /// The watched folder for .torrent files (#2738), and add-without-asking.
+    watch_folder: String,
+    watch_auto: bool,
+    /// The person's own trackers for new public torrents (#1959), one address a line.
+    trackers_text: String,
+    /// Fetching the public tracker list, and what came wrong.
+    trackers_fetch: Option<std::sync::Arc<std::sync::Mutex<Option<Result<String, String>>>>>,
+    fetch_error: Option<String>,
 }
 
 /// Torrent settings' seeding limits as OK gives them (`Settings::torrent_stop_*`).
@@ -1020,6 +1028,11 @@ pub struct TorrentChoice {
     pub net: Net,
     pub upload: (bool, u64),
     pub seeding: Seeding,
+    /// The watched folder (#2738) and add-without-asking.
+    pub watch_folder: String,
+    pub watch_auto: bool,
+    /// The person's own trackers for new public torrents (#1959), one address a line.
+    pub extra_trackers: String,
 }
 
 impl TorrentSettings {
@@ -1043,15 +1056,52 @@ impl TorrentSettings {
             stop_ratio: format!("{:.2}", f64::from(s.torrent_stop_ratio.max(1)) / 100.0),
             stop_min_on: s.torrent_stop_minutes_on,
             stop_min: s.torrent_stop_minutes.max(1).to_string(),
+            watch_folder: s.torrent_watch_folder.clone(),
+            watch_auto: s.torrent_watch_auto,
+            trackers_text: s.torrent_extra_trackers.clone(),
+            trackers_fetch: None,
+            fetch_error: None,
         }
     }
 
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<TorrentChoice> {
+        if let Some(dir) = winui::picked(ctx, "torrent-watch-folder") {
+            self.watch_folder = dir.display().to_string();
+        }
+        if self.trackers_fetch.is_some() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(150));
+        }
+        let fetched = self
+            .trackers_fetch
+            .as_ref()
+            .and_then(|slot| slot.lock().unwrap().take());
+        if let Some(res) = fetched {
+            self.trackers_fetch = None;
+            match res {
+                Ok(text) => {
+                    for line in text.lines().map(str::trim) {
+                        if (line.starts_with("http://")
+                            || line.starts_with("https://")
+                            || line.starts_with("udp://"))
+                            && !self.trackers_text.lines().any(|l| l.trim() == line)
+                        {
+                            if !self.trackers_text.is_empty() && !self.trackers_text.ends_with('\n')
+                            {
+                                self.trackers_text.push('\n');
+                            }
+                            self.trackers_text.push_str(line);
+                            self.trackers_text.push('\n');
+                        }
+                    }
+                }
+                Err(e) => self.fetch_error = Some(e),
+            }
+        }
         window(
             ctx,
             "torrent-settings",
             "Torrent settings",
-            [470.0, 538.0],
+            [470.0, 696.0],
             false,
             winui::BG(),
             |ui, o| {
@@ -1333,9 +1383,158 @@ impl TorrentSettings {
                     o.x + 456.0,
                     ("torrent-settings", 6),
                 );
+                winui::fit(
+                    ui,
+                    &p,
+                    o.x + 14.0,
+                    o.y + 500.0,
+                    // i18n: Torrent settings: the watched folder's label (empty: none)
+                    crate::i18n::t("Watched folder for .torrent files:"),
+                    winui::TEXT(),
+                    o.x + 456.0,
+                    ("torrent-settings", 9),
+                );
+                winui::edit(
+                    ui,
+                    r(o, 14.0, 506.0, 340.0, 22.0),
+                    &mut self.watch_folder,
+                    true,
+                    false,
+                );
+                if winui::button(
+                    ui,
+                    r(o, 360.0, 506.0, 96.0, 22.0),
+                    // i18n: button: choose a folder (the watched folder)
+                    "Browse...",
+                    ButtonKind::Normal,
+                    false,
+                    None,
+                )
+                .clicked()
+                {
+                    let from = self.watch_folder.clone();
+                    winui::start_pick(ui.ctx(), "torrent-watch-folder", move || {
+                        rfd::FileDialog::new()
+                            // i18n: folder picker title: the watched folder for .torrent files
+                            .set_title(crate::i18n::t("Watched folder for .torrent files"))
+                            .set_directory(from)
+                            .pick_folder()
+                    });
+                }
+                winui::checkbox(
+                    ui,
+                    pos2(o.x + 14.0, o.y + 534.0),
+                    &mut self.watch_auto,
+                    // i18n: Torrent settings, under the watched folder: add its .torrent files straight away (every file, to the Torrents folder, started)
+                    "Add its .torrent files straight away (every file, started)",
+                    !self.watch_folder.trim().is_empty(),
+                );
+                winui::fit(
+                    ui,
+                    &p,
+                    o.x + 14.0,
+                    o.y + 562.0,
+                    // i18n: Torrent settings: the person's own trackers for new public torrents, one address a line
+                    crate::i18n::t(
+                        "Your own trackers for new public torrents (one address a line):",
+                    ),
+                    winui::TEXT(),
+                    o.x + 456.0,
+                    ("torrent-settings", 10),
+                );
+                winui::multiline_light(
+                    ui,
+                    r(o, 14.0, 568.0, 442.0, 64.0),
+                    &mut self.trackers_text,
+                    "torrent-trackers",
+                    true,
+                );
+                let fetching = self.trackers_fetch.is_some();
+                if winui::button(
+                    ui,
+                    r(o, 14.0, 638.0, 220.0, 21.0),
+                    // i18n: Torrent settings button: fetch a public list of trackers and add them below
+                    "Add trackers from a public list",
+                    if fetching {
+                        ButtonKind::Disabled
+                    } else {
+                        ButtonKind::Normal
+                    },
+                    false,
+                    None,
+                )
+                .clicked()
+                    && !fetching
+                {
+                    let slot: std::sync::Arc<std::sync::Mutex<Option<Result<String, String>>>> =
+                        Default::default();
+                    let out = slot.clone();
+                    self.trackers_fetch = Some(slot);
+                    self.fetch_error = None;
+                    std::thread::spawn(move || {
+                        let rt = tokio::runtime::Builder::new_current_thread()
+                            .enable_all()
+                            .build()
+                            .expect("runtime");
+                        let res = rt.block_on(async {
+                            let net = crate::settings::own_net();
+                            let client = match aio_engine::net::client_builder(
+                                &net.dns,
+                                &net.route,
+                                "https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_all.txt",
+                            )
+                            .map(|b| b.user_agent(aio_tools::USER_AGENT).build())
+                            {
+                                Ok(Ok(c)) => c,
+                                Ok(Err(e)) => return Err(e.to_string()),
+                                Err(e) => return Err(e.to_string()),
+                            };
+                            let text = match client
+                                .get("https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_all.txt")
+                                .send()
+                                .await
+                            {
+                                Ok(r) => match r.error_for_status() {
+                                    Ok(r) => match r.text().await {
+                                        Ok(t) => t,
+                                        Err(e) => return Err(e.to_string()),
+                                    },
+                                    Err(e) => return Err(e.to_string()),
+                                },
+                                Err(e) => return Err(e.to_string()),
+                            };
+                            Ok::<String, String>(text)
+                        });
+                        *out.lock().unwrap() = Some(res);
+                    });
+                }
+                if fetching {
+                    winui::fit(
+                        ui,
+                        &p,
+                        o.x + 240.0,
+                        o.y + 652.0,
+                        // i18n: Torrent settings: fetching the public tracker list is still going on
+                        crate::i18n::t("Fetching the list…"),
+                        winui::MUTED(),
+                        o.x + 456.0,
+                        ("torrent-settings", 11),
+                    );
+                } else if let Some(e) = &self.fetch_error {
+                    winui::fit(
+                        ui,
+                        &p,
+                        o.x + 240.0,
+                        o.y + 652.0,
+                        e,
+                        winui::ERROR(),
+                        o.x + 456.0,
+                        ("torrent-settings", 12),
+                    );
+                }
                 let ok = winui::button(
                     ui,
-                    r(o, 298.0, 506.0, 77.0, 21.0),
+                    r(o, 298.0, 664.0, 77.0, 21.0),
                     "OK",
                     ButtonKind::Default,
                     false,
@@ -1344,7 +1543,7 @@ impl TorrentSettings {
                 .clicked();
                 let cancel = winui::button(
                     ui,
-                    r(o, 381.0, 506.0, 77.0, 21.0),
+                    r(o, 381.0, 664.0, 77.0, 21.0),
                     "Cancel",
                     ButtonKind::Normal,
                     false,
@@ -1370,6 +1569,9 @@ impl TorrentSettings {
                             minutes_on: self.stop_min_on,
                             minutes: self.stop_min.parse().unwrap_or(0).max(1),
                         },
+                        watch_folder: self.watch_folder.trim().to_owned(),
+                        watch_auto: self.watch_auto,
+                        extra_trackers: self.trackers_text.trim().to_owned(),
                     })
                 } else {
                     Outcome::Open

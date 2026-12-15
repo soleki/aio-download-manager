@@ -779,6 +779,9 @@ pub struct App {
     site_waits: crate::sitewait::SiteWaits,
     /// Mirror probes in flight: the download, its candidate's place in its mirrors, the
     /// candidate, whether it is in a queue, attempts left, and the probe's answer.
+    /// .torrent files the watched folder already handed over this run.
+    watch_seen: std::collections::HashSet<std::path::PathBuf>,
+    watch_next_at: std::time::Instant,
     mirror_probes: Vec<(
         u64,
         usize,
@@ -1515,6 +1518,8 @@ impl App {
             link_parts: Default::default(),
             site_waits: Default::default(),
             mirror_probes: Vec::new(),
+            watch_seen: Default::default(),
+            watch_next_at: std::time::Instant::now() + std::time::Duration::from_secs(5),
             helpers_slot: None,
             helpers_next_at: std::time::Instant::now() + std::time::Duration::from_secs(5),
             healed: Default::default(),
@@ -4196,6 +4201,73 @@ impl App {
         let mut probes = std::mem::take(&mut self.mirror_probes);
         probes.extend(leftovers);
         self.mirror_probes = probes;
+    }
+
+    /// Torrent settings' watched folder (#2738): each .torrent new there opens Add
+    /// torrent, or, with "add straight away" ticked, is looked up and added without
+    /// asking (every file, to the Torrents folder, started).
+    fn watch_tick(&mut self, ctx: &egui::Context) {
+        let folder = self.settings.torrent_watch_folder.trim().to_owned();
+        if folder.is_empty() || std::time::Instant::now() < self.watch_next_at {
+            return;
+        }
+        self.watch_next_at = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        let dir = std::path::PathBuf::from(folder);
+        let Ok(rd) = std::fs::read_dir(&dir) else {
+            return;
+        };
+        let mut files: Vec<std::path::PathBuf> = rd
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| {
+                p.extension()
+                    .is_some_and(|e| e.to_string_lossy().eq_ignore_ascii_case("torrent"))
+            })
+            .collect();
+        files.sort();
+        let auto = self.settings.torrent_watch_auto;
+        let mut dialogs = false;
+        for path in files {
+            if !self.watch_seen.insert(path.clone()) {
+                continue;
+            }
+            if auto {
+                let Ok(bytes) = std::fs::read(&path) else {
+                    continue;
+                };
+                let slot: crate::remote::Slot = Default::default();
+                let (out, host, known) = (
+                    slot.clone(),
+                    self.torrent_host.clone(),
+                    self.session_hashes(),
+                );
+                let source = aio_torrent::Source::File(bytes);
+                self.rt.spawn(async move {
+                    let res = match host.session(known).await {
+                        Ok(t) => t
+                            .metadata(&source, crate::torrentdlg::METADATA_WAIT, None)
+                            .await
+                            .map_err(|e| crate::errors::torrent(&e)),
+                        Err(e) => Err(e),
+                    };
+                    *out.lock().unwrap() = Some(res);
+                });
+                tracing::info!("watched folder: a .torrent to add");
+                self.remote_torrents.push(crate::remote::Lookup {
+                    slot,
+                    category: Some(Category::Torrents),
+                    queue: None,
+                    from_magnet: false,
+                });
+            } else {
+                self.torrent_pending
+                    .push_back((path.display().to_string(), None));
+                dialogs = true;
+            }
+        }
+        if dialogs {
+            self.drain_torrent_pending(ctx);
+        }
     }
 
     /// The failed downloads whose wait to start again by themselves is over start (#2694).
@@ -7246,6 +7318,7 @@ impl App {
         self.tick_queues();
         self.retry_due();
         self.mirror_tick();
+        self.watch_tick(ctx);
         // A download started early behind Download File Info stays quiet until the dialog's
         // answer (Start shows its box then; Cancel drops it).
         let early = self.file_info.as_ref().and_then(|f| f.early);
@@ -10196,6 +10269,9 @@ impl App {
                     net,
                     upload,
                     seeding,
+                    watch_folder,
+                    watch_auto,
+                    extra_trackers,
                 }) => {
                     self.torrent_settings = None;
                     // The network: the next torrent session takes it (torrent_tick).
@@ -10213,6 +10289,9 @@ impl App {
                     s.torrent_stop_ratio = seeding.ratio;
                     s.torrent_stop_minutes_on = seeding.minutes_on;
                     s.torrent_stop_minutes = seeding.minutes;
+                    s.torrent_watch_folder = watch_folder;
+                    s.torrent_watch_auto = watch_auto;
+                    s.torrent_extra_trackers = extra_trackers;
                     if share
                         && share == self.settings.torrent_keep_sharing
                         && before != self.settings.sharing_limits()

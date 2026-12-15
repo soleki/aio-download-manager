@@ -294,6 +294,13 @@ pub struct Settings {
     pub torrent_stop_ratio: u32,
     pub torrent_stop_minutes_on: bool,
     pub torrent_stop_minutes: u32,
+    /// Torrent settings' watched folder (#2738): .torrent files dropped there are added
+    /// (opened in Add torrent, or straight away when `torrent_watch_auto`). Empty: none.
+    pub torrent_watch_folder: String,
+    pub torrent_watch_auto: bool,
+    /// Torrent settings: the person's own trackers for new public torrents (#1959), one
+    /// address a line.
+    pub torrent_extra_trackers: String,
     /// Help: look for a newer release once a week (D-020; its switch is in Check for updates:
     /// Options → General has no free row in IDM's layout).
     pub update_check: bool,
@@ -495,6 +502,9 @@ impl Default for Settings {
             torrent_stop_ratio: 200,
             torrent_stop_minutes_on: false,
             torrent_stop_minutes: 1440,
+            torrent_watch_folder: String::new(),
+            torrent_watch_auto: false,
+            torrent_extra_trackers: String::new(),
             update_check: true,
             update_checked: 0,
             custom_categories: Vec::new(),
@@ -685,6 +695,13 @@ impl Settings {
             blocklist,
             // The chosen network adapter (#35, #143); the session takes it again when it starts.
             bind: crate::torrents::route_bind(&own_route()).ok().flatten(),
+            extra_trackers: self
+                .torrent_extra_trackers
+                .lines()
+                .map(str::trim)
+                .filter(|l| !l.is_empty())
+                .map(str::to_owned)
+                .collect(),
             ..aio_torrent::Config::new(state_dir)
         })
     }

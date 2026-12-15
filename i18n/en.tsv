@@ -219,6 +219,9 @@
 #. button in rssdlg.rs
 #. RSS feeds window: button that subscribes to the feed whose address is typed
 	Add feed	Add feed
+#. text in the Add torrent window
+#. Torrent settings, under the watched folder: add its .torrent files straight away (every file, to the Torrents folder, started)
+	Add its .torrent files straight away (every file, started)	Add its .torrent files straight away (every file, started)
 #. text in playlistdlg.rs
 #. title of the question asked before a playlist adds many downloads
 	Add many downloads	Add many downloads
@@ -256,6 +259,9 @@
 	Add torrent	Add torrent
 #. window title in the Add torrent window
 	Add trackers	Add trackers
+#. button in the Add torrent window
+#. Torrent settings button: fetch a public list of trackers and add them below
+	Add trackers from a public list	Add trackers from a public list
 #. text in playlistdlg.rs
 #. asked before a playlist adds many downloads at once; {n} is how many
 #. {n} = a number (keep the braces as they are)
@@ -593,7 +599,8 @@
 #. text in the Link grabber window; button in the Link grabber window; button in the Options window
 #. verb: choose a folder
 	Browse	Browse
-#. button in categories.rs; button in the Options window
+#. button in categories.rs; button in the Options window; button in the Add torrent window
+#. button: choose a folder (the watched folder)
 #. the trailing ... means it opens a window: keep it
 	Browse...	Browse...
 #. text in extension.rs
@@ -1273,6 +1280,9 @@
 #. text in the Add torrent window
 #. Torrent settings, at the bottom
 	Fetched again every 7 days. Changes apply when no torrent is running.	Fetched again every 7 days. Changes apply when no torrent is running.
+#. text in the Add torrent window
+#. Torrent settings: fetching the public tracker list is still going on
+	Fetching the list…	Fetching the list…
 #. text in helpers.rs
 #. helper name and what it does (ffmpeg is a program's name)
 	ffmpeg: joins picture and sound	ffmpeg: joins picture and sound
@@ -3970,6 +3980,12 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Wallis and Futuna	Wallis and Futuna
+#. text in the Add torrent window
+#. folder picker title: the watched folder for .torrent files
+	Watched folder for .torrent files	Watched folder for .torrent files
+#. text in the Add torrent window
+#. Torrent settings: the watched folder's label (empty: none)
+	Watched folder for .torrent files:	Watched folder for .torrent files:
 #. text in the Scheduler window
 #. Wednesday, as short as a calendar's column head (two letters in English)
 	We	We
@@ -4075,6 +4091,9 @@
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
 	Your own program: {path} ({version})	Your own program: {path} ({version})
+#. text in the Add torrent window
+#. Torrent settings: the person's own trackers for new public torrents, one address a line
+	Your own trackers for new public torrents (one address a line):	Your own trackers for new public torrents (one address a line):
 #. text in helpers.rs
 #. Video helpers (macOS, Linux): {path} = the system's ffmpeg
 	Your system's: {path}	Your system's: {path}

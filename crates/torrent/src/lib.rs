@@ -114,7 +114,7 @@ pub fn files_from_bytes(torrent: &[u8]) -> Result<Vec<FileEntry>, TorrentError> 
 /// copy. The rest keep only the trackers AIO may contact (`trackers`, `proxied`), in the list and
 /// in their .torrent. Rewritten through a temporary file; a list that can't be read is left to
 /// librqbit.
-fn prepare_saved(dir: &Path, proxied: bool) {
+fn prepare_saved(dir: &Path, proxied: bool, extra: &[String]) {
     let db = dir.join("session.json");
     let Ok(text) = std::fs::read_to_string(&db) else {
         return;
@@ -141,7 +141,9 @@ fn prepare_saved(dir: &Path, proxied: bool) {
             changed = true;
             return false;
         };
-        if let Some(filtered) = trackers::filter_torrent(&bytes, proxied).filter(|f| *f != bytes) {
+        if let Some(filtered) =
+            trackers::filter_torrent(&bytes, proxied, extra).filter(|f| *f != bytes)
+        {
             let _ = std::fs::write(&file, filtered);
         }
         if let Some(list) = entry.get_mut("trackers").and_then(|t| t.as_array_mut()) {
@@ -335,6 +337,9 @@ pub struct Config {
     pub dht: bool,
     /// Local peer discovery (LSD): it tells the local network which torrents this computer has.
     pub lsd: bool,
+    /// The person's own trackers for new public torrents (#1959): added to every torrent's
+    /// trackers (each that AIO may contact, `trackers::allowed`), after its own.
+    pub extra_trackers: Vec<String>,
     /// A `socks5://` (or `socks5h://`) proxy for peers and HTTP trackers. librqbit sends DHT,
     /// LSD, UDP trackers, UPnP and incoming connections around it, so with a proxy those are off
     /// and UDP trackers dropped (`trackers`).
@@ -391,6 +396,7 @@ impl Config {
             offline: false,
             dht_bootstrap: None,
             bind: None,
+            extra_trackers: Vec::new(),
         }
     }
 }
@@ -452,6 +458,8 @@ pub struct Torrents {
     api: Api,
     /// Through a proxy: UDP trackers are dropped (`trackers::allowed`).
     proxied: bool,
+    /// The person's own trackers for new public torrents (`Config::extra_trackers`).
+    extra_trackers: Vec<String>,
     /// One add at a time: librqbit gives a new torrent the saved ids' highest plus one, so two
     /// adds at once both took id 0, and the second was answered "already managed" with the
     /// first one's handle: it was never added (two torrents started together, #39).
@@ -578,7 +586,7 @@ impl Torrents {
             configure_http_client: Some(Arc::new(aio_engine::tls::configure)),
             ..Default::default()
         };
-        prepare_saved(&cfg.state_dir.join("session"), proxied);
+        prepare_saved(&cfg.state_dir.join("session"), proxied, &cfg.extra_trackers);
         // With its causes: "error starting listeners: error binding: …" says why (an adapter's
         // address gone, #143).
         let session = Session::new_with_opts(cfg.state_dir.join("unsorted"), opts)
@@ -589,6 +597,7 @@ impl Torrents {
             session,
             api,
             proxied,
+            extra_trackers: cfg.extra_trackers.clone(),
             adding: tokio::sync::Mutex::new(()),
             session_dir: cfg.state_dir.join("session"),
             checks: Default::default(),
@@ -615,7 +624,8 @@ impl Torrents {
                 AddTorrent::from_url(m)
             }
             Source::File(b) => AddTorrent::from_bytes(
-                trackers::filter_torrent(b, self.proxied).unwrap_or_else(|| b.clone()),
+                trackers::filter_torrent(b, self.proxied, &self.extra_trackers)
+                    .unwrap_or_else(|| b.clone()),
             ),
         };
         if let Some(l) = lookup {
@@ -685,8 +695,8 @@ impl Torrents {
             .map_err(|_| TorrentError::NotATorrent)?
             .info_hash
             .as_string();
-        let torrent =
-            trackers::filter_torrent(torrent, self.proxied).unwrap_or_else(|| torrent.to_vec());
+        let torrent = trackers::filter_torrent(torrent, self.proxied, &self.extra_trackers)
+            .unwrap_or_else(|| torrent.to_vec());
         let opts = AddTorrentOptions {
             paused,
             only_files: files,
@@ -797,6 +807,15 @@ impl Torrents {
             })
             .ok()?;
         Some((files, h.only_files(), piece))
+    }
+
+    /// The .torrent file the session saved for `hash` (its bytes, for Save .torrent file
+    /// as...), when it has one.
+    pub fn torrent_copy(&self, hash: &str) -> Option<Vec<u8>> {
+        let file = self
+            .session_dir
+            .join(format!("{}.torrent", hash.to_ascii_lowercase()));
+        std::fs::read(file).ok().filter(|b| check_bytes(b).is_ok())
     }
 
     pub fn trackers(&self, hash: &str) -> Vec<String> {

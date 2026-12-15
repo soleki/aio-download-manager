@@ -90,9 +90,11 @@ pub fn filter_magnet(magnet: &str, proxied: bool) -> String {
     format!("{head}?{}", kept.join("&"))
 }
 
-/// A .torrent with only the trackers AIO may contact; everything else byte for byte, so its
-/// info hash is the same. None when it isn't a bencoded dictionary.
-pub fn filter_torrent(bytes: &[u8], proxied: bool) -> Option<Vec<u8>> {
+/// A .torrent with only the trackers AIO may contact, plus `extra` (the person's own
+/// trackers for new public torrents, #1959, each that AIO may contact too, after the ones
+/// it has); everything else byte for byte, so its info hash is the same. None when it isn't
+/// a bencoded dictionary.
+pub fn filter_torrent(bytes: &[u8], proxied: bool, extra: &[String]) -> Option<Vec<u8>> {
     let entries = top_level(bytes)?;
     let mut out = b"d".to_vec();
     for (key, value) in entries {
@@ -134,7 +136,16 @@ pub fn filter_torrent(bytes: &[u8], proxied: bool) -> Option<Vec<u8>> {
         }
     }
     out.push(b'e');
-    Some(out)
+    let kept: Vec<String> = extra
+        .iter()
+        .map(|u| u.trim().to_owned())
+        .filter(|u| allowed(u, proxied))
+        .collect();
+    if kept.is_empty() {
+        Some(out)
+    } else {
+        add(&out, &kept)
+    }
 }
 
 /// A .torrent's trackers, each once, in its order: `announce-list`'s tiers, or `announce` when
