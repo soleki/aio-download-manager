@@ -6429,9 +6429,17 @@ impl App {
         self.video_menus
             .retain(|_, e| now.duration_since(e.started) < std::time::Duration::from_secs(600));
         let Some(entry) = self.video_menus.get(&pick.token) else {
+            tracing::info!("quality menu pick: no look-up for its token");
             return VideoLookupAnswer::of(lookup::USE_WINDOW);
         };
         if entry.context.private != cmd.private || entry.store_id != pick.store_id {
+            tracing::info!(
+                "quality menu pick: the tab differs (private {} vs {}, store {:?} vs {:?})",
+                entry.context.private,
+                cmd.private,
+                entry.store_id,
+                pick.store_id
+            );
             return VideoLookupAnswer::of(lookup::USE_WINDOW);
         }
         let got = entry.slot.lock().unwrap().clone();
@@ -6442,7 +6450,10 @@ impl App {
                     .is_some_and(|d| aio_tools::ffmpeg::installed(d).is_some());
                 (v, ffmpeg)
             }
-            _ => return VideoLookupAnswer::of(lookup::USE_WINDOW),
+            _ => {
+                tracing::info!("quality menu pick: its look-up is not a video");
+                return VideoLookupAnswer::of(lookup::USE_WINDOW);
+            }
         };
         let choices = aio_tools::resolve::choices(&v, can_merge);
         let silent_choices = if entry.silent {
@@ -6452,6 +6463,7 @@ impl App {
         };
         let total = choices.len() + silent_choices.len();
         if pick.choice >= total {
+            tracing::info!("quality menu pick: choice {} of {}", pick.choice, total);
             return VideoLookupAnswer::of(lookup::USE_WINDOW);
         }
         let chosen = if pick.choice < choices.len() {
@@ -6470,6 +6482,7 @@ impl App {
             .as_deref()
             .is_some_and(|c| external_pick(c).is_some());
         if external_sub && (picked_external.is_none() || chosen.audio) {
+            tracing::info!("quality menu pick: an external subtitle it can't take directly");
             return VideoLookupAnswer::of(lookup::USE_WINDOW);
         }
         let confirm =
@@ -6516,11 +6529,24 @@ impl App {
             _ => Default::default(),
         };
         let start_now = !self.settings.only_add_to_queue;
-        let page = url::Url::parse(&entry.page)
-            .or_else(|_| url::Url::parse(&entry.context.url.clone().unwrap_or_default()))
-            .unwrap_or_else(|_| url::Url::parse("https://example.com/").unwrap());
+        // The download's address is the look-up's: the stream's own manifest when the
+        // button named one, else the page yt-dlp looked up.
+        let page = entry
+            .context
+            .video_lookup
+            .as_ref()
+            .and_then(|ask| url::Url::parse(&ask.address).ok())
+            .or_else(|| url::Url::parse(&entry.page).ok())
+            .or_else(|| url::Url::parse(&entry.context.url.clone().unwrap_or_default()).ok())
+            .unwrap_or_else(|| url::Url::parse("https://example.com/").unwrap());
         let stream_format = (!chosen.selector.contains('+'))
             .then(|| v.formats.iter().find(|f| f.id == chosen.selector));
+        tracing::info!(
+            "quality menu pick: downloading {} ({}), from {}",
+            chosen.selector,
+            chosen.ext,
+            page
+        );
         self.add_video(crate::videodlg::VideoAdd {
             page,
             selector: chosen.selector.clone(),

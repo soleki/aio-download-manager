@@ -309,7 +309,18 @@ Everything below ships together, in version 0.5.0.
   (ratio/minutes, then stop sharing or remove it and its files); your own trackers for new
   public torrents (Torrent settings, with a public-list fetch); a watched folder for
   .torrent files (opened in Add torrent in turn, or added straight away, started); a torrent
-  without peers for 5 minutes no longer holds its queue's place
+  without peers for 5 minutes no longer holds its queue's place; protocol encryption
+  (Torrent settings, prefer/require/off, shown per peer); web seeds (http/https seeds the
+  server allows, listed under Peers); a torrent's trackers edited in its window (replace,
+  not only add)
+- ✅ Site rules, retries and mirrors, finished: a site rule's own number of connections
+  (above the Exceptions list); a failed download's automatic retry also for queued downloads
+  (held until its wait ends, then starting in its queue place); switching to a mirror points
+  the resume state at it, so what is already downloaded stays and the rest comes from there;
+  a download that got a web page instead of the file says the browser gets past it, and its
+  progress window offers Open in browser
+- ✅ The quality menu's stream sizes are estimated from bitrate × duration (marked about,
+  "~"), as yt-dlp reckons a variant's filesize from its bitrate
 - ✅ Video pack: Embed/Split chapters in Download video (remembered between videos);
   a JavaScript runtime for yt-dlp (the person's choice, the computer's Deno/Node/QuickJS/Bun
   new enough and still supported, else AIO's own Node.js installed checked from nodejs.org,

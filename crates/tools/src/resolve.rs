@@ -165,6 +165,25 @@ fn tracks(raw: Option<std::collections::BTreeMap<String, Vec<RawSub>>>) -> Vec<T
     out
 }
 
+/// The size of `duration` seconds at `tbr` kbit/s (kbit/s × 125 = bytes/s), as yt-dlp's
+/// `filesize_from_tbr` reckons it.
+pub(crate) fn estimate(duration: f64, tbr: f64) -> u64 {
+    (duration * tbr * 125.0) as u64
+}
+
+/// A size as yt-dlp gives it: a count of bytes, or nothing known. Wikimedia Commons' transcodes
+/// come with a negative estimate (`filesize_approx: -79319`, its bitrate unknown), which made
+/// the whole page unreadable ("it gave no video information"): no size then, as for any
+/// other that isn't a positive number.
+fn size<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u64>, D::Error> {
+    let v = Option::<serde_json::Value>::deserialize(d)?;
+    Ok(v.and_then(|v| {
+        v.as_u64()
+            .or_else(|| v.as_f64().filter(|f| *f > 0.0).map(|f| f as u64))
+    })
+    .filter(|n| *n > 0))
+}
+
 #[derive(Deserialize)]
 struct RawFormat {
     format_id: String,
@@ -173,7 +192,9 @@ struct RawFormat {
     fps: Option<f64>,
     vcodec: Option<String>,
     acodec: Option<String>,
+    #[serde(default, deserialize_with = "size")]
     filesize: Option<u64>,
+    #[serde(default, deserialize_with = "size")]
     filesize_approx: Option<u64>,
     tbr: Option<f64>,
     dynamic_range: Option<String>,
@@ -202,6 +223,17 @@ pub fn parse(json: &[u8]) -> Option<Video> {
     // yt-dlp: "none" means the stream isn't there; a missing codec is just unknown (plain
     // files on generic sites carry both).
     let has = |c: &Option<String>| c.as_deref() != Some("none");
+    // An HLS stream's variants give their bitrate (BANDWIDTH) but no size, though yt-dlp knows
+    // the duration: about bitrate × duration (kbit/s × 125 = bytes/s), as IDM shows it. A live
+    // stream has no duration, and stays without one. Never for a plain file, whose server says
+    // its exact size (`needs_size`, #320).
+    let duration = raw
+        .duration
+        .filter(|d| d.is_finite() && *d > 0.0 && !raw.direct);
+    let est = |tbr: Option<f64>| {
+        let tbr = tbr.filter(|t| t.is_finite() && *t > 0.0)?;
+        Some(estimate(duration?, tbr))
+    };
     Some(Video {
         title: raw.title.unwrap_or_else(|| "video".into()),
         duration: raw.duration,
@@ -215,8 +247,8 @@ pub fn parse(json: &[u8]) -> Option<Video> {
                 ext: f.ext.unwrap_or_default(),
                 height: f.height,
                 fps: f.fps,
-                size: f.filesize.or(f.filesize_approx),
-                approx: f.filesize.is_none() && f.filesize_approx.is_some(),
+                size: f.filesize.or(f.filesize_approx).or_else(|| est(f.tbr)),
+                approx: f.filesize.is_none(),
                 tbr: f.tbr,
                 vcodec: f.vcodec,
                 acodec: f.acodec,
@@ -515,8 +547,13 @@ pub fn choices(v: &Video, can_merge: bool) -> Vec<Choice> {
                 .filter(|fps| *fps > 31.0)
                 .map(|fps| format!(" {}fps", fps.round()))
                 .unwrap_or_default();
+            let merged_audio = if can_merge {
+                best.filter(|f| !f.audio).and(best_audio)
+            } else {
+                None
+            };
             let (selector, ext, size) = if can_merge {
-                let audio = best.filter(|f| !f.audio).and(best_audio);
+                let audio = merged_audio;
                 (
                     format!("bv*[height={h}]+ba/b[height={h}]"),
                     "mp4".to_owned(),
@@ -549,7 +586,8 @@ pub fn choices(v: &Video, can_merge: bool) -> Vec<Choice> {
                     .and_then(|a| a.tbr)
                     .map(|t| t.round() as u32),
                 range: best.and_then(|f| range_name(f.dynamic_range.as_deref())),
-                approx: best.is_some_and(|f| f.approx),
+                approx: best.is_some_and(|f| f.approx)
+                    || merged_audio.is_some_and(|a| a.approx || a.size.is_none()),
                 compatible,
                 language: best_audio
                     .filter(|_| can_merge)
@@ -910,6 +948,30 @@ mod tests {
             ..Default::default()
         };
         assert!(is_audio(&flac));
+    }
+
+    /// A stream's variants give their bitrate but no size: about bitrate × duration, marked
+    /// as an estimate; a negative estimate is no size (and parses fine).
+    #[test]
+    fn stream_sizes_are_estimated_from_the_bitrate() {
+        let v = parse(br#"{"title":"s","duration":12.0,"formats":[
+            {"format_id":"1","ext":"mp4","height":720,"vcodec":"avc1","acodec":"none","tbr":800.0},
+            {"format_id":"2","ext":"mp4","height":360,"vcodec":"avc1","acodec":"none","tbr":400.0,"filesize_approx":-79319}
+        ]}"#)
+        .expect("parses");
+        let all = choices(&v, true);
+        assert_eq!(
+            all.iter().map(|c| (c.size, c.approx)).collect::<Vec<_>>(),
+            [(Some(1_200_000), true), (Some(600_000), true)]
+        );
+        // A plain file is never estimated: its server says its size.
+        let plain = parse(
+            br#"{"title":"f","duration":12.0,"direct":true,"formats":[
+            {"format_id":"0","ext":"mp4","vcodec":"avc1","acodec":"mp4a","tbr":800.0}
+        ]}"#,
+        )
+        .expect("parses");
+        assert_eq!(plain.formats[0].size, None);
     }
 
     #[test]

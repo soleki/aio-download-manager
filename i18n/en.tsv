@@ -172,6 +172,7 @@
 #. an error: a server on this computer redirected the download to the internet, which would not go through the chosen network adapter; {adapter} its name
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	a server on this computer sent the download elsewhere, which would not go through {adapter}
 #. text in the Add torrent window
+#. Trackers: AIO never contacts a tracker on this computer or the local network
 #. Add trackers: AIO never contacts a tracker on this computer or the local network
 	A tracker on this computer or the local network is never contacted: {line}	A tracker on this computer or the local network is never contacted: {line}
 #. text in extracting archives (a download's log, the Archive password window)
@@ -837,6 +838,7 @@
 #. page title in the Options window
 	Connections and Limits	Connections and Limits
 #. text in the Options window
+#. label before the connections box in Site rules (empty: Options' number)
 	Connections:	Connections:
 #. text in the Add torrent window; text in torrentfiles.rs
 #. choosing how a torrent's files are searched: the text is contained in the name
@@ -1161,6 +1163,9 @@
 #. text in gallerydlg.rs
 #. in Download a gallery, after the "Files at most" box
 	Empty: all of them. On most sites the newest come first.	Empty: all of them. On most sites the newest come first.
+#. text in the Add torrent window
+#. label before the protocol encryption choice in Torrent settings (MSE/PE for peer connections)
+	Encryption:	Encryption:
 #. text in crashui.rs
 #. crash report window button: end the frozen AIO and start it again
 	End and restart AIO	End and restart AIO
@@ -1729,6 +1734,13 @@
 	its files could not be written: {error}	its files could not be written: {error}
 #. text in errors.rs
 	its release information is not as expected: {detail}	its release information is not as expected: {detail}
+#. message or event log entry in the main window
+#. event log entry: editing a torrent's trackers failed, with the reason
+#. {error} = an error message (keep the braces as they are)
+	Its trackers could not be changed: {error}	Its trackers could not be changed: {error}
+#. message or event log entry in the main window
+#. event log entry: a torrent's trackers were edited (added and removed)
+	Its trackers were changed	Its trackers were changed
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Jamaica	Jamaica
@@ -2299,6 +2311,7 @@
 #. {error} = an error message (keep the braces as they are)
 	Not a regular expression: {error}	Not a regular expression: {error}
 #. text in the Add torrent window
+#. Trackers: a line that isn't a tracker's address (http, https or udp)
 #. Add trackers: a line that isn't a tracker's address (http, https or udp)
 	Not a tracker address: {line}	Not a tracker address: {line}
 #. text in errors.rs
@@ -2343,7 +2356,8 @@
 	Numbers	Numbers
 #. text in the Scheduler window
 	October	October
-#. option (radio button) in the Options window
+#. option (radio button) in the Options window; text in the Add torrent window
+#. protocol encryption choice in Torrent settings: off (plain connections only)
 	Off	Off
 #. text in the Add torrent window
 	Off: a finished torrent stops, like any download.	Off: a finished torrent stops, like any download.
@@ -2422,6 +2436,9 @@
 #. crash report window button: show the report's file in its folder
 #. button that opens the torrent's containing folder in the file manager
 	Open folder	Open folder
+#. text in a download's progress window; button in a download's progress window
+#. button in a failed download's window: open its page in the browser (a waiting page, captcha or sign-in stands where the file was expected)
+	Open in browser	Open in browser
 #. checkbox in the Add torrent window
 	Open magnet links and .torrent files with AIO Download Manager	Open magnet links and .torrent files with AIO Download Manager
 #. text in extension.rs
@@ -2589,6 +2606,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Portugal	Portugal
+#. text in the Add torrent window
+#. protocol encryption choice in Torrent settings: try encrypted first, plain if a peer won't
+	Prefer	Prefer
 #. text in debrid.rs
 #. Options → Accounts: a debrid account with premium (no end date given)
 	premium	premium
@@ -2738,6 +2758,9 @@
 #. text in the Batch download window
 #. group box title: what the * in the address is replaced with (numbers or letters)
 	Replace asterisk to	Replace asterisk to
+#. text in the Add torrent window
+#. protocol encryption choice in Torrent settings: encrypted connections only
+	Require	Require
 #. text in crashui.rs
 #. crash report window button: start AIO again
 	Restart AIO	Restart AIO
@@ -2850,6 +2873,9 @@
 #. text in a download's progress window
 #. label before the folder the torrent is saved in
 	Saved in	Saved in
+#. text in the Add torrent window
+#. Trackers: under the box: addresses not listed are removed when saved
+	Saved when you press OK: trackers not listed here are removed.	Saved when you press OK: trackers not listed here are removed.
 #. tab in the Scheduler window
 #. noun: tab title; when the queue starts and stops
 	Schedule	Schedule
@@ -3507,9 +3533,10 @@
 #. text in errors.rs
 	the server is busy ({status}); try again later	the server is busy ({status}); try again later
 #. text in errors.rs
-	the server sent a web page instead of the file (sign-in needed or the link expired?)	the server sent a web page instead of the file (sign-in needed or the link expired?)
-#. text in errors.rs
 	the server sent an unexpected part of the file ({detail})	the server sent an unexpected part of the file ({detail})
+#. text in errors.rs
+#. why a download failed (#701): a file host answered with its own web page (a countdown before the link, a captcha, a sign-in) where the file was expected. The browser gets past it; AIO's browser extension then brings the file back.
+	the site sent a web page instead of the file (a waiting page, a captcha or a sign-in): open the link in your browser, finish there, and the download comes back to AIO	the site sent a web page instead of the file (a waiting page, a captcha or a sign-in): open the link in your browser, finish there, and the download comes back to AIO
 #. text in the Download video window
 #. the Download video window: the site asked for a sign-in although the browser's extension passed the page's cookies
 	The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again.	The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again.
@@ -3728,9 +3755,14 @@
 #. text in a download's progress window
 #. column title: a server that lists the peers
 	Tracker	Tracker
-#. text in a download's progress window
+#. text in a download's progress window; window title in the Add torrent window
 #. tab title: the servers that list the peers
+#. window title: a torrent's trackers edited outright (add and remove)
 	Trackers	Trackers
+#. text in the Add torrent window
+#. Trackers: above the box; {name} is the torrent's name
+#. {name} = a file name (keep the braces as they are)
+	Trackers of {name}, one address a line:	Trackers of {name}, one address a line:
 #. text in the Add torrent window
 #. Add trackers: above the box; {name} is the torrent's name
 #. {name} = a file name (keep the braces as they are)
@@ -4032,6 +4064,15 @@
 #. value in a column's filter list in the download list
 #. where a download comes from: Web (web or FTP server) or Torrent (BitTorrent)
 	Web	Web
+#. text in torrent downloads
+#. a torrent's Peers tab: a web seed (a web server with the torrent's files) AIO uses
+	Web seed	Web seed
+#. text in torrent downloads
+#. a torrent's Peers tab: a web seed (a web server with the torrent's files) a piece is being downloaded from now
+	Web seed, downloading	Web seed, downloading
+#. text in torrent downloads
+#. a torrent's Peers tab: a web seed (a web server with the torrent's files) AIO stopped using: it sent bad data or kept failing
+	Web seed, dropped	Web seed, dropped
 #. text in the Scheduler window
 	Wednesday	Wednesday
 #. text in countries.rs
@@ -5636,6 +5677,10 @@ menu	Torrent	Torrent
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it opens a window: keep it
 menu	Torrent setti&ngs...	Torrent setti&ngs...
+#. menu command in the main window
+#. right-click → Torrent: its trackers edited outright (add and remove)
+#. the trailing ... means it opens a window: keep it
+menu	Trackers...	Trackers...
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Turn o&n	Turn o&n

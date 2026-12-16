@@ -539,17 +539,23 @@ fn menu_command(
 /// which may carry a signed link's keys) and how it went. A private window's site is left out,
 /// as in [`left_line`]: the log outlives the window.
 fn lookup_line(browser: &str, page: &str, private: bool, state: &str) -> String {
-    let site = if private {
-        "a private window's video".to_owned()
+    let browser = if browser.is_empty() {
+        "a browser"
     } else {
-        let h = aio_ipc::capture::host_of(page);
-        if h.is_empty() {
-            "a video".to_owned()
-        } else {
-            h
-        }
+        browser
     };
-    format!("browser integration: {browser}'s download video menu: {site}: {state}")
+    let site = clean(&aio_ipc::capture::host_of(page), 200);
+    let what = if private {
+        "a video in a private window".to_owned()
+    } else if site.trim().is_empty() {
+        "a video".to_owned()
+    } else {
+        format!("a video on {site}")
+    };
+    format!(
+        "browser integration: {browser} looked up the qualities of {what}: {}",
+        clean(state, 32)
+    )
 }
 
 /// One of the quality menu's messages, asked of the running app (never started for it: a menu
@@ -581,6 +587,17 @@ fn quality_menu(
     };
     if let Some(l) = &cmd.video_lookup {
         log_line(&lookup_line(browser, &l.address, m.private, &answer.state));
+    }
+    if ask == MenuAsk::Pick {
+        log_line(&format!(
+            "browser integration: {} picked a quality: {}",
+            if browser.is_empty() {
+                "a browser"
+            } else {
+                browser
+            },
+            clean(&answer.state, 32)
+        ));
     }
     Reply::lookup(answer)
 }

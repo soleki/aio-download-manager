@@ -1482,7 +1482,7 @@ async function linksMenu(t, page, selected = false) {
   }
   if (selected) throw new Skip("Download selected links: Chromium only here");
   const at = await t.session.evaluate(`(() => { const b = document.getElementById("blank").getBoundingClientRect(); return [b.left + 4, b.top + b.height / 2]; })()`);
-  const clicked = await t.session.menu(at[0], at[1], "Download all links with Mister Download Manager");
+  const clicked = await t.session.menu(at[0], at[1], "Download all links with AIO Download Manager");
   if (!String(clicked).startsWith("chosen")) throw new Error(`the menu: ${clicked}`);
   return clicked;
 }
@@ -1963,7 +1963,7 @@ async function videoButton(session, never) {
   if (!show) throw new Error(`no "Show" on the button: ${JSON.stringify(sent)}`);
   if (appWindows(appPid()).includes(VIDEO_WINDOW)) throw new Error("the click opened the Download video window");
   await session.mouse(show.x, show.y, "click");
-  await until("MDM's main window, shown", 10000, () => appWindows(appPid()).some((x) => /^Mister Download Manager/.test(x)));
+  await until("MDM's main window, shown", 10000, () => appWindows(appPid()).some((x) => /^(Mister |AIO )?Download Manager/.test(x)));
   await session.mouse(5, 5);
   await sleep(300);
   b = await hover(session, v);
@@ -4003,7 +4003,7 @@ const CASES = {
 
   // #1058: a .torrent from a tracker's download.php (named by Content-Disposition, sent as
   // application/x-bittorrent) stays with the browser while Torrent settings' "Open magnet links
-  // and .torrent files with Mister Download Manager" is off, as by default, though TORRENT is in
+  // and .torrent files with AIO Download Manager" is off, as by default, though TORRENT is in
   // File types (it is in this run's list); with it on, MDM takes it (its Add torrent fetches it)
   // and the browser keeps nothing.
   async torrents(t) {
@@ -4484,7 +4484,7 @@ const CASES = {
     await t.session.navigate(page);
     const log = path.join(data, "logs", "aio.log");
     const from = fs.existsSync(log) ? fs.statSync(log).size : 0;
-    const label = "Download all links with Mister Download Manager";
+    const label = "Download all links with AIO Download Manager";
     const help = "https://misterdownloadmanager.com/help/browser-help.html";
     // The tabs open now (the help page's, when the extension explains a failure).
     const tabs = () =>
@@ -5309,7 +5309,7 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
       // The right-click menu on the player (Firefox: its menu can be driven headless).
       if (t.session.menu) {
         done.push(await named(`${kind} menu`, () => streamLookedUp(async () => {
-          const r = await t.session.menu((v.l + v.r) / 2, (v.t + v.b) / 2, "Download with Mister Download Manager");
+          const r = await t.session.menu((v.l + v.r) / 2, (v.t + v.b) / 2, "Download with AIO Download Manager");
           if (!String(r).startsWith("chosen")) throw new Error(`the right-click menu: ${r}`);
           if (process.env.E2E_DEBUG) console.error("menu:", r);
         }, manifest, page, cookie)));
@@ -5442,7 +5442,7 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
       if (theirs.length) throw new Error(`refused: ${theirs.map(brief).join("; ")}`);
       if (!mdm.length) throw new Error("no request for the file");
       const said = await until("the popup's word", 5000, () => popup.evaluate(`document.getElementById("media-said").textContent`));
-      if (!/Sent to Mister Download Manager/.test(said)) throw new Error(`the popup said "${said}"`);
+      if (!/Sent to (Mister |AIO )?Download Manager/.test(said)) throw new Error(`the popup said "${said}"`);
       // Each stream: the Download video window, for its manifest.
       const pid = appPid();
       const opened = [];
@@ -5998,7 +5998,7 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
         })()`);
       } else {
         const at = await t.session.evaluate(`(() => { const b = document.getElementById("blank").getBoundingClientRect(); return [b.left + 4, b.top + b.height / 2]; })()`);
-        clicked = await t.session.menu(at[0], at[1], selected ? "Download selected links with Mister Download Manager" : "Download all links with Mister Download Manager");
+        clicked = await t.session.menu(at[0], at[1], selected ? "Download selected links with AIO Download Manager" : "Download all links with AIO Download Manager");
         if (!String(clicked).startsWith("chosen")) throw new Error(`the menu: ${clicked}`);
       }
       const links = selected ? ["/gen/256K/photo1.jpg"] : ["/gen/256K/photo1.jpg", "/gen/512K/photo3.png", "/gen/1K/notes.pdf"];
@@ -6247,7 +6247,13 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
       const row = everything.rows.filter((r) => r.kind === "video").find((r) => /\b360p\b/.test(r.name));
       if (!row) throw new Error(`no 360p in the Video tab: ${JSON.stringify(pictures.rows.map((r) => r.name))}`);
       const picked = Date.now();
-      await t.session.mouse(row.x, row.y, "click");
+      // The menu's rows area can be shorter than its list (the window's height decides):
+      // scroll the row into view as a person would, then click where it now is.
+      const rowAt = await t.session.pill(
+        `function () { const b = [...this.querySelectorAll(".rows button[data-choice]")].find((x) => x.dataset.choice === ${JSON.stringify(String(row.choice))} && /\\b360p\\b/.test((x.querySelector(".q") || x).textContent)); if (!b) return "null"; b.scrollIntoView({ block: "nearest" }); const r = b.getBoundingClientRect(); return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2 }); }`,
+      );
+      if (!rowAt) throw new Error("the 360p row isn't in the menu to click");
+      await t.session.mouse(rowAt.x, rowAt.y, "click");
       // MDM downloads the stream's manifest, with only the download's progress window.
       const item = await until("the quality picked, in MDM's list", 15000, async () => (await mdmList()).find((d) => !before.has(d.id)));
       if (item.url !== `${LAB}/hls/master.m3u8`) throw new Error(`MDM downloads ${item.url}, not the stream's manifest`);
