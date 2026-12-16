@@ -197,22 +197,24 @@ debug = "line-tables-only"
 # window built hidden stays hidden after its first frame (a start with the session waits in the
 # notification area, #226); a monitor that has just gone away has no size instead of a panic (#335). craft-libs can take the same commits to share one egui again.
 [patch.crates-io]
-# librqbit 9.1.0 with per-torrent rate limits that change while a torrent runs (#39), and a
+# librqbit 9.1.0 (anefzaoui's fork) with per-torrent rate limits that change while a torrent runs (#39), protocol encryption (#2654), web seeds (#2155) and a
 # magnet lookup's progress counted (#92), and every socket bound to one address (`bind_ip`,
 # #143), and every HTTP client of a session built through AIO's TLS setup (`configure_http_client`:
 # a system without CA certificates), until upstream has them (ikatson/rqbit); every crate of that
 # repository from the same commit.
-librqbit = { git = "https://github.com/anefzaoui/rqbit.git", rev = "ef50d87f4a9d5be9e3951b74f722433f9b46bd76" }
-librqbit-bencode = { git = "https://github.com/anefzaoui/rqbit.git", rev = "ef50d87f4a9d5be9e3951b74f722433f9b46bd76" }
-librqbit-buffers = { git = "https://github.com/anefzaoui/rqbit.git", rev = "ef50d87f4a9d5be9e3951b74f722433f9b46bd76" }
-librqbit-clone-to-owned = { git = "https://github.com/anefzaoui/rqbit.git", rev = "ef50d87f4a9d5be9e3951b74f722433f9b46bd76" }
-librqbit-core = { git = "https://github.com/anefzaoui/rqbit.git", rev = "ef50d87f4a9d5be9e3951b74f722433f9b46bd76" }
-librqbit-dht = { git = "https://github.com/anefzaoui/rqbit.git", rev = "ef50d87f4a9d5be9e3951b74f722433f9b46bd76" }
-librqbit-lsd = { git = "https://github.com/anefzaoui/rqbit.git", rev = "ef50d87f4a9d5be9e3951b74f722433f9b46bd76" }
-librqbit-peer-protocol = { git = "https://github.com/anefzaoui/rqbit.git", rev = "ef50d87f4a9d5be9e3951b74f722433f9b46bd76" }
-librqbit-sha1-wrapper = { git = "https://github.com/anefzaoui/rqbit.git", rev = "ef50d87f4a9d5be9e3951b74f722433f9b46bd76" }
-librqbit-tracker-comms = { git = "https://github.com/anefzaoui/rqbit.git", rev = "ef50d87f4a9d5be9e3951b74f722433f9b46bd76" }
-librqbit-upnp = { git = "https://github.com/anefzaoui/rqbit.git", rev = "ef50d87f4a9d5be9e3951b74f722433f9b46bd76" }
+librqbit = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
+librqbit-bencode = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
+librqbit-buffers = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
+librqbit-clone-to-owned = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
+librqbit-core = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
+librqbit-dht = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
+librqbit-lsd = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
+librqbit-peer-protocol = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
+librqbit-sha1-wrapper = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
+librqbit-tracker-comms = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
+librqbit-upnp = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
+# librqbit's uTP as patched upstream (the fork above builds on it).
+librqbit-utp = { git = "https://github.com/ikatson/librqbit-utp.git", rev = "06e1c53c8df6edb2830d6aab64a6d4bed8479908" }
 ecolor = { git = "https://github.com/anefzaoui/egui.git", rev = "d110a3ccf2f1710f3e67db3f910b18003732c1df" }
 emath = { git = "https://github.com/anefzaoui/egui.git", rev = "d110a3ccf2f1710f3e67db3f910b18003732c1df" }
 epaint = { git = "https://github.com/anefzaoui/egui.git", rev = "d110a3ccf2f1710f3e67db3f910b18003732c1df" }

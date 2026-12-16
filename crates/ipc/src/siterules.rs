@@ -37,6 +37,9 @@ pub struct SiteRule {
     /// Request headers added to every request to these sites (name, value), in this order. One
     /// the download already has (a Referer, a Cookie) is replaced.
     pub headers: Vec<(String, String)>,
+    /// How many connections these sites get at most; None: Options' (and its Exceptions).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub connections: Option<u32>,
     /// The proxy for these sites: None, Options → Proxy / Socks; "" none (straight to the
     /// server); else its address as typed (`host:port`, `http://…`,
     /// `socks5://user:pass@host:port`, [`proxy_url`]).
@@ -50,6 +53,7 @@ impl SiteRule {
         !self.user_agent.trim().is_empty()
             || self.browser_like
             || !self.headers.is_empty()
+            || self.connections.is_some()
             || self.proxy.is_some()
     }
 
@@ -226,6 +230,7 @@ pub fn matches(pattern: &str, url: &Url) -> bool {
 pub struct Applied {
     pub user_agent: Option<String>,
     pub browser_like: bool,
+    pub connections: Option<u32>,
     /// Headers added (name, value), the first rule's going first.
     pub headers: Vec<(String, String)>,
     pub proxy: Option<SiteProxy>,
@@ -243,6 +248,11 @@ pub fn applied(rules: &[SiteRule], url: &Url) -> Applied {
         }
         if rule.browser_like {
             out.browser_like = true;
+        }
+        if out.connections.is_none()
+            && let Some(n) = rule.connections
+        {
+            out.connections = Some(n);
         }
         for (name, value) in &rule.headers {
             if !out

@@ -422,6 +422,8 @@ pub enum Act {
     Reannounce,
     /// Trackers to add, by address (kept in its .torrent, `torrent_file`).
     AddTrackers(Vec<String>),
+    /// Its trackers edited outright (#2738): the list as it should be.
+    EditTrackers(Vec<String>),
     /// The files to download from now on (indexes into the torrent's list); `pause`: it isn't
     /// running in the list (stopped, or finished and shared), so it is held paused, not left to
     /// fetch the files out of sight.
@@ -443,6 +445,8 @@ pub enum Done {
     Reannounced,
     /// How many trackers were new.
     TrackersAdded(usize),
+    /// Its trackers were edited outright.
+    TrackersEdited,
     Chosen,
 }
 
@@ -507,6 +511,20 @@ impl Host {
                     }
                 }
                 Ok(Done::TrackersAdded(added))
+            }
+            Act::EditTrackers(list) => {
+                let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
+                let bytes = std::fs::read(&file)
+                    .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
+                let with = aio_torrent::trackers::replace(&bytes, &list)
+                    .ok_or_else(|| err(aio_torrent::TorrentError::NotATorrent))?;
+                if with != bytes {
+                    save_torrent(hash, &with).map_err(|e| e.to_string())?;
+                    if let Some(t) = self.get().filter(|t| t.has(hash)) {
+                        t.readd(hash, &with, false).await.map_err(err)?;
+                    }
+                }
+                Ok(Done::TrackersEdited)
             }
             Act::Recheck => {
                 let t = self.session(known).await?;
@@ -775,6 +793,21 @@ fn mark_files(folder: &Path, files: &[aio_torrent::FileEntry]) {
     }
 }
 
+/// What a web seed (#2155) is doing, for its row in a torrent's Peers tab (where a peer's
+/// program would stand).
+pub fn web_seed_text(w: &aio_torrent::WebSeed) -> &'static str {
+    if w.error.is_some() {
+        // i18n: a torrent's Peers tab: a web seed (a web server with the torrent's files) AIO stopped using: it sent bad data or kept failing
+        crate::i18n::t("Web seed, dropped")
+    } else if w.busy {
+        // i18n: a torrent's Peers tab: a web seed (a web server with the torrent's files) a piece is being downloaded from now
+        crate::i18n::t("Web seed, downloading")
+    } else {
+        // i18n: a torrent's Peers tab: a web seed (a web server with the torrent's files) AIO uses
+        crate::i18n::t("Web seed")
+    }
+}
+
 /// What the progress window's torrent tabs show.
 pub struct Details {
     /// Each file (padding left out): its index in the torrent's list, its entry, chosen?,
@@ -782,6 +815,8 @@ pub struct Details {
     pub files: Vec<(usize, aio_torrent::FileEntry, bool, u64)>,
     pub piece_length: u32,
     pub peers: Vec<aio_torrent::Peer>,
+    /// Its web seeds (#2155) and how each is doing.
+    pub web_seeds: Vec<aio_torrent::WebSeed>,
     pub trackers: Vec<String>,
     pub pieces: Vec<bool>,
     pub stats: Option<aio_torrent::Stats>,
@@ -1037,6 +1072,7 @@ impl Run {
                 files: Vec::new(),
                 piece_length: 0,
                 peers: Vec::new(),
+                web_seeds: Vec::new(),
                 trackers: Vec::new(),
                 pieces: Vec::new(),
                 stats: None,
@@ -1062,6 +1098,7 @@ pub fn details_of(t: &Torrents, hash: &str) -> Option<Details> {
             .collect(),
         piece_length,
         peers: t.peers(hash),
+        web_seeds: stats.web_seeds.clone(),
         trackers: t.trackers(hash),
         pieces: t.pieces(hash),
         stats: Some(stats),

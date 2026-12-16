@@ -59,13 +59,16 @@ enum Sub {
 /// Options → Remote's page number (the tabs' numbers).
 const REMOTE_PAGE: usize = 11;
 
-/// Connection → Site rules... (#1778): the rules and the selected one's fields, kept on OK.
+/// Connection → Site rules... (#1778): the rules and the selected one's fields (site,
+/// User-Agent, browser-like asking, connections, headers, proxy), kept on OK.
 struct SiteRulesEdit {
     rules: Vec<aio_ipc::siterules::SiteRule>,
     rows: winui::RowList,
     site: String,
     user_agent: String,
     browser_like: bool,
+    /// Its number of connections as typed (empty: Options').
+    connections: String,
     /// The headers as typed, one `Name: value` per line.
     headers: String,
     /// 0: Options' proxy, 1: no proxy, 2: this proxy.
@@ -83,6 +86,7 @@ impl SiteRulesEdit {
             site: String::new(),
             user_agent: String::new(),
             browser_like: false,
+            connections: String::new(),
             headers: String::new(),
             proxy_mode: 0,
             proxy: String::new(),
@@ -101,6 +105,7 @@ impl SiteRulesEdit {
         self.site = r.site.clone();
         self.user_agent = r.user_agent.clone();
         self.browser_like = r.browser_like;
+        self.connections = r.connections.map(|n| n.to_string()).unwrap_or_default();
         self.headers = r
             .headers
             .iter()
@@ -123,6 +128,12 @@ impl SiteRulesEdit {
         r.site = self.site.trim().to_owned();
         r.user_agent = self.user_agent.trim().to_owned();
         r.browser_like = self.browser_like;
+        r.connections = self
+            .connections
+            .trim()
+            .parse::<u32>()
+            .ok()
+            .filter(|n| *n > 0);
         r.headers = self
             .headers
             .lines()
@@ -234,6 +245,7 @@ fn siterules_dialog(ui: &mut Ui, o: Pos2, e: &mut SiteRulesEdit) -> Outcome<()> 
         e.site.clear();
         e.user_agent.clear();
         e.browser_like = false;
+        e.connections.clear();
         e.headers.clear();
         e.proxy_mode = 0;
         e.proxy.clear();
@@ -313,11 +325,28 @@ fn siterules_dialog(ui: &mut Ui, o: Pos2, e: &mut SiteRulesEdit) -> Outcome<()> 
         has && e.proxy_mode == 2,
         false,
     );
+    winui::text_right(
+        &p,
+        o.x + 300.0,
+        o.y + 250.0,
+        // i18n: label before the connections box in Site rules (empty: Options' number)
+        crate::i18n::t("Connections:"),
+        if has { LIGHT_TEXT() } else { LIGHT_DISABLED() },
+    );
+    winui::edit_light(
+        ui,
+        r(o, 308.0, 236.0, 90.0, 21.0),
+        &mut e.connections,
+        has,
+        false,
+    );
+    e.connections.retain(|c| c.is_ascii_digit());
+    e.connections.truncate(4);
     winui::text_in_window(
         ui,
         &p,
         o.x + 216.0,
-        o.y + 248.0,
+        o.y + 272.0,
         // i18n: Site rules: how a proxy address is typed
         crate::i18n::t("host:port, http://… or socks5://… (user:pass@ allowed)"),
         LIGHT_TEXT(),

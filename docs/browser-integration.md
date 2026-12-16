@@ -20,7 +20,7 @@ Browser integration has two parts: a small helper program that the browser talks
 
 ### Firefox
 
-Firefox 140 or later is needed. Install the add-on from its page on addons.mozilla.org, [AIO Download Manager](https://addons.mozilla.org/firefox/addon/mister-download-manager/): click **Add to Firefox**. Firefox keeps it updated. Zen and LibreWolf install it from the same page. (AIO's **Add AIO Download Manager to your browser** window opens that page for you.)
+Firefox 140 or later is needed. Install the add-on from its page on addons.mozilla.org, [AIO Download Manager](https://addons.mozilla.org/firefox/addon/mister-download-manager/): click **Add to Firefox**. Firefox keeps it updated. Zen and LibreWolf install it from the same page. (AIO's **Add AIO Download Manager to your browser** window opens that page for you.) That store copy is the signed release Firefox accepts; it reaches this AIO through the helper name AIO also registers for it, but it can lag behind this AIO's own features. The `.xpi` in each release is unsigned: a release Firefox won't install it permanently — load it as a temporary add-on in Firefox Developer Edition (`about:debugging` → **Load Temporary Add-on**), knowing Firefox removes it when it closes, or use the store copy above.
 
 ### Chrome, Edge, Brave, Opera and Vivaldi
 

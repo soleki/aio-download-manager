@@ -436,23 +436,43 @@ impl Progress {
         // The row as wide as its labels in this language need (#192), each laid out for the
         // longer of its two labels so it keeps its size when they change; Cancel stays at the
         // window's edge.
-        let [details_at, pause_at, cancel_at] = winui::button_row(
-            &p,
-            &[
-                (
-                    winui::widest_label(&p, &["<< Hide details", "Show details >>"]),
-                    30.0,
-                    138.0,
-                ),
-                (winui::widest_label(&p, &["Pause", "Resume"]), 311.0, 82.0),
-                ("Cancel", 422.0, 73.0),
-            ],
-            8.0,
+        // A web page where the file was expected (#701): the browser gets past it, so
+        // the window offers to open the page there (the extension brings the file back).
+        let web_page = snap
+            .and_then(|s| s.failure.as_ref())
+            .is_some_and(|f| matches!(f, aio_engine::Error::GotWebPage));
+        let mut specs: Vec<(&str, f32, f32)> = vec![(
+            winui::widest_label(&p, &["<< Hide details", "Show details >>"]),
             30.0,
-            200.0,
-        )[..] else {
-            unreachable!("three buttons")
-        };
+            138.0,
+        )];
+        if web_page {
+            specs.push((
+                // i18n: button in a failed download's window: open its page in the browser (a waiting page, captcha or sign-in stands where the file was expected)
+                crate::i18n::t("Open in browser"),
+                190.0,
+                130.0,
+            ));
+        }
+        specs.push((winui::widest_label(&p, &["Pause", "Resume"]), 311.0, 82.0));
+        specs.push(("Cancel", 422.0, 73.0));
+        let rects = winui::button_row(&p, &specs, 8.0, 30.0, 200.0);
+        let (details_at, pause_at, cancel_at) =
+            (rects[0], rects[rects.len() - 2], rects[rects.len() - 1]);
+        if web_page
+            && winui::button(
+                ui,
+                r(o, rects[1].0, 206.0, rects[1].1, 22.0),
+                // i18n: button in a failed download's window: open its page in the browser (a waiting page, captcha or sign-in stands where the file was expected)
+                "Open in browser",
+                ButtonKind::Normal,
+                false,
+                None,
+            )
+            .clicked()
+        {
+            crate::launch::open(item.context.referer.as_deref().unwrap_or(item.url.as_str()));
+        }
         if winui::button(
             ui,
             r(o, details_at.0, 206.0, details_at.1, 22.0),
@@ -1219,7 +1239,7 @@ impl Progress {
                 }
             }
             TTab::Peers => {
-                let rows: Vec<Vec<String>> = d
+                let mut rows: Vec<Vec<String>> = d
                     .peers
                     .iter()
                     .map(|q| {
@@ -1231,6 +1251,15 @@ impl Progress {
                         ]
                     })
                     .collect();
+                // Its web seeds (#2155) after the peers: a row's index stays its peer's.
+                for w in &d.web_seeds {
+                    rows.push(vec![
+                        w.url.clone(),
+                        crate::torrents::web_seed_text(w).into(),
+                        model::size(w.fetched),
+                        String::new(),
+                    ]);
+                }
                 table(
                     ui,
                     p,

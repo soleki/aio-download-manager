@@ -13,6 +13,8 @@ use std::time::Duration;
 
 /// The library itself, for what this wrapper doesn't cover (making torrents, tests).
 pub use librqbit;
+/// Protocol encryption (MSE/PE) for peer connections (Torrent settings → Encryption, #2654).
+pub use librqbit::EncryptionPolicy as Encryption;
 /// The order a torrent's pieces are downloaded in (#39): in order (the file's start first, for
 /// playing it while it downloads) or the rarest first.
 pub use librqbit::PieceOrder;
@@ -68,15 +70,36 @@ pub fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {
 }
 
 /// A .torrent file's bytes: a torrent, whose names are safe for this system (`names`).
+/// The raw info is checked, before librqbit's own validate() tidies the names it is given
+/// (the pinned fork replaces an unsafe character instead of refusing it).
 fn check_bytes(torrent: &[u8]) -> Result<(), TorrentError> {
     let meta = librqbit::torrent_from_bytes(torrent).map_err(|_| TorrentError::NotATorrent)?;
-    safe_names(
-        meta.info
-            .data
-            .validate()
-            .map_err(engine)?
-            .iter_file_details(),
-    )
+    let info = &meta.info.data;
+    let lossy = |b: &dyn AsRef<[u8]>| String::from_utf8_lossy(b.as_ref()).into_owned();
+    let mut paths: Vec<Vec<String>> = Vec::new();
+    match (&info.length, &info.files) {
+        (Some(_), None) => {
+            let name = info
+                .name_utf8
+                .as_ref()
+                .or(info.name.as_ref())
+                .map(|n| lossy(n))
+                .unwrap_or_default();
+            paths.push(vec![name]);
+        }
+        (None, Some(files)) => {
+            for f in files {
+                let padding = f.attr.as_ref().is_some_and(|a| a.as_ref().contains(&b'p'));
+                if padding {
+                    continue;
+                }
+                let comps = f.path_utf8.as_ref().unwrap_or(&f.path);
+                paths.push(comps.iter().map(|c| lossy(c)).collect());
+            }
+        }
+        _ => {}
+    }
+    names::check(paths.iter()).map_err(TorrentError::UnsafeName)
 }
 
 /// A magnet link for a .torrent: its hash, its name and its trackers (`trackers::listed`).
@@ -305,6 +328,20 @@ pub struct Stats {
     pub peers_live: usize,
     pub peers_seen: usize,
     pub error: Option<String>,
+    /// Its web seeds (#2155) and how each is doing, while it runs.
+    pub web_seeds: Vec<WebSeed>,
+}
+
+/// A torrent's web seed (#2155) and how it is doing.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WebSeed {
+    pub url: String,
+    /// Bytes fetched from it whose pieces passed their check.
+    pub fetched: u64,
+    /// A piece is being fetched from it now.
+    pub busy: bool,
+    /// Why it was dropped (a piece that failed its check, a server that keeps failing).
+    pub error: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -316,6 +353,8 @@ pub struct Peer {
     pub uploaded: u64,
     /// "tcp" or "utp".
     pub kind: Option<String>,
+    /// Came through protocol encryption (MSE/PE).
+    pub encrypted: bool,
 }
 
 /// How the session runs (#40: each of these is the person's to choose, Torrent settings).
@@ -337,6 +376,9 @@ pub struct Config {
     pub dht: bool,
     /// Local peer discovery (LSD): it tells the local network which torrents this computer has.
     pub lsd: bool,
+    /// Protocol encryption for peer connections, TCP and uTP, both ways (#2654):
+    /// [`Torrents::set_encryption`] changes it while the session runs.
+    pub encryption: Encryption,
     /// The person's own trackers for new public torrents (#1959): added to every torrent's
     /// trackers (each that AIO may contact, `trackers::allowed`), after its own.
     pub extra_trackers: Vec<String>,
@@ -397,6 +439,7 @@ impl Config {
             dht_bootstrap: None,
             bind: None,
             extra_trackers: Vec::new(),
+            encryption: Encryption::Prefer,
         }
     }
 }
@@ -570,6 +613,15 @@ impl Torrents {
                 _ => None,
             },
             bind_ip,
+            encryption: cfg.encryption,
+            // Web seeds (#2155): only those on the internet (trackers::allowed, as for
+            // trackers), or loopback ones in an offline test session.
+            web_seed_filter: Some({
+                let local = cfg.offline;
+                let proxied_filter = proxied;
+                Arc::new(move |u: &url::Url| web_seed_allowed(u, proxied_filter, local))
+                    as librqbit::WebSeedFilter
+            }),
             fastresume: true,
             persistence: Some(SessionPersistenceConfig::Json {
                 folder: Some(cfg.state_dir.join("session")),
@@ -654,8 +706,9 @@ impl Torrents {
         let AddTorrentResponse::ListOnly(r) = res else {
             return Err(engine("the torrent was started instead of listed"));
         };
-        // Refused before anyone picks files from it (#40).
-        safe_names(r.info.iter_file_details())?;
+        // Refused before anyone picks files from it (#40): checked on the raw bytes,
+        // before librqbit's validate() tidies the names it is given.
+        check_bytes(&r.torrent_bytes)?;
         let files = r
             .info
             .iter_file_details()
@@ -765,6 +818,7 @@ impl Torrents {
             peers_live: live.map_or(0, |l| l.snapshot.peer_stats.live as usize),
             peers_seen: live.map_or(0, |l| l.snapshot.peer_stats.seen as usize),
             error: s.error.clone(),
+            web_seeds: web_seeds_of(&h),
         })
     }
 
@@ -783,6 +837,7 @@ impl Torrents {
                 fetched: p.counters.fetched_bytes,
                 uploaded: p.counters.uploaded_bytes,
                 kind: p.conn_kind.map(|k| format!("{k:?}").to_lowercase()),
+                encrypted: p.encrypted,
             })
             .collect();
         out.sort_by(|a, b| b.fetched.cmp(&a.fetched).then(a.addr.cmp(&b.addr)));
@@ -1004,6 +1059,19 @@ impl Torrents {
     /// The whole session's download limit, bytes/s (None: unlimited): every torrent together.
     /// Setting the same rate again changes nothing (a new limiter would start a new burst), so
     /// it may be called often.
+    /// Protocol encryption for the peer connections made and accepted from now on
+    /// (#2654); the session's own setting (see [`Config::encryption`]).
+    pub fn set_encryption(&self, policy: Encryption) {
+        if self.session.encryption() != policy {
+            self.session.set_encryption(policy);
+        }
+    }
+
+    /// The protocol encryption the session runs with now.
+    pub fn encryption(&self) -> Encryption {
+        self.session.encryption()
+    }
+
     pub fn set_download_limit(&self, bps: Option<u64>) {
         let want = rate(bps);
         if self.session.ratelimits.get_config().download_bps != want {
@@ -1069,6 +1137,42 @@ impl Torrents {
     pub async fn stop(&self) {
         self.session.stop().await;
     }
+}
+
+/// Whether a web seed (a torrent's `url-list`, a magnet's `ws=`, #2155) may be fetched
+/// from: HTTP(S) on the internet, as a tracker a torrent names (`trackers::allowed`), so a
+/// torrent can't make AIO send requests into the network it sits in; with `local`, this
+/// computer's loopback too (tests).
+fn web_seed_allowed(url: &url::Url, proxied: bool, local: bool) -> bool {
+    if !matches!(url.scheme(), "http" | "https") {
+        return false;
+    }
+    let loopback = match url.host() {
+        Some(url::Host::Ipv4(a)) => a.is_loopback(),
+        Some(url::Host::Ipv6(a)) => a.is_loopback(),
+        _ => false,
+    };
+    if loopback {
+        return local;
+    }
+    trackers::allowed(url.as_str(), proxied)
+}
+
+/// A torrent's web seeds (#2155) and how each is doing, while it runs.
+fn web_seeds_of(h: &librqbit::ManagedTorrent) -> Vec<WebSeed> {
+    h.live()
+        .map(|l| {
+            l.web_seed_stats()
+                .into_iter()
+                .map(|w| WebSeed {
+                    url: w.url,
+                    fetched: w.fetched_bytes,
+                    busy: w.busy,
+                    error: w.error,
+                })
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 #[cfg(test)]

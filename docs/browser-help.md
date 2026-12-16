@@ -6,6 +6,14 @@ When the browser can't hand a download to AIO, it keeps the download itself, so 
 
 To check AIO's side, open **Options → General** in AIO and click **Test browser integration...**. It checks that browser integration is on, that this is the installed copy, that the browsers can find AIO, and which browsers' extension has connected; **How to fix it** opens the section for the first that fails.
 
+## Installing on another computer (or reinstalling) {#friend}
+
+1. Install AIO with the setup and keep **Set up browser integration** ticked. That registers AIO's helper program with every browser. (The portable copy can't register it: use the installed copy, or run `aio-download-manager-nmhost.exe --register` in AIO's folder yourself — see [From the plain zip](browser-integration.md#from-the-plain-zip).)
+2. Add the extension to each browser (see [Browser integration](browser-integration.md#set-it-up)): in Chrome, Edge and Brave, restart the browser once and accept the **New extension added** offer AIO's registration makes, or install it from the store / load it unpacked by hand. In Firefox, install it from its addons.mozilla.org page, or load the release's `.xpi` as a temporary add-on (Developer Edition) — a temporary add-on is removed when Firefox closes.
+3. Check the connection: the extension's button should not show a red **!**, and **Options → General → Test browser integration...** in AIO should list your browser as connected. If it doesn't, **Set it up** there re-registers the helper from inside AIO.
+4. Keep only one copy of the extension per browser: the store's copy (still listed under the old Mister Download Manager name) and the by-hand copy have different identities and both reach AIO, but having both is confusing — remove one.
+5. Update both together: when AIO updates, its popup may say the extension is newer (or older); reload the extension on its browser page (`chrome://extensions` → reload) after an unpacked update, and let the store copy update itself.
+
 ## AIO isn't installed, or browser integration isn't set up {#not-installed}
 
 The browser can't find the small helper program it talks to. It is registered when AIO is installed.

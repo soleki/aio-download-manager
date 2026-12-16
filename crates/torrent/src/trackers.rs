@@ -226,6 +226,39 @@ pub fn add(bytes: &[u8], more: &[String]) -> Option<Vec<u8>> {
     Some(done)
 }
 
+/// A .torrent with `list` as its trackers (its own dropped; everything else byte for
+/// byte, so its info hash is the same): `announce` the first, the list its tiers. None when
+/// it isn't a bencoded dictionary.
+pub fn replace(bytes: &[u8], list: &[String]) -> Option<Vec<u8>> {
+    let entries = top_level(bytes)?;
+    let mut out: Vec<(&[u8], Vec<u8>)> = entries
+        .into_iter()
+        .filter(|(k, _)| *k != b"announce" && *k != b"announce-list")
+        .map(|(k, v)| (k, v.to_vec()))
+        .collect();
+    if !list.is_empty() {
+        let mut first = Vec::new();
+        push_string(&mut first, list[0].as_bytes());
+        out.push((b"announce", first));
+        let mut tiers = b"l".to_vec();
+        for u in list {
+            tiers.push(b'l');
+            push_string(&mut tiers, u.as_bytes());
+            tiers.push(b'e');
+        }
+        tiers.push(b'e');
+        out.push((b"announce-list", tiers));
+    }
+    out.sort_by(|a, b| a.0.cmp(b.0));
+    let mut done = b"d".to_vec();
+    for (k, v) in out {
+        push_string(&mut done, k);
+        done.extend_from_slice(&v);
+    }
+    done.push(b'e');
+    Some(done)
+}
+
 fn push_string(out: &mut Vec<u8>, s: &[u8]) {
     out.extend_from_slice(s.len().to_string().as_bytes());
     out.push(b':');

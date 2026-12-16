@@ -1155,6 +1155,8 @@ pub struct TorrentSettings {
     trackers_text: String,
     /// Fetching the public tracker list, and what came wrong.
     trackers_fetch: Option<std::sync::Arc<std::sync::Mutex<Option<Result<String, String>>>>>,
+    /// Protocol encryption (#2654): 0 off, 1 prefer, 2 require.
+    encryption: usize,
     fetch_error: Option<String>,
 }
 
@@ -1228,6 +1230,8 @@ pub struct TorrentChoice {
     pub watch_auto: bool,
     /// The person's own trackers for new public torrents (#1959), one address a line.
     pub extra_trackers: String,
+    /// Protocol encryption (#2654): 0 off, 1 prefer, 2 require.
+    pub encryption: u8,
 }
 
 impl TorrentSettings {
@@ -1254,6 +1258,7 @@ impl TorrentSettings {
             watch_folder: s.torrent_watch_folder.clone(),
             watch_auto: s.torrent_watch_auto,
             trackers_text: s.torrent_extra_trackers.clone(),
+            encryption: s.torrent_encryption.min(2) as usize,
             trackers_fetch: None,
             fetch_error: None,
         }
@@ -1296,7 +1301,7 @@ impl TorrentSettings {
             ctx,
             "torrent-settings",
             "Torrent settings",
-            [470.0, 696.0],
+            [470.0, 724.0],
             false,
             winui::BG(),
             |ui, o| {
@@ -1727,9 +1732,46 @@ impl TorrentSettings {
                         ("torrent-settings", 12),
                     );
                 }
+                winui::text_right(
+                    &p,
+                    o.x + 140.0,
+                    o.y + 674.0,
+                    // i18n: label before the protocol encryption choice in Torrent settings (MSE/PE for peer connections)
+                    crate::i18n::t("Encryption:"),
+                    winui::TEXT(),
+                );
+                let enc_modes = [
+                    // i18n: protocol encryption choice in Torrent settings: off (plain connections only)
+                    crate::i18n::t("Off"),
+                    // i18n: protocol encryption choice in Torrent settings: try encrypted first, plain if a peer won't
+                    crate::i18n::t("Prefer"),
+                    // i18n: protocol encryption choice in Torrent settings: encrypted connections only
+                    crate::i18n::t("Require"),
+                ];
+                let mut ex = 148.0;
+                for (i, label) in enc_modes.iter().enumerate() {
+                    let w = winui::text_width(&p, label) + 24.0;
+                    if winui::button(
+                        ui,
+                        r(o, ex, 660.0, w, 21.0),
+                        label,
+                        if self.encryption == i {
+                            ButtonKind::Default
+                        } else {
+                            ButtonKind::Normal
+                        },
+                        true,
+                        None,
+                    )
+                    .clicked()
+                    {
+                        self.encryption = i;
+                    }
+                    ex += w + 6.0;
+                }
                 let ok = winui::button(
                     ui,
-                    r(o, 298.0, 664.0, 77.0, 21.0),
+                    r(o, 298.0, 692.0, 77.0, 21.0),
                     "OK",
                     ButtonKind::Default,
                     false,
@@ -1738,7 +1780,7 @@ impl TorrentSettings {
                 .clicked();
                 let cancel = winui::button(
                     ui,
-                    r(o, 381.0, 664.0, 77.0, 21.0),
+                    r(o, 381.0, 692.0, 77.0, 21.0),
                     "Cancel",
                     ButtonKind::Normal,
                     false,
@@ -1767,7 +1809,146 @@ impl TorrentSettings {
                         watch_folder: self.watch_folder.trim().to_owned(),
                         watch_auto: self.watch_auto,
                         extra_trackers: self.trackers_text.trim().to_owned(),
+                        encryption: self.encryption.min(2) as u8,
                     })
+                } else {
+                    Outcome::Open
+                }
+            },
+        )
+    }
+}
+
+/// Right-click → Torrent → Trackers... (#2738): the torrent's trackers edited outright
+/// (its list as typed: addresses not listed are removed), for download `id`.
+pub struct EditTrackers {
+    pub id: u64,
+    name: String,
+    text: String,
+    error: Option<String>,
+    focused: bool,
+}
+
+impl EditTrackers {
+    pub fn new(id: u64, name: &str, current: &[String]) -> Self {
+        EditTrackers {
+            id,
+            name: name.to_owned(),
+            text: current.join("\n"),
+            error: None,
+            focused: false,
+        }
+    }
+
+    /// The addresses typed, each once, or why one can't be kept (as Add trackers').
+    fn addresses(&self) -> Result<Vec<String>, String> {
+        let mut out: Vec<String> = Vec::new();
+        for line in self.text.lines().map(str::trim).filter(|l| !l.is_empty()) {
+            let tracker = url::Url::parse(line)
+                .ok()
+                .filter(|u| matches!(u.scheme(), "http" | "https" | "udp") && u.host().is_some());
+            if tracker.is_none() {
+                return Err(crate::i18n::fmt(
+                    // i18n: Trackers: a line that isn't a tracker's address (http, https or udp)
+                    crate::i18n::t("Not a tracker address: {line}"),
+                    &[("line", &crate::i18n::ltr(line))],
+                ));
+            }
+            if !aio_torrent::trackers::allowed(line, false) {
+                return Err(crate::i18n::fmt(
+                    // i18n: Trackers: AIO never contacts a tracker on this computer or the local network
+                    crate::i18n::t(
+                        "A tracker on this computer or the local network is never contacted: {line}",
+                    ),
+                    &[("line", &crate::i18n::ltr(line))],
+                ));
+            }
+            if !out.iter().any(|o| o == line) {
+                out.push(line.to_owned());
+            }
+        }
+        Ok(out)
+    }
+
+    pub fn show(&mut self, ctx: &egui::Context) -> Outcome<Vec<String>> {
+        window(
+            ctx,
+            "edit-trackers",
+            // i18n: window title: a torrent's trackers edited outright (add and remove)
+            "Trackers",
+            [460.0, 250.0],
+            false,
+            winui::BG(),
+            |ui, o| {
+                let p = ui.painter().clone();
+                winui::fit(
+                    ui,
+                    &p,
+                    o.x + 14.0,
+                    o.y + 24.0,
+                    &crate::i18n::fmt(
+                        // i18n: Trackers: above the box; {name} is the torrent's name
+                        crate::i18n::t("Trackers of {name}, one address a line:"),
+                        &[("name", &crate::i18n::isolate(&self.name))],
+                    ),
+                    winui::TEXT(),
+                    o.x + 446.0,
+                    ("edit-trackers", 1),
+                );
+                let before = self.text.clone();
+                let field = winui::multiline_light(
+                    ui,
+                    r(o, 14.0, 32.0, 432.0, 140.0),
+                    &mut self.text,
+                    "edit-trackers",
+                    true,
+                );
+                if !std::mem::replace(&mut self.focused, true) {
+                    field.request_focus();
+                }
+                if self.text != before {
+                    self.error = None;
+                }
+                let (line, color) = match &self.error {
+                    Some(e) => (e.clone(), winui::ERROR()),
+                    None => (
+                        // i18n: Trackers: under the box: addresses not listed are removed when saved
+                        crate::i18n::t(
+                            "Saved when you press OK: trackers not listed here are removed.",
+                        )
+                        .to_owned(),
+                        winui::MUTED(),
+                    ),
+                };
+                winui::paragraph(&p, o.x + 14.0, o.y + 190.0, &line, color, o.x + 446.0, 14.0);
+                let ok = winui::button(
+                    ui,
+                    r(o, 288.0, 218.0, 77.0, 21.0),
+                    "OK",
+                    ButtonKind::Default,
+                    false,
+                    None,
+                )
+                .clicked();
+                let cancel = winui::button(
+                    ui,
+                    r(o, 371.0, 218.0, 77.0, 21.0),
+                    "Cancel",
+                    ButtonKind::Normal,
+                    false,
+                    None,
+                )
+                .clicked();
+                if cancel || winui::escape_pressed(ui) {
+                    Outcome::Closed
+                } else if ok {
+                    match self.addresses() {
+                        Ok(list) => Outcome::Done(list),
+                        Err(e) => {
+                            self.error = Some(e);
+                            Outcome::Open
+                        }
+                    }
                 } else {
                     Outcome::Open
                 }

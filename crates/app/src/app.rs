@@ -159,6 +159,8 @@ enum Cmd {
     TorrentInOrder,
     TorrentEndsFirst,
     TorrentAddTrackers,
+    /// Right-click → Torrent → Trackers...: its trackers edited outright (#2738).
+    TorrentEditTrackers,
     TorrentFiles,
     TorrentCopyMagnet,
     /// Right-click → Torrent → Save .torrent file as... (#2738).
@@ -834,6 +836,8 @@ pub struct App {
     add_trackers: Option<crate::torrentdlg::AddTrackers>,
     /// Right-click → Torrent → Share limit... (#2738).
     share_limit: Option<crate::torrentdlg::ShareLimit>,
+    /// Right-click → Torrent → Trackers... (#2738).
+    edit_trackers: Option<crate::torrentdlg::EditTrackers>,
     /// Save .torrent file as...: the download whose copy is being picked a place for.
     save_copy_for: Option<u64>,
     /// Torrents with no peers and nothing downloaded, since when (a queue's place is
@@ -1555,6 +1559,7 @@ impl App {
             torrent_settings: None,
             add_trackers: None,
             share_limit: None,
+            edit_trackers: None,
             save_copy_for: None,
             torrent_stall: Default::default(),
             torrent_files: None,
@@ -4068,9 +4073,8 @@ impl App {
             }
             return false;
         }
-        if self.queues.iter().any(|q| q.items.contains(&id)) {
-            return false;
-        }
+        // Queued downloads too (#2694): `member_of` holds them until their wait is
+        // over, then they start in their queue place like any waiting file.
         let Some(item) = self.item(id) else {
             return false;
         };
@@ -4181,6 +4185,15 @@ impl App {
             if accepted {
                 let total = self.item(id).map(|i| i.mirrors.len()).unwrap_or(0);
                 if let Some(item) = self.item(id) {
+                    // The resume state follows (its size and validators still have to
+                    // match, as a refreshed address's do): what is already downloaded
+                    // stays, and the rest comes from the mirror.
+                    let state = aio_engine::state::state_path(&item.dest);
+                    if let Ok(mut saved) = aio_engine::state::ResumeState::load(&state) {
+                        saved.url = url.clone();
+                        saved.final_url = url.clone();
+                        let _ = saved.write(&state);
+                    }
                     item.url = url.clone();
                     item.mirror_idx = at;
                     item.error = None;
@@ -4319,7 +4332,11 @@ impl App {
             if let Some(item) = self.item(id) {
                 item.retry = None;
             }
-            self.start(id, false);
+            // In a queue its place starts it (tick_queues, this frame); a manual
+            // download starts here.
+            if !self.queues.iter().any(|q| q.items.contains(&id)) {
+                self.start(id, false);
+            }
         }
         if any {
             // A resting site's queue wakes at the rest's end too (tick_queues runs each
@@ -5641,6 +5658,10 @@ impl App {
                     // i18n: event log entry: trackers were added to the torrent
                     crate::i18n::tn(n as u64, "{n} tracker added", "{n} trackers added")
                 }
+                (_, Ok(Done::TrackersEdited)) => {
+                    // i18n: event log entry: a torrent's trackers were edited (added and removed)
+                    crate::i18n::t("Its trackers were changed").to_owned()
+                }
                 (_, Ok(Done::Chosen)) => {
                     self.torrent_resync.insert(o.hash.clone(), false);
                     continue;
@@ -5654,6 +5675,10 @@ impl App {
                         // i18n: event log entry: Add trackers failed, with the reason
                         Act::AddTrackers(_) => {
                             crate::i18n::t("The trackers could not be added: {error}")
+                        }
+                        Act::EditTrackers(_) => {
+                            // i18n: event log entry: editing a torrent's trackers failed, with the reason
+                            crate::i18n::t("Its trackers could not be changed: {error}")
                         }
                         // i18n: event log entry: the files chosen in the Files tab could not be applied, with the reason
                         Act::Choose { .. } => {
@@ -6656,6 +6681,15 @@ impl App {
             }
             Status::Complete => Member::Complete,
             Status::Error => {
+                if let Some(r) = i.retry {
+                    // Starting again by itself (#2694): held until its wait is over, then
+                    // waiting in its place (not the queue's own retry count).
+                    return if r.at <= now {
+                        Member::Waiting
+                    } else {
+                        Member::Held
+                    };
+                }
                 let long_ago = now.checked_sub(queue::RETRY_DELAY).unwrap_or(now);
                 let (at, tries) = self.failures.get(&id).copied().unwrap_or((long_ago, 0));
                 Member::Failed { at, tries }
@@ -7167,6 +7201,28 @@ impl App {
                     && let Some(spec) = &i.torrent
                 {
                     self.share_limit = Some(crate::torrentdlg::ShareLimit::new(i.id, spec));
+                }
+            }
+            Cmd::TorrentEditTrackers => {
+                let found = target.and_then(|id| self.items.iter().find(|i| i.id == id));
+                if let Some(i) = found.filter(|i| i.torrent.is_some()) {
+                    let spec = i.torrent.as_ref().unwrap();
+                    let current = self
+                        .torrent_host
+                        .get()
+                        .map(|t| t.trackers(&spec.hash))
+                        .filter(|v| !v.is_empty())
+                        .or_else(|| {
+                            crate::torrents::torrent_file(&spec.hash)
+                                .and_then(|f| std::fs::read(&f).ok())
+                                .map(|b| aio_torrent::trackers::listed(&b))
+                        })
+                        .unwrap_or_default();
+                    self.edit_trackers = Some(crate::torrentdlg::EditTrackers::new(
+                        i.id,
+                        &i.file_name,
+                        &current,
+                    ));
                 }
             }
             Cmd::TorrentFiles => {
@@ -8144,6 +8200,8 @@ impl App {
                         // i18n: right-click → Torrent: ask the torrent's trackers for peers again now
                         I("Reannounce", Cmd::TorrentReannounce, !busy && going, false),
                         I("Add trackers...", Cmd::TorrentAddTrackers, !busy, false),
+                        // i18n: right-click → Torrent: its trackers edited outright (add and remove)
+                        I("Trackers...", Cmd::TorrentEditTrackers, !busy, false),
                         // i18n: right-click → Torrent: save a copy of its .torrent file
                         I(
                             "Save .torrent file as...",
@@ -10415,6 +10473,7 @@ impl App {
                     watch_folder,
                     watch_auto,
                     extra_trackers,
+                    encryption,
                 }) => {
                     self.torrent_settings = None;
                     // The network: the next torrent session takes it (torrent_tick).
@@ -10435,6 +10494,7 @@ impl App {
                     s.torrent_watch_folder = watch_folder;
                     s.torrent_watch_auto = watch_auto;
                     s.torrent_extra_trackers = extra_trackers;
+                    s.torrent_encryption = encryption;
                     if share
                         && share == self.settings.torrent_keep_sharing
                         && before != self.settings.sharing_limits()
@@ -10514,6 +10574,17 @@ impl App {
                     let id = d.id;
                     self.add_trackers = None;
                     self.torrent_act(id, crate::torrents::Act::AddTrackers(list));
+                }
+            }
+        }
+        if let Some(d) = &mut self.edit_trackers {
+            match d.show(ctx) {
+                Outcome::Open => {}
+                Outcome::Closed => self.edit_trackers = None,
+                Outcome::Done(list) => {
+                    let id = d.id;
+                    self.edit_trackers = None;
+                    self.torrent_act(id, crate::torrents::Act::EditTrackers(list));
                 }
             }
         }

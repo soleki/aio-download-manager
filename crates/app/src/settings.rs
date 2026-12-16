@@ -58,9 +58,12 @@ impl DebridAccount {
     }
 }
 
-/// A `true` default for a field a settings file from before doesn't have.
 fn default_true() -> bool {
     true
+}
+
+fn default_one() -> u8 {
+    1
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -301,6 +304,10 @@ pub struct Settings {
     /// Torrent settings: the person's own trackers for new public torrents (#1959), one
     /// address a line.
     pub torrent_extra_trackers: String,
+    /// Torrent settings → Encryption (#2654): protocol encryption (MSE/PE) for peer
+    /// connections: 0 off, 1 prefer, 2 require. Prefer.
+    #[serde(default = "default_one")]
+    pub torrent_encryption: u8,
     /// Help: look for a newer release once a week (D-020; its switch is in Check for updates:
     /// Options → General has no free row in IDM's layout).
     pub update_check: bool,
@@ -505,6 +512,7 @@ impl Default for Settings {
             torrent_watch_folder: String::new(),
             torrent_watch_auto: false,
             torrent_extra_trackers: String::new(),
+            torrent_encryption: 1,
             update_check: true,
             update_checked: 0,
             custom_categories: Vec::new(),
@@ -695,6 +703,11 @@ impl Settings {
             blocklist,
             // The chosen network adapter (#35, #143); the session takes it again when it starts.
             bind: crate::torrents::route_bind(&own_route()).ok().flatten(),
+            encryption: match self.torrent_encryption {
+                0 => aio_torrent::Encryption::Disabled,
+                2 => aio_torrent::Encryption::Require,
+                _ => aio_torrent::Encryption::Prefer,
+            },
             extra_trackers: self
                 .torrent_extra_trackers
                 .lines()
@@ -803,6 +816,10 @@ impl Settings {
     /// Connections for a download from `url`: a server exception (Options → Connection), else
     /// the default; never more than `connection_limit` (a hand-edited file can hold anything).
     pub fn connections_for(&self, url: &url::Url) -> u32 {
+        // A site rule's connections (#1778) above the Exceptions list's.
+        if let Some(n) = aio_ipc::siterules::applied(&self.site_rules, url).connections {
+            return n.clamp(1, self.connection_limit());
+        }
         let host = url.host_str().unwrap_or("").to_ascii_lowercase();
         self.conn_exceptions
             .iter()
