@@ -4146,60 +4146,94 @@ function pageClips() {
       return null;
     }
   };
+  // A lazy loader's data-src is the picture before it loads; a data: placeholder isn't.
+  const srcOf = (im) =>
+    [im.currentSrc, im.src, im.getAttribute?.("data-src")].find((s) => web(s || "")) || "";
+  const pickImg = (imgs) => {
+    let best = null;
+    let bestScore = -1;
+    for (const im of imgs) {
+      const s = srcOf(im);
+      // Never an avatar, never the game's box art beside the card.
+      if (!s || /jtv_user_pictures|ttv-boxart/i.test(s)) continue;
+      const w = im.getBoundingClientRect?.().width || im.clientWidth || im.naturalWidth || 0;
+      const score = w + (/ttvnw|preview-\d|clip|thumb/i.test(s) ? 1000 : 0);
+      if (score > bestScore) {
+        bestScore = score;
+        best = im;
+      }
+    }
+    return best;
+  };
+  const durationIn = (scope) => {
+    const m = /\b(?:\d{1,3}:)?\d{1,2}:\d{2}\b/.exec((scope && scope.innerText) || "");
+    return m ? m[0] : "";
+  };
   const found = new Map();
   for (const a of document.querySelectorAll("a[href]")) {
     const url = clipPath(a.getAttribute("href") || a.href);
-    if (!url || found.has(url)) continue;
-    // The card around the link (its length lives there), a few levels up.
-    let card = a;
-    for (let i = 0; i < 4 && card && card.parentElement; i++) {
-      card = card.parentElement;
-      if (card.querySelector && card.querySelector("img")) break;
+    if (!url) continue;
+    // The clip's row: a card links twice to the clip (its thumbnail and its title), so
+    // the row is the ancestor holding both. Either link alone sees only half the card
+    // (the title link has no image; the thumbnail link has no heading).
+    let row = a;
+    for (let i = 0; i < 8 && row.parentElement; i++) {
+      row = row.parentElement;
+      if (row.tagName === "ARTICLE") break;
+      if (row.querySelectorAll && [...row.querySelectorAll("a[href]")].filter((x) => clipPath(x.getAttribute("href") || x.href) === url).length >= 2) break;
     }
-    // The thumbnail: the link's own image first (a card's thumbnail is its link; the
-    // channel's avatar sits in another link beside it, and a loaded avatar must never
-    // beat a lazy thumbnail), else the card's images outside any other link. An
-    // avatar's address (a jtv_user_pictures image) never counts, and a lazy loader's
-    // data-src is the picture before it loads.
-    const srcOf = (im) =>
-      [im.currentSrc, im.src, im.getAttribute?.("data-src")].find((s) => /^https?:/i.test(s || "")) || "";
-    const pick = (imgs) => {
-      let best = null;
-      let bestScore = -1;
-      for (const im of imgs) {
-        const s = srcOf(im);
-        if (!s || /jtv_user_pictures/i.test(s)) continue;
-        const w = im.getBoundingClientRect?.().width || im.clientWidth || im.naturalWidth || 0;
-        const score = w + (/ttvnw|preview-\d|clip/i.test(s) ? 1000 : 0);
-        if (score > bestScore) {
-          bestScore = score;
-          best = im;
-        }
+    const anchors = row.querySelectorAll
+      ? [...row.querySelectorAll("a[href]")].filter((x) => clipPath(x.getAttribute("href") || x.href) === url)
+      : [a];
+    if (!anchors.includes(a)) anchors.push(a);
+    // The thumbnail: an image inside one of the clip's own links (the thumbnail link's).
+    let img = null;
+    for (const x of anchors) {
+      img = pickImg(x.querySelectorAll ? [...x.querySelectorAll("img")] : []);
+      if (img) break;
+    }
+    if (!img && row.querySelectorAll) {
+      const own = [...row.querySelectorAll("img")].filter((im) => !im.closest?.("a") || anchors.includes(im.closest("a")));
+      img = pickImg(own);
+    }
+    // The title: the heading in the card's title link, else the thumbnail's alt text,
+    // else a link's label.
+    let title = "";
+    for (const x of anchors) {
+      const h = x.querySelector?.("h1, h2, h3, h4, h5, h6");
+      if (h) {
+        title = h.getAttribute?.("title") || h.innerText || "";
+        if (title.trim()) break;
       }
-      return best;
-    };
-    let img = pick(a.querySelectorAll ? [...a.querySelectorAll("img")] : []);
-    if (!img && card && card.querySelectorAll) {
-      const own = [...card.querySelectorAll("img")].filter((im) => !im.closest?.("a") || im.closest("a") === a);
-      img = pick(own);
     }
-    const src = img ? srcOf(img) : "";
-    const title =
-      (img && (img.alt || img.getAttribute?.("alt"))) ||
-      a.getAttribute("aria-label") ||
-      a.title ||
-      (img && img.title) ||
-      "";
+    if (!title.trim()) {
+      title =
+        a.getAttribute("aria-label") ||
+        (img && (img.alt || img.getAttribute?.("alt"))) ||
+        a.title ||
+        (anchors[0] && anchors[0].innerText) ||
+        "";
+    }
+    // The length: the badge on the thumbnail (its link's text), else the row's.
     let duration = "";
-    const text = card && card.innerText ? card.innerText : "";
-    const m = /\b(?:\d{1,3}:)?\d{1,2}:\d{2}\b/.exec(text);
-    if (m) duration = m[0];
-    found.set(url, {
+    for (const x of anchors) {
+      duration = durationIn(x);
+      if (duration) break;
+    }
+    if (!duration) duration = durationIn(row);
+    const entry = {
       url,
       title: String(title || "").trim().slice(0, 300),
-      thumb: web(src) ? src : "",
+      thumb: img ? srcOf(img) : "",
       duration,
-    });
+    };
+    const was = found.get(url);
+    if (!was) found.set(url, entry);
+    else {
+      if (!was.title && entry.title) was.title = entry.title;
+      if (!was.thumb && entry.thumb) was.thumb = entry.thumb;
+      if (!was.duration && entry.duration) was.duration = entry.duration;
+    }
     if (found.size >= 200) break;
   }
   return [...found.values()];

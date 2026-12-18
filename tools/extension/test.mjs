@@ -7735,27 +7735,35 @@ const until = async (what, ms, check) => {
   const el = (tagName, attrs = {}, more = {}) => ({ tagName, getAttribute: (n) => (n in attrs ? attrs[n] : null), ...more });
   const img = (src, alt, naturalWidth = 640) =>
     el("IMG", alt ? { alt } : {}, { naturalWidth, currentSrc: src, src });
-  // A clip card: the link with its lazy thumbnail inside it (not loaded yet: a data:
-  // placeholder showing, the real address in data-src), the channel's loaded avatar
-  // beside it (bigger than the thumbnail shows, and no thumbnail at all).
+  // A clip card as Twitch lays one out: a title link first (its heading, no image),
+  // then the thumbnail link (its lazy image inside: a data: placeholder showing, the
+  // real address in data-src), with the channel's loaded avatar and the game's box art
+  // beside them — neither is the thumbnail, however loaded.
+  const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
   const card = (href, title, thumb, dur) => {
-    const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
     const pic = el("IMG", { alt: title, "data-src": thumb }, { naturalWidth: 0, currentSrc: PIXEL, src: PIXEL });
-    const avatar = el("IMG", {}, { naturalWidth: 2000, currentSrc: "https://static-cdn.jtvnw.net/jtv_user_pictures/x-profile_image-70x70.png", src: "https://static-cdn.jtvnw.net/jtv_user_pictures/x-profile_image-70x70.png" });
-    const a = el("A", { href }, { href, title: "", querySelectorAll: (q) => (q === "img" ? [pic] : []) });
-    const body = el("DIV", {}, { innerText: `${title} ${dur} views`, querySelectorAll: (q) => (q === "img" ? [avatar, pic] : []), querySelector: (q) => (q === "img" ? avatar : null) });
-    a.parentElement = body;
-    body.parentElement = el("DIV");
-    return a;
+    const heading = el("H4", { title }, { innerText: title });
+    const titleA = el("A", { href }, { href, title: "", querySelector: (q) => (q.includes("h4") ? heading : null), querySelectorAll: () => [], innerText: title });
+    const thumbA = el("A", { href }, { href, title: "", querySelector: () => null, querySelectorAll: (q) => (q === "img" ? [pic] : []), innerText: dur });
+    const avatar = el("IMG", {}, { naturalWidth: true ? 2000 : 0, currentSrc: "https://static-cdn.jtvnw.net/jtv_user_pictures/x-profile_image-70x70.png", src: "https://static-cdn.jtvnw.net/jtv_user_pictures/x-profile_image-70x70.png", closest: () => chanA });
+    const boxart = el("IMG", { alt: "A game" }, { naturalWidth: 52, currentSrc: "https://static-cdn.jtvnw.net/ttv-boxart/1_IGDB-52x72.jpg", src: "https://static-cdn.jtvnw.net/ttv-boxart/1_IGDB-52x72.jpg", closest: () => chanA });
+    const chanA = el("A", { href: "/someone" }, { href: "https://www.twitch.tv/someone" });
+    const row = el("ARTICLE", {}, {
+      innerText: `${title}\n0:24\nsomeone`,
+      querySelectorAll: (q) => (q === "img" ? [avatar, boxart, pic] : q === "a[href]" ? [titleA, thumbA, chanA] : []),
+    });
+    titleA.parentElement = row;
+    thumbA.parentElement = row;
+    return [titleA, thumbA];
   };
   const anchors = [
-    card("/someone/clip/AbundantClip-abc?tt_content=1", "First clip", "https://static-cdn.jtvnw.net/thumb1.jpg", "0:37"),
-    card("https://www.twitch.tv/someone/clip/BrightClip-2", "Second clip", "https://static-cdn.jtvnw.net/thumb2.jpg", "1:05"),
-    // The same clip again (a second card, or a hover preview's link): once.
-    el("A", { href: "https://www.twitch.tv/someone/clip/AbundantClip-abc" }, { href: "https://www.twitch.tv/someone/clip/AbundantClip-abc", parentElement: el("DIV", {}, { innerText: "", querySelectorAll: () => [], querySelector: () => null }) }),
+    ...card("/someone/clip/AbundantClip-abc?tt_content=1", "First clip", "https://static-cdn.jtvnw.net/thumb1.jpg", "0:37"),
+    ...card("https://www.twitch.tv/someone/clip/BrightClip-2", "Second clip", "https://static-cdn.jtvnw.net/thumb2.jpg", "1:05"),
+    // The same clip again (a second card): once.
+    ...card("https://www.twitch.tv/someone/clip/AbundantClip-abc", "First clip", "https://static-cdn.jtvnw.net/thumb1.jpg", "0:37"),
     el("A", { href: "https://www.twitch.tv/someone/videos/123" }, { href: "https://www.twitch.tv/someone/videos/123" }),
     el("A", { href: "https://example.com/someone/clip/Nope-1" }, { href: "https://example.com/someone/clip/Nope-1" }),
-    el("A", { href: "https://clips.twitch.tv/CalmClip" }, { href: "https://clips.twitch.tv/CalmClip", parentElement: el("DIV", {}, { innerText: "0:12", querySelectorAll: () => [], querySelector: () => null }) }),
+    el("A", { href: "https://clips.twitch.tv/CalmClip" }, { href: "https://clips.twitch.tv/CalmClip", parentElement: el("ARTICLE", {}, { innerText: "0:12", querySelectorAll: (q) => (q === "a[href]" ? [] : []) }) }),
   ];
   ctx.document = { baseURI: "https://www.twitch.tv/someone/clips", querySelectorAll: (q) => (q === "a[href]" ? anchors : []) };
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.pageClips())), [
