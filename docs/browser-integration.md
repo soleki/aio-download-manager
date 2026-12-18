@@ -164,8 +164,9 @@ browser closes.
 On a Twitch channel's clips page (`twitch.tv/<channel>/clips`), the same tab offers **Twitch
 clips**: the clips that page lists, with their thumbnails, titles and lengths. **Send clips to
 AIO** opens AIO's **Twitch clips** window, where each clip shows with its thumbnail: tick the
-ones you want and **Download** adds them as videos (the best quality the clip has). Scroll the
-Twitch page to load more clips first; only the ones loaded are offered.
+ones you want, choose a **Quality** (the best there is, or at or under 1080p, 720p, 480p or
+360p; a clip with nothing that low takes its best) and **Download** adds them as videos.
+Scroll the Twitch page to load more clips first; only the ones loaded are offered.
 
 ## Right-click: Download with AIO Download Manager
 

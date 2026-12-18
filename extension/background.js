@@ -4150,20 +4150,40 @@ function pageClips() {
   for (const a of document.querySelectorAll("a[href]")) {
     const url = clipPath(a.getAttribute("href") || a.href);
     if (!url || found.has(url)) continue;
-    // The card around the link (its thumbnail and length live there), a few levels up.
+    // The card around the link (its length lives there), a few levels up.
     let card = a;
     for (let i = 0; i < 4 && card && card.parentElement; i++) {
       card = card.parentElement;
       if (card.querySelector && card.querySelector("img")) break;
     }
-    const imgs = card && card.querySelectorAll ? [...card.querySelectorAll("img")] : [];
-    // The thumbnail: the card's largest shown image (a channel avatar is smaller).
-    let img = null;
-    for (const im of imgs) {
-      const w = im.naturalWidth || 0;
-      if (!img || w > (img.naturalWidth || 0)) img = im;
+    // The thumbnail: the link's own image first (a card's thumbnail is its link; the
+    // channel's avatar sits in another link beside it, and a loaded avatar must never
+    // beat a lazy thumbnail), else the card's images outside any other link. An
+    // avatar's address (a jtv_user_pictures image) never counts, and a lazy loader's
+    // data-src is the picture before it loads.
+    const srcOf = (im) =>
+      [im.currentSrc, im.src, im.getAttribute?.("data-src")].find((s) => /^https?:/i.test(s || "")) || "";
+    const pick = (imgs) => {
+      let best = null;
+      let bestScore = -1;
+      for (const im of imgs) {
+        const s = srcOf(im);
+        if (!s || /jtv_user_pictures/i.test(s)) continue;
+        const w = im.getBoundingClientRect?.().width || im.clientWidth || im.naturalWidth || 0;
+        const score = w + (/ttvnw|preview-\d|clip/i.test(s) ? 1000 : 0);
+        if (score > bestScore) {
+          bestScore = score;
+          best = im;
+        }
+      }
+      return best;
+    };
+    let img = pick(a.querySelectorAll ? [...a.querySelectorAll("img")] : []);
+    if (!img && card && card.querySelectorAll) {
+      const own = [...card.querySelectorAll("img")].filter((im) => !im.closest?.("a") || im.closest("a") === a);
+      img = pick(own);
     }
-    const src = img ? img.currentSrc || img.src || "" : "";
+    const src = img ? srcOf(img) : "";
     const title =
       (img && (img.alt || img.getAttribute?.("alt"))) ||
       a.getAttribute("aria-label") ||

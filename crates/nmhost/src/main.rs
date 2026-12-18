@@ -261,6 +261,11 @@ fn clip_thumb(raw: Option<&str>) -> Option<String> {
     if u.scheme() != "https" {
         return None;
     }
+    // A channel avatar (a jtv_user_pictures image) is never a clip's thumbnail, however
+    // the page mixed them up.
+    if raw.to_ascii_lowercase().contains("jtv_user_pictures") {
+        return None;
+    }
     let host = u.host_str().unwrap_or("").to_ascii_lowercase();
     if host == "twitch.tv"
         || host.ends_with(".twitch.tv")
@@ -1911,6 +1916,12 @@ mod tests {
                 None,
                 Some("https://example.com/thumb.jpg"),
             ),
+            // An avatar as the "thumbnail": dropped, the clip kept.
+            clip(
+                "https://www.twitch.tv/someone/clip/Calm-3",
+                None,
+                Some("https://static-cdn.jtvnw.net/jtv_user_pictures/abc-profile_image-70x70.png"),
+            ),
         ]);
         assert_eq!(
             got,
@@ -1929,6 +1940,12 @@ mod tests {
                 },
                 aio_ipc::TwitchClip {
                     url: "https://www.twitch.tv/someone/clip/Bright-2".into(),
+                    title: None,
+                    thumb: None,
+                    duration: Some("0:37".into()),
+                },
+                aio_ipc::TwitchClip {
+                    url: "https://www.twitch.tv/someone/clip/Calm-3".into(),
                     title: None,
                     thumb: None,
                     duration: Some("0:37".into()),

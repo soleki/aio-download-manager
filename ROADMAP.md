@@ -323,8 +323,10 @@ Everything below ships together, in version 0.5.0.
   "~"), as yt-dlp reckons a variant's filesize from its bitrate
 - ✅ Twitch clips: on a channel's clips page, the popup's This page tab offers its clips
   (their addresses, titles, thumbnails and lengths, as the page lists them); AIO's Twitch
-  clips window shows each with its thumbnail to tick, and Download adds them as videos
-  (best quality, the page as referrer)
+  clips window shows each with its thumbnail to tick and a quality to download them at
+  (the best there is, or at or under 1080p/720p/480p/360p, remembered; a clip with
+  nothing that low takes its best), and Download adds them as videos (the page as
+  referrer)
 - ✅ Video pack: Embed/Split chapters in Download video (remembered between videos);
   a JavaScript runtime for yt-dlp (the person's choice, the computer's Deno/Node/QuickJS/Bun
   new enough and still supported, else AIO's own Node.js installed checked from nodejs.org,

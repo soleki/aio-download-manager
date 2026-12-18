@@ -21,6 +21,23 @@ const THUMB_MAX: usize = 1 << 20;
 const THUMB_W: f32 = 96.0;
 const THUMB_H: f32 = 54.0;
 
+/// The window's qualities: a label (through i18n at the chooser) and yt-dlp's format
+/// selector for it (the best at or under that height, picture and sound together; a
+/// clip with nothing that low — Twitch's older clips are a single 720p file — falls
+/// back to the best there is rather than failing).
+const QUALITIES: [(&str, &str); 5] = [
+    ("Best", "bv*+ba/b"),
+    ("1080p", "bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b"),
+    ("720p", "bv*[height<=720]+ba/b[height<=720]/bv*+ba/b"),
+    ("480p", "bv*[height<=480]+ba/b[height<=480]/bv*+ba/b"),
+    ("360p", "bv*[height<=360]+ba/b[height<=360]/bv*+ba/b"),
+];
+
+/// Quality `index`'s selector (out of range: the best there is).
+pub fn selector_of(index: usize) -> &'static str {
+    QUALITIES.get(index).map(|q| q.1).unwrap_or(QUALITIES[0].1)
+}
+
 /// One clip in the window: its entry, ticked or not, its thumbnail once fetched and decoded.
 struct Row {
     clip: aio_ipc::TwitchClip,
@@ -43,6 +60,8 @@ pub struct ClipsDialog {
     fetch_done: Arc<AtomicBool>,
     /// The browser's request context (referrer, cookies): each clip's download carries it.
     context: aio_ipc::Command,
+    /// The chosen quality's place in [`QUALITIES`] (remembered in settings).
+    quality: usize,
     client: [f32; 2],
 }
 
@@ -50,6 +69,7 @@ impl ClipsDialog {
     pub fn new(
         clips: Vec<aio_ipc::TwitchClip>,
         context: &aio_ipc::Command,
+        quality: usize,
         rt: &tokio::runtime::Handle,
         ctx: &egui::Context,
     ) -> Self {
@@ -115,6 +135,7 @@ impl ClipsDialog {
             fetched,
             fetch_done,
             context: context.clone(),
+            quality: quality.min(QUALITIES.len() - 1),
             client: [660.0, 540.0],
         }
     }
@@ -146,7 +167,7 @@ impl ClipsDialog {
     pub fn show(
         &mut self,
         ctx: &egui::Context,
-    ) -> Outcome<(Vec<aio_ipc::TwitchClip>, aio_ipc::Command)> {
+    ) -> Outcome<(Vec<aio_ipc::TwitchClip>, aio_ipc::Command, usize)> {
         self.take_thumbs(ctx);
         if self.busy() {
             ctx.request_repaint_after(std::time::Duration::from_millis(250));
@@ -163,7 +184,7 @@ impl ClipsDialog {
         ) {
             Outcome::Open => Outcome::Open,
             Outcome::Closed => Outcome::Closed,
-            Outcome::Done(clips) => Outcome::Done((clips, self.context.clone())),
+            Outcome::Done(clips) => Outcome::Done((clips, self.context.clone(), self.quality)),
         }
     }
 
@@ -173,7 +194,7 @@ impl ClipsDialog {
         self.client = [w, h];
         let right = w - 11.0;
         let buttons_y = h - 30.0;
-        let list_y = 44.0;
+        let list_y = 74.0;
         let list_h = (buttons_y - 8.0 - list_y).max(80.0);
         let p = ui.painter().clone();
 
@@ -212,6 +233,31 @@ impl ClipsDialog {
                 row.checked = false;
             }
         }
+
+        // The quality they download at (all of them alike): the best there is, or at
+        // or under a height. Remembered for the next visit (settings.twitch_quality).
+        text(
+            &p,
+            o.x + 11.0,
+            o.y + 50.0,
+            // i18n: label before the quality chooser in the Twitch clips window
+            crate::i18n::t("Quality:"),
+            winui::LIGHT_TEXT(),
+        );
+        let quality_rect = Rect::from_min_size(o + vec2(64.0, 40.0), vec2(150.0, 24.0));
+        let mut quality_ui = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(quality_rect)
+                .id_salt("twitch-quality-box"),
+        );
+        egui::ComboBox::from_id_salt("twitch-quality")
+            .selected_text(crate::i18n::t(QUALITIES[self.quality].0))
+            .show_ui(&mut quality_ui, |ui| {
+                for (i, (label, _)) in QUALITIES.iter().enumerate() {
+                    // i18n: a Twitch clips quality (Best, or a height like 720p)
+                    ui.selectable_value(&mut self.quality, i, crate::i18n::t(label));
+                }
+            });
 
         // The clips: tick box, thumbnail, title (and channel and length under it), scrolled.
         let list_rect = Rect::from_min_size(o + vec2(11.0, list_y), vec2(w - 22.0, list_h));
@@ -428,6 +474,28 @@ mod tests {
             .unwrap();
         assert!(thumb_texture(&ctx, 1, &png).is_some());
         assert!(thumb_texture(&ctx, 2, b"not a picture").is_none());
+    }
+
+    #[test]
+    fn qualities_are_the_best_at_or_under_their_height() {
+        assert_eq!(selector_of(0), "bv*+ba/b");
+        assert_eq!(
+            selector_of(1),
+            "bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b"
+        );
+        assert_eq!(
+            selector_of(2),
+            "bv*[height<=720]+ba/b[height<=720]/bv*+ba/b"
+        );
+        assert_eq!(
+            selector_of(3),
+            "bv*[height<=480]+ba/b[height<=480]/bv*+ba/b"
+        );
+        assert_eq!(
+            selector_of(4),
+            "bv*[height<=360]+ba/b[height<=360]/bv*+ba/b"
+        );
+        assert_eq!(selector_of(99), "bv*+ba/b", "out of range: the best");
     }
 
     #[test]

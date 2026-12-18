@@ -2661,6 +2661,9 @@
 #. what a screen reader calls the list of a video's formats (1080p, 720p, audio only…)
 #. label before the quality chosen for all of a playlist's videos
 	Quality	Quality
+#. text in clipsdlg.rs
+#. label before the quality chooser in the Twitch clips window
+	Quality:	Quality:
 #. text in the Scheduler window
 #. the name proposed for a new queue; {n} = its number
 #. {n} = a number (keep the braces as they are)

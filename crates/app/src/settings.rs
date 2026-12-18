@@ -329,6 +329,9 @@ pub struct Settings {
     pub video_chapters: bool,
     /// Download video: save one file per chapter instead of one file. Off.
     pub video_split_chapters: bool,
+    /// The Twitch clips window's last chosen quality (an index into its qualities:
+    /// 0 is the best there is). Remembered between visits.
+    pub twitch_quality: usize,
     /// Keep AIO's own helpers (yt-dlp, gallery-dl, ffmpeg, Node.js) up to date, checking
     /// in the background (#1544). On.
     #[serde(default = "default_true")]
@@ -522,6 +525,7 @@ impl Default for Settings {
             video_subs: Default::default(),
             video_chapters: true,
             video_split_chapters: false,
+            twitch_quality: 0,
             helpers_autoupdate: true,
             retry_failed: 0,
             site_rules: Vec::new(),

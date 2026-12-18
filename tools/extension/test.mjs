@@ -7735,12 +7735,15 @@ const until = async (what, ms, check) => {
   const el = (tagName, attrs = {}, more = {}) => ({ tagName, getAttribute: (n) => (n in attrs ? attrs[n] : null), ...more });
   const img = (src, alt, naturalWidth = 640) =>
     el("IMG", alt ? { alt } : {}, { naturalWidth, currentSrc: src, src });
-  // A clip card: the link, its thumbnail and a smaller avatar, the length badge's text.
+  // A clip card: the link with its lazy thumbnail inside it (not loaded yet: a data:
+  // placeholder showing, the real address in data-src), the channel's loaded avatar
+  // beside it (bigger than the thumbnail shows, and no thumbnail at all).
   const card = (href, title, thumb, dur) => {
-    const a = el("A", { href }, { href, title: "" });
-    const avatar = img("https://static-cdn.jtvnw.net/avatar.jpg", "", 48);
-    const pic = img(thumb, title);
-    const body = el("DIV", {}, { innerText: `${title} ${dur} views`, querySelectorAll: (q) => (q === "img" ? [avatar, pic] : []), querySelector: (q) => (q === "img" ? pic : null) });
+    const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+    const pic = el("IMG", { alt: title, "data-src": thumb }, { naturalWidth: 0, currentSrc: PIXEL, src: PIXEL });
+    const avatar = el("IMG", {}, { naturalWidth: 2000, currentSrc: "https://static-cdn.jtvnw.net/jtv_user_pictures/x-profile_image-70x70.png", src: "https://static-cdn.jtvnw.net/jtv_user_pictures/x-profile_image-70x70.png" });
+    const a = el("A", { href }, { href, title: "", querySelectorAll: (q) => (q === "img" ? [pic] : []) });
+    const body = el("DIV", {}, { innerText: `${title} ${dur} views`, querySelectorAll: (q) => (q === "img" ? [avatar, pic] : []), querySelector: (q) => (q === "img" ? avatar : null) });
     a.parentElement = body;
     body.parentElement = el("DIV");
     return a;

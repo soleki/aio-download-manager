@@ -2856,6 +2856,7 @@ impl App {
             self.clips_dlg = Some(crate::clipsdlg::ClipsDialog::new(
                 cmd.twitch_clips.clone(),
                 &cmd,
+                self.settings.twitch_quality,
                 &self.rt,
                 ctx,
             ));
@@ -4871,7 +4872,18 @@ impl App {
 
     /// The Twitch clips window's Download: each ticked clip a video download (yt-dlp's
     /// best for it), with the browser's context (the clips page as referrer, its cookies).
-    fn add_twitch_clips(&mut self, clips: Vec<aio_ipc::TwitchClip>, context: ipc::Command) {
+    fn add_twitch_clips(
+        &mut self,
+        clips: Vec<aio_ipc::TwitchClip>,
+        context: ipc::Command,
+        quality: usize,
+    ) {
+        // The window's quality, remembered for its next visit.
+        if self.settings.twitch_quality != quality {
+            self.settings.twitch_quality = quality;
+            self.dirty = true;
+        }
+        let selector = crate::clipsdlg::selector_of(quality).to_owned();
         let folder = self.settings.category_dir(Category::Video, &self.downloads);
         let start_now = !self.settings.only_add_to_queue;
         let mut added = 0;
@@ -4894,8 +4906,8 @@ impl App {
             let dest = aio_engine::naming::destination(&folder, &name);
             self.add_video(crate::videodlg::VideoAdd {
                 page,
-                // The best the site has, picture and sound (yt-dlp's own reckoning).
-                selector: "bv*+ba/b".into(),
+                // The window's quality (the best there is, or at or under its height).
+                selector: selector.clone(),
                 dest,
                 size: None,
                 start_now,
@@ -10745,9 +10757,9 @@ impl App {
             match d.show(ctx) {
                 Outcome::Open => {}
                 Outcome::Closed => self.clips_dlg = None,
-                Outcome::Done((clips, context)) => {
+                Outcome::Done((clips, context, quality)) => {
                     self.clips_dlg = None;
-                    self.add_twitch_clips(clips, context);
+                    self.add_twitch_clips(clips, context, quality);
                 }
             }
         }
