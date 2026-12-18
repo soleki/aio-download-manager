@@ -5,6 +5,19 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-18
+
+This fork's first numbered release: everything built on 0.5.2 since, in batches.
+
+### Added
+
+- **Link Grabber pack**: a resizable window that remembers its size, multi-select (Ctrl/Shift/Ctrl+A, Space, check boxes together), magnets and `.torrent` links opening their Add torrent dialogs in turn, a remembered queue, a Batch tab, and bare page or folder addresses (http index, FTP folder, Google Drive folder) expanded to their links, one level deep. A page's links past one message arrive in parts and open as one list (20,000 links verified).
+- **Video pack**: the browser button's quality menu (look up, pick a quality with its size — streams estimated from bitrate × duration — download it or confirm it in Download video; external subtitle tracks the browser captured download beside it); chapters in Download video (embed or split, remembered); a JavaScript runtime for yt-dlp (your Deno/Node/QuickJS/Bun, else AIO's own Node.js installed checked from nodejs.org); helper auto-update with Update and Go back in Helpers; a single stream downloaded by AIO's engine into yt-dlp's file first.
+- **Browser connection pack**: a site that refuses AIO rests (its queued downloads wait their turn), look-ups rotate their User-Agent on refusal, Options → Connection → Site rules (per-site User-Agent, browser-like asking, connections, headers, proxy), automatic retry for manual *and* queued downloads, and mirrors (other addresses of the same file, switched to on failure with the resume kept).
+- **Torrents pack**: file search by name, pattern or regex; Save .torrent file as...; a share limit of its own per torrent; your own trackers for new public torrents (with a public-list fetch) and editing a torrent's trackers outright; a watched folder; protocol encryption; web seeds listed under Peers; a peerless torrent no longer holds its queue's place.
+- **Twitch clips**: on a channel's clips page the popup's This page tab sends that page's clips (thumbnails, titles, lengths) to AIO's Twitch clips window to tick and download at a chosen quality; the toolbar's **Add Twitch clips** does the same by channel name, with no browser open (Load more for the next page).
+- The browser popup's **Downloads** tab lists recent downloads with their actions, and **Find images** sends a page's pictures (filtered) to Link grabber, beside the quick Pictures button.
+
 ### Changed
 
 - **AIO fork: English is the default language.** A fresh install starts in English (the first-run language picker preselects English too) instead of following Windows' display language; View → Language still offers every language, including "Windows' language".
