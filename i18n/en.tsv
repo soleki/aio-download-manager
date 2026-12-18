@@ -263,6 +263,9 @@
 #. button in the Add torrent window
 #. Torrent settings button: fetch a public list of trackers and add them below
 	Add trackers from a public list	Add trackers from a public list
+#. window title in clipsdlg.rs
+#. title of the Add Twitch clips window (toolbar, beside Add Telegram)
+	Add Twitch clips	Add Twitch clips
 #. text in playlistdlg.rs
 #. asked before a playlist adds many downloads at once; {n} is how many
 #. {n} = a number (keep the braces as they are)
@@ -1177,6 +1180,8 @@
 #. text in the Add torrent window
 #. Add trackers: OK with an empty box
 	Enter a tracker's address, one a line	Enter a tracker's address, one a line
+#. text in clipsdlg.rs
+	Enter a Twitch username, or a channel or clips link.	Enter a Twitch username, or a channel or clips link.
 #. window title in a dialog box
 	Enter new address to download	Enter new address to download
 #. window title in the Scheduler window
@@ -1883,12 +1888,19 @@
 #. message or event log entry in the main window
 #. Link grabber: {page} is where expanded links came from (a page address pasted in)
 	Links from {page}	Links from {page}
+#. text in clipsdlg.rs
+#. button in Add Twitch clips: list the channel's clips
+	List clips	List clips
 #. text in playlistdlg.rs
 #. button in Download video: go on listing a playlist from where it stopped
 	List the rest	List the rest
 #. text in the Options window
 #. Options → Remote: label before the choice of the address AIO listens on
 	Listen on:	Listen on:
+#. text in clipsdlg.rs
+#. shown in Add Twitch clips while the channel's clips are listed
+#. the trailing ... means it is still going on: keep it
+	Listing clips...	Listing clips...
 #. text in playlistdlg.rs
 #. in Download video, yt-dlp stopped part-way through a playlist; {n} = how many were listed, {error} = why
 #. {n} = a number; {error} = an error message (keep the braces as they are)
@@ -1907,7 +1919,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Lithuania	Lithuania
-#. text in playlistdlg.rs
+#. text in clipsdlg.rs; text in playlistdlg.rs
+#. button in the Twitch clips window: list the next clips of the channel
 #. button in Download video for a channel: list its next videos
 	Load more	Load more
 #. text in the Add torrent window
@@ -3832,6 +3845,9 @@
 #. a country's name (where a download's server is)
 	Tuvalu	Tuvalu
 #. text in clipsdlg.rs
+#. label of the box in Add Twitch clips: a username or a link
+	Twitch channel	Twitch channel
+#. text in clipsdlg.rs
 #. title of the window listing a Twitch clips page's clips (from the extension)
 	Twitch clips	Twitch clips
 #. text in helpers.rs
@@ -4347,6 +4363,10 @@
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
 	{n} (auto)	{n} (auto)
+#. text in clipsdlg.rs
+#. the Twitch clips window's header for a channel named in the app:
+#. {n} = a number (keep the braces as they are)
+	{n} clips	{n} clips
 #. text in clipsdlg.rs
 #. the Twitch clips window's header: how many clips the page lists
 #. {n} = a number (keep the braces as they are)
@@ -5751,6 +5771,8 @@ toolbar	Add Pictures	Add Pictures
 toolbar	Add Telegram	Add Telegram
 #. toolbar button in the main window
 toolbar	Add Torrent	Add Torrent
+#. toolbar button in the main window
+toolbar	Add Twitch clips	Add Twitch clips
 #. toolbar button in the main window
 toolbar	Add URL	Add URL
 #. toolbar button in the main window

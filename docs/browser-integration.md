@@ -168,6 +168,11 @@ ones you want, choose a **Quality** (the best there is, or at or under 1080p, 72
 360p; a clip with nothing that low takes its best) and **Download** adds them as videos.
 Scroll the Twitch page to load more clips first; only the ones loaded are offered.
 
+No clips page open? The toolbar's **Add Twitch clips** button (beside Add Telegram) asks for a
+channel — a username, a channel link or its clips link — and lists its clips in the same
+window, a page at a time (**Load more** for the next), with no browser involved. It needs
+yt-dlp (Helpers), and lists only public clips.
+
 ## Right-click: Download with AIO Download Manager
 
 Right-click a link, a video, a sound or a picture and choose **Download with AIO Download Manager**. AIO downloads it whatever its type: you asked for it, so the file types list and the excluded sites don't apply here (they only decide which downloads AIO takes over by itself). A video that plays as a stream goes to the **Download video** window with the stream its player loaded (HLS or DASH), as the [button over videos](#the-download-button-over-videos) sends it, with your cookies for the stream's server and the page as the referrer.

@@ -149,6 +149,8 @@ enum Cmd {
     AddTelegram,
     /// Add Pictures (toolbar): a page's pictures into the Link Grabber (sourcedlg.rs).
     AddPictures,
+    /// Add Twitch clips (toolbar): a channel's clips by name, no browser (clipsdlg.rs).
+    AddTwitchClips,
     /// Add torrent → Torrent settings… (sharing after finishing, Windows associations).
     TorrentSettings,
     /// Right-click → Torrent (#39): read every piece again; ask the trackers again; add
@@ -833,6 +835,8 @@ pub struct App {
     pictures_dlg: Option<crate::sourcedlg::PicturesDialog>,
     /// The Twitch clips window (clipsdlg.rs): a clips page's clips, from the popup.
     clips_dlg: Option<crate::clipsdlg::ClipsDialog>,
+    /// Add Twitch clips: a channel named in the app, its clips listed by yt-dlp.
+    twitch_dlg: Option<crate::clipsdlg::TwitchNameDialog>,
     torrent_settings: Option<crate::torrentdlg::TorrentSettings>,
     /// Right-click → Torrent → Add trackers… (#39).
     add_trackers: Option<crate::torrentdlg::AddTrackers>,
@@ -1559,6 +1563,7 @@ impl App {
             telegram_dlg: None,
             pictures_dlg: None,
             clips_dlg: None,
+            twitch_dlg: None,
             torrent_settings: None,
             add_trackers: None,
             share_limit: None,
@@ -2857,6 +2862,7 @@ impl App {
                 cmd.twitch_clips.clone(),
                 &cmd,
                 self.settings.twitch_quality,
+                None,
                 &self.rt,
                 ctx,
             ));
@@ -6995,6 +7001,11 @@ impl App {
                     self.pictures_dlg = Some(crate::sourcedlg::PicturesDialog::new());
                 }
             }
+            Cmd::AddTwitchClips => {
+                if self.twitch_dlg.is_none() {
+                    self.twitch_dlg = Some(crate::clipsdlg::TwitchNameDialog::new());
+                }
+            }
             Cmd::Exit => {
                 self.exiting = true;
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -8775,6 +8786,12 @@ impl App {
             (Icon::AddMega, "Add Mega", true, Cmd::AddMega),
             (Icon::AddTelegram, "Add Telegram", true, Cmd::AddTelegram),
             (Icon::AddPictures, "Add Pictures", true, Cmd::AddPictures),
+            (
+                Icon::AddTwitchClips,
+                "Add Twitch clips",
+                true,
+                Cmd::AddTwitchClips,
+            ),
             // i18n: verb: continue the selected downloads
             (Icon::Resume, "Resume", resumable, Cmd::Resume),
             // i18n: verb: stop the selected downloads
@@ -10754,12 +10771,38 @@ impl App {
             }
         }
         if let Some(d) = &mut self.clips_dlg {
-            match d.show(ctx) {
+            match d.show(ctx, &self.rt) {
                 Outcome::Open => {}
                 Outcome::Closed => self.clips_dlg = None,
                 Outcome::Done((clips, context, quality)) => {
                     self.clips_dlg = None;
                     self.add_twitch_clips(clips, context, quality);
+                }
+            }
+        }
+        if let Some(d) = &mut self.twitch_dlg {
+            match d.show(ctx, &self.rt) {
+                Outcome::Open => {}
+                Outcome::Closed => self.twitch_dlg = None,
+                Outcome::Done((clips, source)) => {
+                    self.twitch_dlg = None;
+                    tracing::info!(
+                        "browser integration: {} Twitch clips listed for a channel by name",
+                        clips.len()
+                    );
+                    let context = ipc::Command {
+                        referer: Some(source.url.clone()),
+                        page_url: Some(source.url.clone()),
+                        ..Default::default()
+                    };
+                    self.clips_dlg = Some(crate::clipsdlg::ClipsDialog::new(
+                        clips,
+                        &context,
+                        self.settings.twitch_quality,
+                        Some(source),
+                        &self.rt,
+                        ctx,
+                    ));
                 }
             }
         }

@@ -4,13 +4,28 @@
 //! referrer and user agent, our own network settings) and decoded here, one texture each.
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use egui::{Pos2, Rect, Ui, vec2};
 
-use crate::dialogs::{Outcome, window_resizable};
+use crate::dialogs::{Outcome, window, window_resizable};
 use crate::winui::{self, ButtonKind, r, text};
+
+/// A fetch's answer slot (here and the name dialog's first page).
+type Slot<T> = Arc<Mutex<Option<T>>>;
+
+/// How many clips one listing page brings (the first page, and each Load more).
+const CLIPS_PAGE: usize = 30;
+
+/// Where more clips come from (a channel named in the app): yt-dlp and the channel's
+/// clips page address. None from the browser popup (its page is already loaded; its
+/// clips are the ones listed, and scrolling there loads more).
+pub struct ClipsSource {
+    pub exe: PathBuf,
+    pub url: String,
+}
 
 /// A user agent for the thumbnail fetches when the browser sent none.
 const THUMB_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 \
@@ -51,17 +66,45 @@ struct Row {
     tried: bool,
 }
 
+/// One clip as a row (title from the page, else its slug; ticked).
+fn row_of(clip: aio_ipc::TwitchClip) -> Row {
+    let (channel, slug) = clip_parts(&clip.url);
+    let shown_title = clip
+        .title
+        .clone()
+        .filter(|t| !t.trim().is_empty())
+        .unwrap_or_else(|| slug.to_owned());
+    Row {
+        clip,
+        shown_title,
+        channel,
+        checked: true,
+        texture: None,
+        tried: false,
+    }
+}
+
 /// The clips window: the clips, their thumbnails in flight, the window's remembered size.
 pub struct ClipsDialog {
     rows: Vec<Row>,
     /// Fetched thumbnails by row, arriving one by one from the fetch task.
     fetched: Arc<Mutex<HashMap<usize, Arc<Vec<u8>>>>>,
-    /// The fetch task is done (rows it couldn't fetch will never land).
-    fetch_done: Arc<AtomicBool>,
+    /// Thumbnails still in flight (each batch counts its own down).
+    pending: Arc<AtomicUsize>,
     /// The browser's request context (referrer, cookies): each clip's download carries it.
     context: aio_ipc::Command,
     /// The chosen quality's place in [`QUALITIES`] (remembered in settings).
     quality: usize,
+    /// Where more clips come from (a channel named in the app); none from the popup.
+    source: Option<ClipsSource>,
+    /// The next listing page's start (clips already asked for, ticked or not).
+    next_start: usize,
+    /// A Load more fetch in flight, and what it last failed with.
+    loading: Option<Slot<Result<Vec<aio_ipc::TwitchClip>, String>>>,
+    load_error: Option<String>,
+    /// The referrer and user agent the thumbnail fetches go out with.
+    thumb_referer: Option<String>,
+    thumb_ua: String,
     client: [f32; 2],
 }
 
@@ -70,79 +113,97 @@ impl ClipsDialog {
         clips: Vec<aio_ipc::TwitchClip>,
         context: &aio_ipc::Command,
         quality: usize,
+        source: Option<ClipsSource>,
         rt: &tokio::runtime::Handle,
         ctx: &egui::Context,
     ) -> Self {
-        let rows: Vec<Row> = clips
-            .into_iter()
-            .map(|clip| {
-                let (channel, slug) = clip_parts(&clip.url);
-                let shown_title = clip
-                    .title
-                    .clone()
-                    .filter(|t| !t.trim().is_empty())
-                    .unwrap_or_else(|| slug.to_owned());
-                Row {
-                    clip,
-                    shown_title,
-                    channel,
-                    checked: true,
-                    texture: None,
-                    tried: false,
-                }
-            })
-            .collect();
-        let fetched: Arc<Mutex<HashMap<usize, Arc<Vec<u8>>>>> = Default::default();
-        let fetch_done = Arc::new(AtomicBool::new(false));
-        // The thumbnails, fetched in the page's order (the window fills in as they land).
-        let wanted: Vec<(usize, String)> = rows
-            .iter()
-            .enumerate()
-            .filter_map(|(i, r)| r.clip.thumb.clone().map(|u| (i, u)))
-            .collect();
-        let any_thumbs = !wanted.is_empty();
-        if any_thumbs {
-            let (out, ctx2, done) = (fetched.clone(), ctx.clone(), fetch_done.clone());
-            let (referer, ua) = (
-                context
-                    .referer
-                    .clone()
-                    .filter(|s| !s.trim().is_empty())
-                    .or_else(|| context.page_url.clone()),
-                context
-                    .user_agent
-                    .clone()
-                    .filter(|s| !s.trim().is_empty())
-                    .unwrap_or_else(|| THUMB_UA.into()),
-            );
-            let net = crate::settings::own_net();
-            rt.spawn(async move {
-                for (i, url) in wanted {
-                    if let Ok(bytes) = fetch_thumb(&url, referer.as_deref(), &ua, &net).await {
-                        out.lock().unwrap().insert(i, Arc::new(bytes));
-                        ctx2.request_repaint();
-                    }
-                }
-                done.store(true, Ordering::Relaxed);
-                ctx2.request_repaint();
-            });
-        }
-        if !any_thumbs {
-            fetch_done.store(true, Ordering::Relaxed);
-        }
-        ClipsDialog {
+        let loaded = clips.len();
+        let rows: Vec<Row> = clips.into_iter().map(row_of).collect();
+        let dlg = ClipsDialog {
             rows,
-            fetched,
-            fetch_done,
+            fetched: Default::default(),
+            pending: Arc::new(AtomicUsize::new(0)),
             context: context.clone(),
             quality: quality.min(QUALITIES.len() - 1),
+            source,
+            next_start: loaded,
+            loading: None,
+            load_error: None,
+            thumb_referer: context
+                .referer
+                .clone()
+                .filter(|s| !s.trim().is_empty())
+                .or_else(|| context.page_url.clone()),
+            thumb_ua: context
+                .user_agent
+                .clone()
+                .filter(|s| !s.trim().is_empty())
+                .unwrap_or_else(|| THUMB_UA.into()),
             client: [660.0, 540.0],
+        };
+        dlg.fetch_thumbs(0, rt, ctx);
+        dlg
+    }
+
+    /// Fetch the thumbnails of the rows from `from` on (in their order; the window
+    /// fills in as they land, failures leaving their box empty).
+    fn fetch_thumbs(&self, from: usize, rt: &tokio::runtime::Handle, ctx: &egui::Context) {
+        let wanted: Vec<(usize, String)> = self.rows[from..]
+            .iter()
+            .enumerate()
+            .filter_map(|(i, r)| r.clip.thumb.clone().map(|u| (from + i, u)))
+            .collect();
+        if wanted.is_empty() {
+            return;
+        }
+        self.pending.fetch_add(wanted.len(), Ordering::Relaxed);
+        let (out, ctx2, pending) = (self.fetched.clone(), ctx.clone(), self.pending.clone());
+        let (referer, ua) = (self.thumb_referer.clone(), self.thumb_ua.clone());
+        let net = crate::settings::own_net();
+        rt.spawn(async move {
+            for (i, url) in wanted {
+                if let Ok(bytes) = fetch_thumb(&url, referer.as_deref(), &ua, &net).await {
+                    out.lock().unwrap().insert(i, Arc::new(bytes));
+                }
+                pending.fetch_sub(1, Ordering::Relaxed);
+                ctx2.request_repaint();
+            }
+        });
+    }
+
+    /// A Load more answer that landed: its clips appended (ticked, thumbnails on the
+    /// way), or why not (said under the header; the button tries again).
+    fn take_more(&mut self, rt: &tokio::runtime::Handle, ctx: &egui::Context) {
+        let Some(slot) = &self.loading else { return };
+        let Some(got) = slot.lock().unwrap().take() else {
+            return;
+        };
+        self.loading = None;
+        match got {
+            Ok(more) => {
+                self.next_start += CLIPS_PAGE;
+                if more.is_empty() {
+                    // The channel has no more (or the page came back short): no button.
+                    self.source = None;
+                } else {
+                    let from = self.rows.len();
+                    let seen: std::collections::HashSet<String> =
+                        self.rows.iter().map(|r| r.clip.url.clone()).collect();
+                    self.rows.extend(
+                        more.into_iter()
+                            .filter(|c| !seen.contains(c.url.as_str()))
+                            .map(row_of),
+                    );
+                    self.fetch_thumbs(from, rt, ctx);
+                }
+            }
+            Err(e) => self.load_error = Some(e),
         }
     }
 
     /// Fetching still going (a thumbnail not yet tried): keep repainting.
     fn busy(&self) -> bool {
-        self.rows.iter().any(|r| !r.tried && r.clip.thumb.is_some())
+        self.pending.load(Ordering::Relaxed) > 0 || self.loading.is_some()
     }
 
     /// The thumbnails that landed since: decoded (small, on this thread) into textures.
@@ -157,7 +218,7 @@ impl ClipsDialog {
         }
         // Rows whose fetch failed never land: once the task is done, give up on them so
         // the window settles (their box stays empty).
-        if self.fetch_done.load(Ordering::Relaxed) {
+        if self.pending.load(Ordering::Relaxed) == 0 {
             for row in &mut self.rows {
                 row.tried = true;
             }
@@ -167,8 +228,10 @@ impl ClipsDialog {
     pub fn show(
         &mut self,
         ctx: &egui::Context,
+        rt: &tokio::runtime::Handle,
     ) -> Outcome<(Vec<aio_ipc::TwitchClip>, aio_ipc::Command, usize)> {
         self.take_thumbs(ctx);
+        self.take_more(rt, ctx);
         if self.busy() {
             ctx.request_repaint_after(std::time::Duration::from_millis(250));
         }
@@ -199,11 +262,20 @@ impl ClipsDialog {
         let p = ui.painter().clone();
 
         // Header: how many clips, and ticking them all or none.
-        let head = crate::i18n::fmt(
-            // i18n: the Twitch clips window's header: how many clips the page lists
-            crate::i18n::t("{n} clips on this page"),
-            &[("n", &self.rows.len().to_string())],
-        );
+        let head = if self.source.is_some() {
+            crate::i18n::fmt(
+                // i18n: the Twitch clips window's header for a channel named in the app:
+                // how many of its clips are listed so far
+                crate::i18n::t("{n} clips"),
+                &[("n", &self.rows.len().to_string())],
+            )
+        } else {
+            crate::i18n::fmt(
+                // i18n: the Twitch clips window's header: how many clips the page lists
+                crate::i18n::t("{n} clips on this page"),
+                &[("n", &self.rows.len().to_string())],
+            )
+        };
         text(&p, o.x + 11.0, o.y + 20.0, &head, winui::LIGHT_TEXT());
         let all = winui::button_light(
             ui,
@@ -232,6 +304,51 @@ impl ClipsDialog {
             for row in &mut self.rows {
                 row.checked = false;
             }
+        }
+
+        // More clips (a channel named in the app only): the next page of the listing,
+        // appended ticked below. A page that comes back empty ends the channel.
+        if let Some(source) = &self.source {
+            let loading = self.loading.is_some();
+            let more = winui::button_light(
+                ui,
+                r(o, right - 292.0, 12.0, 96.0, 21.0),
+                // i18n: button in the Twitch clips window: list the next clips of the channel
+                crate::i18n::t("Load more"),
+                if loading {
+                    ButtonKind::Disabled
+                } else {
+                    ButtonKind::Normal
+                },
+                false,
+            )
+            .clicked();
+            if more {
+                self.load_error = None;
+                let slot: Slot<Result<Vec<aio_ipc::TwitchClip>, String>> = Default::default();
+                let (out, exe, url, start) = (
+                    slot.clone(),
+                    source.exe.clone(),
+                    source.url.clone(),
+                    self.next_start,
+                );
+                std::thread::spawn(move || {
+                    *out.lock().unwrap() = Some(fetch_clips_page(&exe, &url, start, CLIPS_PAGE));
+                });
+                self.loading = Some(slot);
+            }
+        }
+        if let Some(e) = &self.load_error {
+            winui::fit(
+                ui,
+                &p,
+                o.x + 228.0,
+                o.y + 50.0,
+                e,
+                winui::ERROR(),
+                o.x + right,
+                "twitch-clips-load-error",
+            );
         }
 
         // The quality they download at (all of them alike): the best there is, or at
@@ -455,6 +572,320 @@ fn thumb_texture(ctx: &egui::Context, row: usize, bytes: &[u8]) -> Option<egui::
     ))
 }
 
+/// One listing page of a channel's clips, by yt-dlp's flat listing of its clips page
+/// (`--flat-playlist --dump-single-json` with the page's slice): each entry's address,
+/// title, thumbnail and length (seconds, as the window writes them). Blocking; callers
+/// run it on a thread of their own.
+pub(crate) fn fetch_clips_page(
+    exe: &std::path::Path,
+    url: &str,
+    start: usize,
+    count: usize,
+) -> Result<Vec<aio_ipc::TwitchClip>, String> {
+    let out = std::process::Command::new(exe)
+        .args([
+            "--flat-playlist",
+            "--dump-single-json",
+            "--no-warnings",
+            "--skip-download",
+        ])
+        .arg("--playlist-start")
+        .arg((start + 1).to_string())
+        .arg("--playlist-end")
+        .arg((start + count).to_string())
+        .arg(url)
+        .output()
+        .map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        let err = String::from_utf8_lossy(&out.stderr);
+        let line = err
+            .lines()
+            .map(str::trim)
+            .find(|l| !l.is_empty())
+            .unwrap_or("yt-dlp couldn't list the clips");
+        return Err(line.chars().take(200).collect());
+    }
+    parse_entries(&String::from_utf8_lossy(&out.stdout))
+}
+
+/// yt-dlp's flat listing (`--dump-single-json`) as clips: each entry's address, title,
+/// thumbnail and length (its seconds written `m:ss`, as a clips page shows them).
+pub(crate) fn parse_entries(json: &str) -> Result<Vec<aio_ipc::TwitchClip>, String> {
+    let v: serde_json::Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
+    let entries = v
+        .get("entries")
+        .and_then(|e| e.as_array())
+        .ok_or_else(|| "no clips found".to_owned())?;
+    let mut seen = std::collections::HashSet::new();
+    let mut out = Vec::new();
+    for e in entries {
+        let url = [
+            e.get("url").and_then(|u| u.as_str()),
+            e.get("webpage_url").and_then(|u| u.as_str()),
+        ]
+        .into_iter()
+        .flatten()
+        .next()
+        .unwrap_or("");
+        if url.is_empty() || !seen.insert(url.to_owned()) {
+            continue;
+        }
+        out.push(aio_ipc::TwitchClip {
+            url: url.to_owned(),
+            title: e
+                .get("title")
+                .and_then(|t| t.as_str())
+                .map(str::trim)
+                .filter(|t| !t.is_empty())
+                .map(|t| t.chars().take(300).collect()),
+            thumb: e
+                .get("thumbnail")
+                .and_then(|t| t.as_str())
+                .filter(|t| t.starts_with("https://"))
+                .map(str::to_owned),
+            duration: e
+                .get("duration")
+                .and_then(|d| d.as_f64())
+                .filter(|d| d.is_finite() && *d > 0.0)
+                .map(fmt_duration),
+        });
+    }
+    Ok(out)
+}
+
+/// Seconds as a clips page writes a length (`0:37`, an hour or more `1:02:03`).
+fn fmt_duration(secs: f64) -> String {
+    let s = secs.round() as u64;
+    if s >= 3600 {
+        format!("{}:{:02}:{:02}", s / 3600, (s % 3600) / 60, s % 60)
+    } else {
+        format!("{}:{:02}", s / 60, s % 60)
+    }
+}
+
+/// What was typed in the name box as a clips page address: a username, a channel link
+/// or a clips (or single-clip) link, on Twitch. None for anything else.
+pub(crate) fn clips_page_url(input: &str) -> Option<String> {
+    let s = input.trim().trim_matches('"');
+    if let Ok(u) = url::Url::parse(s) {
+        let host = u.host_str().unwrap_or("").to_ascii_lowercase();
+        if (host == "twitch.tv" || host == "www.twitch.tv")
+            && let Some(channel) = u.path_segments().and_then(|mut seg| seg.next())
+            && valid_name(channel)
+        {
+            return Some(format!(
+                "https://www.twitch.tv/{}/clips",
+                channel.to_ascii_lowercase()
+            ));
+        }
+        return None;
+    }
+    let bare = s.trim_start_matches('@');
+    if bare.chars().any(|c| c.is_whitespace()) {
+        return None;
+    }
+    let name = bare.split('/').next()?;
+    if valid_name(name) {
+        Some(format!(
+            "https://www.twitch.tv/{}/clips",
+            name.to_ascii_lowercase()
+        ))
+    } else {
+        None
+    }
+}
+
+/// A Twitch channel name as typed (letters, digits, underscore; Twitch's own limits).
+fn valid_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 25
+        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+}
+
+// ---- Add Twitch clips: name a channel ------------------------------------------------------
+
+/// The name box's answer: the first listing page and where the rest come from.
+type ListingSlot = Slot<Result<(Vec<aio_ipc::TwitchClip>, ClipsSource), String>>;
+
+pub struct TwitchNameDialog {
+    name: String,
+    slot: Option<ListingSlot>,
+    error: Option<String>,
+    focused: bool,
+}
+
+impl TwitchNameDialog {
+    pub fn new() -> Self {
+        TwitchNameDialog {
+            name: String::new(),
+            slot: None,
+            error: None,
+            focused: false,
+        }
+    }
+
+    fn grab(&mut self, ctx: &egui::Context) {
+        let Some(url) = clips_page_url(&self.name) else {
+            self.error = Some(
+                crate::i18n::t("Enter a Twitch username, or a channel or clips link.").to_owned(),
+            );
+            return;
+        };
+        let dir = aio_tools::tools_dir();
+        let Some(tool) = dir.as_deref().and_then(aio_tools::installed) else {
+            self.error = Some(
+                crate::i18n::t(
+                    "yt-dlp isn't installed yet, so AIO can't list a channel's clips. \
+                     Install it from Helpers, then try again.",
+                )
+                .to_owned(),
+            );
+            return;
+        };
+        let slot: ListingSlot = Default::default();
+        let (out, ctx2) = (slot.clone(), ctx.clone());
+        std::thread::spawn(move || {
+            let got = fetch_clips_page(&tool.exe, &url, 0, CLIPS_PAGE).map(|clips| {
+                (
+                    clips,
+                    ClipsSource {
+                        exe: tool.exe.clone(),
+                        url: url.clone(),
+                    },
+                )
+            });
+            *out.lock().unwrap() = Some(got);
+            ctx2.request_repaint();
+        });
+        self.slot = Some(slot);
+        self.error = None;
+    }
+
+    pub fn show(
+        &mut self,
+        ctx: &egui::Context,
+        _rt: &tokio::runtime::Handle,
+    ) -> Outcome<(Vec<aio_ipc::TwitchClip>, ClipsSource)> {
+        if let Some(res) = self.slot.as_ref().and_then(|s| s.lock().unwrap().take()) {
+            self.slot = None;
+            match res {
+                Ok(got) => return Outcome::Done(got),
+                Err(e) => self.error = Some(e),
+            }
+        }
+        if self.slot.is_some() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(250));
+        }
+        match window(
+            ctx,
+            "add-twitch-clips",
+            // i18n: title of the Add Twitch clips window (toolbar, beside Add Telegram)
+            "Add Twitch clips",
+            [520.0, 208.0],
+            false,
+            winui::BG(),
+            |ui, o| self.body(ui, o, ctx),
+        ) {
+            Outcome::Open => Outcome::Open,
+            Outcome::Closed | Outcome::Done(()) => Outcome::Closed,
+        }
+    }
+
+    fn body(&mut self, ui: &mut Ui, o: Pos2, ctx: &egui::Context) -> Outcome<()> {
+        let p = ui.painter().clone();
+        text(
+            &p,
+            o.x + 11.0,
+            o.y + 21.0,
+            // i18n: label of the box in Add Twitch clips: a username or a link
+            crate::i18n::t("Twitch channel"),
+            winui::TEXT(),
+        );
+        let busy = self.slot.is_some();
+        let edit = winui::edit(
+            ui,
+            r(o, 11.0, 28.0, 498.0, 21.0),
+            &mut self.name,
+            !busy,
+            false,
+        );
+        if !self.focused {
+            edit.request_focus();
+            self.focused = true;
+        }
+        winui::paragraph(
+            &p,
+            o.x + 11.0,
+            o.y + 60.0,
+            // i18n: hint under the channel box in Add Twitch clips
+            crate::i18n::t(
+                "A username, a channel link or its clips link. AIO lists its clips here, \
+                 with their thumbnails, to tick and download — your browser stays closed.",
+            ),
+            winui::MUTED(),
+            o.x + 509.0,
+            14.0,
+        );
+        let can_grab = clips_page_url(&self.name).is_some() && !busy;
+        let grab = winui::button(
+            ui,
+            r(o, 509.0 - 111.0 - 91.0 - 6.0, 174.0, 111.0, 21.0),
+            // i18n: button in Add Twitch clips: list the channel's clips
+            crate::i18n::mark("List clips"),
+            if can_grab {
+                ButtonKind::Default
+            } else {
+                ButtonKind::Disabled
+            },
+            false,
+            None,
+        )
+        .clicked()
+            || (edit.has_focus()
+                && can_grab
+                && winui::enter_pressed(ui)
+                && winui::take_key(ui, egui::Key::Enter));
+        let cancel = winui::button(
+            ui,
+            r(o, 509.0 - 91.0, 174.0, 91.0, 21.0),
+            "Cancel",
+            ButtonKind::Normal,
+            false,
+            None,
+        )
+        .clicked();
+        if busy {
+            crate::torrentdlg::spinner(ui, egui::pos2(o.x + 18.0, o.y + 106.0), 6.0);
+            text(
+                &p,
+                o.x + 31.0,
+                o.y + 110.0,
+                // i18n: shown in Add Twitch clips while the channel's clips are listed
+                crate::i18n::t("Listing clips..."),
+                winui::TEXT(),
+            );
+        } else if let Some(e) = &self.error {
+            winui::fit(
+                ui,
+                &p,
+                o.x + 11.0,
+                o.y + 110.0,
+                e,
+                winui::ERROR(),
+                o.x + 509.0,
+                "twitch-name-error",
+            );
+        }
+        if cancel || winui::escape_pressed(ui) {
+            return Outcome::Closed;
+        }
+        if grab {
+            self.grab(ctx);
+        }
+        Outcome::Open
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -496,6 +927,59 @@ mod tests {
             "bv*[height<=360]+ba/b[height<=360]/bv*+ba/b"
         );
         assert_eq!(selector_of(99), "bv*+ba/b", "out of range: the best");
+    }
+
+    /// yt-dlp's flat listing (trimmed from a real one): each entry's address, title,
+    /// thumbnail and length in seconds, written as a clips page writes them.
+    #[test]
+    fn flat_listing_parses_to_clips() {
+        let json = r#"{"id":"shroud","_type":"playlist","entries":[
+            {"_type":"url_transparent","url":"https://www.twitch.tv/shroud/clip/AgreeableOnerousButterCurseLit-y2omuy9MyuHi7q6e","title":"shroud nerfed","thumbnail":"https://static-cdn.jtvnw.net/x/thumb-1920x1080.jpg","duration":24.0,"view_count":3347},
+            {"_type":"url_transparent","webpage_url":"https://www.twitch.tv/shroud/clip/Bright-2","title":"","thumbnail":null,"duration":3661.5},
+            {"_type":"url_transparent","url":"https://www.twitch.tv/shroud/clip/AgreeableOnerousButterCurseLit-y2omuy9MyuHi7q6e","title":"again"}
+        ]}"#;
+        assert_eq!(
+            parse_entries(json).unwrap(),
+            [
+                aio_ipc::TwitchClip {
+                    url: "https://www.twitch.tv/shroud/clip/AgreeableOnerousButterCurseLit-y2omuy9MyuHi7q6e".into(),
+                    title: Some("shroud nerfed".into()),
+                    thumb: Some("https://static-cdn.jtvnw.net/x/thumb-1920x1080.jpg".into()),
+                    duration: Some("0:24".into()),
+                },
+                aio_ipc::TwitchClip {
+                    url: "https://www.twitch.tv/shroud/clip/Bright-2".into(),
+                    title: None,
+                    thumb: None,
+                    duration: Some("1:01:02".into()),
+                },
+            ]
+        );
+        assert!(parse_entries("{}").is_err());
+        assert!(parse_entries("not json").is_err());
+    }
+
+    #[test]
+    fn typed_names_become_clips_pages() {
+        let page = Some("https://www.twitch.tv/shroud/clips".to_string());
+        assert_eq!(clips_page_url("shroud"), page);
+        assert_eq!(clips_page_url("@Shroud"), page);
+        assert_eq!(
+            clips_page_url("https://www.twitch.tv/someone/clips?range=7d"),
+            Some("https://www.twitch.tv/someone/clips".into())
+        );
+        assert_eq!(
+            clips_page_url("https://www.twitch.tv/someone/clip/SomeSlug-x"),
+            Some("https://www.twitch.tv/someone/clips".into())
+        );
+        assert_eq!(
+            clips_page_url("twitch.tv/someone"),
+            None,
+            "a bare host is not a name"
+        );
+        assert_eq!(clips_page_url(""), None);
+        assert_eq!(clips_page_url("not a name!"), None);
+        assert_eq!(clips_page_url("https://example.com/shroud/clips"), None);
     }
 
     #[test]
