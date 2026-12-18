@@ -469,6 +469,32 @@
     "message": "The browser doesn't let add-ons read this page.",
     "description": "shown in the This page tab of the toolbar button's popup when Find images can't look into the current page (a page of the browser's own, an add-on store)"
   },
+  "popup_twitch_clips": {
+    "message": "Twitch clips",
+    "description": "heading in the This page tab of the toolbar button's popup, shown only on a Twitch channel's clips page, over the part that sends that page's clips to the app"
+  },
+  "popup_twitch_clips_text": {
+    "message": "Send this page's clips, with their thumbnails, to AIO and choose which to download there.",
+    "description": "in the This page tab of the toolbar button's popup, on a Twitch channel's clips page, before the button that sends the clips; AIO is the app's name"
+  },
+  "popup_twitch_clips_send": {
+    "message": "Send clips to AIO",
+    "description": "button in the This page tab of the toolbar button's popup, on a Twitch clips page: send the page's clips to the app's Twitch clips window, where the user ticks which to download"
+  },
+  "popup_twitch_clips_sent": {
+    "message": "Sent $n$ clips to AIO: tick the ones to download there.",
+    "description": "shown in the This page tab of the toolbar button's popup after a Twitch clips page's clips were sent to the app's Twitch clips window",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "30"
+      }
+    }
+  },
+  "popup_twitch_clips_none": {
+    "message": "No clips found on this page yet. Scroll it to load more, then try again.",
+    "description": "shown in the This page tab of the toolbar button's popup, on a Twitch clips page that lists no clip yet (clips load as the page is scrolled)"
+  },
   "video_cant_save": {
     "message": "can't be saved",
     "description": "on the download button over a copy-protected video, after 'Protected video ·': it can't be downloaded; short, lower case"

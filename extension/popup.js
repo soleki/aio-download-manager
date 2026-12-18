@@ -186,6 +186,7 @@ async function show() {
   await showExcluded(site, s.connected);
   if (site) await showMedia(tab, s.connected);
   showImages(site ? tab : null, s.connected);
+  showClips(site ? tab : null, s.connected);
   videoTab = site && s.connected && !s.remote ? tab : null;
   if (document.body.dataset.tab === "page") showQualities();
 }
@@ -617,6 +618,50 @@ $("pictures").addEventListener("click", async () => {
   const tab = await currentTab();
   if (tab) await ask({ type: "pictures", tab: tab.id });
   window.close();
+});
+
+// ---- a Twitch channel's clips page ----------------------------------------------------------
+
+// A channel's clips page (`twitch.tv/<channel>/clips`): the part below offers its clips
+// (background.js pageClips, only when asked), picked from in AIO's Twitch clips window.
+const TWITCH_CLIPS_PAGE = /^https?:\/\/(?:www\.)?twitch\.tv\/[^/]+\/clips\/?(?:[?#]|$)/i;
+const clipsState = { tab: null, connected: false };
+
+function clipsSaid(text, bad) {
+  const p = $("clips-said");
+  p.hidden = !text;
+  p.textContent = text || "";
+  p.classList.toggle("bad", Boolean(bad));
+}
+
+function showClips(tab, connected) {
+  const on = Boolean(tab && TWITCH_CLIPS_PAGE.test(tab.url || ""));
+  $("clips").hidden = !on;
+  clipsState.tab = on ? tab : null;
+  clipsState.connected = Boolean(connected);
+  $("clips-send").disabled = !connected;
+  if (on) clipsSaid("");
+}
+
+$("clips-send").addEventListener("click", async () => {
+  const tab = clipsState.tab;
+  if (!tab) return;
+  const send = $("clips-send");
+  send.disabled = true;
+  clipsSaid("");
+  const r = await ask({ type: "twitch-clips", tab: tab.id });
+  send.disabled = !clipsState.connected;
+  if (r && r.ok) {
+    clipsSaid(t("popup_twitch_clips_sent", String(r.count || 0)));
+    return;
+  }
+  if (r && r.why === "none") {
+    clipsSaid(t("popup_twitch_clips_none"), true);
+    return;
+  }
+  const key = `status_${String((r && r.why) || "host_failed").replace(/-/g, "_")}`;
+  const why = t(key);
+  clipsSaid(why === key ? t("status_host_failed") : why, true);
 });
 
 // ---- Settings ---------------------------------------------------------------------------------

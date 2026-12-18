@@ -161,6 +161,12 @@ This needs nothing more from you: the extension already sees what the browser do
 to hand downloads over. What it notes stays in the browser's memory and is forgotten when the
 browser closes.
 
+On a Twitch channel's clips page (`twitch.tv/<channel>/clips`), the same tab offers **Twitch
+clips**: the clips that page lists, with their thumbnails, titles and lengths. **Send clips to
+AIO** opens AIO's **Twitch clips** window, where each clip shows with its thumbnail: tick the
+ones you want and **Download** adds them as videos (the best quality the clip has). Scroll the
+Twitch page to load more clips first; only the ones loaded are offered.
+
 ## Right-click: Download with AIO Download Manager
 
 Right-click a link, a video, a sound or a picture and choose **Download with AIO Download Manager**. AIO downloads it whatever its type: you asked for it, so the file types list and the excluded sites don't apply here (they only decide which downloads AIO takes over by itself). A video that plays as a stream goes to the **Download video** window with the stream its player loaded (HLS or DASH), as the [button over videos](#the-download-button-over-videos) sends it, with your cookies for the stream's server and the page as the referrer.

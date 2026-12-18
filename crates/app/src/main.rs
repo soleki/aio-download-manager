@@ -5,6 +5,7 @@ mod batch;
 mod categories;
 mod checksum;
 mod chrome;
+mod clipsdlg;
 mod countries;
 mod crash;
 mod crashui;

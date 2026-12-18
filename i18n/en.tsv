@@ -642,7 +642,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Canada	Canada
-#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; button in a download's progress window; text in remote.rs; button in the Scheduler window; button in sourcedlg.rs; button in the Add torrent window; button in the Download video window
+#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in clipsdlg.rs; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; button in a download's progress window; text in remote.rs; button in the Scheduler window; button in sourcedlg.rs; button in the Add torrent window; button in the Download video window
 #. button: stop downloading the update
 	Cancel	Cancel
 #. text in errors.rs
@@ -699,7 +699,8 @@
 #. text in the Link grabber window
 #. Link grabber row menu: tick the picked links
 	Check	Check
-#. text in the Link grabber window
+#. text in clipsdlg.rs; text in the Link grabber window
+#. button in the Twitch clips window: tick every clip
 #. Link grabber button (IDM's): tick every link
 	Check all	Check all
 #. text in rssdlg.rs
@@ -1014,7 +1015,7 @@
 #. button in the Options window
 #. button (short): move the account down the list
 	Down	Down
-#. button in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in clipsdlg.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Download	Download
 #. message or event log entry in the main window
 #. {name} = a file name (keep the braces as they are)
@@ -2918,6 +2919,10 @@
 #. the files chosen: {files} = "3 files", {size} = their total size
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 	Selected: {files}, {size}	Selected: {files}, {size}
+#. text in clipsdlg.rs
+#. under the Twitch clips list: how many are ticked for download
+#. {n} = a number (keep the braces as they are)
+	Selected: {n}	Selected: {n}
 #. text in crashui.rs
 #. crash report window button: open GitHub's crash report form filled in
 	Send on GitHub	Send on GitHub
@@ -3823,6 +3828,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Tuvalu	Tuvalu
+#. text in clipsdlg.rs
+#. title of the window listing a Twitch clips page's clips (from the extension)
+	Twitch clips	Twitch clips
 #. text in helpers.rs
 	Two free helpers make it work. Get them now, and saving a video is one click away when you find one.	Two free helpers make it work. Get them now, and saving a video is one click away when you find one.
 #. text in rssdlg.rs
@@ -3870,7 +3878,8 @@
 #. text in the Link grabber window
 #. Link grabber row menu: untick the picked links
 	Uncheck	Uncheck
-#. text in the Link grabber window
+#. text in clipsdlg.rs; text in the Link grabber window
+#. button in the Twitch clips window: untick every clip
 #. Link grabber button (IDM's): untick every link
 	Uncheck all	Uncheck all
 #. item in the Categories tree in the main window; text in remote.rs
@@ -4335,6 +4344,10 @@
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
 	{n} (auto)	{n} (auto)
+#. text in clipsdlg.rs
+#. the Twitch clips window's header: how many clips the page lists
+#. {n} = a number (keep the braces as they are)
+	{n} clips on this page	{n} clips on this page
 #. text in playlistdlg.rs
 #. in Download video for a playlist: how many videos are ticked, of how many
 #. {n} = a number (keep the braces as they are)
@@ -4831,6 +4844,9 @@ extension	Never take downloads from {site}	Never take downloads from {site}
 #. the toolbar button's status: no links matched capturable file types
 extension	No capturable links ({left} left out)	No capturable links ({left} left out)
 #. text in the browser extension
+#. shown in the This page tab of the toolbar button's popup, on a Twitch clips page that lists no clip yet (clips load as the page is scrolled)
+extension	No clips found on this page yet. Scroll it to load more, then try again.	No clips found on this page yet. Scroll it to load more, then try again.
+#. text in the browser extension
 #. in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when no download matches the search; the words searched for follow
 extension	No download's name or address has “{words}”.	No download's name or address has “{words}”.
 #. text in the browser extension
@@ -4963,11 +4979,17 @@ extension	Running	Running
 #. placeholder of the search box in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads); it finds downloads by their name or address
 extension	Search downloads	Search downloads
 #. text in the browser extension
+#. button in the This page tab of the toolbar button's popup, on a Twitch clips page: send the page's clips to the app's Twitch clips window, where the user ticks which to download
+extension	Send clips to AIO	Send clips to AIO
+#. text in the browser extension
 #. switch in the toolbar button's popup: on, the app downloads through the same proxy the browser uses (one a VPN or proxy extension sets); the browser then asks once to allow reading it
 extension	Send downloads through this browser's proxy or VPN extension	Send downloads through this browser's proxy or VPN extension
 #. text in the browser extension
 #. heading in the toolbar button's popup, above the choice of where downloads go
 extension	Send downloads to	Send downloads to
+#. text in the browser extension
+#. in the This page tab of the toolbar button's popup, on a Twitch channel's clips page, before the button that sends the clips; AIO is the app's name
+extension	Send this page's clips, with their thumbnails, to AIO and choose which to download there.	Send this page's clips, with their thumbnails, to AIO and choose which to download there.
 #. text in the browser extension
 #. button in the This page tab of the toolbar button's popup: send the selected pictures to the app's Link grabber window, where the user ticks which to download
 extension	Send to Link grabber	Send to Link grabber
@@ -4984,6 +5006,10 @@ extension	Sent to AIO Download Manager	Sent to AIO Download Manager
 #. text in the browser extension
 #. shown in the This page tab of the toolbar button's popup after the pictures were sent to the app's Link grabber window
 extension	Sent to Link grabber: tick the ones to download there.	Sent to Link grabber: tick the ones to download there.
+#. text in the browser extension
+#. shown in the This page tab of the toolbar button's popup after a Twitch clips page's clips were sent to the app's Twitch clips window
+#. {n} = a number (keep the braces as they are)
+extension	Sent {n} clips to AIO: tick the ones to download there.	Sent {n} clips to AIO: tick the ones to download there.
 #. text in the browser extension
 #. the toolbar button's status when the paired server does not answer
 extension	Server not reached	Server not reached
@@ -5116,6 +5142,9 @@ extension	This version can't list its downloads here yet.	This version can't lis
 #. text in the browser extension
 #. button on the download button over a video when it is off on this web site: turns it on again here; verb; very short
 extension	Turn on	Turn on
+#. text in the browser extension
+#. heading in the This page tab of the toolbar button's popup, shown only on a Twitch channel's clips page, over the part that sends that page's clips to the app
+extension	Twitch clips	Twitch clips
 #. text in the browser extension
 #. under the extension's name in the toolbar button's popup: the app is older than the extension; keep the name AIO Download Manager as it is; short
 #. in the Downloads tab of the toolbar button's popup (the list of AIO Download Manager's newest downloads) when the app is too old to list its downloads here; keep the name AIO Download Manager as it is

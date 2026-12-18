@@ -4118,6 +4118,134 @@ async function sendImages(tabId, links) {
   return { ok: Boolean(reply.ok), why: reply.why };
 }
 
+// ---- a Twitch clips page's clips -----------------------------------------------------------
+
+// The clips a Twitch channel's clips page lists, collected in the page when the popup's
+// "Download Twitch clips" is clicked (never otherwise): each clip card's link (a Twitch
+// clip address), its thumbnail (the card's largest image) and title (its alt or label),
+// and the length its card shows, in the page's order, each address once. Self-contained:
+// it runs in the page.
+function pageClips() {
+  const web = (u) => /^https?:/i.test(u);
+  const clipPath = (u) => {
+    try {
+      const a = new URL(u, document.baseURI);
+      const host = a.hostname.toLowerCase();
+      const seg = a.pathname.split("/").filter(Boolean);
+      const ok =
+        host === "clips.twitch.tv"
+          ? seg.length === 1 && /^[A-Za-z0-9_-]+$/.test(seg[0])
+          : (host === "twitch.tv" || host === "www.twitch.tv") &&
+            seg.length === 3 &&
+            /^[A-Za-z0-9_]+$/.test(seg[0]) &&
+            /^clip$/i.test(seg[1]) &&
+            /^[A-Za-z0-9_-]+$/.test(seg[2]);
+      if (!ok) return null;
+      return `https://${host}${a.pathname}`;
+    } catch {
+      return null;
+    }
+  };
+  const found = new Map();
+  for (const a of document.querySelectorAll("a[href]")) {
+    const url = clipPath(a.getAttribute("href") || a.href);
+    if (!url || found.has(url)) continue;
+    // The card around the link (its thumbnail and length live there), a few levels up.
+    let card = a;
+    for (let i = 0; i < 4 && card && card.parentElement; i++) {
+      card = card.parentElement;
+      if (card.querySelector && card.querySelector("img")) break;
+    }
+    const imgs = card && card.querySelectorAll ? [...card.querySelectorAll("img")] : [];
+    // The thumbnail: the card's largest shown image (a channel avatar is smaller).
+    let img = null;
+    for (const im of imgs) {
+      const w = im.naturalWidth || 0;
+      if (!img || w > (img.naturalWidth || 0)) img = im;
+    }
+    const src = img ? img.currentSrc || img.src || "" : "";
+    const title =
+      (img && (img.alt || img.getAttribute?.("alt"))) ||
+      a.getAttribute("aria-label") ||
+      a.title ||
+      (img && img.title) ||
+      "";
+    let duration = "";
+    const text = card && card.innerText ? card.innerText : "";
+    const m = /\b(?:\d{1,3}:)?\d{1,2}:\d{2}\b/.exec(text);
+    if (m) duration = m[0];
+    found.set(url, {
+      url,
+      title: String(title || "").trim().slice(0, 300),
+      thumb: web(src) ? src : "",
+      duration,
+    });
+    if (found.size >= 200) break;
+  }
+  return [...found.values()];
+}
+
+// The clips of the tab's page (pageClips in each frame), each address once: the first
+// frame's entry wins, a later one's thumbnail or title fills what it lacked. `readable:
+// false`: the browser lets no extension read the page (its own pages, a store).
+async function tabClips(tabId) {
+  let frames;
+  try {
+    frames = await ext.scripting.executeScript({ target: { tabId, allFrames: true }, func: pageClips, args: [] });
+  } catch {
+    return { readable: false, clips: [] };
+  }
+  const seen = new Map();
+  for (const f of frames || []) {
+    for (const c of (f && Array.isArray(f.result) && f.result) || []) {
+      if (!c || typeof c.url !== "string") continue;
+      const was = seen.get(c.url);
+      if (!was) {
+        seen.set(c.url, {
+          url: c.url,
+          title: typeof c.title === "string" ? c.title : "",
+          thumb: typeof c.thumb === "string" ? c.thumb : "",
+          duration: typeof c.duration === "string" ? c.duration : "",
+        });
+      } else {
+        if (!was.title && c.title) was.title = c.title;
+        if (!was.thumb && c.thumb) was.thumb = c.thumb;
+        if (!was.duration && c.duration) was.duration = c.duration;
+      }
+      if (seen.size >= 200) break;
+    }
+    if (seen.size >= 200) break;
+  }
+  return { readable: true, clips: [...seen.values()] };
+}
+
+// The clips the popup asked for, to the app's Twitch clips window: the tab's address
+// their referrer, with its cookies, private or not.
+async function sendTwitchClips(tabId) {
+  let tab;
+  try {
+    tab = await ext.tabs.get(tabId);
+  } catch {
+    return { ok: false, why: "gone" };
+  }
+  const { readable, clips } = await tabClips(tabId);
+  if (!readable) return { ok: false, why: "site-access" };
+  if (!clips.length) return { ok: false, why: "none" };
+  const page = tab.url || "";
+  const reply = await native({
+    twitchClips: clips.map((c) => ({
+      url: c.url,
+      ...(c.title ? { title: c.title } : {}),
+      ...(c.thumb ? { thumb: c.thumb } : {}),
+      ...(c.duration ? { duration: c.duration } : {}),
+    })),
+    referrer: page,
+    cookies: await cookieHeader(page, { incognito: Boolean(tab.incognito), storeId: tab.cookieStoreId }),
+    private: Boolean(tab.incognito),
+  });
+  return { ok: Boolean(reply.ok), why: reply.why, count: clips.length };
+}
+
 // ---- a page's links, in parts ------------------------------------------------------------
 
 // The most the host takes in one message, as the browser writes it (crates/ipc MAX_MESSAGE). A
@@ -4915,6 +5043,9 @@ async function popupMessage(m) {
     const r = await sendImages(m.tab, images.map((i) => i.url));
     return { ok: Boolean(r.ok), count: images.length };
   }
+  // The popup's "Download Twitch clips": the clips of a Twitch channel's clips page, to
+  // the app's Twitch clips window (thumbnails and all).
+  if (m.type === "twitch-clips" && Number.isInteger(m.tab)) return sendTwitchClips(m.tab);
   return { ok: false };
 }
 

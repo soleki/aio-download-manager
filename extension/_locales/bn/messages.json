@@ -367,6 +367,27 @@
   "popup_images_unreadable": {
     "message": "ব্রাউজার অ্যাড-অনগুলোকে এই পেজ পড়তে দেয় না।"
   },
+  "popup_twitch_clips": {
+    "message": "Twitch clips"
+  },
+  "popup_twitch_clips_text": {
+    "message": "Send this page's clips, with their thumbnails, to AIO and choose which to download there."
+  },
+  "popup_twitch_clips_send": {
+    "message": "Send clips to AIO"
+  },
+  "popup_twitch_clips_sent": {
+    "message": "Sent $n$ clips to AIO: tick the ones to download there.",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "30"
+      }
+    }
+  },
+  "popup_twitch_clips_none": {
+    "message": "No clips found on this page yet. Scroll it to load more, then try again."
+  },
   "video_cant_save": {
     "message": "সংরক্ষণ করা যাবে না"
   },

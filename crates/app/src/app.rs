@@ -831,6 +831,8 @@ pub struct App {
     telegram_dlg: Option<crate::sourcedlg::TelegramDialog>,
     /// Add Pictures dialog (sourcedlg.rs).
     pictures_dlg: Option<crate::sourcedlg::PicturesDialog>,
+    /// The Twitch clips window (clipsdlg.rs): a clips page's clips, from the popup.
+    clips_dlg: Option<crate::clipsdlg::ClipsDialog>,
     torrent_settings: Option<crate::torrentdlg::TorrentSettings>,
     /// Right-click → Torrent → Add trackers… (#39).
     add_trackers: Option<crate::torrentdlg::AddTrackers>,
@@ -1556,6 +1558,7 @@ impl App {
             mega_dlg: None,
             telegram_dlg: None,
             pictures_dlg: None,
+            clips_dlg: None,
             torrent_settings: None,
             add_trackers: None,
             share_limit: None,
@@ -2840,6 +2843,22 @@ impl App {
             // i18n: in Import, where the addresses came from: a page in the browser
             let source = crate::i18n::t("Links from the browser").to_owned();
             self.show_import_titled(found, source, cmd.page_title.as_deref());
+            return;
+        }
+        // The popup, on a Twitch clips page: that page's clips, to pick from in their
+        // own window (thumbnails fetched there).
+        if !cmd.twitch_clips.is_empty() {
+            tracing::info!(
+                "browser integration: {} Twitch clips from a clips page",
+                cmd.twitch_clips.len()
+            );
+            self.show_window(ctx);
+            self.clips_dlg = Some(crate::clipsdlg::ClipsDialog::new(
+                cmd.twitch_clips.clone(),
+                &cmd,
+                &self.rt,
+                ctx,
+            ));
             return;
         }
         // The browser's toolbar button: this site's downloads stay with the browser.
@@ -4848,6 +4867,53 @@ impl App {
             g.hide_pages = true;
         }
         dialogs::raise(ctx, dialogs::dialog_viewport("grabber"));
+    }
+
+    /// The Twitch clips window's Download: each ticked clip a video download (yt-dlp's
+    /// best for it), with the browser's context (the clips page as referrer, its cookies).
+    fn add_twitch_clips(&mut self, clips: Vec<aio_ipc::TwitchClip>, context: ipc::Command) {
+        let folder = self.settings.category_dir(Category::Video, &self.downloads);
+        let start_now = !self.settings.only_add_to_queue;
+        let mut added = 0;
+        for clip in &clips {
+            let Ok(page) = url::Url::parse(&clip.url) else {
+                continue;
+            };
+            let slug = page
+                .path_segments()
+                .and_then(|s| s.last().map(str::to_owned))
+                .unwrap_or_default();
+            let title = clip
+                .title
+                .as_deref()
+                .map(str::trim)
+                .filter(|t| !t.is_empty())
+                .unwrap_or(&slug);
+            let stem: String = title.chars().take(80).collect();
+            let name = format!("{}.mp4", aio_engine::naming::sanitize(&stem));
+            let dest = aio_engine::naming::destination(&folder, &name);
+            self.add_video(crate::videodlg::VideoAdd {
+                page,
+                // The best the site has, picture and sound (yt-dlp's own reckoning).
+                selector: "bv*+ba/b".into(),
+                dest,
+                size: None,
+                start_now,
+                context: context.clone(),
+                subs: Default::default(),
+                chapters: false,
+                split_chapters: false,
+                stream_url: None,
+                stream_protocol: None,
+                external_sub: None,
+                helpers_autoupdate: None,
+                remember: None,
+            });
+            added += 1;
+        }
+        if added > 0 {
+            tracing::info!("browser integration: {added} Twitch clips added as downloads");
+        }
     }
 
     /// Add Telegram → Download Now / Later: one row per chosen media file.
@@ -10672,6 +10738,16 @@ impl App {
                 Outcome::Done(add) => {
                     self.pictures_dlg = None;
                     self.add_pictures(add, ctx);
+                }
+            }
+        }
+        if let Some(d) = &mut self.clips_dlg {
+            match d.show(ctx) {
+                Outcome::Open => {}
+                Outcome::Closed => self.clips_dlg = None,
+                Outcome::Done((clips, context)) => {
+                    self.clips_dlg = None;
+                    self.add_twitch_clips(clips, context);
                 }
             }
         }

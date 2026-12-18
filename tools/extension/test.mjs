@@ -68,6 +68,8 @@ function fakeApi({
   manifest = { version: "0.2.5" },
   // What pageImages found in each frame (#1781), frame 0 first; none: the page can't be read.
   pageImages,
+  // What pageClips found in each frame (a Twitch clips page), frame 0 first; none: unreadable.
+  pageClips,
   // tabs.query's answer for the active tab of the window last used (#607).
   activeTab,
   // tabs.query's answer for every tab (#2741: a site's pause shown on each of its tabs).
@@ -241,6 +243,11 @@ function fakeApi({
           calls.push(["pageImages", target, args]);
           if (!pageImages) throw new Error("Cannot access contents of the page");
           return pageImages.map((result, frameId) => ({ frameId, result }));
+        }
+        if (func && func.name === "pageClips") {
+          calls.push(["pageClips", target, args]);
+          if (!pageClips) throw new Error("Cannot access contents of the page");
+          return pageClips.map((result, frameId) => ({ frameId, result }));
         }
         if (func && func.name === "mediaElements") {
           if (!frames) throw new Error("Cannot access contents of the page");
@@ -7718,6 +7725,83 @@ const until = async (what, ms, check) => {
   assert.equal(kept(["JPEG", "AVIF"], 0, 0), "ae");
   assert.equal(kept(["PNG", "JPEG", "AVIF", "GIF"], 0, 0), "");
   ok("#1781 Find images: the tab's frames together and typed; the kept ones to Link grabber with the page's context; Download all and selected links send the pictures too, marked");
+}
+// The popup's Download Twitch clips. pageClips, in a page (a fake DOM here; e2e.mjs
+// `twitchclips` runs it in a real browser): each clip card's Twitch address once, its
+// largest image as thumbnail, its title and the length its card shows; then the tab's
+// frames together to the app, with the page as referrer and its cookies.
+{
+  const ctx = load(fakeApi({ firefox: false }).api, false);
+  const el = (tagName, attrs = {}, more = {}) => ({ tagName, getAttribute: (n) => (n in attrs ? attrs[n] : null), ...more });
+  const img = (src, alt, naturalWidth = 640) =>
+    el("IMG", alt ? { alt } : {}, { naturalWidth, currentSrc: src, src });
+  // A clip card: the link, its thumbnail and a smaller avatar, the length badge's text.
+  const card = (href, title, thumb, dur) => {
+    const a = el("A", { href }, { href, title: "" });
+    const avatar = img("https://static-cdn.jtvnw.net/avatar.jpg", "", 48);
+    const pic = img(thumb, title);
+    const body = el("DIV", {}, { innerText: `${title} ${dur} views`, querySelectorAll: (q) => (q === "img" ? [avatar, pic] : []), querySelector: (q) => (q === "img" ? pic : null) });
+    a.parentElement = body;
+    body.parentElement = el("DIV");
+    return a;
+  };
+  const anchors = [
+    card("/someone/clip/AbundantClip-abc?tt_content=1", "First clip", "https://static-cdn.jtvnw.net/thumb1.jpg", "0:37"),
+    card("https://www.twitch.tv/someone/clip/BrightClip-2", "Second clip", "https://static-cdn.jtvnw.net/thumb2.jpg", "1:05"),
+    // The same clip again (a second card, or a hover preview's link): once.
+    el("A", { href: "https://www.twitch.tv/someone/clip/AbundantClip-abc" }, { href: "https://www.twitch.tv/someone/clip/AbundantClip-abc", parentElement: el("DIV", {}, { innerText: "", querySelectorAll: () => [], querySelector: () => null }) }),
+    el("A", { href: "https://www.twitch.tv/someone/videos/123" }, { href: "https://www.twitch.tv/someone/videos/123" }),
+    el("A", { href: "https://example.com/someone/clip/Nope-1" }, { href: "https://example.com/someone/clip/Nope-1" }),
+    el("A", { href: "https://clips.twitch.tv/CalmClip" }, { href: "https://clips.twitch.tv/CalmClip", parentElement: el("DIV", {}, { innerText: "0:12", querySelectorAll: () => [], querySelector: () => null }) }),
+  ];
+  ctx.document = { baseURI: "https://www.twitch.tv/someone/clips", querySelectorAll: (q) => (q === "a[href]" ? anchors : []) };
+  assert.deepEqual(JSON.parse(JSON.stringify(ctx.pageClips())), [
+    { url: "https://www.twitch.tv/someone/clip/AbundantClip-abc", title: "First clip", thumb: "https://static-cdn.jtvnw.net/thumb1.jpg", duration: "0:37" },
+    { url: "https://www.twitch.tv/someone/clip/BrightClip-2", title: "Second clip", thumb: "https://static-cdn.jtvnw.net/thumb2.jpg", duration: "1:05" },
+    { url: "https://clips.twitch.tv/CalmClip", title: "", thumb: "", duration: "0:12" },
+  ]);
+  ok("Twitch clips: the cards' addresses once each, the largest image as thumbnail, title and length; other addresses left out");
+
+  const page = "https://www.twitch.tv/someone/clips";
+  const frames = [
+    [
+      { url: "https://www.twitch.tv/someone/clip/AbundantClip-abc", title: "First clip", thumb: "https://static-cdn.jtvnw.net/thumb1.jpg", duration: "0:37" },
+      { url: "https://www.twitch.tv/someone/clip/BrightClip-2", title: "", thumb: "", duration: "" },
+    ],
+    // Another frame's: the second clip with its thumbnail and length, and nothing else.
+    [{ url: "https://www.twitch.tv/someone/clip/BrightClip-2", title: "Second clip", thumb: "https://static-cdn.jtvnw.net/thumb2.jpg", duration: "1:05" }, "not a clip", null],
+  ];
+  const run = (opts) => {
+    const f = fakeApi({ firefox: false, tabs: { 9: { id: 9, url: page, incognito: false, status: "complete" } }, ...opts });
+    load(f.api, false);
+    return f;
+  };
+  let f = run({ pageClips: frames });
+  await settle();
+  const r = await popupAsk(f.listeners, { type: "twitch-clips", tab: 9 });
+  assert.deepEqual([r.ok, r.count], [true, 2]);
+  const sent = natives(f.calls).filter((m) => m.twitchClips);
+  assert.equal(sent.length, 1);
+  assert.deepEqual(sent[0].twitchClips, [
+    { url: "https://www.twitch.tv/someone/clip/AbundantClip-abc", title: "First clip", thumb: "https://static-cdn.jtvnw.net/thumb1.jpg", duration: "0:37" },
+    { url: "https://www.twitch.tv/someone/clip/BrightClip-2", title: "Second clip", thumb: "https://static-cdn.jtvnw.net/thumb2.jpg", duration: "1:05" },
+  ]);
+  assert.deepEqual([sent[0].referrer, sent[0].private, typeof sent[0].cookies], [page, false, "string"]);
+  assert.deepEqual(f.calls.filter((c) => c[0] === "pageClips").map((c) => c.slice(1)), [[{ tabId: 9, allFrames: true }, []]]);
+  // No clips on the page, and a page no extension may read: said so, nothing sent.
+  f = run({ pageClips: [[]] });
+  await settle();
+  assert.deepEqual(await popupAsk(f.listeners, { type: "twitch-clips", tab: 9 }), { ok: false, why: "none" });
+  f = run({});
+  await settle();
+  assert.deepEqual(await popupAsk(f.listeners, { type: "twitch-clips", tab: 9 }), { ok: false, why: "site-access" });
+  // MDM not running: the answer says why; no tab opens.
+  f = run({ pageClips: frames, reply: { ok: false, why: "not-running" } });
+  await settle();
+  const failed = await popupAsk(f.listeners, { type: "twitch-clips", tab: 9 });
+  assert.deepEqual([failed.ok, failed.why], [false, "not-running"]);
+  assert.ok(!f.calls.some((c) => c[0] === "openTab"));
+  ok("Download Twitch clips: the tab's frames together to the app with the page's context; none and unreadable said so; no tab opens on failure");
 }
 // #1540: a file whose download went through other hosts in the browser (a sign-in host, a CDN)
 // goes to the app with the cookies of each host it went through, partitioned ones of its page

@@ -873,6 +873,13 @@
           "description": "The `token` from ipc.json (it changes at every start of the app).",
           "type": "string"
         },
+        "twitch_clips": {
+          "description": "From the browser's popup, on a Twitch channel's clips page: the clips that page\nlists (their addresses, titles and thumbnails), for the Twitch clips window to pick\nfrom (`referer`, `cookies`, `user_agent` and `private` go with them). Empty: none.",
+          "items": {
+            "$ref": "#/$defs/TwitchClip"
+          },
+          "type": "array"
+        },
         "url": {
           "default": null,
           "description": "The URL to download (`/d`).",
@@ -955,6 +962,34 @@
         "id",
         "why"
       ],
+      "type": "object"
+    },
+    "TwitchClip": {
+      "description": "One Twitch clip from a clips page ([`Command::twitch_clips`]), as the popup collected\nit: the clip's own address, its title and its thumbnail's address and length's text, as\nfar as the page gave them.",
+      "properties": {
+        "duration": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "thumb": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "default": "",
+          "type": "string"
+        }
+      },
       "type": "object"
     },
     "VideoChoice": {

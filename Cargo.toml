@@ -39,7 +39,7 @@ craft-i18n = { git = "https://github.com/storytold/craft-libs", rev = "1a11a4897
 eframe = { version = "0.37.0", default-features = false, features = ["glow", "default_fonts", "accesskit", "clipboard"] }
 egui = "0.37.0"
 egui_extras = { version = "0.37.0", features = ["svg", "image"] }
-image = { version = "0.25.10", default-features = false, features = ["png"] }
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
 dirs = "7.0.0"
 # Gzipped IP blocklists, read to convert them for librqbit (crates/torrent blocklist.rs).
 flate2 = "1.1.10"

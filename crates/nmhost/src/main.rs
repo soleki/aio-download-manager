@@ -153,6 +153,9 @@ struct Message {
     subs: Vec<SubIn>,
     /// The toolbar button: leave this site (a host name) to the browser.
     exclude_site: Option<String>,
+    /// The popup, on a Twitch clips page: the clips that page lists. Under its own key,
+    /// with no `url`: an older host refuses it without effect.
+    twitch_clips: Vec<ClipIn>,
     /// The toolbar button: bring AIO Download Manager's window up.
     open: bool,
     /// The extension left a download to the browser by Options' rules (it has them from
@@ -208,6 +211,94 @@ struct SubIn {
     ext: Option<String>,
     referer: Option<String>,
     origin: Option<String>,
+}
+
+/// One clip of a Twitch clips page, as the popup collected it (`Message::twitch_clips`).
+#[derive(Debug, Default, Deserialize, PartialEq)]
+#[serde(default, rename_all = "camelCase")]
+struct ClipIn {
+    url: String,
+    title: Option<String>,
+    thumb: Option<String>,
+    duration: Option<String>,
+}
+
+/// A clip's address, as the popup's page gave it: Twitch's own clip addresses only
+/// (`www.twitch.tv/<channel>/clip/<slug>`, `clips.twitch.tv/<slug>`), query and fragment
+/// dropped. None for anything else.
+fn clip_url(raw: &str) -> Option<String> {
+    let u = url::Url::parse(web_header(Some(raw))?).ok()?;
+    if u.scheme() != "https" && u.scheme() != "http" {
+        return None;
+    }
+    let host = u.host_str().unwrap_or("").to_ascii_lowercase();
+    let path = u.path();
+    let name = |s: &str| {
+        !s.is_empty()
+            && s.len() <= 100
+            && s.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+    };
+    let seg: Vec<&str> = path.trim_matches('/').split('/').collect();
+    let ok = if host == "clips.twitch.tv" {
+        seg.len() == 1 && name(seg[0])
+    } else if host == "twitch.tv" || host == "www.twitch.tv" {
+        seg.len() == 3 && name(seg[0]) && seg[1].eq_ignore_ascii_case("clip") && name(seg[2])
+    } else {
+        false
+    };
+    if !ok {
+        return None;
+    }
+    Some(format!("https://{host}{path}"))
+}
+
+/// A clip thumbnail's address, as the popup's page gave it: an https address on Twitch's
+/// own image hosts (the app fetches it to show in its window, so nowhere else).
+fn clip_thumb(raw: Option<&str>) -> Option<String> {
+    let raw = web_header(raw)?;
+    let u = url::Url::parse(raw).ok()?;
+    if u.scheme() != "https" {
+        return None;
+    }
+    let host = u.host_str().unwrap_or("").to_ascii_lowercase();
+    if host == "twitch.tv"
+        || host.ends_with(".twitch.tv")
+        || host.ends_with(".ttvnw.net")
+        || host == "static-cdn.jtvnw.net"
+    {
+        Some(raw.to_owned())
+    } else {
+        None
+    }
+}
+
+/// The popup's Twitch clips as the app takes them: each clip's own address once (at most
+/// [`aio_ipc::TWITCH_CLIPS_MAX`]), its title, thumbnail and length as far as they came.
+fn clean_clips(clips: &[ClipIn]) -> Vec<aio_ipc::TwitchClip> {
+    let field = |s: &Option<String>, max: usize| {
+        s.as_deref()
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+            .map(|v| clean(v, max))
+    };
+    let mut seen = std::collections::HashSet::new();
+    clips
+        .iter()
+        .filter_map(|c| {
+            let url = clip_url(&c.url)?;
+            if !seen.insert(url.clone()) {
+                return None;
+            }
+            Some(aio_ipc::TwitchClip {
+                url,
+                title: field(&c.title, 300),
+                thumb: clip_thumb(c.thumb.as_deref()),
+                duration: field(&c.duration, 16),
+            })
+        })
+        .take(aio_ipc::TWITCH_CLIPS_MAX)
+        .collect()
 }
 
 /// Validates and bounds browser-captured external subtitles (`http(s)` URLs only, keeping
@@ -909,6 +1000,30 @@ fn answer(m: Message, rules: &aio_ipc::capture::CaptureRules) -> Reply {
             links_part: m.links_part.clone(),
             page_images,
             page_title: m.page_title.clone().filter(|t| !t.trim().is_empty()),
+            referer: m.referrer.clone().filter(|r| !r.is_empty()),
+            cookies: m.cookies.clone().filter(|c| !c.is_empty()),
+            user_agent: m.user_agent.clone(),
+            private: m.private,
+            ..Default::default()
+        })
+    } else if !m.twitch_clips.is_empty() {
+        // The popup, on a Twitch clips page: the clips it lists, for the app's clips
+        // window (their thumbnails are fetched there; only Twitch's own addresses pass).
+        let clips = clean_clips(&m.twitch_clips);
+        if clips.is_empty() {
+            return Reply::failed("refused", "no Twitch clip AIO downloads");
+        }
+        log_line(&format!(
+            "browser integration: {} sent {} Twitch clips to AIO",
+            if browser.is_empty() {
+                "a browser"
+            } else {
+                browser
+            },
+            clips.len()
+        ));
+        Some(aio_ipc::Command {
+            twitch_clips: clips,
             referer: m.referrer.clone().filter(|r| !r.is_empty()),
             cookies: m.cookies.clone().filter(|c| !c.is_empty()),
             user_agent: m.user_agent.clone(),
@@ -1765,6 +1880,61 @@ mod tests {
         assert!(!our_caller(&[
             "chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/".into()
         ]));
+    }
+
+    /// The popup's Twitch clips: only Twitch's own clip addresses, each once, with a
+    /// thumbnail only from Twitch's image hosts; titles and lengths bounded.
+    #[test]
+    fn twitch_clips_are_cleaned() {
+        let clip = |url: &str, title: Option<&str>, thumb: Option<&str>| ClipIn {
+            url: url.into(),
+            title: title.map(Into::into),
+            thumb: thumb.map(Into::into),
+            duration: Some(" 0:37 ".into()),
+        };
+        let got = clean_clips(&[
+            clip(
+                "https://www.twitch.tv/someone/clip/AbundantClip-abc?tt_content=1#x",
+                Some("  A clip  "),
+                Some("https://static-cdn.jtvnw.net/jtv-img/x.jpg"),
+            ),
+            clip(
+                "https://www.twitch.tv/someone/clip/AbundantClip-abc",
+                None,
+                None,
+            ),
+            clip("https://clips.twitch.tv/AbundantClip", None, None),
+            clip("https://example.com/someone/clip/AbundantClip", None, None),
+            clip("https://www.twitch.tv/someone/videos/123", None, None),
+            clip(
+                "https://www.twitch.tv/someone/clip/Bright-2",
+                None,
+                Some("https://example.com/thumb.jpg"),
+            ),
+        ]);
+        assert_eq!(
+            got,
+            [
+                aio_ipc::TwitchClip {
+                    url: "https://www.twitch.tv/someone/clip/AbundantClip-abc".into(),
+                    title: Some("A clip".into()),
+                    thumb: Some("https://static-cdn.jtvnw.net/jtv-img/x.jpg".into()),
+                    duration: Some("0:37".into()),
+                },
+                aio_ipc::TwitchClip {
+                    url: "https://clips.twitch.tv/AbundantClip".into(),
+                    title: None,
+                    thumb: None,
+                    duration: Some("0:37".into()),
+                },
+                aio_ipc::TwitchClip {
+                    url: "https://www.twitch.tv/someone/clip/Bright-2".into(),
+                    title: None,
+                    thumb: None,
+                    duration: Some("0:37".into()),
+                },
+            ]
+        );
     }
 
     #[test]

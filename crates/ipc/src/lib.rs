@@ -157,6 +157,11 @@ pub struct Command {
     /// (the popup's Undo, #404): only its own entry, never a pattern that covers it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub include_site: Option<String>,
+    /// From the browser's popup, on a Twitch channel's clips page: the clips that page
+    /// lists (their addresses, titles and thumbnails), for the Twitch clips window to pick
+    /// from (`referer`, `cookies`, `user_agent` and `private` go with them). Empty: none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub twitch_clips: Vec<TwitchClip>,
     /// From the browser's toolbar button (#1496, its native host asks): the newest downloads its
     /// popup lists, answered with an [`api::RecentAnswer`] whatever the automation API's switch,
     /// never for a paired device.
@@ -169,6 +174,25 @@ pub struct Command {
     /// From the browser's toolbar button: leave this site's downloads (a host name) to the
     /// browser from now on (Options → File types → excluded sites).
     pub exclude_site: Option<String>,
+}
+
+/// The most clips one popup message carries ([`Command::twitch_clips`]): a clips page
+/// lists dozens; more than this is not a page anyone scrolled through.
+pub const TWITCH_CLIPS_MAX: usize = 200;
+
+/// One Twitch clip from a clips page ([`Command::twitch_clips`]), as the popup collected
+/// it: the clip's own address, its title and its thumbnail's address and length's text, as
+/// far as the page gave them.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default)]
+pub struct TwitchClip {
+    pub url: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub thumb: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duration: Option<String>,
 }
 
 /// One part of a page's links sent in parts ([`Command::links_part`]): `batch` names the

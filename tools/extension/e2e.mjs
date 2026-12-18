@@ -1627,6 +1627,26 @@ foreach ($w in $A::RootElement.FindAll([System.Windows.Automation.TreeScope]::Ch
   return m ? m[1].trim() : null;
 }
 
+// The Twitch clips window's "Download", pressed through UI Automation (its Invoke, as a
+// screen reader does). Whether it was there to press.
+function clipsDownload(pid) {
+  if (!WIN) throw new Skip(NO_UIA);
+  const script = `
+Add-Type -AssemblyName UIAutomationClient; Add-Type -AssemblyName UIAutomationTypes
+$A = [System.Windows.Automation.AutomationElement]
+$pid_ = New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, ${pid})
+$win = New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, 'Twitch clips')
+$now = New-Object System.Windows.Automation.AndCondition(
+  (New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)),
+  (New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, 'Download')))
+foreach ($w in $A::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, $pid_)) {
+  if ($w.Current.Name -ne 'Twitch clips') { continue }
+  $b = $w.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $now)
+  if ($b -and $b.Current.IsEnabled) { $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); 'PRESSED'; break }
+}`;
+  return /PRESSED/.test(spawnSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }).stdout);
+}
+
 function videoCancel(pid) {
   if (!WIN) throw new Skip(NO_UIA);
   const script = `
@@ -6107,6 +6127,72 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
     const want = `${LAB}/page?video=moved`;
     if (address !== want) throw new Error(`the video window got ${address}, not ${want}`);
     return `sent ${address.replace(LAB, "")}`;
+  },
+
+  // A Twitch channel's clips page (served at www.twitch.tv, nothing from Twitch): the
+  // popup's "Download Twitch clips" sends the page's clips (their addresses, titles,
+  // thumbnails, lengths) to AIO, whose Twitch clips window lists them; Download adds
+  // each ticked clip as a video download (the clips' own addresses). The thumbnails the
+  // app fetches from www.twitch.tv are the real site's 404s here, so its boxes stay
+  // empty in this run; the decode is unit-tested (clipsdlg).
+  async twitchclips(t) {
+    if (!WIN) throw new Skip(NO_UIA);
+    const channel = "labchannel";
+    const page = `https://www.twitch.tv/${channel}/clips`;
+    const clips = [
+      { slug: "AbundantClipOne", title: "First clip title", dur: "0:37" },
+      { slug: "BrightClipTwo", title: "Second clip", dur: "1:05" },
+      { slug: "CalmClipThree", title: "Third clip", dur: "0:12" },
+    ];
+    const cards = clips
+      .map(
+        (c) =>
+          `<div class="card"><a href="/${channel}/clip/${c.slug}"><img src="https://www.twitch.tv/${channel}/thumb-${c.slug}.jpg" alt="${c.title}"></a><span>${c.dur} · 12 views</span></div>`,
+      )
+      .join("");
+    const html = `<!doctype html><meta charset="utf-8"><title>${channel} - Clips - Twitch</title><style>body{font:14px sans-serif}.card{margin:8px}</style>${cards}`;
+    await t.session.serve(["www.twitch.tv"], (url) => {
+      const u = new URL(url);
+      if (u.pathname === `/${channel}/clips`) return { status: 200, type: "text/html; charset=utf-8", body: html };
+      if (u.pathname.endsWith(".jpg"))
+        return { status: 200, type: "image/jpeg", body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64") };
+      return { status: 404, type: "text/plain", body: "not a sample page" };
+    });
+    await t.session.navigate(page);
+    const pid = appPid();
+    const before = new Set((await mdmList()).map((d) => d.id));
+    const popup = await t.session.tab(`${t.session.base}popup.html?page=${encodeURIComponent(page)}`);
+    try {
+      await until("the popup's Twitch clips part", 10000, () =>
+        popup.evaluate(`Boolean(document.querySelector("#clips") && !document.querySelector("#clips").hidden)`).catch(() => false),
+      );
+      await sleep(300);
+      const send = await popup.evaluate(`(() => { const b = document.querySelector("#clips-send"); return b ? [b.hidden, b.disabled, b.textContent] : null; })()`);
+      if (!send || send[0] || send[1]) throw new Error(`the clips part's button: ${JSON.stringify(send)}`);
+      await popup.evaluate(`document.querySelector("#clips-send").click(); 0`);
+      await until("the Twitch clips window", 15000, () => appWindows(pid).includes("Twitch clips"));
+      await sleep(1000);
+      const said = await popup.evaluate(`document.querySelector("#clips-said")?.textContent || ""`).catch(() => "");
+      if (!/Sent 3 clips to AIO/.test(said)) throw new Error(`the popup said "${said}"`);
+      // Download (its Invoke): every clip ticked, each added with its own address.
+      let pressed = false;
+      for (let i = 0; i < 20 && !pressed; i++) {
+        pressed = clipsDownload(pid);
+        if (!pressed) await sleep(500);
+      }
+      if (!pressed) throw new Error("no Download button in the Twitch clips window");
+      const want = new Set(clips.map((c) => `https://www.twitch.tv/${channel}/clip/${c.slug}`));
+      const added = await until("the clips, added", 20000, async () => {
+        const fresh = (await mdmList()).filter((d) => !before.has(d.id));
+        return fresh.length >= 3 ? fresh : null;
+      });
+      const got = new Set(added.map((d) => d.url));
+      for (const u of want) if (!got.has(u)) throw new Error(`no download for ${u} (got ${[...got].join(", ")})`);
+      await ipc({ action: "delete", ids: added.map((d) => d.id) });
+      return `the popup sent 3 clips, the window listed them, Download added ${added.length} (their own addresses)`;
+    } finally {
+      await popup.close();
+    }
   },
 
   // The button's qualities' menu on a stream's player: the click has MDM look the stream up
