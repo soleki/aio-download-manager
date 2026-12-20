@@ -3,7 +3,6 @@
 //! like a picked quality). The thumbnails are fetched as the browser fetched them (its
 //! referrer and user agent, our own network settings) and decoded here, one texture each.
 
-use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -18,6 +17,11 @@ type Slot<T> = Arc<Mutex<Option<T>>>;
 
 /// How many clips one listing page brings (the first page, and each Load more).
 const CLIPS_PAGE: usize = 30;
+/// The most clips the window holds (Load more stops there): a channel's whole history
+/// is more rows than a window should keep, thumbnails and all.
+const ROWS_MAX: usize = 600;
+/// One row's height in the virtualized list (its 54 px thumbnail and the title's line).
+const ROW_H: f32 = 62.0;
 
 /// Where more clips come from (a channel named in the app): yt-dlp and the channel's
 /// clips page address. None from the browser popup (its page is already loaded; its
@@ -87,8 +91,9 @@ fn row_of(clip: aio_ipc::TwitchClip) -> Row {
 /// The clips window: the clips, their thumbnails in flight, the window's remembered size.
 pub struct ClipsDialog {
     rows: Vec<Row>,
-    /// Fetched thumbnails by row, arriving one by one from the fetch task.
-    fetched: Arc<Mutex<HashMap<usize, Arc<Vec<u8>>>>>,
+    /// Decoded thumbnails by row, arriving one by one from the fetch tasks (decoded
+    /// there, off the UI thread: Twitch's are full-size images).
+    landed: Arc<Mutex<Vec<(usize, egui::TextureHandle)>>>,
     /// Thumbnails still in flight (each batch counts its own down).
     pending: Arc<AtomicUsize>,
     /// The browser's request context (referrer, cookies): each clip's download carries it.
@@ -121,7 +126,7 @@ impl ClipsDialog {
         let rows: Vec<Row> = clips.into_iter().map(row_of).collect();
         let dlg = ClipsDialog {
             rows,
-            fetched: Default::default(),
+            landed: Default::default(),
             pending: Arc::new(AtomicUsize::new(0)),
             context: context.clone(),
             quality: quality.min(QUALITIES.len() - 1),
@@ -157,13 +162,21 @@ impl ClipsDialog {
             return;
         }
         self.pending.fetch_add(wanted.len(), Ordering::Relaxed);
-        let (out, ctx2, pending) = (self.fetched.clone(), ctx.clone(), self.pending.clone());
+        let (out, ctx2, pending) = (self.landed.clone(), ctx.clone(), self.pending.clone());
         let (referer, ua) = (self.thumb_referer.clone(), self.thumb_ua.clone());
         let net = crate::settings::own_net();
         rt.spawn(async move {
             for (i, url) in wanted {
-                if let Ok(bytes) = fetch_thumb(&url, referer.as_deref(), &ua, &net).await {
-                    out.lock().unwrap().insert(i, Arc::new(bytes));
+                // A stalled thumbnail must not hold the window busy forever.
+                let got = tokio::time::timeout(
+                    std::time::Duration::from_secs(10),
+                    fetch_thumb(&url, referer.as_deref(), &ua, &net),
+                )
+                .await;
+                if let Ok(Ok(bytes)) = got
+                    && let Some(tex) = thumb_texture(&ctx2, i, &bytes)
+                {
+                    out.lock().unwrap().push((i, tex));
                 }
                 pending.fetch_sub(1, Ordering::Relaxed);
                 ctx2.request_repaint();
@@ -194,6 +207,9 @@ impl ClipsDialog {
                             .filter(|c| !seen.contains(c.url.as_str()))
                             .map(row_of),
                     );
+                    if self.rows.len() >= ROWS_MAX {
+                        self.source = None;
+                    }
                     self.fetch_thumbs(from, rt, ctx);
                 }
             }
@@ -206,13 +222,13 @@ impl ClipsDialog {
         self.pending.load(Ordering::Relaxed) > 0 || self.loading.is_some()
     }
 
-    /// The thumbnails that landed since: decoded (small, on this thread) into textures.
-    fn take_thumbs(&mut self, ctx: &egui::Context) {
-        let landed: HashMap<usize, Arc<Vec<u8>>> =
-            std::mem::take(&mut *self.fetched.lock().unwrap());
-        for (i, bytes) in landed {
+    /// The thumbnails that landed since (decoded by the fetch tasks).
+    fn take_thumbs(&mut self, _ctx: &egui::Context) {
+        let landed: Vec<(usize, egui::TextureHandle)> =
+            std::mem::take(&mut *self.landed.lock().unwrap());
+        for (i, tex) in landed {
             if let Some(row) = self.rows.get_mut(i) {
-                row.texture = thumb_texture(ctx, i, &bytes);
+                row.texture = Some(tex);
                 row.tried = true;
             }
         }
@@ -383,17 +399,20 @@ impl ClipsDialog {
                 .max_rect(list_rect)
                 .id_salt("twitch-clips-list"),
         );
+        // Only the rows on screen are built (Load more can bring hundreds): each
+        // frame used to build every row and paint every thumbnail, which bogged
+        // the window down as the list grew.
         egui::ScrollArea::vertical()
             .id_salt("twitch-clips-scroll")
             .max_height(list_h)
-            .show(&mut child, |ui| {
-                let last = self.rows.len().saturating_sub(1);
-                for (i, row) in self.rows.iter_mut().enumerate() {
+            .show_rows(&mut child, ROW_H, self.rows.len(), |ui, range| {
+                for i in range {
+                    let row = &mut self.rows[i];
                     ui.horizontal(|ui| {
                         ui.checkbox(&mut row.checked, "");
                         thumb_box(ui, row.texture.as_ref());
                         ui.vertical(|ui| {
-                            ui.label(&row.shown_title);
+                            ui.add(egui::Label::new(&row.shown_title).truncate());
                             let mut meta: Vec<String> = Vec::new();
                             if !row.channel.is_empty() {
                                 meta.push(row.channel.clone());
@@ -402,15 +421,15 @@ impl ClipsDialog {
                                 meta.push(d.clone());
                             }
                             if !meta.is_empty() {
-                                ui.label(
-                                    egui::RichText::new(meta.join(" · ")).color(winui::MUTED()),
+                                ui.add(
+                                    egui::Label::new(
+                                        egui::RichText::new(meta.join(" · ")).color(winui::MUTED()),
+                                    )
+                                    .truncate(),
                                 );
                             }
                         });
                     });
-                    if i != last {
-                        ui.separator();
-                    }
                 }
             });
 
@@ -582,7 +601,8 @@ pub(crate) fn fetch_clips_page(
     start: usize,
     count: usize,
 ) -> Result<Vec<aio_ipc::TwitchClip>, String> {
-    let out = std::process::Command::new(exe)
+    use std::io::Read as _;
+    let mut child = std::process::Command::new(exe)
         .args([
             "--flat-playlist",
             "--dump-single-json",
@@ -594,10 +614,50 @@ pub(crate) fn fetch_clips_page(
         .arg("--playlist-end")
         .arg((start + count).to_string())
         .arg(url)
-        .output()
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
         .map_err(|e| e.to_string())?;
-    if !out.status.success() {
-        let err = String::from_utf8_lossy(&out.stderr);
+    // The listing must not hang the window forever: kill it after a while (Twitch
+    // occasionally stalls; Load more then says why and can be tried again).
+    let mut out_pipe = child.stdout.take();
+    let mut err_pipe = child.stderr.take();
+    let (out_tx, out_rx) = std::sync::mpsc::channel();
+    let (err_tx, err_rx) = std::sync::mpsc::channel();
+    if let Some(mut pipe) = out_pipe.take() {
+        std::thread::spawn(move || {
+            let mut buf = Vec::new();
+            let _ = pipe.read_to_end(&mut buf);
+            let _ = out_tx.send(buf);
+        });
+    }
+    if let Some(mut pipe) = err_pipe.take() {
+        std::thread::spawn(move || {
+            let mut buf = Vec::new();
+            let _ = pipe.read_to_end(&mut buf);
+            let _ = err_tx.send(buf);
+        });
+    }
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(45);
+    let status = loop {
+        match child.try_wait().map_err(|e| e.to_string())? {
+            Some(status) => break status,
+            None => {
+                if std::time::Instant::now() >= deadline {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return Err(
+                        "listing the clips took too long (Twitch didn't answer). Try again.".into(),
+                    );
+                }
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+        }
+    };
+    let stdout = out_rx.recv().unwrap_or_default();
+    let stderr = err_rx.recv().unwrap_or_default();
+    if !status.success() {
+        let err = String::from_utf8_lossy(&stderr);
         let line = err
             .lines()
             .map(str::trim)
@@ -605,7 +665,7 @@ pub(crate) fn fetch_clips_page(
             .unwrap_or("yt-dlp couldn't list the clips");
         return Err(line.chars().take(200).collect());
     }
-    parse_entries(&String::from_utf8_lossy(&out.stdout))
+    parse_entries(&String::from_utf8_lossy(&stdout))
 }
 
 /// yt-dlp's flat listing (`--dump-single-json`) as clips: each entry's address, title,

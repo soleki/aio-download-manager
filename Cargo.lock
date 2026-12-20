@@ -173,7 +173,7 @@ dependencies = [
 
 [[package]]
 name = "aio-app"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "aio-cli",
  "aio-crash",
@@ -238,7 +238,7 @@ dependencies = [
 
 [[package]]
 name = "aio-cli"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "aio-engine",
  "aio-ipc",
@@ -257,7 +257,7 @@ dependencies = [
 
 [[package]]
 name = "aio-crash"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "aio-engine",
  "breakpad-symbols",
@@ -282,7 +282,7 @@ dependencies = [
 
 [[package]]
 name = "aio-debrid"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "aio-engine",
  "aio-labserver",
@@ -301,7 +301,7 @@ dependencies = [
 
 [[package]]
 name = "aio-engine"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "aio-labserver",
  "base64 0.23.1",
@@ -345,7 +345,7 @@ dependencies = [
 
 [[package]]
 name = "aio-extract"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "aio-engine",
  "flate2",
@@ -358,7 +358,7 @@ dependencies = [
 
 [[package]]
 name = "aio-geo"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "lzma-rust2",
  "png 0.18.1",
@@ -367,7 +367,7 @@ dependencies = [
 
 [[package]]
 name = "aio-ipc"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "craft-atomic",
  "dirs 7.0.0",
@@ -381,7 +381,7 @@ dependencies = [
 
 [[package]]
 name = "aio-labserver"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "anyhow",
  "axum",
@@ -406,7 +406,7 @@ dependencies = [
 
 [[package]]
 name = "aio-mcp"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "aio-ipc",
  "rmcp",
@@ -420,7 +420,7 @@ dependencies = [
 
 [[package]]
 name = "aio-mega"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "aes 0.8.4",
  "base64 0.23.1",
@@ -436,7 +436,7 @@ dependencies = [
 
 [[package]]
 name = "aio-nmhost"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "aio-ipc",
  "chrono",
@@ -448,7 +448,7 @@ dependencies = [
 
 [[package]]
 name = "aio-remote"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "aio-engine",
  "aio-ipc",
@@ -469,7 +469,7 @@ dependencies = [
 
 [[package]]
 name = "aio-telegram"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -480,7 +480,7 @@ dependencies = [
 
 [[package]]
 name = "aio-tools"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "aio-engine",
  "aio-ipc",
@@ -507,7 +507,7 @@ dependencies = [
 
 [[package]]
 name = "aio-torrent"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "aio-engine",
  "flate2",

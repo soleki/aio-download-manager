@@ -3,7 +3,12 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
-## [Unreleased]
+## [0.5.4] - 2026-12-20
+
+### Fixed
+
+- **Closing the window goes to the notification area, as set.** On Windows the close decision asked the shell for the tray icon's rect, which can fail for an icon sitting in the overflow area (behind `^`) although it is one click away — intermittently minimizing to the taskbar instead. Windows no longer gates hiding to the tray (or minimizing there) on that answer, and with the option on but no tray icon at all the window now minimizes (reachable, downloads going) instead of quitting.
+- **The Twitch clips window stays responsive while loading more.** Rows are now virtualized (only the ones on screen are built and painted, however many Load more brought), thumbnails are decoded on the fetch task instead of the UI thread, and both the listing (yt-dlp, killed after 45 s) and each thumbnail fetch (10 s) time out instead of holding the window busy forever.
 
 ## [0.5.3] - 2026-12-18
 

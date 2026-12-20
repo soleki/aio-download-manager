@@ -3673,11 +3673,16 @@ impl App {
         // back, and one that merely minimized could never be closed).
         if !self.exiting && ctx.input(|i| i.viewport().close_requested()) {
             let keep = self.tray.is_some() && self.settings.close_to_tray;
-            if keep && self.tray_shown_now() {
+            // Windows 11 keeps a new tray icon in the overflow area (behind `^`), where
+            // asking the shell for its rect can fail although the icon is one click
+            // away: hiding there is still reachable, so on Windows the rect doesn't
+            // decide (it made X minimize to the taskbar instead, intermittently).
+            let icon_shown = cfg!(windows) || self.tray_shown_now();
+            if keep && icon_shown {
                 tracing::info!("close: hidden to the notification area");
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
                 self.hide_to_tray(ctx);
-            } else if keep && cfg!(not(target_os = "linux")) {
+            } else if (keep || self.settings.close_to_tray) && !cfg!(target_os = "linux") {
                 tracing::info!("close: no visible tray icon; minimizing to the taskbar");
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
                 ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
@@ -3697,7 +3702,8 @@ impl App {
             && self.settings.minimize_to_tray
             && can_hide
             && !self.exiting
-            && self.tray_shown();
+            // Windows: an overflow icon answers no rect but is still one click away.
+            && (cfg!(windows) || self.tray_shown());
         // Windows: the minimize command itself is caught (win32), so the window goes straight to
         // the tray, never minimized (an idle app runs no frame while minimized: it wouldn't see).
         #[cfg(windows)]
