@@ -57,6 +57,17 @@ pub fn selector_of(index: usize) -> &'static str {
     QUALITIES.get(index).map(|q| q.1).unwrap_or(QUALITIES[0].1)
 }
 
+/// Add Twitch clips' filters: Twitch's own clip ranges, as its clips page offers them
+/// (label through i18n at the chooser, the `range` value yt-dlp understands). There is
+/// no Top 24H: yt-dlp's listing has no LAST_DAY, and Twitch's GraphQL takes only its
+/// own persisted queries now.
+const PERIODS: [(&str, &str); 3] = [("Top 7D", "7d"), ("Top 30D", "30d"), ("Top ALL", "all")];
+
+/// Filter `index`'s range value (out of range: the default, Top 7D).
+pub fn period_of(index: usize) -> &'static str {
+    PERIODS.get(index).map(|q| q.1).unwrap_or(PERIODS[0].1)
+}
+
 /// One clip in the window: its entry, ticked or not, its thumbnail once fetched and decoded.
 struct Row {
     clip: aio_ipc::TwitchClip,
@@ -755,6 +766,15 @@ pub(crate) fn clips_page_url(input: &str) -> Option<String> {
     }
 }
 
+/// What was typed, as that channel's clips page under filter `period` (its `range`).
+pub(crate) fn clips_page_url_for(input: &str, period: usize) -> Option<String> {
+    Some(format!(
+        "{}?range={}",
+        clips_page_url(input)?,
+        period_of(period)
+    ))
+}
+
 /// A Twitch channel name as typed (letters, digits, underscore; Twitch's own limits).
 fn valid_name(name: &str) -> bool {
     !name.is_empty()
@@ -769,15 +789,18 @@ type ListingSlot = Slot<Result<(Vec<aio_ipc::TwitchClip>, ClipsSource), String>>
 
 pub struct TwitchNameDialog {
     name: String,
+    /// The chosen filter's place in [`PERIODS`] (remembered in settings).
+    period: usize,
     slot: Option<ListingSlot>,
     error: Option<String>,
     focused: bool,
 }
 
 impl TwitchNameDialog {
-    pub fn new() -> Self {
+    pub fn new(period: usize) -> Self {
         TwitchNameDialog {
             name: String::new(),
+            period: period.min(PERIODS.len() - 1),
             slot: None,
             error: None,
             focused: false,
@@ -785,7 +808,7 @@ impl TwitchNameDialog {
     }
 
     fn grab(&mut self, ctx: &egui::Context) {
-        let Some(url) = clips_page_url(&self.name) else {
+        let Some(url) = clips_page_url_for(&self.name, self.period) else {
             self.error = Some(
                 crate::i18n::t("Enter a Twitch username, or a channel or clips link.").to_owned(),
             );
@@ -825,11 +848,11 @@ impl TwitchNameDialog {
         &mut self,
         ctx: &egui::Context,
         _rt: &tokio::runtime::Handle,
-    ) -> Outcome<(Vec<aio_ipc::TwitchClip>, ClipsSource)> {
+    ) -> Outcome<(Vec<aio_ipc::TwitchClip>, ClipsSource, usize)> {
         if let Some(res) = self.slot.as_ref().and_then(|s| s.lock().unwrap().take()) {
             self.slot = None;
             match res {
-                Ok(got) => return Outcome::Done(got),
+                Ok(got) => return Outcome::Done((got.0, got.1, self.period)),
                 Err(e) => self.error = Some(e),
             }
         }
@@ -841,7 +864,7 @@ impl TwitchNameDialog {
             "add-twitch-clips",
             // i18n: title of the Add Twitch clips window (toolbar, beside Add Telegram)
             "Add Twitch clips",
-            [520.0, 208.0],
+            [520.0, 232.0],
             false,
             winui::BG(),
             |ui, o| self.body(ui, o, ctx),
@@ -873,10 +896,32 @@ impl TwitchNameDialog {
             edit.request_focus();
             self.focused = true;
         }
+        text(
+            &p,
+            o.x + 11.0,
+            o.y + 62.0,
+            // i18n: label before the filter chooser in Add Twitch clips
+            crate::i18n::t("Filter:"),
+            winui::TEXT(),
+        );
+        let filter_rect = Rect::from_min_size(o + vec2(64.0, 56.0), vec2(150.0, 24.0));
+        let mut filter_ui = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(filter_rect)
+                .id_salt("twitch-filter-box"),
+        );
+        egui::ComboBox::from_id_salt("twitch-filter")
+            .selected_text(crate::i18n::t(PERIODS[self.period].0))
+            .show_ui(&mut filter_ui, |ui| {
+                for (i, (label, _)) in PERIODS.iter().enumerate() {
+                    // i18n: a Twitch clips filter (Top 7D, Top 30D, Top ALL)
+                    ui.selectable_value(&mut self.period, i, crate::i18n::t(label));
+                }
+            });
         winui::paragraph(
             &p,
             o.x + 11.0,
-            o.y + 60.0,
+            o.y + 88.0,
             // i18n: hint under the channel box in Add Twitch clips
             crate::i18n::t(
                 "A username, a channel link or its clips link. AIO lists its clips here, \
@@ -889,7 +934,7 @@ impl TwitchNameDialog {
         let can_grab = clips_page_url(&self.name).is_some() && !busy;
         let grab = winui::button(
             ui,
-            r(o, 509.0 - 111.0 - 91.0 - 6.0, 174.0, 111.0, 21.0),
+            r(o, 509.0 - 111.0 - 91.0 - 6.0, 198.0, 111.0, 21.0),
             // i18n: button in Add Twitch clips: list the channel's clips
             crate::i18n::mark("List clips"),
             if can_grab {
@@ -907,7 +952,7 @@ impl TwitchNameDialog {
                 && winui::take_key(ui, egui::Key::Enter));
         let cancel = winui::button(
             ui,
-            r(o, 509.0 - 91.0, 174.0, 91.0, 21.0),
+            r(o, 509.0 - 91.0, 198.0, 91.0, 21.0),
             "Cancel",
             ButtonKind::Normal,
             false,
@@ -915,11 +960,11 @@ impl TwitchNameDialog {
         )
         .clicked();
         if busy {
-            crate::torrentdlg::spinner(ui, egui::pos2(o.x + 18.0, o.y + 106.0), 6.0);
+            crate::torrentdlg::spinner(ui, egui::pos2(o.x + 18.0, o.y + 130.0), 6.0);
             text(
                 &p,
                 o.x + 31.0,
-                o.y + 110.0,
+                o.y + 134.0,
                 // i18n: shown in Add Twitch clips while the channel's clips are listed
                 crate::i18n::t("Listing clips..."),
                 winui::TEXT(),
@@ -929,7 +974,7 @@ impl TwitchNameDialog {
                 ui,
                 &p,
                 o.x + 11.0,
-                o.y + 110.0,
+                o.y + 134.0,
                 e,
                 winui::ERROR(),
                 o.x + 509.0,
@@ -1040,6 +1085,22 @@ mod tests {
         assert_eq!(clips_page_url(""), None);
         assert_eq!(clips_page_url("not a name!"), None);
         assert_eq!(clips_page_url("https://example.com/shroud/clips"), None);
+    }
+
+    #[test]
+    fn filters_are_top_7d_30d_all() {
+        assert_eq!(period_of(0), "7d");
+        assert_eq!(period_of(1), "30d");
+        assert_eq!(period_of(2), "all");
+        assert_eq!(period_of(99), "7d", "out of range: the default");
+        assert_eq!(
+            clips_page_url_for("shroud", 2).as_deref(),
+            Some("https://www.twitch.tv/shroud/clips?range=all")
+        );
+        assert_eq!(
+            clips_page_url_for("https://www.twitch.tv/shroud/clips?range=7d", 1).as_deref(),
+            Some("https://www.twitch.tv/shroud/clips?range=30d")
+        );
     }
 
     #[test]

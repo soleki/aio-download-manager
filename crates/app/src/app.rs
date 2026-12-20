@@ -7009,7 +7009,9 @@ impl App {
             }
             Cmd::AddTwitchClips => {
                 if self.twitch_dlg.is_none() {
-                    self.twitch_dlg = Some(crate::clipsdlg::TwitchNameDialog::new());
+                    self.twitch_dlg = Some(crate::clipsdlg::TwitchNameDialog::new(
+                        self.settings.twitch_period,
+                    ));
                 }
             }
             Cmd::Exit => {
@@ -10790,8 +10792,13 @@ impl App {
             match d.show(ctx, &self.rt) {
                 Outcome::Open => {}
                 Outcome::Closed => self.twitch_dlg = None,
-                Outcome::Done((clips, source)) => {
+                Outcome::Done((clips, source, period)) => {
                     self.twitch_dlg = None;
+                    // The filter chosen there, remembered for the next visit.
+                    if self.settings.twitch_period != period {
+                        self.settings.twitch_period = period;
+                        self.dirty = true;
+                    }
                     tracing::info!(
                         "browser integration: {} Twitch clips listed for a channel by name",
                         clips.len()

@@ -332,6 +332,9 @@ pub struct Settings {
     /// The Twitch clips window's last chosen quality (an index into its qualities:
     /// 0 is the best there is). Remembered between visits.
     pub twitch_quality: usize,
+    /// Add Twitch clips' last chosen filter (an index into its periods: 0 is Twitch's
+    /// default, Top 7D). Remembered between visits.
+    pub twitch_period: usize,
     /// Keep AIO's own helpers (yt-dlp, gallery-dl, ffmpeg, Node.js) up to date, checking
     /// in the background (#1544). On.
     #[serde(default = "default_true")]
@@ -526,6 +529,7 @@ impl Default for Settings {
             video_chapters: true,
             video_split_chapters: false,
             twitch_quality: 0,
+            twitch_period: 0,
             helpers_autoupdate: true,
             retry_failed: 0,
             site_rules: Vec::new(),

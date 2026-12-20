@@ -1341,6 +1341,9 @@
 #. File Properties button that opens the selected torrent's file list
 #. the trailing ... means it opens a window: keep it
 	Files...	Files...
+#. text in clipsdlg.rs
+#. label before the filter chooser in Add Twitch clips
+	Filter:	Filter:
 #. button in the Find window
 #. verb: button that starts the search
 	Find	Find

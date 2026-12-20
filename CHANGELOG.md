@@ -5,6 +5,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [0.5.4] - 2026-12-20
 
+### Added
+
+- **A filter for Add Twitch clips**: the popup offers Twitch's own clip filters — Top 7D (the default), Top 30D and Top ALL — remembered between visits, so a channel's clips can be listed all-time instead of only the last week.
+
 ### Fixed
 
 - **Closing the window goes to the notification area, as set.** On Windows the close decision asked the shell for the tray icon's rect, which can fail for an icon sitting in the overflow area (behind `^`) although it is one click away — intermittently minimizing to the taskbar instead. Windows no longer gates hiding to the tray (or minimizing there) on that answer, and with the option on but no tray icon at all the window now minimizes (reachable, downloads going) instead of quitting.
